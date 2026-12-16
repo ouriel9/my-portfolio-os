@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import { EXERCISE_META } from '@/data/exerciseMeta'
 import { GENERATED_EXERCISES } from '@/data/exercises.generated'
+import { splitLead } from '@/features/exercises/text'
 
 /**
  * Hebrew coaching text is written in the gender-neutral infinitive ("לשכב", "לתפוס"),
@@ -17,7 +19,10 @@ const IMPERATIVES = [
 const PRONOUNS = ['אתה', 'שלך', 'לך', 'ממך', 'אליך', 'אותך', 'עצמך', 'עליך', 'מאחוריך']
 const B = '(?:^|[\\s(,.:;״"\'—–־-])'
 const E = '(?=$|[\\s,.:;)״"\'—–־-])'
-const MASCULINE = new RegExp(`${B}ו?(?:${[...IMPERATIVES, ...PRONOUNS].join('|')}|אל ת[א-ת]+)${E}`)
+const MASCULINE_RE = new RegExp(`${B}ו?(?:${[...IMPERATIVES, ...PRONOUNS].join('|')}|אל ת[א-ת]+)${E}`)
+/** Adjectives spelled like an imperative: "אגודל סגור" (a closed thumb), "הצד החזק" (the strong side). */
+const ADJECTIVES = /אגודל סגור|(?:צד|על) החזק/g
+const MASCULINE = { test: (s: string) => MASCULINE_RE.test(s.replace(ADJECTIVES, '')) }
 
 function heStrings() {
   const out: Array<[string, string]> = []
@@ -28,6 +33,7 @@ function heStrings() {
     }
     if (c.breathing?.he) out.push([`${ex.id}.breathing`, c.breathing.he])
     if (c.notes?.he) out.push([`${ex.id}.notes`, c.notes.he])
+    if (c.tempo?.he) out.push([`${ex.id}.tempo`, c.tempo.he])
   }
   return out
 }
@@ -40,5 +46,64 @@ describe('Hebrew exercise content', () => {
   it('joins a Hebrew prefix to a number with a maqaf, not a hyphen', () => {
     const hits = heStrings().filter(([, s]) => /(?:^|[\s(])[בהוכלמש]{1,3}-\d/.test(s)).map(([where]) => where)
     expect(hits).toEqual([])
+  })
+})
+
+/**
+ * D65 (3.2 cue review): every library exercise carries every coaching field in both languages, and
+ * the lines a lifter reads mid-set stay short. A rich cue's line fits two lines of the cue row at
+ * 360 px (the character caps are the proxy; `node scripts/cue-lines.mjs` measures it in the app
+ * font), a v1 key cue one short line, and each mistake opens with a lead the page can bold.
+ */
+describe('exercise coaching content is complete and short', () => {
+  const LISTS = ['setup', 'execution', 'cues', 'mistakes'] as const
+  const TEXTS = ['breathing', 'notes', 'tempo'] as const
+  const len = (s: string) => [...s].length
+
+  it('every exercise has every field in he and en, lists of the same length', () => {
+    const bad: string[] = []
+    for (const ex of GENERATED_EXERCISES) {
+      const c = ex.content
+      for (const k of LISTS) {
+        const he = c[k]?.he ?? []
+        const en = c[k]?.en ?? []
+        if (!he.length || he.length !== en.length) bad.push(`${ex.id}.${k}: ${he.length} he / ${en.length} en`)
+        if ([...he, ...en].some((s) => !s.trim())) bad.push(`${ex.id}.${k}: an empty item`)
+      }
+      for (const k of TEXTS) if (!c[k]?.he?.trim() || !c[k]?.en?.trim()) bad.push(`${ex.id}.${k}: missing in he or en`)
+      if (!c.sources?.length) bad.push(`${ex.id}.sources: none`)
+    }
+    expect(bad).toEqual([])
+  })
+
+  it('the tempo code is the same in both languages (a timed hold has none)', () => {
+    const code = (s?: string) => /^\s*(\d{1,2}-\d{1,2}-\d{1,2}-\d{1,2})\s*:/.exec(s ?? '')?.[1]
+    const timed = (id: string) => EXERCISE_META[id]?.logType === 'duration'
+    const bad = GENERATED_EXERCISES.filter((ex) =>
+      timed(ex.id)
+        ? !!code(ex.content.tempo?.en) || !!code(ex.content.tempo?.he)
+        : !code(ex.content.tempo?.en) || code(ex.content.tempo?.en) !== code(ex.content.tempo?.he),
+    )
+    expect(bad.map((ex) => ex.id)).toEqual([])
+  })
+
+  it('a rich cue fits two lines at 360 px, a key cue one short line', () => {
+    const long: string[] = []
+    for (const ex of GENERATED_EXERCISES) {
+      for (const r of ex.content.richCues ?? []) {
+        if (len(r.text.he) > 56) long.push(`${ex.id}.${r.id}.he (${len(r.text.he)})`)
+        if (len(r.text.en) > 60) long.push(`${ex.id}.${r.id}.en (${len(r.text.en)})`)
+      }
+      for (const s of ex.content.cues.he) if (len(s) > 40) long.push(`${ex.id} key cue he: ${s}`)
+      for (const s of ex.content.cues.en) if (len(s) > 45) long.push(`${ex.id} key cue en: ${s}`)
+    }
+    expect(long).toEqual([])
+  })
+
+  it('every mistake opens with a lead the page bolds', () => {
+    const bad = GENERATED_EXERCISES.flatMap((ex) =>
+      (['he', 'en'] as const).flatMap((l) => ex.content.mistakes[l].filter((s) => splitLead(s)[0] === null).map((s) => `${ex.id}.${l}: ${s}`)),
+    )
+    expect(bad).toEqual([])
   })
 })

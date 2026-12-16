@@ -4,81 +4,81 @@
     {
       "id": "rack-setup",
       "text": {
-        "he": "ווים בגובה אמצע החזה, מוטות ביטחון מעט מתחת לנקודה הנמוכה",
-        "en": "Hooks at mid-chest height, safeties just below your lowest point"
+        "he": "ווים בגובה בית השחי, מוטות ביטחון מתחת לתחתית",
+        "en": "Hooks at armpit height, safeties just under your bottom"
       },
       "detail": {
-        "he": "לכוון את הווים כך שהמוט יהיה בערך בגובה בית השחי או אמצע החזה: מוציאים אותו בכיפוף ברכיים קטן, אף פעם לא על קצות האצבעות. את מוטות הביטחון (או הרצועות) לכוון כך שבתחתית הסקוואט המוט עובר כמה סנטימטרים מעליהם. אם חזרה נכשלת, פשוט יורדים, מניחים את המוט על מוטות הביטחון ויוצאים מתחתיו – בלי דרמה. לבדוק עם מוט ריק: לרדת לעומק הרגיל ולוודא שהמוט לא נוגע בהם. הטעות הנפוצה: לעשות סקוואט כבד מחוץ לכלוב, או עם מוטות ביטחון בגובה של מישהו אחר.",
-        "en": "Set the J-hooks so the bar sits at about armpit or mid-chest height: you should unrack it with a small knee bend, never on tiptoes. Set the safety pins or straps so the bar clears them by a few centimetres at the bottom of your squat. If a rep fails, you simply sit down, rest the bar on the safeties and crawl out – no drama. Check with the empty bar: squat to your usual depth and make sure the bar doesn't touch them. The common mistake is squatting heavy outside the rack, or with the safeties left at someone else's height."
+        "he": "הווים בגובה שבו מוציאים את המוט בכיפוף ברכיים קטן – לא על קצות האצבעות. מוטות הביטחון (או הרצועות) 3–5 ס״מ מתחת לגובה המוט בתחתית הסקוואט: חזרה שנכשלת – יורדים, מניחים עליהם את המוט ויוצאים מתחתיו. בדיקה: סקוואט עם מוט ריק לעומק הרגיל – המוט לא נוגע בהם.",
+        "en": "Set the J-hooks where you unrack the bar with a small knee bend – never on tiptoe. Set the safety pins or straps 3–5 cm below the bar's height at the bottom of your squat: if a rep fails, sit down, rest the bar on them and step out. Self-check: squat the empty bar to your usual depth – it doesn't touch them."
       }
     },
     {
       "id": "bar-on-traps",
       "text": {
-        "he": "להניח את המוט על הטרפזים העליונים, לא על הצוואר",
-        "en": "Rest the bar on your upper traps, not on your neck"
+        "he": "שכמות מקורבות, המוט על הטרפזים – לא על הצוואר",
+        "en": "Pinch the blades, bar on the upper traps – not the neck"
       },
       "detail": {
-        "he": "לקרב את השכמות כך שהשרירים בגב העליון מתכווצים ויוצרים 'מדף'; המוט יושב על המדף הזה, ממש מתחת לבליטה הגרמית בבסיס הצוואר. על שריר המוט נוח ויציב; על העצם הוא כואב ונוטה להתגלגל. למרכז את המוט לפי טבעות הסימון שעליו, כך ששתי הידיים במרחק שווה מהמרכז. התחושה: הגב נושא את המוט, והידיים רק מחזיקות אותו במקום. הטעות הנפוצה: להניח את המוט גבוה על הצוואר, ואז להטות את הראש קדימה כדי לברוח מהלחץ.",
-        "en": "Squeeze your shoulder blades together so the muscles of your upper back bunch up into a shelf; the bar sits on that shelf, just below the bony bump at the base of your neck. On muscle the bar is comfortable and stays put; on bone it hurts and tends to roll. Centre it using the marking rings on the bar, so both hands are the same distance from the middle. It should feel like your back is carrying the bar and your hands are only keeping it in place. The common mistake is setting the bar high on the neck, then pushing the head forward to escape the pressure."
+        "he": "לקרב את השכמות זו לזו: הטרפז העליון מתכווץ ויוצר 'מדף' ממש מתחת לבליטה הגרמית בבסיס הצוואר, והמוט יושב עליו, ממורכז לפי טבעות הסימון. השכמות נשארות מקורבות לכל הסט – גב עליון רפוי נותן למוט להתגלגל ולחזה לקרוס בתחתית. בדיקה: הגב העליון נושא את המוט, והידיים רק מחזיקות אותו במקום.",
+        "en": "Squeeze your shoulder blades together: the upper traps bunch into a shelf just below the bony bump at the base of the neck, and the bar sits on it, centred by the knurl rings. The blades stay pinched for the whole set – a loose upper back lets the bar roll and the chest cave at the bottom. Self-check: your upper back carries the bar; your hands only keep it in place."
       },
       "diagram": { "kind": "pose", "phase": 0.92, "view": "back", "highlight": ["traps", "neckBase"] }
     },
     {
       "id": "hands-elbows",
       "text": {
-        "he": "ידיים מעט מחוץ לכתפיים, שורשי כף יד ישרים, מרפקים למטה",
-        "en": "Hands just outside the shoulders, wrists straight, elbows down"
+        "he": "אחיזה צרה ונוחה, שורש כף יד ישר, מרפקים מתחת למוט",
+        "en": "Narrow grip, straight wrists, elbows down under the bar"
       },
       "detail": {
-        "he": "לאחוז ברוחב הכי צר שהכתפיים מאפשרות בנוחות – בדרך כלל מעט מחוץ לרוחב הכתפיים. אחיזה צרה יותר מהדקת את הגב העליון ומחזקת את ה'מדף' של המוט. שורשי כף היד ישרים, והמרפקים מכוונים למטה ומעט אחורה – מתחת למוט, לא גבוה מאחוריו. אם יש כאב בשורשי כף היד או במרפקים, להרחיב מעט את האחיזה במקום לכופף את שורש כף היד לאחור. הטעות הנפוצה: להשעין את המוט על שורשי כף יד כפופים לאחור ולהרים את המרפקים גבוה מאחור.",
-        "en": "Take the narrowest grip your shoulders allow comfortably – usually just outside shoulder width. A narrower grip pulls the upper back tighter and makes the shelf for the bar firmer. Keep your wrists straight and your elbows pointing down and slightly back – under the bar, not high behind it. If your wrists or elbows ache, widen the grip a little instead of bending the wrists back. The common mistake is loading the bar onto bent-back wrists with the elbows lifted high behind you."
+        "he": "לאחוז ברוחב הצר ביותר שהכתפיים מאפשרות בנוחות – לרוב מעט מחוץ לכתפיים; אחיזה צרה מהדקת את הגב העליון ואת המדף. שורשי כף היד ישרים והמרפקים מכוונים למטה ומעט אחורה, כך שהמוט נשען על הגב ולא על הידיים. כאב בשורש כף היד או במרפק – להרחיב מעט את האחיזה. הטעות הנפוצה: מרפקים גבוהים מאחור ושורשי כף יד כפופים לאחור שנושאים את המוט.",
+        "en": "Take the narrowest grip your shoulders allow comfortably – usually just outside shoulder width; a narrow grip tightens the upper back and the shelf. Keep the wrists straight and the elbows pointing down and slightly back, so the bar rests on your back, not your hands. If your wrists or elbows ache, widen the grip a little. The usual mistake: elbows high behind you and bent-back wrists carrying the bar."
       }
     },
     {
       "id": "stance",
       "text": {
-        "he": "רגליים בערך ברוחב כתפיים, אצבעות פונות החוצה 15–30 מעלות",
-        "en": "Feet about shoulder width, toes turned out 15–30°"
+        "he": "עקבים ברוחב הכתפיים, אצבעות החוצה 15–30°",
+        "en": "Heels shoulder width, toes out 15–30°"
       },
       "detail": {
-        "he": "לעמוד כשהעקבים בערך ברוחב הכתפיים והאצבעות פונות מעט החוצה. כך לאגן יש מקום לרדת בין הירכיים, והברכיים יכולות לנוע החוצה מעל האצבעות. כדי למצוא את העמידה המתאימה: לעשות כמה סקוואטים איטיים בלי משקל, ולבחור את הרוחב ואת זווית כפות הרגליים שבהם יורדים הכי עמוק עם עקבים על הרצפה וגב ישר. המשקל מאוזן על אמצע כף הרגל – העקב, בסיס הבוהן ובסיס הזרת לוחצים כולם על הרצפה. הטעות הנפוצה: עמידה צרה עם אצבעות ישר קדימה, שגורמת לעקבים להתרומם או לגו ליפול קדימה.",
-        "en": "Stand with your heels about shoulder width apart and your toes turned slightly out. This gives your hips room to sink between your thighs and lets the knees travel out over the toes. To find your own stance, do a few slow bodyweight squats and keep the width and toe angle at which you sink deepest with flat heels and a straight back. Keep your weight balanced over the middle of the foot – heel, big-toe base and little-toe base all pressing the floor. The common mistake is a narrow stance with the toes straight ahead, which makes the heels lift or the torso fold forward."
+        "he": "הרוחב והזווית נותנים לאגן מקום לרדת בין הירכיים ולברכיים לנוע מעל האצבעות. למצוא אותם בכמה סקוואטים איטיים בלי משקל: הרוחב והזווית שבהם יורדים הכי עמוק עם עקבים על הרצפה וגב ניטרלי. המשקל על אמצע כף הרגל – עקב, בסיס הבוהן ובסיס הזרת לוחצים כולם. הטעות הנפוצה: עמידה צרה עם אצבעות ישר קדימה, שמרימה את העקבים או מקפלת את הגו.",
+        "en": "Width and toe angle give your pelvis room to sink between your thighs and let the knees travel over the toes. Find yours with a few slow bodyweight squats: keep the width and angle at which you sink deepest with flat heels and a neutral back. The weight sits over the mid-foot – heel, big-toe base and little-toe base all pressing the floor. The usual mistake: a narrow stance with the toes straight ahead, which lifts the heels or folds the torso."
       },
       "diagram": { "kind": "pose", "phase": 0.92, "view": "front", "highlight": ["lAnkle", "rAnkle", "lToe", "rToe"] }
     },
     {
       "id": "brace",
       "text": {
-        "he": "לשאוף עמוק לבטן ולהדק אותה לפני הירידה",
-        "en": "Take a big belly breath and brace before you descend"
+        "he": "לשאוף לבטן ולנעול אותה לפני כל ירידה",
+        "en": "Breathe into the belly and brace before every descent"
       },
       "detail": {
-        "he": "למעלה, לשאוף דרך האף אל הבטן – המותניים מתרחבים מכל הכיוונים, מקדימה, מהצדדים ומאחור – ואז להדק את שרירי הבטן כאילו מישהו עומד לתת אגרוף. להחזיק את האוויר בתחתית ובחלק הקשה של העלייה, ולנשוף קרוב לסוף. הלחץ בתוך הגו עובד כמו חגורת הרמה טבעית ושומר על הגב ניטרלי מתחת למוט. בדיקה: בשאיפה קו המותניים מתרחב והכתפיים לא עולות. הטעות הנפוצה: לנשוף בתחתית, ואז הגב התחתון מתעגל בדיוק כשהוא הכי עמוס.",
-        "en": "At the top, breathe in through your nose into your belly – your waist should expand all the way round, front, sides and back – then tighten your abs as if someone is about to punch you. Hold that air through the bottom and the hardest part of the way up, and breathe out near the top. The pressure inside your trunk works like a built-in lifting belt and keeps your spine neutral under the bar. Self-check: as you breathe in, your waistline widens and your shoulders don't rise. The common mistake is breathing out at the bottom, which lets the lower back round exactly when it's most loaded."
+        "he": "למעלה, לשאוף עמוק כך שהמותניים מתרחבים קדימה, לצדדים ואחורה, ואז להדק את שרירי הבטן סביב האוויר. הלחץ בתוך הבטן מקשיח את הגו ושומר על עמוד שדרה ניטרלי תחת המוט; להחזיק אותו עד שעוברים את הנקודה הקשה בעלייה, ולנשום מחדש בכל חזרה. בדיקה: בשאיפה קו המותניים מתרחב והכתפיים לא עולות. הטעות הנפוצה: לנשוף בתחתית, בדיוק כשהגב הכי עמוס.",
+        "en": "At the top, breathe in deep so your waist expands front, sides and back, then tighten your abs around that air. The pressure inside your trunk stiffens it and keeps your spine neutral under the bar; hold it until you are past the hardest point of the ascent, and breathe again every rep. Self-check: as you breathe in, your waistline widens and your shoulders don't rise. The usual mistake: breathing out at the bottom, exactly when the back is most loaded."
       }
     },
     {
       "id": "sit-between",
       "text": {
-        "he": "לרדת עם האגן והברכיים יחד, ו'לשבת' בין העקבים",
-        "en": "Bend hips and knees together and sit down between your heels"
+        "he": "ירך וברך מתכופפות יחד – לשבת בין העקבים",
+        "en": "Bend hips and knees together – sit down between your heels"
       },
       "detail": {
-        "he": "להתחיל את הירידה בכיפוף של הירכיים והברכיים באותו רגע, כאילו מתיישבים ישר למטה על שרפרף נמוך שעומד בין העקבים. הגו ייטה מעט קדימה בירידה – זה תקין ושומר על המוט מאוזן מעל כפות הרגליים; הגב נשאר ישר גם כשהוא נוטה. דחיפה של האגן הרבה אחורה בתחילת הירידה מקפלת את הגו קדימה ומעמיסה על הגב התחתון, ודחיפה של הברכיים בלבד קדימה מרימה את העקבים. התחושה: המשקל נשאר מפוזר על כל כף הרגל לאורך כל הירידה. הטעות הנפוצה: להתחיל בדחיפה גדולה של האגן לאחור, כמו בדדליפט.",
-        "en": "Start the descent by bending at the hips and knees at the same moment, as if sitting straight down onto a low stool placed between your heels. Your torso will lean forward somewhat as you go down – that's normal and keeps the bar balanced over your feet; the back stays straight while it leans. Pushing the hips far back first folds the torso forward and loads the lower back, while pushing only the knees forward lifts the heels. It should feel like your weight stays spread over the whole foot all the way down. The common mistake is starting with a big hip push back, as in a deadlift."
+        "he": "להתחיל את הירידה בכיפוף של הירך ושל הברך באותו רגע: האגן יורד ומעט אחורה, והברכיים נעות קדימה והחוצה. הגו נוטה קדימה בהדרגה – בהיי־בר כ־35–45° בתחתית – והגב נשאר ניטרלי. דחיפה גדולה של האגן לאחור בהתחלה מטה את הגו יותר ומעבירה עבודה מהארבע ראשי לירך ולגב התחתון. בדיקה: המשקל נשאר על אמצע כף הרגל לכל אורך הירידה.",
+        "en": "Start the descent by bending the hips and knees at the same moment: the pelvis goes down and slightly back while the knees travel forward and out. The torso leans forward gradually – about 35–45° at the bottom in a high-bar squat – with a neutral back. A big hip push back at the start tips the torso further and shifts work from the quads to the hips and lower back. Self-check: your weight stays over the mid-foot all the way down."
       },
       "diagram": { "kind": "pose", "phase": 0.3, "view": "side", "highlight": ["lHip", "lKnee"] }
     },
     {
       "id": "knees-out",
       "text": {
-        "he": "ברכיים בכיוון האצבעות – אף פעם לא קורסות פנימה",
-        "en": "Knees track out over your toes – never caving in"
+        "he": "ברכיים בקו האצבעות – גם כשהן עוברות אותן",
+        "en": "Knees track over the toes – passing them is fine"
       },
       "detail": {
-        "he": "בירידה, ובעיקר בעלייה, הברכיים צריכות להצביע לאותו כיוון כמו האצבעות. ברכיים שקורסות פנימה יוצרות עומס סיבובי על הברך, ובדרך כלל מעידות שהמשקל כבד מדי או שהישבן לא עושה את העבודה. ברכיים שעוברות קדימה את קו האצבעות – זה תקין ובטוח; מה שחשוב הוא הכיוון, לא כמה רחוק קדימה. רמז שעוזר: 'לפתוח את הרצפה' – לדמיין שדוחפים את כפות הרגליים הצידה בלי שהן זזות. הטעות הנפוצה: ברכיים שבורחות פנימה בתחילת העלייה.",
-        "en": "On the way down, and especially on the way up, your knees should point the same way as your toes. Knees caving inward put a twisting load on the knee and usually mean the weight is too heavy or the glutes aren't doing their share. Knees moving forward past the toes is normal and safe – what matters is the direction, not how far forward. A helpful cue is 'spread the floor': imagine pushing your feet apart sideways without them actually moving. The common mistake is the knees drifting inward at the start of the way up."
+        "he": "בירידה, ובעיקר ביציאה מהתחתית, הברכיים מצביעות לאותו כיוון כמו האצבעות – בקו האצבע השנייה–שלישית. ברכיים שעוברות את קו האצבעות הן חלק תקין מסקוואט עמוק: כשחוסמים אותן, הגו נוטה יותר והעומס עובר מהברך לירך ולגב התחתון. ברכיים שקורסות פנימה מעמיסות על הברך עומס סיבובי. הטעות הנפוצה: הברכיים בורחות פנימה ברגע שהמוט מתחיל לעלות.",
+        "en": "On the way down, and especially out of the bottom, your knees point the same way as your toes – over the 2nd–3rd toe. Knees passing the toes are a normal part of a deep squat: when they are blocked, the torso leans further and the load moves from the knees to the hips and lower back. Knees caving in put a twisting load on the knee. The usual mistake: the knees drifting in just as the bar starts to rise."
       },
       "diagram": {
         "kind": "pose",
@@ -94,12 +94,12 @@
     {
       "id": "depth",
       "text": {
-        "he": "לרדת עד שקפל המפשעה מעט מתחת לגובה החלק העליון של הברך",
-        "en": "Go down until your hip crease is just below the top of your knee"
+        "he": "לפחות מקביל: קפל הירך בגובה החלק העליון של הברך",
+        "en": "At least parallel: hip crease to the top of the knee"
       },
       "detail": {
-        "he": "מהצד, הקפל שבין הירך לאגן צריך להגיע לגובה החלק העליון של פיקת הברך או מעט מתחתיו – הירכיים בערך מקבילות לרצפה או מעט מתחת. סקוואט לעומק הזה בונה את הישבן ואת המקרבים (פנים הירך) טוב יותר באופן ברור מחצי סקוואט, ואותו עומק בכל אימון הופך את ההתקדמות לאמיתית. לרדת רק עד העומק שבו הגב התחתון נשאר ניטרלי – אם הוא מתעגל בתחתית, לעצור קצת יותר גבוה ולעבוד על זה. בדיקה: לצלם סט אחד מהצד. הטעות הנפוצה: לקצר את העומק עוד קצת בכל פעם שהמשקל עולה.",
-        "en": "From the side, the crease where your thigh meets your hip should end up level with, or slightly below, the top of the kneecap – thighs at about parallel or a bit deeper. Squatting to this depth builds the glutes and adductors (inner thighs) noticeably better than half squats, and the same depth every session makes your progress real. Only go as deep as you can keep your lower back neutral – if it rounds at the bottom, stop a little higher and work on it. Self-check: film one set from the side. The common mistake is cutting depth a little more every time the weight goes up."
+        "he": "מהצד, קפל הירך מגיע לגובה החלק העליון של פיקת הברך או מתחתיו. עמוק יותר עדיף לישבן ולמקרבים: סקוואט עד כ־140° כיפוף ברך הגדיל אותם יותר מחצי סקוואט, והארבע ראשי גדל באותה מידה. הגבול התחתון הוא הנקודה שבה האגן מתחיל להתגלגל מתחת לגוף והגב התחתון מתעגל – לעצור ממש מעליה. בדיקה: לצלם סט מהצד ולבדוק את העומק ואת האגן בחזרה האחרונה.",
+        "en": "From the side, the hip crease reaches the top of the kneecap or goes below it. Deeper is better for the glutes and adductors: squats to about 140° of knee bend grew them more than half squats, with the same quad growth. Your lower limit is the point where the pelvis starts to tuck under and the lower back rounds – stop just above it. Self-check: film a set from the side and check the depth and the pelvis on the last rep."
       },
       "diagram": {
         "kind": "pose",
@@ -112,12 +112,12 @@
     {
       "id": "mid-foot",
       "text": {
-        "he": "המוט נשאר מעל אמצע כף הרגל, מלמעלה ועד למטה",
-        "en": "Keep the bar over the middle of your foot, top to bottom"
+        "he": "המוט בקו אנכי מעל אמצע כף הרגל",
+        "en": "Bar straight up and down over the mid-foot"
       },
       "detail": {
-        "he": "מהצד, המוט צריך לנוע בקו אנכי ישר מעל אמצע כף הרגל לאורך כל החזרה. זו נקודת האיזון: המשקל מתחלק בין העקב לקדמת כף הרגל, והרגליים והגב חולקים את העומס. אם המוט בורח קדימה, המשקל עובר לאצבעות והגב התחתון צריך להחזיק אותו; אם הוא בורח אחורה, נופלים על העקבים. בדיקה: בסרטון מהצד, קו אנכי שעולה מאמצע כף הרגל עובר דרך המוט בכל רגע, ולא מרגישים שהעקבים מתרוממים או שהאצבעות נאחזות ברצפה. הטעות הנפוצה: החזה צונח ביציאה מהתחתית, והמוט מתנדנד קדימה מעל האצבעות.",
-        "en": "Seen from the side, the bar should travel in a straight vertical line above the middle of your foot for the whole rep. That's your balance point: the weight is shared between heel and forefoot, and the legs and back share the load. If the bar drifts forward, your weight shifts to your toes and the lower back has to hold it; if it drifts back, you tip onto your heels. Self-check: in a side video, a vertical line up from the middle of your foot runs through the bar in every frame, and you never feel your heels go light or your toes clawing the floor. The common mistake is the chest dropping out of the bottom, so the bar swings forward over the toes."
+        "he": "מהצד, המוט נע בקו ישר מעל אמצע כף הרגל לכל אורך החזרה: שם המוט והגוף מאוזנים מעל בסיס התמיכה, והעומס מתחלק בין הברכיים לירכיים. מוט שבורח קדימה מעביר את המשקל לאצבעות ומגדיל את העומס על הגב התחתון; מוט שבורח אחורה מפיל על העקבים. בדיקה: בסרטון מהצד, קו אנכי מאמצע כף הרגל עובר דרך המוט בכל רגע.",
+        "en": "From the side, the bar moves in a straight line above the middle of your foot for the whole rep: there the bar and your body balance over the base of support, and the load is shared between knees and hips. A bar drifting forward shifts your weight to the toes and adds load to the lower back; drifting back tips you onto your heels. Self-check: in a side video, a vertical line up from the mid-foot runs through the bar in every frame."
       },
       "diagram": {
         "kind": "path",
@@ -128,30 +128,30 @@
     {
       "id": "drive-up",
       "text": {
-        "he": "לעלות בדחיפת הרצפה – האגן והחזה עולים יחד",
-        "en": "Drive up: push the floor away, hips and chest rising together"
+        "he": "אגן וכתפיים עולים יחד – לדחוף את הרצפה",
+        "en": "Hips and shoulders rise together – push the floor away"
       },
       "detail": {
-        "he": "מהתחתית, לדחוף את הרצפה עם כל כף הרגל ולתת לאגן ולכתפיים לעלות באותה מהירות, כך שזווית הגב נשארת בערך קבועה בחצי הראשון של העלייה. אם האגן 'בורח' למעלה ראשון, הסקוואט הופך ל'גוד מורנינג' והעומס עובר מהרגליים לגב התחתון. התחושה: הארבע־ראשי והישבן דוחפים למעלה, והחזה נשאר פתוח. בדיקה: באמצע העלייה זווית הגב נראית כמו באמצע הירידה. הטעות הנפוצה: האגן עולה ראשון בחזרות הקשות שבסוף הסט.",
-        "en": "From the bottom, push the floor away with the whole foot and let your hips and shoulders rise at the same speed, so your back angle stays about the same through the first half of the climb. If the hips shoot up first, the squat turns into a 'good morning' and the load moves from your legs to your lower back. You should feel your quads and glutes driving you up while your chest stays proud. Self-check: halfway up, your back angle looks just like it did halfway down. The common mistake is the hips rising first on the hard reps at the end of a set."
+        "he": "מהתחתית, בלי הקפצה, לדחוף את הרצפה עם כל כף הרגל ולהעלות את האגן והכתפיים באותו קצב, כך שזווית הגו נשארת כמעט קבועה בחצי הראשון של העלייה. אם האגן עולה ראשון, הברכיים מתיישרות מוקדם, הגו נוטה קדימה והעבודה עוברת מהארבע ראשי לגב התחתון. בדיקה: באמצע העלייה זווית הגב כמו באמצע הירידה. הטעות הנפוצה: האגן עולה ראשון בחזרות האחרונות של הסט.",
+        "en": "Out of the bottom, without a bounce, push the floor away with the whole foot and raise your hips and shoulders at the same speed, so the torso angle stays nearly constant through the first half of the ascent. If the hips rise first, the knees straighten early, the torso tips forward and the work moves from the quads to the lower back. Self-check: halfway up, your back angle matches halfway down. The usual mistake: the hips rising first on the last reps of a set."
       },
       "diagram": { "kind": "pose", "phase": 0.7, "view": "side", "highlight": ["pelvis", "neckBase"] }
     }
   ],
   "setupCard": {
     "stance": {
-      "he": "עקבים בערך ברוחב הכתפיים, אצבעות פונות החוצה 15–30 מעלות, המשקל על אמצע כף הרגל.",
-      "en": "Heels about shoulder width apart, toes turned out 15–30°, weight over the middle of the foot."
+      "he": "עקבים ברוחב הכתפיים, אצבעות החוצה 15–30°, המשקל על אמצע כף הרגל.",
+      "en": "Heels shoulder width apart, toes out 15–30°, weight over the mid-foot."
     },
     "position": {
-      "he": "פנים אל הווים, המוט על הטרפזים העליונים; לצעוד 2–3 צעדים קצרים לאחור – רק כמה שצריך כדי להתרחק מהווים.",
-      "en": "Face the hooks with the bar on your upper traps; walk back 2–3 short steps – just enough to clear the hooks."
+      "he": "פנים אל הווים, השכמות מקורבות והמוט על הטרפזים העליונים; לצעוד 2–3 צעדים קצרים לאחור – רק כמה שצריך כדי להתרחק מהווים.",
+      "en": "Face the hooks, shoulder blades pinched, bar on the upper traps; walk back 2–3 short steps – just enough to clear the hooks."
     },
     "machine": [
-      { "label": { "he": "ווים", "en": "J-hooks" }, "value": { "he": "בגובה אמצע החזה (בערך בית השחי) – הוצאה בכיפוף ברכיים קטן", "en": "Mid-chest (about armpit) height – unrack with a small knee bend" } },
-      { "label": { "he": "מוטות ביטחון", "en": "Safety pins" }, "value": { "he": "כמה ס״מ מתחת למוט בנקודה הכי עמוקה של הסקוואט", "en": "A few cm below the bar at your deepest point" } },
-      { "label": { "he": "מיקום המוט", "en": "Bar position" }, "value": { "he": "ממורכז: שתי הידיים במרחק שווה ממרכז המוט", "en": "Centred: both hands the same distance from the middle of the bar" } },
-      { "label": { "he": "אחיזה", "en": "Grip" }, "value": { "he": "מעט מחוץ לכתפיים, שורשי כף יד ישרים", "en": "Just outside the shoulders, wrists straight" } }
+      { "label": { "he": "ווים", "en": "J-hooks" }, "value": { "he": "בגובה בית השחי – הוצאה בכיפוף ברכיים קטן", "en": "Armpit height – unrack with a small knee bend" } },
+      { "label": { "he": "מוטות ביטחון", "en": "Safety pins" }, "value": { "he": "3–5 ס״מ מתחת לגובה המוט בתחתית הסקוואט", "en": "3–5 cm below the bar's height at the bottom of your squat" } },
+      { "label": { "he": "מיקום המוט", "en": "Bar position" }, "value": { "he": "על הטרפזים העליונים, מתחת לבליטה בבסיס הצוואר, ממורכז", "en": "On the upper traps, below the bump at the base of the neck, centred" } },
+      { "label": { "he": "אחיזה", "en": "Grip" }, "value": { "he": "הצרה ביותר שנוחה, לרוב מעט מחוץ לכתפיים; שורשי כף יד ישרים", "en": "The narrowest that is comfortable, usually just outside the shoulders; wrists straight" } }
     ]
   },
   "sources": [
@@ -159,6 +159,9 @@
     "https://exrx.net/WeightExercises/Quadriceps/BBSquat",
     "https://educ.jmu.edu/~strength/Exercise_Technique/barbell_back_squat.htm",
     "https://doi.org/10.1007/s00421-019-04181-y",
-    "https://www.nsca.com/education/articles/ptq/closer-look-at-squat-variations"
+    "https://www.nsca.com/education/articles/ptq/closer-look-at-squat-variations",
+    "https://pubmed.ncbi.nlm.nih.gov/28570490/",
+    "https://pubmed.ncbi.nlm.nih.gov/14636100/",
+    "https://pubmed.ncbi.nlm.nih.gov/31938009/"
   ]
 }

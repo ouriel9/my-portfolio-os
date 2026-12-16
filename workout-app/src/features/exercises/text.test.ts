@@ -51,17 +51,12 @@ describe('noteParagraphs', () => {
   it('splits the decline-bench notes into lead paragraphs (en + he)', () => {
     const ex = getBuiltinExercise('decline-barbell-bench-press')!
     const en = noteParagraphs(ex.content!.notes!.en)
-    expect(en.map((p) => p.lead)).toEqual([
-      'Angle recommendation:',
-      'How high to raise the seat end:',
-      'Decline or incline:',
-      'Which to choose:',
-    ])
-    expect(en[0].body.startsWith('15° decline')).toBe(true)
+    expect(en.map((p) => p.lead)).toEqual(['What the decline really changes:', 'Who:', 'Angle and rise:', 'Terms:'])
+    expect(en[0].body.startsWith('less front-delt')).toBe(true)
     const he = noteParagraphs(ex.content!.notes!.he)
-    expect(he[0].lead).toBe('המלצת זווית:')
-    expect(he.map((p) => p.lead)).toContain('דקליין או אינקליין:')
-    expect(he.map((p) => p.lead)).toContain('מה לבחור:')
+    expect(he[0].lead).toBe('מה הדקליין משנה בפועל:')
+    expect(he.map((p) => p.lead)).toContain('זווית והגבהה:')
+    expect(he.map((p) => p.lead)).toContain('מונחים:')
   })
   it('keeps plain text as one paragraph', () => {
     expect(noteParagraphs('Keep the seat low. Squeeze at the top.')).toEqual([
@@ -86,8 +81,8 @@ describe('notePreview', () => {
     const all = noteParagraphs(ex.content!.notes!.en)
     const p = notePreview(all, 280)
     expect(p).not.toBe(all)
-    expect(p[0].lead).toBe('Angle recommendation:')
-    expect(p[0].body.startsWith('15° decline (acceptable range 10–20°).')).toBe(true)
+    expect(p[0].lead).toBe('What the decline really changes:')
+    expect(p[0].body.startsWith('less front-delt and upper-chest work and a shorter range')).toBe(true)
     expect(p.reduce((n, x) => n + x.body.length, 0)).toBeLessThan(400)
   })
 })

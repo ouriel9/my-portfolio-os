@@ -131,25 +131,25 @@ test('at 200 % text the cue sheet keeps its explanation in view and the setup ca
   await expect(page.getByRole('heading', { level: 1, name: NAME })).toBeVisible()
   await page.addStyleTag({ content: 'html{font-size:200% !important}' })
 
-  // The 4th cue (right vs wrong): its title moves into the scrolling body, the footer is two
+  // The 5th cue (right vs wrong): its title moves into the scrolling body, the footer is two
   // icon buttons around the counter, and together they leave most of the sheet to the text.
   await open(page, 'דגשים')
   const explain = page.getByRole('region', { name: 'דגשים' }).getByRole('button', { name: /^הסבר: / })
-  const cue = (await explain.nth(3).getAttribute('aria-label'))!.replace(/^הסבר: /, '')
-  await tap(explain.nth(3))
+  const cue = (await explain.nth(4).getAttribute('aria-label'))!.replace(/^הסבר: /, '')
+  await tap(explain.nth(4))
   // Still named by the cue, though the header no longer shows it.
   await expect(page.getByRole('dialog', { name: cue })).toBeVisible()
   const sheet = page.getByRole('dialog')
   const nav = sheet.getByRole('navigation', { name: 'דגשים' })
   await expect(nav.getByRole('button', { name: 'הדגש הקודם' })).toBeVisible()
   await expect(nav.getByRole('button', { name: 'הדגש הבא' })).toBeVisible()
-  await expect(nav.getByText('דגש 4 מתוך 9')).toBeVisible()
+  await expect(nav.getByText('דגש 5 מתוך 9')).toBeVisible()
   await expect(sheet.locator('[data-diagram="compare"]')).toBeAttached()
   const dialogBox = (await sheet.boundingBox())!
   const bodyBox = (await sheet.locator('.overflow-y-auto').first().boundingBox())!
   expect(bodyBox.height).toBeGreaterThan(dialogBox.height * 0.55)
   await nav.getByRole('button', { name: 'הדגש הבא' }).click()
-  await expect(nav.getByText('דגש 5 מתוך 9')).toBeVisible()
+  await expect(nav.getByText('דגש 6 מתוך 9')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(sheet).toBeHidden()
 

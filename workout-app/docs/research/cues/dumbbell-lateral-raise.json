@@ -4,12 +4,12 @@
     {
       "id": "slight-lean-brace",
       "text": {
-        "he": "לעמוד זקוף עם הטיה קלה קדימה ובטן נעולה",
-        "en": "Stand tall with a slight forward lean and braced abs"
+        "he": "גו יציב עם הטיה קלה קדימה (כ־10°)",
+        "en": "Still torso, a slight forward lean (about 10°)"
       },
       "detail": {
-        "he": "לעמוד ברוחב אגן עם ברכיים רכות, ולהטות את הגו מעט קדימה מהירכיים — כ־10° בלבד. לנעול את הבטן כך שהגו נשאר יציב לגמרי לאורך כל הסט. ההטיה הקלה עוזרת לכתף האמצעית, ולא לקדמית, לעשות את ההרמה. אם הגו מתנדנד קדימה ואחורה בזמן החזרות, משתמשים בתנופה במקום בכתפיים.",
-        "en": "Stand with the feet hip width and the knees soft, and hinge forward from the hips just a little — about 10°. Brace your abs so the torso stays completely still for the whole set. The slight lean helps the side of the shoulder, rather than the front, do the lifting. If your torso rocks back and forth during the reps, you're using momentum instead of your shoulders."
+        "he": "לעמוד ברוחב האגן עם ברכיים רכות, ולהטות את הגו מעט קדימה מהירכיים – כ־10° בלבד. להדק את הבטן כך שהגו לא זז לאורך כל הסט. הטיה לאחור בחזרות הקשות הופכת את ההרמה בהדרגה להרמה קדמית, והכתף הקדמית לוקחת חלק מהעבודה. בדיקה: הכתפיים לא נעות קדימה ואחורה בין החזרות.",
+        "en": "Stand hip-width with soft knees and hinge forward from the hips just a little – about 10°. Brace your abs so your torso stays still for the whole set. Leaning back on the hard reps gradually turns the lift into a front raise, and the front delts take part of the work. Self-check: your shoulders don't rock forward and back between reps."
       },
       "diagram": {
         "kind": "angle",
@@ -25,23 +25,34 @@
     {
       "id": "soft-elbows",
       "text": {
-        "he": "לכופף מעט את המרפקים ולשמור על הכיפוף קבוע",
-        "en": "Soften the elbows slightly and keep that bend fixed"
+        "he": "כיפוף קל וקבוע במרפקים, כ־15°",
+        "en": "A slight, fixed elbow bend, about 15°"
       },
       "detail": {
-        "he": "לכופף מעט את המרפקים — כ־15° — ולשמור בדיוק על הזווית הזאת מהחזרה הראשונה ועד האחרונה. כיפוף קל וקבוע מגן על המרפק ושומר על אורך מנוף קבוע, כך שהכתף עושה את כל העבודה. אם המרפקים מתכופפים יותר ויותר במהלך הסט, ההרמה הופכת לחתירה אנכית והטרפזים לוקחים את העבודה. לחשוב על הידיים כשתי כנפיים מעוקלות מעט.",
-        "en": "Bend the elbows a little — about 15° — and keep exactly that angle from the first rep to the last. A fixed, slight bend protects the elbow and keeps the lever the same length, so the shoulder does all the work. If the elbows bend more and more as the set goes on, the lift turns into an upright row and the traps take over. Think of your arms as two slightly curved wings."
+        "he": "לכופף את המרפקים כ־15° ולשמור על הזווית הזאת מהחזרה הראשונה ועד האחרונה. כיפוף קבוע שומר על אורך מנוף קבוע, כך שהכתף מקבלת את אותו עומס בכל חזרה. כשהמרפקים מתכופפים יותר ויותר, המשקולות מתקרבות לכתפיים, המנוף מתקצר והתנועה מתקרבת לחתירה אנכית. בדיקה: במראה, הזווית במרפק נראית זהה בתחתית ובגובה הכתפיים.",
+        "en": "Bend your elbows about 15° and keep exactly that angle from the first rep to the last. A fixed bend keeps the lever the same length, so the shoulder gets the same load every rep. When the elbows bend more and more, the dumbbells come closer to the shoulders, the lever shortens and the lift drifts toward an upright row. Self-check: in the mirror, the elbow angle looks the same at the bottom and at shoulder height."
+      }
+    },
+    {
+      "id": "blades-neutral",
+      "text": {
+        "he": "שכמות במנח טבעי: לא מקורבות, לא מורמות",
+        "en": "Shoulder blades neutral: not pinched, not shrugged"
+      },
+      "detail": {
+        "he": "להתחיל כשהשכמות במנח רגיל – לא מקורבות לאחור כמו בלחיצת חזה ולא מורמות לאוזניים – ולתת להן להסתובב מעט למעלה יחד עם הזרוע. הכתף האמצעית מרימה את הזרוע; הטרפז העליון מרים את כל חגורת הכתף, ומשיכת כתפיים מעבירה אליו את ההרמה. קירוב שכמות לאחור נועל את השכמה ולא נותן לה להסתובב בחופשיות. בדיקה: במראה, המרחק בין האוזן לכתף לא מתקצר בהרמה.",
+        "en": "Start with your shoulder blades in their normal position – not pinched back as in a bench press, not hiked toward your ears – and let them rotate up a little with the arm. The side delts lift the arm; the upper traps lift the whole shoulder girdle, and a shrug hands the lift to them. Pinching the blades back locks them and stops them rotating freely. Self-check: in the mirror, the gap between your ear and your shoulder doesn't shrink as you lift."
       }
     },
     {
       "id": "scapular-plane",
       "text": {
-        "he": "להרים מעט לפני הגוף, לא בדיוק לצדדים",
-        "en": "Raise slightly in front of the body, not straight out to the sides"
+        "he": "להרים מעט לפני הגוף, כ־20–30° קדימה",
+        "en": "Raise about 20–30° in front of your body line"
       },
       "detail": {
-        "he": "להרים את הידיים לצדדים אבל כ־20–30° לפני קו הגוף — בערך בכיוון שאליו פונות השכמות. המסלול הזה, ״מישור השכמה״, הוא הטבעי ביותר למפרק הכתף: נוח יותר ומשאיר יותר מקום במפרק למעלה. הרמה ישר לצדדים, ובמיוחד מאחורי קו הגוף, פחות נוחה לכתף אצל רבים ועלולה ללחוץ על החלק העליון שלה. במבט מהצד, הידיים נמצאות למעלה מעט לפני הגוף — אף פעם לא מאחוריו.",
-        "en": "Lift the arms out to the sides but about 20–30° forward of your body line — roughly the direction your shoulder blades face. This path, called the scapular plane, is the most natural one for the shoulder joint: it's more comfortable and leaves more room in the joint at the top. Raising straight out to the sides, and especially behind the body line, feels tighter for many people and can pinch the top of the shoulder. Seen from the side, your hands at the top are slightly in front of your body — never behind it."
+        "he": "להרים את הזרועות לצדדים אבל כ־20–30° לפני קו הגוף – בערך בכיוון שאליו פונות השכמות על בית החזה. במישור הזה, 'מישור השכמה', יש למפרק יותר מקום למעלה, והכתף האמצעית עדיין עושה את רוב העבודה. הרמה ישר לצדדים, ובמיוחד מאחורי קו הגוף, צפופה יותר לכתף אצל רבים. בדיקה: במבט מלמעלה, הזרועות יוצרות V רחב שפתוח לפנים, לא קו ישר.",
+        "en": "Raise your arms out to the sides but about 20–30° in front of your body line – roughly the direction your shoulder blades face on the rib cage. In this 'scapular plane' the joint has more room at the top, and the side delts still do most of the work. Raising straight out to the sides, and especially behind the body line, feels crowded in many shoulders. Self-check: seen from above, your arms form a wide V open to the front, not a straight line."
       },
       "diagram": {
         "kind": "pose",
@@ -56,53 +67,23 @@
     {
       "id": "lead-with-elbows",
       "text": {
-        "he": "המרפקים מובילים; כפות הידיים לא גבוהות מהמרפקים",
-        "en": "Lead with the elbows; hands no higher than the elbows"
+        "he": "המרפקים מובילים; הידיים לא מעל המרפקים",
+        "en": "Elbows lead; hands no higher than the elbows"
       },
       "detail": {
-        "he": "לדמיין שהמשקולות תלויות על המרפקים: המרפקים עולים ראשונים ונשארים בגובה כפות הידיים או מעט מעליהן. כך העבודה נשארת בחלק האמצעי של שריר הכתף. אין צורך ״לשפוך קנקן״ ולסובב את האגודל חזק למטה — שורש כף יד ניטרלי מספיק ועדין יותר לכתף. אם כפות הידיים עולות מעל המרפקים והאגודלים פונים למעלה, הכתף הקדמית לוקחת חלק גדול מהעבודה.",
-        "en": "Imagine the dumbbells hanging from your elbows: the elbows rise first and stay level with, or slightly above, the hands. This keeps the work on the middle part of the shoulder muscle. There's no need to tip the dumbbells like pouring a jug with the thumbs pointing hard down — a neutral wrist is enough and is kinder to the shoulder. If the hands rise above the elbows and the thumbs turn up, the front of the shoulder takes over much of the work."
-      }
-    },
-    {
-      "id": "out-not-up",
-      "text": {
-        "he": "לדחוף את המשקולות החוצה אל הקירות, לא למעלה לתקרה",
-        "en": "Push the dumbbells out to the walls, not up to the ceiling"
-      },
-      "detail": {
-        "he": "לדמיין שהידיים מתארכות לצדדים ככל האפשר — לדחוף את המשקולות החוצה, אל הקירות שבצדדים, בזמן שהן עולות. הדימוי הזה שומר על קשת רחבה ועל כתפיים למטה. כשחושבים ״למעלה״, בדרך כלל מושכים כתפיים לאוזניים ומרימים עם הטרפזים. השריפה צריכה להיות בצד החיצוני של הכתף, לא בצוואר.",
-        "en": "Think of making yourself as wide as possible, pushing the dumbbells out toward the side walls as they rise. This image keeps the arc wide and the shoulders down. Thinking 'up' usually makes people shrug toward the ears and lift with the traps. You should feel the burn on the outside of the shoulder, not in the neck."
-      },
-      "diagram": {
-        "kind": "path",
-        "shape": "arc",
-        "label": {
-          "he": "קשת רחבה החוצה, לצדדים",
-          "en": "A wide arc out to the sides"
-        }
-      }
-    },
-    {
-      "id": "shoulders-down",
-      "text": {
-        "he": "כתפיים למטה, רחוק מהאוזניים",
-        "en": "Shoulders down, away from the ears"
-      },
-      "detail": {
-        "he": "בזמן שהידיים עולות, לשמור על החלק העליון של הכתפיים נמוך ועל הצוואר ארוך. הטרפז העליון — השריר שבין הצוואר לכתף — אוהב להשתלט על התרגיל הזה, במיוחד כשהמשקל כבד מדי. תנועה טבעית קלה של השכמות זה בסדר, אבל משיכת כתפיים שרואים בעין — לא. אם מרגישים בעיקר בצוואר, לקחת משקולות קלות יותר.",
-        "en": "As the arms rise, keep the tops of the shoulders low and the neck long. The upper trapezius — the muscle between the neck and the shoulder — loves to take over this exercise, especially when the weight is too heavy. Some natural movement of the shoulder blades is fine, but a visible shrug is not. If you feel it mostly in the neck, use lighter dumbbells."
+        "he": "לדמיין שהמשקולות תלויות על המרפקים: המרפקים עולים ראשונים, והידיים מסיימות בגובה שלהם או מעט מתחת, כפות הידיים למטה והמשקולת מאוזנת – סיבוב ניטרלי של הזרוע. 'שפיכת קנקן' (סיבוב פנימה) מוסיפה בעיקר עבודה לכתף האחורית ולטרפז העליון ומצמצמת את המרווח מתחת לאקרומיון; אגודל למעלה מעביר עבודה לכתף הקדמית. בדיקה: למעלה, שני הקצוות של המשקולת באותו גובה.",
+        "en": "Imagine the dumbbells hanging from your elbows: the elbows rise first and the hands finish level with them or slightly lower, palms down and the dumbbell level – neutral arm rotation. 'Pouring the jug' (turning the arm in) mainly adds rear-delt and upper-trap work and narrows the space under the acromion; thumbs up shifts work to the front delts. Self-check: at the top, both ends of the dumbbell are at the same height."
       }
     },
     {
       "id": "stop-at-shoulder-height",
       "text": {
-        "he": "לעצור כשהזרועות מקבילות לרצפה",
-        "en": "Stop when the upper arms are parallel to the floor"
+        "he": "לעצור כשהזרועות העליונות מקבילות לרצפה",
+        "en": "Stop when your upper arms are level with the floor"
       },
       "detail": {
-        "he": "להרים עד שהזרועות בערך מקבילות לרצפה וכפות הידיים בגובה הכתפיים, ולעצור שם לשנייה. מעל הגובה הזה הכתף האמצעית מקבלת מעט עבודה נוספת, הטרפזים משתלטים והחלק העליון של הכתף עלול להילחץ. העצירה למעלה מוכיחה שההרמה הגיעה מהכתפיים ולא מ״זריקה״ של המשקל. בדיקה במראה: המרפקים בגובה הכתפיים, והידיים יוצרות ״T״ רחב, מעט קדימה.",
-        "en": "Raise until the upper arms are about level with the floor and the hands are at shoulder height, then pause there for a second. Above that height the side of the shoulder gets little extra work, the traps take over and the top of the shoulder can get pinched. The pause proves you lifted with the shoulders rather than threw the weight. Check in the mirror: elbows at shoulder level, the arms forming a wide 'T', slightly forward."
+        "he": "להרים עד שהמרפקים בגובה הכתפיים, ולעצור שם שנייה. במשקולת יד זו הנקודה שבה הזרוע אופקית והמנוף של המשקל הכי ארוך, כך שהעומס על הכתף האמצעית מקסימלי. מעל הגובה הזה המנוף מתקצר, הכתף האמצעית מקבלת פחות, והשכמה צריכה להסתובב יותר – עבודה לטרפז העליון ולסראטוס. בדיקה: במראה, המרפקים בגובה הכתפיים והידיים לא מעליהם.",
+        "en": "Raise until your elbows are at shoulder height, and pause there for a second. With a dumbbell this is where the arm is horizontal and the weight's lever is longest, so the load on the side delts peaks. Above it the lever shortens, the side delts get less, and the shoulder blade has to rotate further – work for the upper traps and the serratus. Self-check: in the mirror, your elbows are at shoulder height and your hands are not above them."
       },
       "diagram": {
         "kind": "pose",
@@ -123,12 +104,12 @@
     {
       "id": "slow-down-no-rest",
       "text": {
-        "he": "להוריד בשתי שניות; לא לנוח עם המשקולות בצדדים",
-        "en": "Lower in two seconds; don't rest the dumbbells at your sides"
+        "he": "להוריד בשתי שניות, בלי לנוח בצדדים",
+        "en": "Lower over two seconds; no rest at your sides"
       },
       "detail": {
-        "he": "להוריד את המשקולות לאט, במשך כשתי שניות, ולהתחיל את החזרה הבאה רגע לפני שהן נוגעות בירכיים. הורדה מבוקרת משאירה את הכתף בעבודה לאורך כל הטווח, ובלי מנוחה בתחתית המתח לא יורד. לנשוף בהרמה ולשאוף בהורדה. משקל קל ל־12–20 חזרות נקיות עדיף על משקל כבד ש״מועף״ למעלה.",
-        "en": "Lower the dumbbells slowly, over about two seconds, and start the next rep just before they touch your thighs. A controlled lowering keeps the shoulder working through the whole range, and skipping the rest at the bottom keeps the tension on. Exhale as you raise and inhale as you lower. Light weights for 12–20 clean reps beat heavy ones swung up."
+        "he": "להוריד את המשקולות לאט, במשך כשתי שניות, ולהתחיל את החזרה הבאה רגע לפני שהן נוגעות בירכיים. ההורדה המבוקרת משאירה את הכתף בעבודה לאורך הטווח, ובלי מנוחה בתחתית המתח לא יורד. לנשוף בהרמה ולשאוף בהורדה. בדיקה: משקל קל ל־12–20 חזרות נקיות, בלי תנופה.",
+        "en": "Lower the dumbbells slowly, over about two seconds, and start the next rep just before they touch your thighs. A controlled lowering keeps the shoulder working through the range, and skipping the rest at the bottom keeps the tension on. Exhale as you raise and inhale as you lower. Self-check: a light weight for 12–20 clean reps, no swinging."
       },
       "diagram": {
         "kind": "tempo",
@@ -160,17 +141,19 @@
   ],
   "setupCard": {
     "stance": {
-      "he": "רגליים ברוחב האגן, ברכיים רכות, הטיה קלה קדימה מהירכיים (כ־10°), בטן נעולה.",
+      "he": "רגליים ברוחב האגן, ברכיים רכות, הטיה קלה קדימה מהירכיים (כ־10°), בטן מהודקת.",
       "en": "Feet hip width, knees soft, a slight forward hinge from the hips (~10°), abs braced."
     },
     "position": {
-      "he": "משקולת יד בכל יד לצדי הגוף או ממש לפני הירכיים, כפות הידיים פונות פנימה, מרפקים כפופים מעט.",
-      "en": "A dumbbell in each hand at your sides or just in front of the thighs, palms facing in, elbows slightly bent."
+      "he": "משקולת יד בכל יד לצדי הגוף או ממש לפני הירכיים, כפות הידיים פונות פנימה, מרפקים כפופים כ־15°, שכמות במנח טבעי.",
+      "en": "A dumbbell in each hand at your sides or just in front of the thighs, palms facing in, elbows bent about 15°, shoulder blades neutral."
     }
   },
   "sources": [
+    "https://doi.org/10.3390/ijerph17176015",
+    "https://doi.org/10.1177/0363546505281797",
+    "https://doi.org/10.3389/fphys.2025.1611468",
     "https://www.acefitness.org/resources/everyone/exercise-library/26/lateral-raise/",
-    "https://catalystathletics.com/exercise/825/Dumbbell-Lateral-Raise/",
-    "https://experiencelife.lifetime.life/article/break-it-down-the-lateral-raise/"
+    "https://exrx.net/WeightExercises/DeltoidLateral/DBLateralRaise"
   ]
 }

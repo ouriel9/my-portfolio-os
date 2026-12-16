@@ -4,17 +4,17 @@
     {
       "id": "bench-30",
       "text": {
-        "he": "לכוון את הספסל לכ־30 מעלות – לא 45",
-        "en": "Set the bench to about 30° – not 45°"
+        "he": "משענת בכ־30°; מעל 45° זו כבר לחיצת כתפיים",
+        "en": "Backrest ≈30°; above 45° it becomes a shoulder press"
       },
       "detail": {
-        "he": "לכוון את משענת הגב לכ־30 מעלות מעל המצב השטוח; כל זווית בין 15 ל־30 מעלות עובדת. בזווית הזו החלק העליון של החזה (ליד עצמות הבריח) עושה את רוב העבודה, ומ־45 מעלות ומעלה הכתף הקדמית לוקחת חלק הולך וגדל מהעבודה – וככל שהמשענת זקופה יותר, התרגיל דומה יותר ללחיצת כתפיים. ברוב הספסלים אין סימון: אפשר להניח את הטלפון על המשענת ולמדוד עם אפליקציית פלס, או לספור פעם אחת את החריצים ולרשום את המספר באפליקציה. כדאי להרים גם את המושב בחריץ אחד כדי לא להחליק למטה. הטעות הנפוצה: לבחור את החריץ הכי תלול כי 'מרגישים יותר חזה עליון' – בפועל מה שמתווסף הוא בעיקר עבודת כתף.",
-        "en": "Set the back pad roughly 30° above flat; anywhere from 15° to 30° works. At this angle the upper (collarbone) part of the chest does most of the work, while from about 45° upward the front of the shoulder takes a growing share of the work – the steeper the back pad, the more it becomes a shoulder press. Most benches have no markings: lay your phone on the back pad and use a level app, or count the notches once and save the number in the app. Raise the seat one notch as well so you don't slide down. The common mistake is picking the steepest notch because it 'feels like more upper chest' – what it mostly adds is shoulder work."
+        "he": "לכוון את המשענת לכ־30° מעל השטוח, ולהרים את המושב בחריץ אחד כדי לא להחליק. בכ־30° החזה העליון (החלק שיוצא מעצם הבריח) מקבל את הדגש הגדול ביותר; כל הגבהה מוסיפה עבודה לכתף הקדמית ומורידה את המשקל שאפשר להרים, וב־60° החזה העליון כבר עובד פחות (Rodríguez-Ridao 2020). עד 45° עדיין מדובר בלחיצת חזה עליון; מעבר לכך – בעיקר לחיצת כתפיים. בדיקה: למדוד פעם אחת עם אפליקציית פלס על המשענת ולרשום את מספר החריץ.",
+        "en": "Set the backrest about 30° above flat, and raise the seat one notch so you don't slide. Around 30° the upper chest (the part that starts on the collarbone) gets the most emphasis; every step steeper adds front-delt work and lowers the load you can lift, and at 60° the upper chest already works less (Rodríguez-Ridao 2020). Up to 45° it is still an upper-chest press; beyond that it is mostly a shoulder press. Self-check: measure once with a level app on the backrest and note the notch number."
       },
       "diagram": {
         "kind": "compare",
         "good": { "kind": "angle", "from": 30, "to": 30, "subject": "bench", "label": { "he": "30°", "en": "30°" } },
-        "bad": { "kind": "angle", "from": 45, "to": 45, "subject": "bench", "label": { "he": "45° ומעלה", "en": "45° and up" } },
+        "bad": { "kind": "angle", "from": 60, "to": 60, "subject": "bench", "label": { "he": "60°", "en": "60°" } },
         "goodLabel": { "he": "חזה עליון", "en": "Upper chest" },
         "badLabel": { "he": "יותר כתף, פחות חזה", "en": "More shoulder, less chest" }
       }
@@ -22,24 +22,24 @@
     {
       "id": "seat-position",
       "text": {
-        "he": "ישבן עמוק במושב, המוט שעל הווים מעל העיניים",
+        "he": "ישבן עמוק במושב, המוט שעל המתלים מעל העיניים",
         "en": "Glutes deep in the seat, the racked bar above your eyes"
       },
       "detail": {
-        "he": "להחליק לאחור עד שהישבן נוגע בפינה שבין המושב למשענת, ואז להישען כך שהראש, הגב העליון והישבן צמודים לריפוד. כשמסתכלים ישר למעלה, המוט שעל הווים צריך להיות בערך מעל העיניים – כך ההוצאה מהווים היא דחיפה קצרה למעלה. אם יושבים נמוך מדי על הספסל, המוט נשאר מאחורי הראש וצריך להושיט את הידיים לאחור כדי להוציא אותו – מנח חלש ומסוכן לכתפיים. בדיקה: במהלך הסט לא אמורים להחליק או לזוז; אם זה קורה, להרים את המושב בחריץ. הטעות הנפוצה: לשבת על הקצה הקדמי של המושב.",
-        "en": "Slide back until your glutes touch the corner where the seat meets the back pad, then lie back so your head, upper back and glutes are all on the pad. Looking straight up, the racked bar should be roughly above your eyes, so unracking is a short push upward. If you sit too far down the bench, the bar ends up behind your head and you have to reach back for it – a weak, risky position for the shoulders. Self-check: you shouldn't slide or shift during the set; if you do, raise the seat a notch. The common mistake is perching on the front edge of the seat."
+        "he": "להחליק לאחור עד שהישבן בפינה שבין המושב למשענת, ואז להישען כך שהראש, הגב העליון והישבן על הריפוד. כשמסתכלים ישר למעלה, המוט שעל המתלים בערך מעל העיניים, כך שההוצאה היא דחיפה קצרה למעלה. ישיבה נמוכה מדי על הספסל משאירה את המוט מאחורי הראש, וצריך להושיט את הידיים לאחור כדי להוציא אותו – מנח חלש לכתף. בדיקה: הגוף לא מחליק במהלך הסט; אם הוא מחליק, להרים את המושב בחריץ.",
+        "en": "Slide back until your glutes are in the corner where the seat meets the backrest, then lie back so your head, upper back and glutes are on the pad. Looking straight up, the racked bar is roughly above your eyes, so unracking is a short push up. Sitting too far down the bench leaves the bar behind your head and makes you reach back for it – a weak position for the shoulders. Self-check: you don't slide during the set; if you do, raise the seat a notch."
       },
       "diagram": { "kind": "pose", "phase": 0.93, "view": "side", "highlight": ["sitBones", "upperBack", "headBack"] }
     },
     {
       "id": "safeties",
       "text": {
-        "he": "לכוון את מוטות הביטחון כמה ס״מ מתחת לנקודה שבה המוט נוגע בחזה",
-        "en": "Set the safety arms a few cm below where the bar touches your chest"
+        "he": "מוטות בטיחות כמה ס״מ מתחת לנקודת הנגיעה",
+        "en": "Safety arms a few cm below the bar's touch point"
       },
       "detail": {
-        "he": "בתוך כלוב, להציב את מוטות הביטחון (או הרצועות) כמה סנטימטרים מתחת לנקודה שבה המוט נוגע בחזה. אם חזרה נכשלת, מורידים את המוט עליהם, יוצאים מתחתיו ושום דבר לא קרה; בלעדיהם, חזרה כושלת באינקליין משאירה את המוט על החזה או על הצוואר. לבדוק עם מוט ריק: בתחתית המוט צריך לגעת בחזה לפני שהוא נוגע במוטות הביטחון. בעמדת אינקליין קבועה בלי מוטות ביטחון – לעבוד עם ספוטר או לעצור כל סט חזרה־שתיים לפני כשל. הטעות הנפוצה: להציב אותם גבוה מדי כך שהם מקצרים את הטווח, או לוותר עליהם כי 'זה רק כמה חזרות'.",
-        "en": "Inside a rack, put the safety arms (or straps) a few centimetres below where the bar touches your chest. If a rep fails, you lower the bar onto them, slide out and nothing happens; without them, a failed incline rep leaves the bar on your chest or neck. Test it with an empty bar: at the bottom, the bar should touch your chest before it touches the safeties. On a fixed incline station without safeties, use a spotter or end each set one or two reps short of failure. The common mistake is setting them so high that they cut the range, or skipping them because 'it's only a few reps'."
+        "he": "בתוך כלוב, להציב את מוטות הבטיחות כמה ס״מ מתחת לנקודה שבה המוט נוגע בחזה. בחזרה שנכשלת מורידים את המוט עליהם ויוצאים מתחתיו; בלעדיהם המוט נשאר על החזה או על הצוואר. בעמדת אינקליין בלי מוטות בטיחות – לעבוד עם שומר, או לעצור כל סט חזרה־שתיים לפני כשל. בדיקה: מוט ריק בתחתית נוגע בחזה לפני שהוא נוגע במוטות.",
+        "en": "Inside a rack, set the safety arms a few centimetres below where the bar touches your chest. On a failed rep you lower the bar onto them and slide out; without them the bar stays on your chest or neck. On an incline station without safety arms, use a spotter or end each set one or two reps short of failure. Self-check: at the bottom an empty bar touches your chest before it touches the arms."
       }
     },
     {
@@ -49,54 +49,43 @@
         "en": "Grip so your forearms are vertical at the bottom"
       },
       "detail": {
-        "he": "אצל רוב האנשים זה יוצא בערך פי 1.3–1.5 מרוחב הכתפיים, מעט צר יותר מאשר בספסל שטוח. בתחתית, לבקש ממישהו להסתכל מלפנים (או לצלם): כל שורש כף יד צריך להיות בדיוק מעל המרפק שלו. אחיזה רחבה מדי מעמיסה על מפרק הכתף (הסיכון עולה מעבר לפי 1.5 מרוחב הכתפיים), וצרה מדי מעבירה את העבודה לתלת־ראשי ונותנת למרפקים לברוח. להניח את המוט נמוך בכף היד, מעל עצמות האמה, ולסגור את האגודל מסביבו – באחיזה בלי אגודל המוט יכול להתגלגל מהידיים. הטעות הנפוצה: להעתיק אחיזה רחבה מאוד של מרימי כוח.",
-        "en": "For most people this lands at about 1.3–1.5× shoulder width, a little narrower than on the flat bench. At the bottom, have someone look from the front (or film yourself): each wrist should sit straight above its elbow. Too wide stresses the shoulder joint (the risk rises beyond about 1.5× shoulder width); too narrow shifts the work to the triceps and lets the elbows wander. Rest the bar low in the palm, over the forearm bones, and wrap your thumbs around it – with a thumbless grip the bar can roll out of your hands. The common mistake is copying a powerlifter's very wide grip."
+        "he": "אצל רוב האנשים זה יוצא כ־1.3–1.5 מרוחב הכתפיים, מעט צר יותר מבספסל שטוח. בתחתית כל שורש כף יד בדיוק מעל המרפק שלו, כך שהכוח עולה ישר דרך האמה. אחיזה רחבה מפי 1.5 מרוחב הכתפיים מעמיסה על קדמת הכתף בלי להוסיף עבודה לחזה; צרה מדי מעבירה עבודה ליד האחורית. המוט נמוך בכף היד, מעל עצמות האמה, והאגודל סגור סביבו. בדיקה: לצלם סט מלפנים ולבדוק את האמות בתחתית.",
+        "en": "For most people this lands at about 1.3–1.5× shoulder width, a little narrower than on the flat bench. At the bottom each wrist sits straight above its elbow, so force travels straight up the forearm. Wider than 1.5× shoulder width loads the front of the shoulder without adding chest work; too narrow shifts work to the triceps. The bar sits low in the palm, over the forearm bones, with the thumbs wrapped around it. Self-check: film a set from the front and check the forearms at the bottom."
       },
       "diagram": { "kind": "pose", "phase": 0.55, "view": "front", "highlight": ["lWrist", "lElbow", "rWrist", "rElbow"] }
     },
     {
       "id": "blades-pinned",
       "text": {
-        "he": "לקרב את השכמות אחורה ולמטה ולהצמיד אותן לריפוד",
-        "en": "Squeeze your shoulder blades back and down into the pad"
+        "he": "שכמות אחורה ולמטה, צמודות למשענת כל הסט",
+        "en": "Blades back and down, pinned to the pad all set"
       },
       "detail": {
-        "he": "לפני שמוציאים את המוט מהווים, לקרב את השכמות זו לזו ולמשוך אותן מטה לכיוון הכיסים האחוריים – ולהשאיר אותן ככה לאורך כל הסט. זה נותן ללחיצה בסיס יציב, שומר על מפרק הכתף במנח בטוח יותר ומשאיר את הדחיפה לחזה ולא לכתף הקדמית. התחושה: כאילו נשענים על השרירים של הגב העליון, והחזה מורם לקראת המוט. בדיקה: גם בנעילה למעלה הכתפיים עדיין צמודות לריפוד ולא נמתחות לכיוון המוט. הטעות הנפוצה: לתת לכתפיים להתגלגל קדימה מהריפוד בסוף כל חזרה.",
-        "en": "Before you unrack, pinch your shoulder blades together and pull them down toward your back pockets, then keep them there for the whole set. This gives the press a stable base, keeps the shoulder joint in a safer position and leaves the pushing to the chest rather than the front of the shoulder. It should feel as if you're resting on your upper-back muscles, with your chest lifted toward the bar. Self-check: even at lockout your shoulders are still on the pad, not reaching up toward the bar. The common mistake is letting the shoulders roll forward off the pad at the top of every rep."
-      }
-    },
-    {
-      "id": "brace-breathe",
-      "text": {
-        "he": "לשאוף ולהדק את הבטן לפני כל חזרה, ולנשוף לקראת הנעילה",
-        "en": "Breathe in and brace before each rep; exhale near the top"
-      },
-      "detail": {
-        "he": "למעלה, לקחת נשימה גדולה לחזה ולבטן ולהדק את שרירי הבטן כאילו עומדת להגיע מכה קלה. להחזיק את האוויר בירידה ובחלק הקשה של הלחיצה, ולנשוף כשהידיים ננעלות. האוויר הכלוא מקשיח את הגו, כך שהקשת והשכמות נשארות במקום ומסלול המוט יציב. בדיקה: בתחתית החזה נשאר גבוה ולא 'קורס' בזמן ההורדה. לא להחזיק את הנשימה לאורך כמה חזרות ברצף – לקחת אוויר חדש למעלה לפני כל חזרה, ובמקרה של לחץ דם גבוה, לנשוף בהדרגה בזמן הלחיצה.",
-        "en": "At the top, take a big breath into your chest and belly and tighten your abs as if bracing for a light punch. Hold the air on the way down and through the hardest part of the press, then breathe out as the arms lock out. The held breath firms up your torso, so the arch and shoulder blades stay put and the bar path stays steady. Self-check: at the bottom your chest is still high instead of sinking as you lower. Don't hold one breath across several reps – take a fresh one at the top of each rep, and if you have high blood pressure, breathe out steadily during the press instead."
+        "he": "לפני ההוצאה מהמתלים, לקרב את השכמות זו לזו ולמשוך אותן לכיוון האגן, ולהשאיר אותן ככה עד שהמוט חוזר. בשיפוע הכתפיים נוטות לעלות לאוזניים בתחתית ולהתגלגל קדימה בנעילה – שתי התנועות מפרקות את הבסיס היציב ומכניסות את הכתף למנח חלש. שכמות נעולות נותנות בסיס ללחיצה ומתיחה מלאה לחזה העליון בתחתית. בדיקה: בתחתית הכתפיים רחוקות מהאוזניים, ובנעילה הן עדיין צמודות למשענת.",
+        "en": "Before the unrack, squeeze your shoulder blades together and pull them toward your hips, and keep them there until the bar is back in the hooks. On an incline the shoulders tend to creep up to the ears at the bottom and roll forward at lockout – both break the stable base and put the shoulder in a weak position. Pinned blades give the press its base and the upper chest a full stretch at the bottom. Self-check: at the bottom your shoulders are away from your ears, and at lockout they are still on the pad."
       }
     },
     {
       "id": "upper-chest-touch",
       "text": {
-        "he": "להוריד את המוט לחזה העליון, כשלוש אצבעות מתחת לעצמות הבריח",
-        "en": "Lower the bar to your upper chest, about 3 fingers below the collarbones"
+        "he": "לגעת בחזה העליון, 5–8 ס״מ מתחת לעצמות הבריח",
+        "en": "Touch the upper chest, 5–8 cm below the collarbones"
       },
       "detail": {
-        "he": "לכוון לחלק העליון של החזה, בערך 5–8 ס״מ (שלוש אצבעות) מתחת לעצמות הבריח. כשהמוט נוגע כאן, הוא בקו אחד עם סיבי החזה העליון, והאמות נשארות אנכיות. נגיעה נמוכה יותר, בקו הפטמות כמו בספסל שטוח, מטה את האמות, הופכת את המסלול לאלכסון ארוך ומאבדת את הדגש על החזה העליון. בתחתית אמורה להיות מתיחה עמוקה ממש מתחת לעצמות הבריח. בדיקה: ברגע הנגיעה המוט נמצא בדיוק מעל המרפקים, לא לפניהם. הטעות הנפוצה: להנחית את המוט באמצע החזה, או גבוה מדי, קרוב לגרון.",
-        "en": "Aim for the top of the chest, roughly 5–8 cm (three fingers) below your collarbones. Touching here lines the bar up with the upper-chest fibres and keeps the forearms vertical. Touching lower, at the nipple line as on a flat bench, tilts the forearms, turns the bar path into a long diagonal and loses the upper-chest emphasis. At the bottom you should feel a deep stretch just under the collarbones. Self-check: at the touch, the bar is directly above your elbows, not in front of them. The common mistake is landing the bar on the mid-chest – or too high, near the throat."
+        "he": "לכוון לחלק העליון של החזה, כ־5–8 ס״מ (שלוש אצבעות) מתחת לעצמות הבריח. בנגיעה כאן האמות נשארות אנכיות והזרוע נעה למעלה ופנימה ביחס לגו, בקו של הסיבים העליונים של החזה שיוצאים מעצם הבריח. נגיעה נמוכה, בקו הפטמות כמו בשטוח, מטה את האמות ומושכת את הכתפיים קדימה; נגיעה גבוהה מדי, ליד הגרון, מעמיסה על הכתף. בדיקה: ברגע הנגיעה המוט בדיוק מעל המרפקים.",
+        "en": "Aim for the top of the chest, about 5–8 cm (three fingers) below the collarbones. Touching here keeps the forearms vertical, and the arm moves up and across relative to the torso, along the line of the upper chest fibres that start on the collarbone. Touching lower, at the nipple line as on a flat bench, tilts the forearms and pulls the shoulders forward; touching too high, near the throat, loads the shoulder. Self-check: at the touch the bar is directly above your elbows."
       },
       "diagram": { "kind": "pose", "phase": 0.55, "view": "side", "highlight": ["upper-chest", "lWrist", "lElbow"] }
     },
     {
       "id": "elbows-arrow",
       "text": {
-        "he": "מרפקים בזווית של 45–60 מעלות מהגוף – חץ, לא T",
-        "en": "Elbows about 45–60° from your body: an arrow, not a T"
+        "he": "מרפקים ב־45–60° מהגו – חץ, לא T",
+        "en": "Elbows 45–60° from the torso: an arrow, not a T"
       },
       "detail": {
-        "he": "לדמיין מבט מלמעלה בתחתית החזרה: הזרועות והגו יוצרים צורת חץ, והמרפקים פונים מעט לכיוון האגן – לא צורת T עם מרפקים שיוצאים ישר לצדדים בגובה הכתפיים. בזווית של 45–60 מעלות החזה עדיין מקבל מתיחה מלאה, ומפרק הכתף נשאר מחוץ למנח ה'צבוט' שנוצר כשהמרפקים פתוחים ל־90 מעלות. התחושה: בירידה המרפקים נעים מעט למטה ולכיוון האגן. בדיקה: בתחתית המרפקים מעט מתחת לקו הספסל והאמות אנכיות. הטעות הנפוצה: לתת למרפקים להיפתח לצדדים כשהסט מתחיל להיות קשה.",
-        "en": "Picture yourself from above at the bottom of the rep: your arms and torso form an arrow, with the elbows angled slightly toward your hips – not a T with the elbows sticking straight out at shoulder height. At 45–60° the chest still gets a full stretch while the shoulder joint stays out of the pinched position a 90° flare creates. It should feel like the elbows travel slightly down and toward the hips as you lower. Self-check: at the bottom the elbows are a little below the bench line and the forearms are vertical. The common mistake is letting the elbows flare out as the set gets hard."
+        "he": "במבט מלמעלה בתחתית, הזרועות והגו יוצרים חץ והמרפקים מכוונים מעט לכיוון האגן. כך החזה העליון מקבל מתיחה מלאה, ומפרק הכתף לא נכנס למנח הצבוט של מרפקים פתוחים ל־90° (T). מרפקים צמודים לגמרי לגוף הופכים את הלחיצה להרמה קדמית של הזרוע – יותר כתף קדמית. בדיקה: בתחתית המרפקים מעט מתחת לקו המשענת והאמות אנכיות. הטעות הנפוצה: לתת למרפקים להיפתח לצדדים כשהסט נעשה קשה.",
+        "en": "Seen from above at the bottom, your arms and torso form an arrow, with the elbows angled slightly toward your hips. That gives the upper chest a full stretch while keeping the shoulder out of the pinched position of a 90° flare (a T). Elbows glued to the body turn the press into more of a front raise – more front delt. Self-check: at the bottom the elbows are slightly below the backrest line and the forearms are vertical. The usual mistake: letting the elbows flare out as the set gets hard."
       },
       "diagram": { "kind": "pose", "phase": 0.55, "view": "top", "highlight": ["lElbow", "rElbow", "lShoulder", "rShoulder"] }
     },
@@ -107,56 +96,63 @@
         "en": "Lower in 2 seconds, touch lightly, then press – no bounce"
       },
       "detail": {
-        "he": "לקחת בערך שתי שניות להוריד את המוט, לתת לו לנוח על החזה לשבריר שנייה, ואז ללחוץ בכוח. הקפצת המוט מהחזה מחליפה את עבודת השריר בתנופה, עלולה לחבול בצלעות ומוציאה את השכמות מהמקום. לא צריך לזחול: שתי שניות מספיקות כדי להשאיר את החזה במתח ואת השכמות ומסלול המוט במקום, ואילו הורדה מהירה הופכת את הנגיעה להקפצה. בדיקה: בכל נקודה בדרך למטה אפשר לעצור את המוט ולהחזיק אותו. הטעות הנפוצה: להפיל את המוט מהר ו'לתפוס' אותו על החזה.",
-        "en": "Take about two seconds to lower the bar, let it settle on your chest for a split second, then press hard. Bouncing the bar off your chest swaps muscle work for momentum, can bruise the ribs and knocks your shoulder blades out of place. There's no need to crawl: two seconds is enough to keep the chest under tension and the shoulder blades and bar path in place, while a fast drop turns the touch into a bounce. Self-check: at any point on the way down you could stop the bar and hold it. The common mistake is dropping the bar fast and 'catching' it on the chest."
+        "he": "לקחת כשתי שניות להוריד את המוט, לתת לו לנוח על החזה עד שנייה בלי לשחרר את המתח, ואז ללחוץ בכוח. הקפצה מחליפה את עבודת החזה בתנופה בדיוק בתחתית, שם הוא הכי מתוח, ומזיזה את השכמות ממקומן. בדיקה: בכל נקודה בירידה אפשר לעצור את המוט ולהחזיק אותו. הטעות הנפוצה: להפיל את המוט מהר ו'לתפוס' אותו על החזה.",
+        "en": "Take about two seconds to lower the bar, let it rest on your chest for up to a second without losing tension, then press hard. A bounce swaps chest work for momentum right at the bottom, where the chest is most stretched, and knocks the shoulder blades out of place. Self-check: at any point on the way down you could stop the bar and hold it. The usual mistake: dropping the bar fast and 'catching' it on the chest."
       },
-      "diagram": {
-        "kind": "tempo",
-        "phases": [
-          { "label": { "he": "הורדה", "en": "Lower" }, "sec": 2 },
-          { "label": { "he": "נגיעה", "en": "Touch" }, "sec": 0.5 },
-          { "label": { "he": "לחיצה", "en": "Press" }, "sec": 1 }
-        ]
-      }
+      "diagram": { "kind": "tempo", "phases": [{ "label": { "he": "הורדה", "en": "Lower" }, "sec": 2 }, { "label": { "he": "נגיעה", "en": "Touch" }, "sec": 0.5 }, { "label": { "he": "לחיצה", "en": "Press" }, "sec": 1 }] }
     },
     {
       "id": "press-up-back",
       "text": {
         "he": "ללחוץ למעלה ומעט לאחור, עד שהמוט מעל הכתפיים",
-        "en": "Press up and slightly back so the bar ends over your shoulders"
+        "en": "Press up and slightly back to end over your shoulders"
       },
       "detail": {
-        "he": "מהחזה המוט עולה כמעט ישר למעלה, ובסוף נע כמה סנטימטרים לכיוון הפנים כדי לסיים בדיוק מעל מפרקי הכתפיים. זו נקודת האיזון: כשהמוט מעל הכתפיים, ידיים נעולות מחזיקות את המשקל כמעט בלי מאמץ. לחיצה ישר לכיוון הרגליים משאירה את המוט קדימה, שם הוא מושך את הכתפיים וקשה הרבה יותר לשלוט בו. התחושה: כאילו דוחפים את הגוף הרחק מהמוט, אל תוך הספסל. הטעות הנפוצה: לכוון את המוט לווים מוקדם מדי, לפני שהידיים ישרות.",
-        "en": "Off the chest the bar goes almost straight up, then drifts a few centimetres toward your face so it finishes directly over your shoulder joints. That's the balance point: with the bar stacked over the shoulders, locked arms hold the weight with almost no effort. Pressing straight toward your feet leaves the bar out in front, where it pulls on the shoulders and is much harder to control. It should feel like pushing your body away from the bar, down into the bench. The common mistake is steering the bar back toward the hooks too early, before the arms are straight."
+        "he": "מהחזה המוט עולה כמעט ישר למעלה, ובסוף נע כמה ס״מ לכיוון הפנים כדי לסיים בדיוק מעל מפרקי הכתפיים. שם המשקל מאוזן על הזרועות הנעולות; מוט שנשאר קדימה, מעל הבטן, מושך את הכתפיים מהמשענת. לנעול מרפקים בלי להרים את הכתפיים מהריפוד. הטעות הנפוצה: לכוון את המוט אל המתלים לפני שהידיים ישרות.",
+        "en": "Off the chest the bar rises almost straight up, then drifts a few centimetres toward your face to finish directly over the shoulder joints. There the weight is balanced on locked arms; a bar left out in front, over the belly, pulls the shoulders off the pad. Lock the elbows without lifting your shoulders off the pad. The usual mistake: steering the bar back toward the hooks before the arms are straight."
       },
       "diagram": {
         "kind": "path",
         "shape": "j-curve",
         "label": { "he": "למעלה, ובסוף מעט לאחור – מעל הכתפיים", "en": "Up, then slightly back – over the shoulders" }
       }
+    },
+    {
+      "id": "brace-breathe",
+      "text": {
+        "he": "לשאוף ולנעול בטן לפני כל חזרה, לנשוף בנעילה",
+        "en": "Breathe in and brace before each rep; exhale at lockout"
+      },
+      "detail": {
+        "he": "למעלה לקחת נשימה גדולה לבטן ולהדק את שרירי הבטן. להחזיק את האוויר בירידה ובחלק הקשה של הלחיצה, ולנשוף כשהידיים ננעלות. האוויר הכלוא מקשיח את הגו, כך שהקשת והשכמות נשארות במקום ומסלול המוט יציב. נשימה חדשה למעלה בכל חזרה; במקרה של לחץ דם גבוה – לנשוף בהדרגה בזמן הלחיצה. בדיקה: בתחתית החזה נשאר גבוה ולא קורס.",
+        "en": "At the top, take a big breath into your belly and tighten your abs. Hold the air on the way down and through the hardest part of the press, then breathe out as the arms lock out. The held breath stiffens the torso, so the arch and the shoulder blades stay put and the bar path stays steady. Take a fresh breath at the top of every rep; with high blood pressure, exhale steadily during the press instead. Self-check: at the bottom your chest stays high instead of sinking."
+      }
     }
   ],
   "setupCard": {
     "stance": {
-      "he": "כפות רגליים מלאות על הרצפה, ברוחב כתפיים או מעט יותר, ברכיים בזווית של כ־90 מעלות; לדחוף עם כל כף הרגל בלי להרים את הישבן.",
-      "en": "Feet flat on the floor, about shoulder width or a little wider, knees bent about 90°; push through the whole foot without lifting your glutes."
+      "he": "כפות רגליים מלאות על הרצפה, בערך ברוחב הכתפיים, ברכיים בכ־90°; לדחוף עם כל כף הרגל בלי להרים את הישבן.",
+      "en": "Feet flat on the floor, about shoulder width, knees bent about 90°; push through the whole foot without lifting your glutes."
     },
     "position": {
-      "he": "ישבן בפינה שבין המושב למשענת; ראש, גב עליון וישבן על הריפוד; כשמסתכלים ישר למעלה, המוט שעל הווים מעל העיניים.",
-      "en": "Glutes in the corner of the seat and back pad; head, upper back and glutes on the pad; looking straight up, the racked bar is above your eyes."
+      "he": "ישבן בפינה שבין המושב למשענת; ראש, גב עליון וישבן על הריפוד; שכמות אחורה ולמטה; המוט שעל המתלים מעל העיניים.",
+      "en": "Glutes in the corner of the seat and backrest; head, upper back and glutes on the pad; shoulder blades back and down; the racked bar above your eyes."
     },
     "machine": [
-      { "label": { "he": "משענת", "en": "Back pad" }, "value": { "he": "30 מעלות (15–30° עובד; לא 45° ומעלה)", "en": "30° (15–30° works; avoid 45° and up)" } },
+      { "label": { "he": "משענת", "en": "Backrest" }, "value": { "he": "כ־30° (15°–45° עובד; לא מעל 45°)", "en": "About 30° (15–45° works; never above 45°)" } },
       { "label": { "he": "מושב", "en": "Seat" }, "value": { "he": "מורם בחריץ אחד כדי לא להחליק", "en": "Tilted up one notch so you don't slide" } },
-      { "label": { "he": "ווים", "en": "J-hooks" }, "value": { "he": "המוט 5–8 ס״מ מתחת לידיים הנעולות – הוצאה בדחיפה קצרה, בלי להושיט ידיים לאחור", "en": "Bar 5–8 cm below your locked-out hands – a short push to unrack, no reaching back" } },
-      { "label": { "he": "מוטות ביטחון", "en": "Safety arms" }, "value": { "he": "כמה ס״מ מתחת לנקודה הנמוכה של המוט (כשהוא על החזה)", "en": "A few cm below the bar's lowest point (bar on the chest)" } },
-      { "label": { "he": "אחיזה", "en": "Grip" }, "value": { "he": "בערך פי 1.3–1.5 מרוחב הכתפיים; אמות אנכיות בתחתית", "en": "About 1.3–1.5× shoulder width; forearms vertical at the bottom" } }
+      { "label": { "he": "מתלים", "en": "J-hooks" }, "value": { "he": "המוט 5–8 ס״מ מתחת לידיים הנעולות – הוצאה בדחיפה קצרה, בלי להושיט ידיים לאחור", "en": "Bar 5–8 cm below your locked-out hands – a short push to unrack, no reaching back" } },
+      { "label": { "he": "מוטות בטיחות", "en": "Safety arms" }, "value": { "he": "כמה ס״מ מתחת לנקודה שבה המוט נוגע בחזה", "en": "A few cm below the bar's touch point on your chest" } },
+      { "label": { "he": "אחיזה", "en": "Grip" }, "value": { "he": "כ־1.3–1.5 מרוחב הכתפיים; אמות אנכיות בתחתית", "en": "About 1.3–1.5× shoulder width; forearms vertical at the bottom" } }
     ]
   },
   "sources": [
     "https://exrx.net/WeightExercises/PectoralClavicular/BBInclineBenchPress",
     "https://doi.org/10.3390/ijerph17197339",
+    "https://doi.org/10.1519/JSC.0b013e3181ddfae7",
     "https://doi.org/10.1080/17461391.2015.1022605",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC7449336",
+    "https://doi.org/10.1519/00126548-200710000-00001",
     "https://www.strongerbyscience.com/how-to-bench/"
   ]
 }

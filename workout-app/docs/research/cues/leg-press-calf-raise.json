@@ -8,8 +8,8 @@
         "en": "Balls of your feet on the lower edge, heels hanging free"
       },
       "detail": {
-        "he": "להניח על הקצה התחתון של המשטח את הכרית שמאחורי האצבעות – החלק הרחב והקשה של כף הרגל – ולהשאיר את העקבים באוויר מתחת לקצה. כך יש לקרסול מקום לרדת למתיחה מלאה. רק קצות אצבעות על הקצה – מסוכן: תחת משקל כף הרגל יכולה להחליק, והעגלה יורדת בבת אחת. בדיקה: לפני שמשחררים את הבטיחות, להרגיש שהכרית של כף הרגל 'נעולה' על הקצה ולא האצבעות בלבד.",
-        "en": "Place the pad just behind your toes – the wide, firm part of the foot – on the lower edge of the platform, with your heels hanging free below it. That gives your ankles room to drop into a full stretch. Having only your toes on the edge is dangerous: under load the foot can slip and the sled comes down on you. Self-check: before releasing the safeties, feel that the ball of the foot, not just the toes, is locked onto the edge."
+        "he": "להניח על הקצה התחתון של המשטח את כרית כף הרגל – החלק הרחב והקשה שמאחורי האצבעות – והעקבים באוויר מתחת לקצה. כך לקרסול יש מקום לרדת למתיחה מלאה. רק קצות האצבעות על הקצה – מסוכן: תחת עומס כף הרגל יכולה להחליק, והעגלה יורדת בבת אחת. בדיקה: לפני שמשחררים את הבטיחות, כרית כף הרגל – לא רק האצבעות – נעולה על הקצה.",
+        "en": "Place the pad just behind your toes – the wide, firm part of the foot – on the lower edge of the platform, with your heels hanging free below it. That gives your ankles room to drop into a full stretch. Only the toes on the edge is dangerous: under load the foot can slip and the sled comes down at once. Self-check: before releasing the safeties, the ball of the foot – not just the toes – is locked onto the edge."
       },
       "diagram": {
         "kind": "pose",
@@ -25,23 +25,23 @@
     {
       "id": "feet-straight",
       "text": {
-        "he": "כפות רגליים ברוחב האגן, אצבעות ישר למעלה",
+        "he": "כפות רגליים ברוחב האגן, אצבעות ישר",
         "en": "Feet hip-width, toes pointing straight up the platform"
       },
       "detail": {
-        "he": "להציב את כפות הרגליים ברוחב האגן ובמקביל זו לזו. סיבוב אצבעות פנימה או החוצה משנה מעט את הדגש בין שני ראשי התאומים, אבל ההבדל קטן, ומיקום ישר הוא היציב ביותר כשהמשקל כבד. רוחב האגן שומר על הקרסוליים בקו, כך שהם לא מתגלגלים לצדדים. בדיקה: הברך, הקרסול והבוהן השנייה בקו אחד.",
-        "en": "Set your feet hip-width apart and parallel. Turning the toes in or out shifts the emphasis slightly between the two heads of the calf, but the difference is small, and straight is the most stable position under heavy loads. Hip width gives a stable base, so the ankles don't roll sideways. Self-check: knee, ankle and second toe form one line."
+        "he": "כפות הרגליים ברוחב האגן ומקבילות זו לזו. אצבעות מעט החוצה הגדילו יותר את הראש הפנימי של התאומים, ומעט פנימה – את החיצוני; ישר עובד על שניהם, והוא היציב ביותר במשקל כבד. בדיקה: הברך, הקרסול והאצבע השנייה בקו אחד.",
+        "en": "Set your feet hip-width apart and parallel. Toes turned slightly out grew the calf's inner head more, slightly in the outer head; straight trains both and is the most stable under heavy loads. Self-check: knee, ankle and second toe form one line."
       }
     },
     {
       "id": "knees-fixed",
       "text": {
-        "he": "ברכיים כמעט ישרות אבל רכות – והן לא זזות",
-        "en": "Knees almost straight but soft – and they don't move"
+        "he": "ברכיים ישרות – והזווית לא משתנה",
+        "en": "Knees straight – and the angle never changes"
       },
       "detail": {
-        "he": "לשמור את הברכיים כמעט ישרות, עם כיפוף קטן, ולא לשנות את הזווית לאורך כל הסט. שריר התאומים (הגסטרוקנמיוס) חוצה גם את הברך, ולכן ברך ישרה שומרת אותו מתוח ועובד. כשמכופפים ומיישרים את הברכיים, הארבע־ראשי דוחף את המשטח והתאומים 'מקבלים טרמפ'. לא לנעול את הברכיים לגמרי – הן נושאות את העגלה המשוחררת. התחושה: רק הקרסוליים עובדים, כמו ציר של דלת.",
-        "en": "Keep your knees almost straight, with a small bend, and don't change that angle for the whole set. The main calf muscle (gastrocnemius) also crosses the knee, so a straight knee keeps it stretched and working. When you bend and straighten your knees, the quads push the sled and the calves get a free ride. Don't lock the knees completely – they're holding an unlocked sled. The feel: only your ankles work, like a door hinge."
+        "he": "התאומים (גסטרוקנמיוס) חוצים גם את הברך: ברך ישרה משאירה אותם מוארכים ועובדים, ובברך כפופה ל־90° הם כמעט לא גדלו. ישרות – לא דחוסות בכוח לאחור – ובאותה זווית לכל הסט; כיפוף ויישור של הברך מזיזים את העגלה בעזרת הארבע ראשי, והתאומים 'מקבלים טרמפ'. בדיקה: רק הקרסוליים זזים, כמו ציר של דלת.",
+        "en": "The gastrocnemius also crosses the knee: a straight knee keeps it long and working, while with the knee bent to 90° it barely grew. Straight – not forced back – and the same angle for the whole set; bending and straightening the knees moves the sled with the quads and the calves get a free ride. Self-check: only your ankles move, like a door hinge."
       },
       "diagram": {
         "kind": "pose",
@@ -61,23 +61,23 @@
     {
       "id": "safety-first",
       "text": {
-        "he": "העגלה משוחררת: להתחיל במשקל בינוני ולשמור על כפות רגליים יציבות",
-        "en": "The sled is unlocked: start moderate and keep your feet stable"
+        "he": "העגלה משוחררת: משקל בשליטה וכפות רגליים יציבות",
+        "en": "The sled is unlocked: a load you control, feet secure"
       },
       "detail": {
-        "he": "בתרגיל הזה ידיות הבטיחות פתוחות כשהרגליים כמעט ישרות, ואין עצירה אוטומטית אם כף רגל מחליקה. לכן: נעליים עם סוליה אוחזת, משקל שאפשר לשלוט בו לגמרי, ואם המכונה מאפשרת – לקבוע את עצירות הבטיחות מעט מתחת לטווח העבודה. אם כף רגל זזה על הקצה באמצע הסט – לעצור, לסגור את הבטיחות ולסדר מחדש. בסוף הסט תמיד לסגור את הבטיחות לפני שמורידים את הרגליים.",
-        "en": "In this exercise the safety handles are open while your legs are almost straight, and nothing stops the sled automatically if a foot slips. So: shoes with grippy soles, a weight you fully control, and – if your machine allows – safety stops set just below your working range. If a foot shifts on the edge mid-set, stop, lock the safeties and reset. At the end of the set always lock the safeties before taking your feet off."
+        "he": "בתרגיל הזה ידיות הבטיחות פתוחות כשהרגליים ישרות, ואין עצירה אוטומטית אם כף רגל מחליקה. לכן: נעליים עם סוליה אוחזת, משקל שאפשר לשלוט בו לגמרי, ואם המכונה מאפשרת – עצירות בטיחות מעט מתחת לטווח העבודה. כף רגל שזזה על הקצה באמצע הסט – לעצור, לסגור את הבטיחות ולסדר מחדש. בדיקה: בסוף כל סט הבטיחות סגורה לפני שהרגליים יורדות מהמשטח.",
+        "en": "In this exercise the safety handles are open while your legs are straight, and nothing stops the sled if a foot slips. So: shoes with grippy soles, a weight you fully control, and – if your machine allows – safety stops just below the working range. If a foot shifts on the edge mid-set, stop, lock the safeties and reset. Self-check: at the end of every set the safeties are locked before your feet leave the platform."
       }
     },
     {
       "id": "deep-stretch",
       "text": {
-        "he": "לתת לעקבים לרדת למתיחה עמוקה ולהחזיק 1-2 שניות",
-        "en": "Let your heels sink into a deep stretch and hold 1–2 seconds"
+        "he": "לתת לעקבים לרדת למתיחה מלאה ולהחזיק 1–2 שניות",
+        "en": "Let your heels sink into a full stretch and hold 1–2 s"
       },
       "detail": {
-        "he": "בתחתית לתת למשטח לדחוף את האצבעות לכיוון הגוף עד שהעקבים יורדים מתחת לקצה ומרגישים מתיחה חזקה בשוק, ולהחזיק שם 1-2 שניות. המצב המתוח הוא החלק החשוב ביותר בתרגיל: במחקר על הרמות עקבים במכונת לחיצת רגליים, עבודה רק בחצי התחתון, המתוח, בנתה יותר שריר בשוק מאשר טווח מלא או החצי העליון בלבד. ההחזקה מבטלת את 'הקפיץ' של גיד אכילס, שאחרת מקפיץ את המשקל במקום שהשריר ירים אותו. הטעות הנפוצה: חזרות מהירות וקצרות רק בחלק העליון.",
-        "en": "At the bottom, let the platform push your toes back toward you until your heels drop below the edge and you feel a strong stretch in the calf, then hold 1–2 seconds. The stretched position is the most valuable part of the exercise: in a study of calf raises on a leg-press machine, training only the bottom, stretched half built more calf muscle than the full range or the top half alone. The pause removes the Achilles tendon's 'spring', which would otherwise bounce the weight instead of the muscle lifting it. The usual mistake: fast, short reps in the top part only."
+        "he": "בתחתית לתת למשטח לדחוף את כרית כף הרגל לכיוון הגוף עד שהעקבים מתחת לקצה והקרסול בקצה הטווח, ולהחזיק שם 1–2 שניות. במחקר שנעשה במכונת לחיצת רגליים, אימון בחצי התחתון, המתוח, הגדיל את הראש הפנימי של התאומים יותר מפי שניים לעומת טווח מלא. ההחזקה מפוגגת את הקפיציות של גיד אכילס, כך שהשריר – לא הגיד – מתחיל את ההרמה. הטעות הנפוצה: חזרות מהירות וקצרות בחלק העליון בלבד.",
+        "en": "At the bottom, let the platform push the balls of your feet back toward you until the heels are below the edge and the ankle is at the end of its range, then hold 1–2 s. In a study done on a leg-press machine, training only the lower, stretched half grew the inner calf head more than twice as much as the full range. The pause lets the Achilles tendon's springiness fade, so the muscle – not the tendon – starts the lift. The usual mistake: fast, short reps in the top part only."
       },
       "diagram": {
         "kind": "pose",
@@ -102,19 +102,19 @@
         "en": "Push through your big toe and second toe"
       },
       "detail": {
-        "he": "בעלייה לרכז את הלחץ מתחת לבסיס הבוהן והאצבע השנייה. כשהלחץ בורח לצד החיצוני של כף הרגל, הקרסול מתגלגל החוצה – זה פחות יציב ומעביר את העבודה לחלק אחד של השריר. בדיקה: לחשוב שהבוהן היא זו שדוחפת את המשטח למעלה, והעקבים עולים בקו ישר ולא נפתחים לצדדים.",
-        "en": "On the way up, focus the pressure under the base of your big toe and second toe. When the pressure drifts to the outer edge of the foot, the ankle rolls outward – less stable, and it shifts the work to one part of the muscle. Self-check: think of the big toe 'driving' the platform up, with your heels rising in a straight line rather than swinging out."
+        "he": "בעלייה הלחץ מתחת לבסיס הבוהן והאצבע השנייה. בחלק העליון כף הרגל נוטה להתגלגל לצד החיצוני, והקרסול מתעקם החוצה תחת העומס – פחות יציב, והעקבים נפתחים לצדדים. בדיקה: העקבים עולים ויורדים בקו ישר, והלחץ נשאר מתחת לבוהן.",
+        "en": "On the way up, keep the pressure under the base of your big toe and second toe. Near the top the foot tends to roll onto its outer edge and the ankle tips outward under the load – less stable, and the heels swing out. Self-check: your heels rise and fall in a straight line, and the pressure stays under the big toe."
       }
     },
     {
       "id": "full-point",
       "text": {
-        "he": "לעלות עד הסוף על כריות כפות הרגליים ולכווץ שנייה",
-        "en": "Rise all the way onto the balls of your feet and squeeze 1 second"
+        "he": "לעלות עד הסוף על כריות כפות הרגליים ולהחזיק שנייה",
+        "en": "Rise all the way onto the balls of your feet, hold 1 s"
       },
       "detail": {
-        "he": "לעלות על כריות כפות הרגליים הכי גבוה שאפשר – כמו לעמוד על קצות האצבעות – ולהחזיק שנייה בכיווץ מלא. בנקודה הזו השוק בכיווץ הכי חזק, וההחזקה מבטיחה שהשריר הרים את המשקל ולא התנופה. התחושה: השוק קשה כמו אבן ושורף. בדיקה: אם אי אפשר להחזיק שנייה למעלה, המשקל כבד מדי.",
-        "en": "Point your feet as far as you can – as if standing on tiptoe – and hold a full squeeze for a second. This is where the calf contracts hardest, and the hold ensures the muscle lifted the weight, not momentum. The feel: your calf is rock-hard and burning. Self-check: if you can't hold the top for a second, the weight is too heavy."
+        "he": "לעלות עד שהקרסול לא מתיישר יותר – כמו לעמוד על קצות האצבעות – ולהחזיק שנייה. ההחזקה מוכיחה שהשריר הרים את המשקל ולא התנופה. החלק העליון שווה פחות מהתחתון, ולכן כשהכוח נגמר בסוף הסט – להמשיך בחזרות חלקיות בחצי התחתון ולא בעליון. בדיקה: אם אי אפשר להחזיק שנייה למעלה, המשקל כבד מדי.",
+        "en": "Rise until the ankle won't extend any further – as if standing on tiptoe – and hold for a second. The hold proves the muscle lifted the weight, not momentum. The top is worth less than the bottom, so when strength runs out at the end of a set, continue with partial reps in the lower half, not the upper. Self-check: if you can't hold the top for a second, the weight is too heavy."
       },
       "diagram": {
         "kind": "pose",
@@ -139,8 +139,8 @@
         "en": "Lower slowly over 2 seconds, no bounce out of the bottom"
       },
       "detail": {
-        "he": "הקצב הוא חצי מהתרגיל הזה: עלייה של שנייה, כיווץ של שנייה, ירידה איטית של שתי שניות ושתי שניות במתיחה. ירידה מהירה וקפיצה מהתחתית הופכות את הגיד לקפיץ, והשריר עובד הרבה פחות. בתאומים, משקל כבד עם טווח קצר נותן מעט; משקל קל יותר עם טווח מלא וקצב איטי עובד הרבה יותר טוב. בדיקה: לספור בראש בכל חזרה.",
-        "en": "Tempo is half of this exercise: one second up, one second squeeze, two seconds slowly down and two seconds in the stretch. Dropping fast and bouncing out of the bottom turns the tendon into a spring and the muscle does far less. For calves, a heavy weight over a short range gives little; a lighter weight with a full range and a slow tempo works far better. Self-check: count in your head on every rep."
+        "he": "שנייה עלייה, שנייה החזקה למעלה, שתי שניות ירידה ושתיים במתיחה. ירידה מהירה וקפיצה מהתחתית מחזירות את המשקל בעזרת הגיד, והשריר עובד פחות; משקל שמאפשר את הקצב הזה עדיף על משקל כבד בטווח קצר. בדיקה: לספור בראש בכל חזרה.",
+        "en": "One second up, one second hold at the top, two seconds down and two in the stretch. Dropping fast and bouncing out of the bottom lets the tendon return the weight, and the muscle does less; a weight that allows this tempo beats a heavy weight over a short range. Self-check: count in your head on every rep."
       },
       "diagram": {
         "kind": "tempo",
@@ -179,23 +179,23 @@
     {
       "id": "breathing",
       "text": {
-        "he": "לנשוף בעלייה, לשאוף בירידה – לא לעצור נשימה לכל הסט",
-        "en": "Exhale on the way up, inhale on the way down – no set-long breath-hold"
+        "he": "לנשוף בעלייה, לשאוף בירידה – לא לעצור נשימה",
+        "en": "Exhale on the way up, inhale on the way down"
       },
       "detail": {
-        "he": "בסטים של תאומים יש הרבה חזרות והשריר שורף, ונוטים לעצור את הנשימה בלי לשים לב. לנשוף בזמן העלייה ולשאוף בירידה ובמתיחה. נשימה סדירה מונעת סחרחורת ועוזרת להתרכז בקצב. צריבה חזקה בשוק היא נורמלית; התכווצות (עווית) חדה או כאב בגיד אכילס – לעצור את הסט.",
-        "en": "Calf sets have many reps and the muscle burns, so people tend to hold their breath without noticing. Exhale as you rise and inhale on the way down and in the stretch. Steady breathing prevents light-headedness and helps you focus on the tempo. A strong burn in the calf is normal; a sharp cramp or pain in the Achilles tendon means stop the set."
+        "he": "בסטים של תאומים יש הרבה חזרות והשריר שורף, ונוטים לעצור את הנשימה בלי לשים לב. לנשוף בעלייה ולשאוף בירידה ובמתיחה; נשימה סדירה מונעת סחרחורת ועוזרת לשמור על הקצב. בדיקה: צריבה חזקה בשוק היא נורמלית; התכווצות חדה או כאב בגיד אכילס – לעצור את הסט.",
+        "en": "Calf sets have many reps and the muscle burns, so people tend to hold their breath without noticing. Exhale as you rise and inhale on the way down and in the stretch; steady breathing prevents light-headedness and helps you keep the tempo. Self-check: a strong burn in the calf is normal; a sharp cramp or pain in the Achilles tendon means stop the set."
       }
     }
   ],
   "setupCard": {
     "stance": {
-      "he": "כריות כפות הרגליים על הקצה התחתון של המשטח, עקבים באוויר, רגליים ברוחב האגן, אצבעות ישר. ברכיים כמעט ישרות (כיפוף קטן) וקבועות.",
-      "en": "Balls of the feet on the lower edge of the platform, heels hanging free, feet hip-width, toes straight. Knees almost straight (slight bend) and fixed."
+      "he": "כריות כפות הרגליים על הקצה התחתון של המשטח, עקבים באוויר, רגליים ברוחב האגן, אצבעות ישר. ברכיים ישרות וקבועות.",
+      "en": "Balls of the feet on the lower edge of the platform, heels hanging free, feet hip-width, toes straight. Knees straight and fixed."
     },
     "position": {
-      "he": "באותה מכונה של לחיצת רגליים: אגן, גב וראש על הכרית, ידיים על הידיות. לדחוף את המשטח עד ברכיים כמעט ישרות ורק אז לשחרר את הבטיחות.",
-      "en": "Same machine as the leg press: hips, back and head on the pad, hands on the handles. Press the sled to almost-straight knees and only then release the safeties."
+      "he": "באותה מכונה של לחיצת רגליים: אגן, גב וראש על הכרית, ידיים על הידיות. לדחוף את המשטח עד ברכיים ישרות ורק אז לשחרר את הבטיחות.",
+      "en": "Same machine as the leg press: hips, back and head on the pad, hands on the handles. Press the sled to straight knees and only then release the safeties."
     },
     "machine": [
       {
@@ -204,8 +204,8 @@
           "en": "Backrest"
         },
         "value": {
-          "he": "זווית שבה הגב התחתון נשאר צמוד לכרית גם עם ברכיים כמעט ישרות (באנימציה כ־45° מהרצפה). אם הירך האחורית מושכת את הגב התחתון מהכרית – להשכיב את המשענת בחור אחד",
-          "en": "An angle at which your lower back stays on the pad even with almost-straight knees (about 45° from the floor in the animation). If tight hamstrings pull your lower back off the pad, recline it one notch"
+          "he": "זווית שבה הגב התחתון נשאר צמוד לכרית גם עם ברכיים ישרות (באנימציה כ־45° מהרצפה). אם הירך האחורית מושכת את הגב התחתון מהכרית – להשכיב את המשענת בחור אחד",
+          "en": "An angle at which your lower back stays on the pad even with straight knees (about 45° from the floor in the animation). If tight hamstrings pull your lower back off the pad, recline it one notch"
         }
       },
       {
@@ -222,6 +222,9 @@
   },
   "sources": [
     "https://pubmed.ncbi.nlm.nih.gov/37015016/",
+    "https://pubmed.ncbi.nlm.nih.gov/38156065/",
+    "https://pubmed.ncbi.nlm.nih.gov/32735428/",
+    "https://pubmed.ncbi.nlm.nih.gov/2020276/",
     "https://exrx.net/WeightExercises/Gastrocnemius/SL45CalfPress",
     "https://www.strongerbyscience.com/stretch-mediated-hypertrophy/",
     "https://pubmed.ncbi.nlm.nih.gov/28515978/"
