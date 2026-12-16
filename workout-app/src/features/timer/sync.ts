@@ -27,6 +27,7 @@ import { bidiSafe } from './bidi'
 import { playRestOverCue, unlockAudio } from './cue'
 import { isFreshFinish, resolveAlertMode } from './nativeSync'
 import { timerPlatform } from './platform'
+import { restDisplayBits } from './restDisplay'
 import { timerStrings } from './strings'
 import { useTimerPrefs } from './timerPrefs'
 import { isTimerActive, syncTimerAcrossTabs, useTimer, type RestMeta } from './timerStore'
@@ -40,7 +41,7 @@ const WEB_NOTIFICATION_TAG = 'forma-rest'
 
 let settings: Settings = DEFAULT_SETTINGS
 let settingsSub: { unsubscribe(): void } | null = null
-/** Called when restSound / restVibration change (the native alert mode depends on them). */
+/** Called when restSound / restVibration change (the native alert mode depends on them), and the rest display (§9). */
 const alertSettingsListeners = new Set<() => void>()
 
 function watchSettings() {
@@ -54,7 +55,9 @@ function watchSettings() {
           settings.restSound !== prev.restSound ||
           settings.restVibration !== prev.restVibration ||
           settings.notificationStyle !== prev.notificationStyle ||
-          settings.debugForceLive !== prev.debugForceLive
+          settings.debugForceLive !== prev.debugForceLive ||
+          settings.restCountUp !== prev.restCountUp ||
+          settings.restShowTotal !== prev.restShowTotal
         ) {
           alertSettingsListeners.forEach((fn) => fn())
         }
@@ -226,6 +229,7 @@ export function initRestTimerSync(): () => void {
         extras: () => ({
           locale: getLocale(),
           notificationStyle: settings.notificationStyle,
+          restDisplay: restDisplayBits(settings),
           ...(import.meta.env.DEV || settings.debugForceLive ? { debugForceLive: settings.debugForceLive } : {}),
         }),
         watch: watchNativeInputs,

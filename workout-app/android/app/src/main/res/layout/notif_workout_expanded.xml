@@ -34,18 +34,44 @@
             android:layout_height="wrap_content"
             android:layout_marginEnd="14dp">
 
-            <Chronometer
-                android:id="@+id/ws_hero_chrono"
+            <!-- The time and, when the owner shows it, the rest's length under it ("/ 02:00",
+                 requests §9, D57, D63): beside the digits it would leave the title too little room
+                 at 360 dp. The length overlaps the digits' empty descent by 8 dp, so the card stays
+                 within 252 dp. -->
+            <LinearLayout
+                android:id="@+id/ws_hero_time"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFeatureSettings="tnum"
-                android:includeFontPadding="false"
-                android:layoutDirection="ltr"
-                android:singleLine="true"
-                android:textColor="@color/ws_on_card"
-                android:textDirection="ltr"
-                android:textSize="56dp"
-                android:textStyle="bold" />
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <Chronometer
+                    android:id="@+id/ws_hero_chrono"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFeatureSettings="tnum"
+                    android:includeFontPadding="false"
+                    android:layoutDirection="ltr"
+                    android:singleLine="true"
+                    android:textColor="@color/ws_on_card"
+                    android:textDirection="ltr"
+                    android:textSize="56dp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/ws_hero_total"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="-8dp"
+                    android:fontFeatureSettings="tnum"
+                    android:includeFontPadding="false"
+                    android:layoutDirection="ltr"
+                    android:singleLine="true"
+                    android:textColor="@color/ws_on_card"
+                    android:textDirection="ltr"
+                    android:textSize="15dp"
+                    android:visibility="gone" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/ws_hero_text"

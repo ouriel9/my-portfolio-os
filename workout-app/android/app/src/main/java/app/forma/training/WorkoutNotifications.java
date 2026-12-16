@@ -454,11 +454,12 @@ final class WorkoutNotifications {
         r.setInt(R.id.ws_root, "setBackgroundResource", cardBackground(card.tone));
         float scale = textScale(ctx);
         int widthDp = ctx.getResources().getConfiguration().screenWidthDp;
-        boolean timeHero = !card.heroCheck && card.heroChronoAt != null && card.chip == null;
-        String shown = timeHero ? CHRONO_SAMPLE : card.heroChronoAt != null && card.chip != null ? card.chip : card.heroText;
+        boolean timeHero = card.heroTicks();
+        String shown = timeHero ? heroSample(card) : card.heroChronoAt != null && card.chip != null ? card.chip : card.heroText;
         int base = timeHero ? EXPANDED_TIME_DP : WorkoutCopy.expandedHeroDp(card.heroText);
         int heroDp = WorkoutCopy.expandedHeroDp(shown, base, widthDp, card.title, 18f * scale);
         bindHero(r, card, now, heroDp, timeHero ? heroDp : 0);
+        bindTotal(r, timeHero ? card.heroTotal : "");
         r.setTextViewTextSize(R.id.ws_title, TypedValue.COMPLEX_UNIT_DIP, 18f * scale);
         r.setTextViewTextSize(R.id.ws_line, TypedValue.COMPLEX_UNIT_DIP, 15f * scale);
         r.setTextViewTextSize(R.id.ws_line_chrono, TypedValue.COMPLEX_UNIT_DIP, 15f * scale);
@@ -473,6 +474,20 @@ final class WorkoutNotifications {
     static final int EXPANDED_TIME_DP = 56;
     /** What a chronometer shows under an hour ("MM:SS"): the width rule's sample. */
     static final String CHRONO_SAMPLE = "00:00";
+    /** The overtime's sample ("+00:26", {@link WorkoutCopy#OVER_FORMAT}). */
+    static final String OVER_SAMPLE = "+00:00";
+
+    /** The width rule's sample for a ticking hero: the overtime has its "+". */
+    static String heroSample(WorkoutCopy.Card card) {
+        return card.heroFormat != null ? OVER_SAMPLE : CHRONO_SAMPLE;
+    }
+
+    /** The rest's length under the count (CLASSIC expanded only; the collapsed row has no room). */
+    static void bindTotal(RemoteViews r, String total) {
+        boolean show = total != null && !total.isEmpty();
+        r.setTextViewText(R.id.ws_hero_total, show ? total : "");
+        r.setViewVisibility(R.id.ws_hero_total, show ? View.VISIBLE : View.GONE);
+    }
 
     /** The text scale of the expanded views: the font scale, capped so the card stays within 252 dp. */
     static float textScale(Context ctx) {
@@ -490,9 +505,10 @@ final class WorkoutNotifications {
             r.setViewVisibility(R.id.ws_hero_box, View.VISIBLE);
             return;
         }
-        if (card.heroChronoAt != null && card.chip == null) {
+        if (card.heroTicks()) {
             long base = SystemClock.elapsedRealtime() + (card.heroChronoAt - now);
-            r.setChronometer(R.id.ws_hero_chrono, base, null, true);
+            // The overtime draws "+00:26" (§16, D63); every other time the system's own digits.
+            r.setChronometer(R.id.ws_hero_chrono, base, card.heroFormat, true);
             r.setChronometerCountDown(R.id.ws_hero_chrono, card.heroCountDown);
             r.setViewVisibility(R.id.ws_hero_chrono, View.VISIBLE);
             r.setViewVisibility(R.id.ws_hero_text, View.GONE);

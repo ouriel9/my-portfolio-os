@@ -77,6 +77,7 @@ const OPTION_KEYS = [
   'locale',
   'notificationStyle',
   'debugForceLive',
+  'restDisplay',
   'pausedLeftSec',
   'finished',
   'finishedAt',

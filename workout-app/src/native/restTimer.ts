@@ -72,6 +72,8 @@ interface RestTimerCommon {
   notificationStyle?: 'auto' | 'card' | 'live'
   /** v3: debug builds only, Settings.debugForceLive. */
   debugForceLive?: boolean
+  /** 3.2.0 (D57, D63): Settings.restCountUp / restShowTotal as `rd` bits (restDisplayBits); the card counts up / shows "/ 02:00". */
+  restDisplay?: number
 }
 
 export interface RestTimerStartOptions extends RestTimerCommon {
@@ -175,7 +177,7 @@ export interface RestTimerBridgeOptions {
   strings?: (meta: RestMeta | null) => RestTimerStrings
   accentColor?: () => string | undefined
   /** v3: the app's language, the notification style and the debug flag, sent with every push. */
-  extras?: () => Pick<RestTimerCommon, 'locale' | 'notificationStyle' | 'debugForceLive'>
+  extras?: () => Pick<RestTimerCommon, 'locale' | 'notificationStyle' | 'debugForceLive' | 'restDisplay'>
   /** The end alert came late (battery restrictions likely): offer the battery tip. */
   onLateAlert?: (lateBySec: number) => void
   /**

@@ -130,7 +130,9 @@ public class WorkoutViewTextTest {
         // 1: REST in the undo window after the warm-up (8 reps); 3: GO · late
         assertEquals("נרשמו 8 חזרות · " + bench[0], he.get(1).text);
         assertEquals("נרשמו 8 חזרות", WorkoutCopy.viewText(he.get(1).text, he.get(1).trailingName));
-        assertEquals("מאז סוף המנוחה", WorkoutCopy.viewText(line(he.get(3)), he.get(3).trailingName));
+        // 3.2.0 (D63): the hero counts the overtime ("+00:26"), so the line says what happened
+        assertEquals("המנוחה נגמרה", WorkoutCopy.viewText(line(he.get(3)), he.get(3).trailingName));
+        assertEquals(WorkoutCopy.OVER_FORMAT, he.get(3).heroFormat);
         List<WorkoutCopy.Card> en = cards("en", bench, fly, "");
         assertEquals("8 reps logged", WorkoutCopy.viewText(en.get(1).text, en.get(1).trailingName));
         // REST · next exercise (6) and the next exercise's GO · intro (7) keep their text: the name there is news
