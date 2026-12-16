@@ -156,6 +156,42 @@ public class NotificationLayoutsTest {
     }
 
     /**
+     * 3.2.0 (requests §9, D57, D63): the rest's length ("/ 02:00") stands under the expanded count, not
+     * beside it (beside the digits the title kept about 50 dp at 360 dp). It is gone by default (the
+     * rest timer's paused card, the live activity, every GO), sits in the hero box with the
+     * chronometer in one vertical column, and overlaps the digits' empty descent, so the hero column
+     * (56 dp digits + the 15 dp line − the overlap) stays within the title column's height and the
+     * card within 252 dp. The collapsed row has no room for it.
+     */
+    @Test
+    public void theRestsLengthStandsUnderTheExpandedCount() throws Exception {
+        Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(new File(layoutDir(), "notif_workout_expanded.xml"));
+        Element total = byId(doc, "ws_hero_total");
+        Element chrono = byId(doc, "ws_hero_chrono");
+        assertTrue(total != null && chrono != null);
+        assertTrue("gone by default", "gone".equals(total.getAttribute("android:visibility")));
+        Element column = (Element) total.getParentNode();
+        assertTrue("one column with the count", column == chrono.getParentNode() && "vertical".equals(column.getAttribute("android:orientation")));
+        assertTrue("under the count", chrono.compareDocumentPosition(total) == Node.DOCUMENT_POSITION_FOLLOWING);
+        assertTrue("inside the hero box", "@+id/ws_hero_box".equals(((Element) column.getParentNode()).getAttribute("android:id")));
+        assertTrue("digits read left to right", "ltr".equals(total.getAttribute("android:textDirection")) && "true".equals(total.getAttribute("android:singleLine")));
+        float overlap = -dp(total, "android:layout_marginTop");
+        assertTrue("the overlap stays inside the digits' empty descent (0.244 em of the 36 dp floor)", overlap > 0f && overlap <= WorkoutCopy.HERO_FLOOR_DP * 0.244f);
+        float heroColumn = WorkoutNotifications.EXPANDED_TIME_DP * 1.172f + dp(total, "android:textSize") * 1.172f - overlap;
+        // the rest of the card: padding 12 + 16, the 64 dp button and its 12 dp gap, the 56 dp row and its 8 dp gap
+        Element root = doc.getDocumentElement();
+        float chrome = dp(root, "android:paddingTop") + dp(root, "android:paddingBottom") + dp(byId(doc, "ws_btn1"), "android:layout_marginTop")
+            + dp(byId(doc, "ws_btn1"), "android:layout_height") + dp(byId(doc, "ws_row2"), "android:layout_marginTop") + dp(byId(doc, "ws_row2"), "android:layout_height");
+        for (float sc : new float[] { 1f, WorkoutNotifications.MAX_TEXT_SCALE }) {
+            // the title column: two 18 dp Hebrew lines and the 15 dp text line (1.362 em with the fallback's spacing) and its 2 dp gap
+            float titleColumn = 2 * 18f * sc * 1.362f + 2f + 15f * sc * 1.362f;
+            float card = chrome + Math.max(heroColumn, titleColumn);
+            assertTrue("× " + sc + ": the card (" + card + " dp) stays within 252 dp", card <= 252f);
+        }
+        assertTrue("the collapsed row has no length", byId(DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(new File(layoutDir(), "notif_workout_collapsed.xml")), "ws_hero_total") == null);
+    }
+
+    /**
      * Bold label text averages at most this many em a character: DejaVu Sans Bold measured 0.53 to
      * 0.55 em on "עוד 30 שנ׳", "סט 2: רק 5" and "Set 2: only 5" (Android's Hebrew and Latin faces are
      * narrower), so the check errs on the cut side.

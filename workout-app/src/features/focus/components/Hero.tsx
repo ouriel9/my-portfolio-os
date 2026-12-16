@@ -16,13 +16,35 @@ import { PencilSimpleIcon } from '@/ui/icons'
 import { useUnits } from '@/ui/units'
 import type { FocusValues } from '../machine'
 import { focusStrings } from '../strings'
+import { timerStrings } from '@/features/timer/strings'
 import { heroFontPx, heroLoadParts } from '../view'
 
-/** The clock digits: m:ss, LTR isolate, tabular. `px` overrides the token size (the shrink order). */
-export function ClockHero({ sec, px, scale = 1, tone, label }: { sec: number; px?: number | null; scale?: number; tone: 'ink' | 'last10'; label: string }) {
+/**
+ * The clock digits: m:ss, LTR isolate, tabular. `px` overrides the token size (the shrink order).
+ * `text` replaces the m:ss of `sec` (the rest count as the owner chose it, "+0:26"); `total`
+ * ("2:00", requests §9) goes on a small line under the digits, which fill the width.
+ */
+export function ClockHero({
+  sec,
+  text,
+  total,
+  px,
+  scale = 1,
+  tone,
+  label,
+}: {
+  sec: number
+  text?: string
+  total?: string
+  px?: number | null
+  scale?: number
+  tone: 'ink' | 'last10'
+  label: string
+}) {
+  const t = useStrings(timerStrings)
   const size = px != null ? `${Math.round(px * scale)}px` : scale !== 1 ? `calc(var(--text-num-hero) * ${scale})` : undefined
   return (
-    <div className="flex w-full shrink-0 justify-center">
+    <div className="flex w-full shrink-0 flex-col items-center">
       <span
         role="timer"
         aria-label={label}
@@ -34,8 +56,17 @@ export function ClockHero({ sec, px, scale = 1, tone, label }: { sec: number; px
           tone === 'last10' ? 'text-rest light:text-ink' : 'text-ink',
         )}
       >
-        {formatClock(sec)}
+        {text ?? formatClock(sec)}
       </span>
+      {total && (
+        <span data-rest-total="" className="mt-1 text-[20px] leading-tight font-semibold text-ink-2">
+          {t.ofTotal.split('{total}')[0]}
+          <span dir="ltr" className="num [unicode-bidi:isolate]">
+            {total}
+          </span>
+          {t.ofTotal.split('{total}')[1]}
+        </span>
+      )}
     </div>
   )
 }

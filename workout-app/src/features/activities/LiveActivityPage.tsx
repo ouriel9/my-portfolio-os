@@ -101,13 +101,14 @@ function LiveScreen({ live }: { live: { activity: Activity; state: LiveActivityS
           </MetaLine>
         }
       />
-      <div className="flex flex-1 flex-col gap-6 px-4 pt-4">
-        <div className="flex flex-col items-center gap-2 py-6">
+      {/* 3.2: the clock in the middle of the free space, the controls in the thumb zone. */}
+      <div className="flex flex-1 flex-col gap-4 px-4 pt-4 pb-4">
+        <div className="flex flex-1 flex-col items-center justify-center gap-2 py-6">
           <span className={cn('text-label', view.paused ? 'text-ink' : 'text-ink-2')} aria-live="polite">
             {view.paused ? t.paused : t.live}
           </span>
           <span className="sr-only">{t.elapsed}</span>
-          <Stopwatch seconds={view.elapsedSec} className={cn('text-num-timer num-compressed leading-none', view.paused ? 'text-ink-2' : 'text-ink')} />
+          <Stopwatch seconds={view.elapsedSec} className={cn('text-num-timer num-compressed leading-none font-bold tracking-tight', view.paused ? 'text-ink-2' : 'text-ink')} />
         </div>
         <StillGoingPrompt view={view} replace />
         <LiveControls view={view} replace />

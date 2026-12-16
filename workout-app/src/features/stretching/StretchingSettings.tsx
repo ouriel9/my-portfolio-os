@@ -9,7 +9,6 @@ import { setSettings, useSettings } from '@/app/settings'
 import { ChoiceSheet } from '@/features/settings/components/ChoiceSheet'
 import { useStrings } from '@/i18n'
 import { Button, ListGroup, ListRow, Sheet } from '@/ui'
-import { TimerIcon, WarningCircleIcon } from '@/ui/icons'
 import { syncSleeper } from './lib/seed'
 import { stretchStrings } from './strings'
 
@@ -28,7 +27,7 @@ export function StretchingSettings() {
 
   return (
     <>
-      <ListGroup title={t.settingsGroup} footer={t.settingsFooter}>
+      <ListGroup footer={t.settingsFooter}>
         <ListRow label={t.settingsHand} detail={s.dominantHand ? t[s.dominantHand] : t.settingsNotAsked} onClick={() => setPicker('hand')} chevron />
         <ListRow
           label={t.settingsBackhand}
@@ -37,13 +36,11 @@ export function StretchingSettings() {
           chevron
         />
         <ListRow
-          icon={<WarningCircleIcon />}
           label={t.settingsSleeper}
-          description={t.settingsSleeperHelp}
+          description={t.settingsSleeperShort}
           switch={{ checked: s.stretchSleeper, onCheckedChange: (on) => (on ? setPicker('sleeper') : void setSleeper(false)) }}
         />
         <ListRow
-          icon={<TimerIcon />}
           label={t.settingsTicks}
           description={t.settingsTicksHelp}
           switch={{ checked: s.guidedTicks, onCheckedChange: (guidedTicks) => void setSettings({ guidedTicks }) }}

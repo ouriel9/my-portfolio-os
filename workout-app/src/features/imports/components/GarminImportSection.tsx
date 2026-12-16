@@ -9,7 +9,6 @@
  */
 import { routes } from '@/app/routes'
 import { useStrings } from '@/i18n'
-import { HeartbeatIcon, UploadSimpleIcon } from '@/ui/icons'
 import { ListRow } from '@/ui/List'
 import { useHcStatus, useImportCursor } from '../hooks'
 import { importStrings } from '../strings'
@@ -25,7 +24,6 @@ export function GarminImportRows({ input }: { input: ReturnType<typeof useFileIm
   return (
     <>
       <ListRow
-        icon={<HeartbeatIcon />}
         label={t.hcRow}
         description={
           <>
@@ -38,7 +36,6 @@ export function GarminImportRows({ input }: { input: ReturnType<typeof useFileIm
         href={routes.imports}
       />
       <ListRow
-        icon={<UploadSimpleIcon />}
         label={input.busy ? t.reading : t.fileRow}
         description={t.fileRowHelp}
         disabled={input.busy}

@@ -9,6 +9,8 @@ import {
   hasPnf,
   hiddenRoutines,
   moveSlot,
+  reorderSlots,
+  insertSlotAt,
   newSlot,
   removeSlot,
   renameRoutine,
@@ -135,6 +137,17 @@ describe('editor edits', () => {
     expect(moveSlot(r, r.exercises[0].id, -1)).toBe(r)
     expect(removeSlot(r, r.exercises[0].id).exercises).toHaveLength(1)
     expect(addItem(r, 'no-such-item')).toBe(r)
+  })
+  it('reorders the shown slots by id and keeps the hidden ones in place; undo puts a slot back', () => {
+    const r = addItem(base(), 'butterfly', 4)
+    const [a, b, c] = r.exercises.map((s) => s.id)
+    expect(reorderSlots(r, [c, a, b]).exercises.map((s) => s.id)).toEqual([c, a, b])
+    expect(reorderSlots(r, [a, b, c])).toBe(r)
+    // b is not shown (e.g. an opt-in item that is off): a and c swap around it.
+    expect(reorderSlots(r, [c, a]).exercises.map((s) => s.id)).toEqual([c, b, a])
+    const removed = removeSlot(r, b)
+    expect(insertSlotAt(removed, r.exercises[1], 1).exercises.map((s) => s.id)).toEqual([a, b, c])
+    expect(insertSlotAt(r, r.exercises[1], 0)).toBe(r)
   })
   it('clamps the hold and keeps the rep range in step', () => {
     const r = base()

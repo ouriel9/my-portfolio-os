@@ -13,7 +13,9 @@
  * name gets a line of its own (truncated) above the set line, which wraps but is never cut, so an
  * ellipsis can never land inside a number.
  * v3 (V3-WORKOUT-UX §3.11): at 0 the dock does not leave. It turns green with "▶ עכשיו · סט 3 · …"
- * and the late line "0:42 מאז סוף המנוחה" (count-up), with "עוד 30 שנ׳" (a fresh 30 s rest) and ×.
+ * and the late line "+0:42 מאז סוף המנוחה" (count-up), with "עוד 30 שנ׳" (a fresh 30 s rest) and ×.
+ * With `log` (the workout screen's log bar sits right above and names the set) it is that one
+ * line, the late count, "עוד 30 שנ׳" and × (3.2.0, D61).
  * It leaves when the next set is ticked (`dismissRestOver`), on ×, or 30 min after the end.
  * Tap anywhere outside the buttons to open the full-height scoreboard (pause/resume there, behind ⋯).
  * Large text (useLargeText): one compact row, digits + status + skip; the words live in the scoreboard.
@@ -29,7 +31,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useStrings } from '@/i18n'
 import { tap } from '@/native/haptics'
-import { Duration, IconButton } from '@/ui'
+import { IconButton } from '@/ui'
 import { cn } from '@/ui/cn'
 import { CaretUpIcon, PlayIcon, SkipForwardIcon, XIcon } from '@/ui/icons'
 import { AnimatePresence, exit, m, spring } from '@/ui/motion'
@@ -44,6 +46,7 @@ import { useFinishFlash } from './useFinishFlash'
 import { useKeepAwake } from './useKeepAwake'
 import { useLargeText } from './useLargeText'
 import { useRestClock } from './useRestClock'
+import { Overtime, RestCount } from './RestCount'
 
 /** The green "rest is over" state stays at most this long after the end. */
 export const REST_OVER_MAX_MS = 30 * 60_000
@@ -161,7 +164,7 @@ export function RestDock({
     >
       <span className="sr-only">{`${t.expand}, ${t.timeLeft} `}</span>
       <span role="timer" className="font-extrabold">
-        <Duration seconds={clock.remainingSec} size={compact ? 'num' : 'num-lg'} condensed="compressed" />
+        <RestCount leftSec={clock.remainingSec} totalSec={clock.totalSec} size={compact ? 'num' : 'num-lg'} />
       </span>
     </button>
   )
@@ -180,6 +183,7 @@ export function RestDock({
             exit={{ y: '100%', opacity: 0, transition: exit.moderate }}
             transition={spring.moderate}
             onClick={clock.active ? open : undefined}
+            data-rest-dock=""
             data-rest-over={green || undefined}
             className={cn(
               'fixed inset-x-0 bottom-0 z-timer border-t pb-safe',
@@ -197,7 +201,7 @@ export function RestDock({
                   <bdi>{green ? [t.now, next || meta?.label].filter(Boolean).join(' · ') : [head, next || meta?.label].filter(Boolean).join(' · ')}</bdi>
                 </p>
                 <span role="timer" className={cn('shrink-0 text-[24px] leading-none font-extrabold', !green && (clock.paused || finished ? 'text-ink-2' : 'text-ink'))}>
-                  <Duration seconds={green ? (over ?? 0) : clock.remainingSec} condensed="compressed" />
+                  {green ? <Overtime sec={over ?? 0} condensed="compressed" /> : <RestCount leftSec={clock.remainingSec} totalSec={clock.totalSec} />}
                 </span>
                 {(clock.active || green) && (
                   <IconButton
@@ -214,27 +218,31 @@ export function RestDock({
                 )}
               </div>
             ) : green ? (
-              <div className="mx-auto max-w-xl px-4 pt-1 pb-3">
-                <div className="flex items-center gap-2">
-                  <p className="flex min-w-0 flex-1 items-center gap-1.5 text-[18px] leading-tight font-bold">
-                    <PlayIcon aria-hidden size={18} weight="fill" className="shrink-0" />
-                    <bdi className="min-w-0">{[t.now, next || meta?.label].filter(Boolean).join(' · ')}</bdi>
-                  </p>
-                  <IconButton
-                    label={t.dismiss}
-                    icon={<XIcon weight="bold" />}
-                    className="-me-2 shrink-0 text-go-ink"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      tap()
-                      skipRest()
-                    }}
-                  />
-                </div>
+              <div className={cn('mx-auto max-w-xl px-4', log ? 'py-2' : 'pt-1 pb-3')}>
+                {/* With the log bar right above ("✓ סט 3 · …", green too) the set is said once: the
+                    dock keeps the late count, "עוד 30 שנ׳" and ×. */}
+                {!log && (
+                  <div className="flex items-center gap-2">
+                    <p className="flex min-w-0 flex-1 items-center gap-1.5 text-[18px] leading-tight font-bold">
+                      <PlayIcon aria-hidden size={18} weight="fill" className="shrink-0" />
+                      <bdi className="min-w-0">{[t.now, next || meta?.label].filter(Boolean).join(' · ')}</bdi>
+                    </p>
+                    <IconButton
+                      label={t.dismiss}
+                      icon={<XIcon weight="bold" />}
+                      className="-me-2 shrink-0 text-go-ink"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        tap()
+                        skipRest()
+                      }}
+                    />
+                  </div>
+                )}
                 <div className="flex items-center gap-3">
                   <p className="flex min-w-0 flex-1 items-baseline gap-2 whitespace-nowrap" data-rest-late="">
                     <span role="timer" className="text-[26px] leading-none font-extrabold">
-                      <Duration seconds={over ?? 0} condensed="compressed" />
+                      <Overtime sec={over ?? 0} condensed="compressed" />
                     </span>
                     <span className="text-[16px] font-medium">{t.sinceEnd}</span>
                   </p>
@@ -244,6 +252,18 @@ export function RestDock({
                       label={t.more}
                       className="border-go-ink/40 bg-transparent text-go-ink active:bg-go-ink/10"
                       onPress={() => startRest(30, meta)}
+                    />
+                  )}
+                  {log && (
+                    <IconButton
+                      label={t.dismiss}
+                      icon={<XIcon weight="bold" />}
+                      className="-me-2 shrink-0 text-go-ink"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        tap()
+                        skipRest()
+                      }}
                     />
                   )}
                 </div>

@@ -101,12 +101,15 @@ export async function activitySheet(page: Page, mode: 'log' | 'start', locale: '
   return sheet
 }
 
-/** Settings: open one of its closed groups (V3-WORKOUT-UX §3.16) by its name. */
-export async function settingsGroup(page: Page, name: string | RegExp) {
-  const header = page.getByRole('main').getByRole('button', { name, exact: typeof name === 'string' }).first()
-  await expect(header).toBeVisible()
-  if ((await header.getAttribute('aria-expanded')) !== 'true') await header.click()
-  await expect(header).toHaveAttribute('aria-expanded', 'true')
+/**
+ * Settings: open one of its group pages (3.2.0, D59) by its name, from the Settings home (opened
+ * first when another screen shows). The row's accessible name is the group's name and its summary.
+ */
+export async function settingsGroup(page: Page, name: string) {
+  if (!/#\/settings$/.test(page.url())) await page.goto('./#/settings')
+  // No group's name starts another's, so the name as a prefix picks one row.
+  await page.getByRole('main').getByRole('link', { name: new RegExp(`^${name}`) }).first().click()
+  await expect(page.getByRole('heading', { level: 1, name, exact: true })).toBeVisible()
 }
 
 

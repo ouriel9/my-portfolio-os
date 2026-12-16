@@ -1283,7 +1283,9 @@ Classic mode is the list view (`WorkoutPage`).
    The keypad's "✓ רישום" logs a typed set in one tap (§3.15).
 2. **RestDock and RestScoreboard:**
    - they use the same `פחות 15 שנ׳` / `עוד 30 שנ׳` words;
-   - at 0 they turn green with "עכשיו · סט 3" and the late line, instead of disappearing;
+   - at 0 they turn green with "עכשיו · סט 3" and the late line, instead of disappearing. Under the
+     log bar, which names the set, the dock is the late line alone: "+0:26 מאז סוף המנוחה", "עוד 30
+     שנ׳" and × (3.2.0, D61);
    - the scoreboard's centre button becomes `✓ סט 3 בוצע`, and pause moves into its `⋯`.
 3. **The same plausibility sheet, record rules and strings** as focus mode (shared module).
 4. **The shade in classic mode is not one tap per set.** Classic mode has no native session mirror; its shade
@@ -1464,8 +1466,9 @@ The owner's rules: the frequent actions take the fewest taps, and a long list be
    kcal, effort and notes sit under a closed "פרטים נוספים" ("דופק, קלוריות, מאמץ, הערות"); an edit
    or an end with any of them, or an imported or watch entry, opens it. The pace label is "קצב (דק׳
    לק״מ)" / "Pace (min/km)".
-4. **History.** The calendar opens as a week strip ("השבוע", arrows by week) with a "חודש" / "שבוע"
-   toggle remembered on the phone (`spotter.history.calendarView`; `lib/calendar.weekRow`). The filter
+4. **History.** The calendar opens as a week strip ("השבוע", arrows by week); its heading opens the
+   month and folds it back (a caret, `aria-expanded`; 3.2.0, D61), remembered on the phone
+   (`spotter.history.calendarView`; `lib/calendar.weekRow`). The filter
    chips row fades at the edge that has more. A workout row reads "אימון A" with its focus muscles in
    the caption.
 5. **Session detail.** Each exercise is a closed card: its name, one line of its working sets in the
@@ -1483,10 +1486,12 @@ The owner's rules: the frequent actions take the fewest taps, and a long list be
    calendar week has no lifting yet and those days do (`lib/weeks.muscleWindow`). The chart's axis
    footnote is read to screen readers only. The range control sits under the metric control, above
    the chart.
-8. **Settings** is ten closed groups, each with its icon and what it holds: כללי (open, its values as
-   the summary), רישום, טיימר מנוחה, שעון ושליטה, מוט ופלטות, אימונים, מתיחות, פרופיל, נתונים, אודות.
-   A section's own heading is dropped inside its group (`ListGroupTitleScope`). "הגנה על הנתונים" sits
-   under the storage line, aligned with it.
+8. **Settings** (3.2.0, D59) is a home and a page per group, `#/settings/<group>`. The home lists nine
+   groups in four clusters, each a row with its icon, its name and what it holds (כללי shows its
+   values): כללי, פרופיל · אימון, טיימר מנוחה, מוט ופלטות, מתיחות · שעון ושליטה · נתונים, אודות.
+   "אימון" holds the old "רישום" and "אימונים" rows. A group's page has back to Settings, rows without
+   icons, ListGroup titles for its parts and footers for its explanations. "הגנה על הנתונים" is its
+   own row under the storage line.
 9. **Onboarding step 3** shows each workout's focus and "8 תרגילים", with "הצגת התרגילים" to list them.
 10. **Copy.** With an average or maximum but no heart-rate series, the effort card says "יש כאן רק ממוצע
     ומרבי, בלי דופק לאורך הזמן, ולכן אין ממה לחשב מאמץ." instead of "no heart rate". A Hebrew prefix
@@ -1556,6 +1561,14 @@ Problems:
   - Today's "לוח שבועי" link beside the week strip;
   - the active program's "לוח שבועי" row in its editor.
 - An inactive program keeps its own days section.
+- **Stretching has one home (D60).** The Library has no stretching chip. "מתיחות וניידות" holds the
+  routines and "כל המתיחות" (`#/stretching/all`): every stretch item by kind, with search and the
+  area filter. The Library's search lists the matching stretch items after the exercises, so a
+  search there still finds everything. The Library's row reads "6 שגרות · כל המתיחות".
+- **One row for a stretch item:** the still at the start, the name, the dose, in the catalog, a
+  search, a routine's items and the editor's picker.
+- **The routine editor works like the workout editor:** a drag handle and a swipe to remove (with
+  Undo, back at its place) on each item; a tap opens its controls, which end with "הסרה מהשגרה".
 
 **The weekly plan (D48, D49).** `#/schedule`, "לוח שבועי".
 
@@ -1564,10 +1577,14 @@ Problems:
   Anything done without a plan follows it in the same style, so a workout on a rest day never reads
   "מנוחה". A date with its own list says "רק בתאריך הזה". Below the week are the strength section
   (rotation or fixed days, the quick fill) and the reminder.
+- An empty day reads "מנוחה" only in fixed-days mode. In the rotation no day is a rest day, as on
+  Today's week strip: an empty day is a quiet "—" named "לא מתוכנן כלום", and its day sheet says the
+  next workout still waits on Today (D60). The rows are 56 px, so the week and the strength section
+  fit one screen at 390 px. The note under the week is the same tap hint in both modes.
 - A day opens the day sheet:
   - "כל יום רביעי" changes the weekly plan;
   - "רק ב‑16 בדצמ׳" changes that date only, for today or later;
-  - each item has ↑ ↓ and ✕;
+  - each item has ↑ ↓ and ✕ (a day holds two or three items: buttons, not drag handles);
   - "הוספה" picks a strength workout, an activity type or a routine.
 - In the date scope, a removed weekly item is listed as "דילוג בתאריך הזה" with "החזרה", and
   "חזרה ללוח הקבוע" drops the date's own list.
@@ -1612,6 +1629,16 @@ Problems:
   nothing starts from here.
 - **When nothing is left:** "הכול בוצע להיום" when everything is done; the rest-day title when
   nothing was planned.
+- **One order on every variant (3.2.0, D61):** the header, the missed-day prompt, the hero, what the
+  lead holds, its action, "עוד היום", then "השבוע". What the lead holds:
+  - a lifting workout: the first five exercises and "ועוד 3 תרגילים" (the count left the meta line);
+  - an activity: "בפעם הקודמת", the newest finished entry of its type;
+  - a routine: its first items, as in the routine.
+
+  The action follows in the flow (it sticks at the bottom only while it is below the fold), so an
+  activity day has no empty gap. "השבוע" is one heading row with "לוח שבועי" in both modes, the strip,
+  and one caption line. Both strips mark today's and later activities planned and not done, dimmed
+  like a planned stretch, and the cell's name adds "בתוכנית: טניס".
 
 **The end time (D51).** On the phone only; the watch is unchanged.
 
@@ -1666,6 +1693,53 @@ Acceptance:
 - unit:
   - `schedule/plan.test.ts`, `scheduleStretch.test.ts` (`dayPlanStates`);
   - `core/schemaV4.test.ts`, `core/endEstimate.test.ts`, `workout/eta.test.ts`.
+
+### 3.18 The phone's visual system and the 3.2.0 design pass
+
+These hold on every phone screen (D61). The tokens are in `src/styles/index.css`, the components and
+their rules in `src/ui/README.md`.
+
+- **Type.** Five text sizes: screen title 26, title 20 (sections, sheets), label 15 at 600 (rows,
+  buttons, list titles), body 16, caption 13. Numbers use `Num` (tabular) and four number sizes; the
+  timer is the only fluid size. Headings: the page header, then a section title (title, ink), then a
+  list title (label, ink-2).
+- **Space.** A 16 px gutter; 44 px controls and 56 px rows; lists run edge to edge with full
+  hairlines, in pages and in sheets alike; no cards inside cards, no icon tiles.
+- **Colour by role.** Ink, ink-2 and ink-3 for weight of text; one primary fill per screen (the action
+  that matters now, in the lower 40 %); rest sky, go green, skipped amber; danger red for destructive
+  text and the PR mark; the plate colours only for the workouts A, B, C. Light and dark share the roles.
+- **Icons.** The curated Phosphor set in `@/ui/icons`; direction icons mirror in RTL (`DirIcon`),
+  clocks, play/pause and checks never do.
+- **Motion.** The spring for things that enter, `duration-fast` / `moderate` / `slow`, a short exit;
+  reduced motion turns them off.
+- **Links and toggles.** A text link is label weight with a chevron, never underlined. A disclosure
+  is its heading with a caret (History's calendar, the collapsible sections).
+- **Numbers in Hebrew.** A clock, "+0:26" and "1:22 / 2:00" are LTR-isolated, so a sign or a slash
+  never jumps to the other side.
+
+**The design pass (D61).** Today (§3.17), History (the calendar's heading is the month toggle), Progress
+(the week heads its section, "סטים לשריר" labels the chart, how the weekly load is counted opens from
+an ⓘ), the activity pages (one score row for tennis, no tip in the "+" sheet, the live clock in the
+free space with Pause and End in the thumb zone), Settings (D59), the Library, Stretching and the plan
+(D60). The final screens, he, light and dark, 390 and 360, are taken with `e2e/ux-tour.spec.ts`.
+
+**The rest on the phone (requests §9, D64).** Every phone surface draws the rest through one
+component, `features/timer/RestCount`, with the owner's two switches (D57) through `restClock`:
+
+| Surface | Count | With the length |
+|---|---|---|
+| Focus mode's rest hero | the time left, or with "ספירת מנוחה עולה" the time since it began; its name says which ("זמן מנוחה שעבר") | "מתוך 3:00" on a small line under the digits, so the hero keeps its size |
+| The workout screen's rest dock, its slim strip, the keypad's strip, the scoreboard, the workout bar | the same | "0:12 / 3:00", the length smaller on the digits' baseline |
+| Past the end | "+0:26" in both directions, without the length: the dock's green strip and focus mode's late line | |
+
+The drain bar, the ring and the last-10 colour keep the time left. `e2e/rest-display.spec.ts`
+covers the default, the count up with its length, and the overtime, at 390 and 360.
+
+**Field choices on the phone (requests §15, D64).** The phone's workout and focus screens offer no
+field choices: the screen has room for what the watch must choose between. The focus top line keeps
+the workout time, the set count and the end estimate (small and grey, §3.17, no switch); heart rate
+and calories show in the rest; the phone's own status bar has the time. The owner's field list
+(D56) stays the watch's.
 
 ## 4. The notification system
 
@@ -1873,7 +1947,7 @@ line (the expanded card carries it):
 
 | Part | Size | Content |
 |---|---|---|
-| 1. Start column (weight 1), line 1: the hero | text size in **dp** with `setTextViewTextSize(id, COMPLEX_UNIT_DIP, …)`; bold; tabular (`fontFeatureSettings "tnum"`) | REST and holds: a `Chronometer` at 28 dp, `textDirection="ltr"` (B7); REST counts down with `setChronometer(id, base, null, true)` + `setChronometerCountDown(id, true)`, `base = elapsedRealtime() + (restEndsAt − now)`. GO: a `TextView` with the compact load "80×8" in the **paragraph direction**, so 80 sits at the start side, as in the app hero; 28 dp for ≤ 4 glyphs, 22 dp for 5–6, 18 dp for 7 or more. DONE: the check |
+| 1. Start column (weight 1), line 1: the hero | text size in **dp** with `setTextViewTextSize(id, COMPLEX_UNIT_DIP, …)`; bold; tabular (`fontFeatureSettings "tnum"`) | REST and holds: a `Chronometer` at 28 dp, `textDirection="ltr"` (B7); REST counts down with `setChronometer(id, base, null, true)` + `setChronometerCountDown(id, true)`, `base = elapsedRealtime() + (restEndsAt − now)`. GO: a `TextView` with the compact load "80×8" in the **paragraph direction**, so 80 sits at the start side, as in the app hero; 28 dp for ≤ 4 glyphs, 22 dp for 5–6, 18 dp for 7 or more. GO after a rest (3.2.0, D63): the `Chronometer` counts the overtime up from `restEndsAt` with the format `"+%s"`, which the system draws "+00:26". DONE: the check |
 | 1. Start column, line 2: the title | 14 dp bold, 1 line, ellipsises at the end; `marginTop` −5 dp, inside the hero digits' empty descent (28 dp × 0.244), so 32.8 + 19.1 (a Hebrew line) − 5 = 46.9 dp fits the 48 dp | the collapsed title of §4.6 (the changing fact first). While the watch should record and does not, the first two rests show "השעון לא מקליט" here |
 | 2. Pill, at the end | a `FrameLayout` **48 dp tall** (the whole row), **96 to 116 dp** wide (the label ellipsises past 116), carries `setOnClickPendingIntent` (`REQ_PILL`); 16 dp bold label | Always filled: `ws_on_card` ink with card-colour text (3.0.1: the outlined undo pill is gone). Start: "▶ סט 3"; in the set, log: "✓ סט 3". Hold: "▶ החזקה 2" / "■ סיום" |
 | Gaps | 10 dp start padding; 8 dp before the pill | |
@@ -1902,7 +1976,7 @@ budget on the layout file.
 
 | Part | Size |
 |---|---|
-| Hero | **44 dp** (dip): the REST or hold chronometer (LTR), or the GO load (paragraph direction) |
+| Hero | **44 dp** (dip): the REST or hold chronometer (LTR), the overtime "+00:26" after a rest (D63), or the GO load (paragraph direction). With the owner's "הצגת אורך המנוחה" (D57) the REST count has the length under it, "/ 02:00" at 15 dp (`ws_hero_total`), overlapping the digits' empty descent by 8 dp; beside the digits it left the title about 50 dp at 360 dp |
 | Title | 16 sp bold, at most 2 lines. It starts with the state word ("הבא:", "עכשיו:", "החזקה"), so there is no separate state label |
 | Text | 14 sp, at most 2 lines |
 
@@ -1990,7 +2064,7 @@ The same strings are used in LIVE and CLASSIC unless a row says otherwise. Keys 
 | Field | he | en | Key / API |
 |---|---|---|---|
 | small icon | hourglass | hourglass | `ic_stat_rest` |
-| hero | countdown "1:23" | same | CLASSIC chronometer; LIVE header + chip |
+| hero | countdown "01:23" (the system chronometer pads the minutes) | same | CLASSIC chronometer; LIVE header + chip. 3.2.0 (D57, D63): with "ספירת מנוחה עולה" it counts up from `restEndsAt − restSec` (the app's total − left), CLASSIC and LIVE; with "הצגת אורך המנוחה" the CLASSIC expanded card shows "/ 02:00" under it (not the collapsed row, not LIVE, whose bar is the length) |
 | title | הבא: סט 3/4 · 80 ק״ג × 8 | Next: set 3/4 · 80 kg × 8 | `ws_title_rest` |
 | text | נרשמו 8 חזרות · לחיצת חזה במוט על ספסל שטוח | 8 reps logged · Barbell Bench Press | `ws_text_logged` (plurals; one rep: "נרשמה חזרה אחת · …" / "1 rep logged · …"); timed: `ws_text_logged_time` |
 | text, after a record | שיא חדש · 82.5 ק״ג × 8 · לחיצת חזה במוט על ספסל שטוח | New record · 82.5 kg × 8 · Barbell Bench Press | `ws_text_pr` |
@@ -2021,10 +2095,10 @@ logged card, which names the old exercise, does that. Everything else is as in R
 | Field | he | en | Key / API |
 |---|---|---|---|
 | small icon | play | play | `ic_stat_go` |
-| hero | CLASSIC: the load "80×8"; LIVE: the header counts up from `restEndsAt` | same | |
+| hero | CLASSIC: the overtime "+00:26", a chronometer counting up from `restEndsAt` (format `"+%s"`, no reposts; D63), in both rest directions and without the length; LIVE: the header counts up from `restEndsAt` (the platform's chronometer takes no "+") and the chip keeps "סט 3" | same | |
 | title | עכשיו: סט 3/4 · 80 ק״ג × 8 | Now: set 3/4 · 80 kg × 8 | `ws_title_go` |
 | title, last set | עכשיו: סט אחרון 4/4 · 80 ק״ג × 8 | Now: last set 4/4 · 80 kg × 8 | `ws_title_go_last` |
-| text | CLASSIC: [0:42] מאז סוף המנוחה · {exercise}; LIVE: המנוחה נגמרה · {exercise} | [0:42] since the rest ended · {exercise}; Rest over · {exercise} | `ws_text_go_since` (after the chronometer view), `ws_text_go_late` |
+| text | המנוחה נגמרה · {exercise} (CLASSIC and LIVE; 3.2.0: the count moved to the hero) | Rest over · {exercise} | `ws_text_go_late` |
 | text, superset / drop | סופרסט · 2/2 · בלי מנוחה · {exercise} / דרופ סט · בלי מנוחה · {exercise} | Superset · 2/2 · straight on · {exercise} / Drop set · straight on · {exercise} | `ws_text_go_superset`, `ws_text_go_drop` |
 | subtext | as REST | | |
 | collapsed title | עכשיו: סט 3/4 | Now: set 3/4 | `ws_c_go_title` |
@@ -2040,6 +2114,15 @@ title names set 3. It is shown when the target reps are 2 or more. After the tap
 
 The card never escalates while late: no re-alert, no colour change and no sound. The alert from the rest end
 times out after 15 s (§4.10).
+
+**The overtime count (3.2.0, requests §16, D63).** From the rest's end the CLASSIC hero counts up, "+00:26", on
+the expanded card, the collapsed row and the lock screen (the card is the public version, §4.9). The system
+draws it (a `Chronometer` with the format `"+%s"`; it pads the minutes, as every chronometer on the card), so
+there is no repost each second. Its colour is the GO card's: the app's focus screen and the watch show the
+time past the rest on their green GO screen too, and amber stays for warnings. The rest-end alert still
+sounds and still times out after 15 s; it never replaces the count. The buttons stay (▶ התחלת סט 3, עוד 30
+שנ׳). The status-bar chip exists only for a LIVE card; it keeps "סט 3", since the platform's chronometer there
+takes no "+" and a bare count right after the countdown would read as more rest.
 
 **In set** (3.0.1; the flag `started`: a set counted in reps in phase `working`, begun with "▶ התחלת סט 3" on
 the card or in the app, with LAP on the watch, or with a v2 watch's START)
@@ -2340,6 +2423,8 @@ lock screen bottom:   ( ♫ Song name  ⏸ )  ( ⧗ Spotter 1:23 )     ← swipe
 
 ### 4.9 Lock screen, public version and always-on display
 
+- **The rest's count on the lock screen.** The lock screen shows the same card, so it shows the same count:
+  down or up as the owner chose (D57), and "+00:26" past the end (D63).
 - **Visibility.** `VISIBILITY_PUBLIC` on the notification and on the channel makes the full card, with its
   actions, the public version. There is no separate `setPublicVersion`: workout content is not sensitive.
   The owner can still hide the channel from the lock screen per channel [verified].
@@ -2576,7 +2661,7 @@ Promotion is requested only on the LIVE path and only when no lifting session is
 |---|---|
 | channel | `forma_rest_countdown_v2` (DEFAULT, silent); the LOW channel is deleted with the `LEGACY_CHANNELS` mechanism (§4.1) |
 | rendering | the §4.2 choice. CLASSIC: the collapsed layout of §4.4 (sky blue, countdown hero, pill "עוד 30" / "+30"). LIVE: `NotificationCompat.Builder` with `NotificationCompat.ProgressStyle`, as §4.3 |
-| COUNTING | icon `ic_stat_rest`; title "מנוחה · לחיצת חזה במוט על ספסל שטוח" / "Rest · Barbell Bench Press" (just "מנוחה" / "Rest" without an exercise); text "הבא: סט 3 · 80 ק״ג × 8" / "Next: set 3 · 80 kg × 8"; actions `[עוד 30 שנ׳] [פחות 15 שנ׳] [סיום מנוחה]` / `[+30 s] [−15 s] [End rest]`, the same words as the session and the RestDock |
+| COUNTING | icon `ic_stat_rest`; title "מנוחה · לחיצת חזה במוט על ספסל שטוח" / "Rest · Barbell Bench Press" (just "מנוחה" / "Rest" without an exercise); text "הבא: סט 3 · 80 ק״ג × 8" / "Next: set 3 · 80 kg × 8"; actions `[עוד 30 שנ׳] [פחות 15 שנ׳] [סיום מנוחה]` / `[+30 s] [−15 s] [End rest]`, the same words as the session and the RestDock. 3.2.0 (D63): the owner's rest display comes as `restDisplay` (the `rd` bits) with every push; the hero counts down or up (`endsAt − totalSec`), and the expanded card shows "/ 01:30" under it. At OVER the countdown closes as before: the classic view's dock counts the overtime in the app |
 | PAUSED | icon `ic_stat_pause`; frozen short critical text (as today); actions `[המשך] [סיום מנוחה]` / `[Resume] [End rest]` |
 | OVER | 7302 alert: title "המנוחה נגמרה" / "Rest over"; text "סט 3 · לחיצת חזה במוט על ספסל שטוח" / "Set 3 · Barbell Bench Press"; action `[עוד 30 שנ׳]` / `[+30 s]`; icon `ic_stat_go`; timeout 15 s |
 | no log action | the classic view has no native mirror, so this card cannot log a set (§3.11) |
@@ -2736,17 +2821,17 @@ still comes first. Where a memo exists, `ws_text_rest_new`, `ws_text_intro` and 
 
 ### 4.21 Settings rows
 
-These go in the Settings page (owner: Settings / APP). The keys are in `core/types` (§6.2).
+These go in Settings (owner: Settings / APP), on the group page named in Notes (3.2.0, D59). The keys are in `core/types` (§6.2).
 
 | Row he / en | Values he / en | Notes |
 |---|---|---|
-| סגנון ההתראה / Notification style | אוטומטי / Automatic · כרטיס צבעוני / Colour card · עדכון חי / Live Update | `notificationStyle: 'auto' \| 'card' \| 'live'`. The subtitle says what auto chose: "כרטיס צבעוני" / "Colour card" or "עדכון חי". "עדכון חי" shows only on Android 16+, with the badge "ניסיוני" / "Experimental" while `AUTO_LIVE_VERIFIED` is false |
-| עדכונים חיים / Live Updates | פועל / On · כבוי · הקשה להפעלה / Off · Tap to turn on · לא זמין בטלפון הזה / Not available on this phone | Android 16+, shown when the style is `live` or auto has chosen LIVE. "On" when `liveCard === 'promoted'`; "Off" when `promoted === 'denied'` (deep link, §4.2); "Not available" when `promoted === 'unsupported'` or the flag check failed, with the subtitle "הטלפון מציג כרטיס צבעוני במקום" / "This phone shows the colour card instead" |
-| מסך דולק בזמן אימון / Screen on during a workout | חכם / Smart ("דולק בזמן החזקות ועריכה" / "On during holds and edits") · תמיד / Always · כבוי / Off | `screenAwake` |
-| צליל בסוף מנוחה באוזניות / Rest-end chime in earbuds | פועל / On · כבוי / Off | `earbudChime`, default on. Subtitle: "כשהשעון פתוח והטלפון שקט" / "When the watch app is open and the phone is silent" |
-| ספירת מנוחה עולה / Count the rest up | פועל / On · כבוי / Off | 3.2.0 (D57), group "טיימר מנוחה". `restCountUp`, default off. Subtitle: "מאפס ומעלה, במקום הזמן שנשאר. הטבעת עדיין מראה את הזמן שנשאר." The watch follows it now (`rd`); the phone's screens use `restClock` (`features/timer/restDisplay.ts`) in a later lane |
-| הצגת אורך המנוחה / Show the rest's length | פועל / On · כבוי / Off | 3.2.0 (D57), group "טיימר מנוחה". `restShowTotal`, default off. Subtitle: "מוצג כך: 1:22 / 2:00" |
-| שדות בשעון / Watch fields | the fields that are on, joined " · " | 3.2.0 (D56), group "שעון ושליטה". `watchFields`, default השעה · מספר הסט · דופק · נקודת סנכרון. Opens a sheet: a small preview of the watch during a set, "השורה העליונה, לפי הסדר" (a switch and up / down for each field that is on), "במקום קבוע" (השעה, אזור דופק, נקודת סנכרון), "חזרה לברירת המחדל" |
+| סגנון ההתראה / Notification style | אוטומטי / Automatic · כרטיס צבעוני / Colour card · עדכון חי / Live Update | "טיימר מנוחה" › "התראות". `notificationStyle: 'auto' \| 'card' \| 'live'`. The subtitle says what auto chose: "כרטיס צבעוני" / "Colour card" or "עדכון חי". "עדכון חי" shows only on Android 16+, with the badge "ניסיוני" / "Experimental" while `AUTO_LIVE_VERIFIED` is false |
+| עדכונים חיים / Live Updates | פועל / On · כבוי · הקשה להפעלה / Off · Tap to turn on · לא זמין בטלפון הזה / Not available on this phone | "טיימר מנוחה" › "התראות". Android 16+, shown when the style is `live` or auto has chosen LIVE. "On" when `liveCard === 'promoted'`; "Off" when `promoted === 'denied'` (deep link, §4.2); "Not available" when `promoted === 'unsupported'` or the flag check failed, with the subtitle "הטלפון מציג כרטיס צבעוני במקום" / "This phone shows the colour card instead" |
+| מסך דולק בזמן אימון / Screen on during a workout | חכם / Smart ("דולק בזמן החזקות ועריכה" / "On during holds and edits") · תמיד / Always · כבוי / Off | "אימון" (3.2.0; it was in the rest-timer group). `screenAwake` |
+| צליל בסוף מנוחה באוזניות / Rest-end chime in earbuds | פועל / On · כבוי / Off | "טיימר מנוחה" › "סוף המנוחה". `earbudChime`, default on. Subtitle: "כשהשעון פתוח והטלפון שקט" / "When the watch app is open and the phone is silent" |
+| ספירת מנוחה עולה / Count the rest up | פועל / On · כבוי / Off | 3.2.0 (D57), group "טיימר מנוחה" › "תצוגת הספירה". `restCountUp`, default off. Subtitle: "מ‑0:00 ומעלה, במקום הזמן שנשאר"; the group's footer says the ring always shows the time left. The watch follows it (`rd`); the phone's screens draw it through `RestCount` (§3.18, D64) |
+| הצגת אורך המנוחה / Show the rest's length | פועל / On · כבוי / Off | 3.2.0 (D57), group "טיימר מנוחה" › "תצוגת הספירה". `restShowTotal`, default off. Subtitle: "בקטן, ליד הספירה או מתחתיה". The group's title line shows "לדוגמה" and the count as both switches make it (1:22, 0:38, 1:22 / 2:00) |
+| שדות בשעון / Watch fields | the fields that are on, joined " · " | 3.2.0 (D56), group "שעון ושליטה" › "בשעון". `watchFields`, default השעה · מספר הסט · דופק · נקודת סנכרון. Opens a sheet: a small preview of the watch during a set, "השורה העליונה, לפי הסדר" (a switch and up / down for each field that is on), "במקום קבוע" (השעה, אזור דופק, נקודת סנכרון), "חזרה לברירת המחדל" |
 
 ---
 

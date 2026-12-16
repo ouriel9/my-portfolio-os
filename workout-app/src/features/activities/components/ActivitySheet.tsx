@@ -205,7 +205,7 @@ export function ActivitySheet({
           </div>
         </div>
       ) : (
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-5 [&>[data-list-group]]:-mx-4">
           {!cardio &&
             (live && liveName ? (
               <ListGroup insetDividers={false}>
@@ -302,9 +302,8 @@ export function ActivitySheet({
               </div>
             </div>
           )}
-          {!cardio && <p className="text-caption text-ink-3">{t.concurrentNote}</p>}
           {!cardio && (
-            <ListGroup insetDividers={false} className="-mt-2">
+            <ListGroup insetDividers={false}>
               <ListRow
                 icon={<PersonSimpleTaiChiIcon />}
                 label={t.stretchRow}

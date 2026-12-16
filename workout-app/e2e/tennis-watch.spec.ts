@@ -214,9 +214,6 @@ test.describe('tennis on the watch (phone)', () => {
     await row.click()
     await expect(page.getByRole('main')).toContainText('שעון')
     await expect(detailRow(page, /^ניקוד/)).toContainText('6–4 3–6 10–8')
-    await expect(detailRow(page, 'מערכה 1')).toContainText('6–4')
-    await expect(detailRow(page, 'מערכה 2')).toContainText('3–6')
-    await expect(detailRow(page, 'שובר שוויון מכריע')).toContainText('10–8')
     await expect(detailRow(page, 'נקודות שזכיתי')).toContainText('78 מתוך 143 (55%)')
     await expect(detailRow(page, 'פורמט')).toContainText(/2 מתוך 3.*יתרון.*שובר שוויון ב־6–6.*מכרעת עד 10/)
     const detailXs = await tokenXs(page, detailRow(page, /^ניקוד/))
@@ -233,7 +230,7 @@ test.describe('tennis on the watch (phone)', () => {
     // Its heart rate came with the record.
     await tennisRows(page).click()
     await expect(page.getByRole('region', { name: 'דופק', exact: true })).toBeVisible()
-    await expect(detailRow(page, 'מערכה 1')).toContainText('6–4')
+    await expect(detailRow(page, /^ניקוד/)).toContainText('6–4 3–6 10–8')
     await page.goto('./#/history')
     // A resend of the same summary changes nothing and is acknowledged again.
     await deliver(page, s)
@@ -244,7 +241,7 @@ test.describe('tennis on the watch (phone)', () => {
     await expect(tennisRows(page)).toHaveCount(1)
   })
 
-  test('en: the row reads "· Won"; the detail shows sets, points and format', async ({ page }) => {
+  test('en: the row reads "· Won"; the detail shows the score, points and format', async ({ page }) => {
     const s = match()
     await installTennisWatch(page)
     await onboard(page, { locale: 'en' })
@@ -253,8 +250,7 @@ test.describe('tennis on the watch (phone)', () => {
     const row = tennisRows(page)
     await expect(row).toContainText(/6–4 3–6 10–8\s*·\s*Won/)
     await row.click()
-    await expect(detailRow(page, 'Set 1')).toContainText('6–4')
-    await expect(detailRow(page, 'Match tiebreak')).toContainText('10–8')
+    await expect(detailRow(page, /^Score/)).toContainText('6–4 3–6 10–8')
     await expect(detailRow(page, 'Points won')).toContainText('78 of 143 (55%)')
     await expect(detailRow(page, 'Format')).toContainText(/Best of 3.*Ad.*Tiebreak at 6–6.*Match tiebreak to 10/)
     await expect(page.getByRole('main')).toContainText('Watch')

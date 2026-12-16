@@ -38,8 +38,8 @@ test.describe('Stretching screens', () => {
     await expect(page.getByText('חימום לפני טניס')).toBeVisible()
     await expect(page.getByText('שחרור אחרי A')).toBeVisible()
     await expect(page.getByText('ניידות', { exact: true })).toBeVisible()
-    // The warm-up is guide-only (no Garmin recording).
-    await expect(rows.first()).toContainText('בלי הקלטה')
+    // The warm-up is guide-only (no Garmin recording; the list says it short, its page in full).
+    await expect(rows.first()).toContainText('הדרכה בלבד')
     // Stills in the list (a thumbnail of the first items).
     await expect(rows.nth(1).locator('img, svg[role="img"]').first()).toBeVisible()
   })
@@ -99,6 +99,13 @@ test.describe('Stretching screens', () => {
     await first.getByRole('button', { name: 'הוספה' }).first().click()
     await page.getByTestId('stretch-slots').locator('li').nth(1).locator('button[aria-expanded]').click()
     await expect(first.getByRole('button', { name: 'הוספה' })).toHaveCount(0)
+    // An item's controls remove it (the gesture's twin, as in the workout editor); Undo puts it back.
+    await page.getByTestId('stretch-slots').locator('li').nth(1).getByRole('button', { name: 'הסרה מהשגרה' }).click()
+    await expect(page.getByTestId('stretch-slots').locator('li')).toHaveCount(before)
+    await page.getByRole('button', { name: 'ביטול פעולה' }).click()
+    await expect(page.getByTestId('stretch-slots').locator('li')).toHaveCount(before + 1)
+    // Each item has a drag handle instead of up / down / delete buttons.
+    await expect(first.getByRole('button', { name: /^שינוי מיקום: / })).toHaveCount(1)
     await editor.getByRole('textbox', { name: 'שם' }).fill('הניידות שלי')
     await editor.getByRole('textbox', { name: 'שם' }).blur()
     await page.getByRole('button', { name: 'נשמר' }).click()

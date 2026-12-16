@@ -5,14 +5,16 @@
  *    the pace typed as a pace or as a speed (owner answer on decisions 8 and 15: either is input);
  *  - treadmill: duration, then speed / pace (either one, per segment), incline and "+ Segment",
  *    and the distance on the display;
- *  - tennis: singles / doubles (required) · match / practice · court time · result · score;
+ *  - tennis: singles / doubles (required) · match / practice · court time · score (by sets, TennisScoreInput) ·
+ *    result (suggested from the score until the lifter picks one);
  *  - jump rope: duration · rounds · skips · work time · double-unders;
  *  - other: label (required) · intensity · duration · distance.
  * Numbers are typed in display units (km / mi, km/h / mph) and stored canonical by the draft.
  */
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { fromDisplayDistance, fromDisplaySpeed, toDisplayDistance, toDisplaySpeed, DISTANCE_UNIT_LABEL, SPEED_UNIT_LABEL } from '@/core/distance'
 import { activityTypeOf } from '@/core/kinds'
+import { parseScore, suggestResult } from '@/core/tennisScore'
 import type { ActivityIntensity, DistanceUnit, SpeedUnit } from '@/core/types'
 import { activityDefOf, INTENSITIES, INTENSITY_NAMES, TENNIS_RESULT_NAMES, TENNIS_RESULTS, type TennisResult } from '@/data/activities'
 import { useL, useStrings } from '@/i18n'
@@ -36,6 +38,7 @@ import {
 import type { ActivityIssue, ActivityIssueField } from '../lib/validate'
 import { activityStrings } from '../strings'
 import { ChoiceChips, ClockField, NumberField, WarningLine, type ClockPart } from './fields'
+import { TennisScoreInput } from './TennisScoreInput'
 
 export interface TypeFieldsProps {
   d: ActivityDraft
@@ -345,8 +348,9 @@ function TennisFields(p: TypeFieldsProps) {
   const { locale } = useL()
   const t = useStrings(activityStrings)
   const def = activityDefOf(d)
-  const rtl = locale === 'he'
   const variantErr = firstOf(p.errors, 'variant')
+  // The result follows the score until the lifter picks one (a stored result counts as picked).
+  const resultPicked = useRef(d.result != null)
   return (
     <>
       <ChoiceChips
@@ -358,22 +362,19 @@ function TennisFields(p: TypeFieldsProps) {
       />
       <ChoiceChips label={t.mode} value={d.mode} deselectable options={def.modes.map((m) => ({ value: m.id, label: m.name[locale] }))} onChange={(v) => update((x) => ({ ...x, mode: v }))} />
       <DurationInput {...p} label={t.courtTime} />
+      <TennisScoreInput
+        value={d.score}
+        onChange={(score) => update((x) => ({ ...x, score, ...(resultPicked.current ? {} : { result: suggestResult(parseScore(score)) }) }))}
+      />
       <ChoiceChips<TennisResult>
         label={t.result}
         value={d.result}
         deselectable
         options={TENNIS_RESULTS.map((r) => ({ value: r, label: TENNIS_RESULT_NAMES[r][locale] }))}
-        onChange={(v) => update((x) => ({ ...x, result: v }))}
-      />
-      <TextField
-        label={t.score}
-        value={d.score}
-        placeholder={t.scorePlaceholder}
-        maxLength={40}
-        // A score reads left to right in both languages ("6-4 3-6"); the field keeps the page's alignment.
-        dir="ltr"
-        style={{ textAlign: rtl ? 'right' : 'left' }}
-        onValueChange={(v) => update((x) => ({ ...x, score: v }))}
+        onChange={(v) => {
+          resultPicked.current = true
+          update((x) => ({ ...x, result: v }))
+        }}
       />
     </>
   )

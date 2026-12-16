@@ -290,6 +290,9 @@ public class RestTimerPlugin extends Plugin {
         p.notificationStyle = call.getString("notificationStyle");
         Object force = d.opt("debugForceLive");
         p.debugForceLive = force instanceof Boolean ? (Boolean) force : null;
+        // 3.2.0 (requests §9, D63): the rest display bits (1 counts up, 2 shows the length)
+        Long rd = num(d, "restDisplay");
+        p.restDisplay = rd != null ? (int) (long) rd : null;
         return p;
     }
 

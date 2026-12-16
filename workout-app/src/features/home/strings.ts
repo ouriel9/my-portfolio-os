@@ -22,6 +22,9 @@ export const homeStrings = defineStrings({
     kcal: 'kcal',
     kcalLabel: (n: number) => `About ${n} active kcal, estimated`,
     moreExercises: (n: number) => (n === 1 ? '1 more exercise' : '{n} more exercises'),
+    moreItems: (n: number) => (n === 1 ? '1 more item' : '{n} more items'),
+    /* 3.2: an activity that leads Today shows its last entry. */
+    lastTimeTitle: 'Last time',
     showLess: 'Show fewer',
     firstTime: 'Log what you lift today. From the next session on, last time’s weights show up here.',
     inProgress: 'In progress',
@@ -76,6 +79,8 @@ export const homeStrings = defineStrings({
     kcal: 'קק״ל',
     kcalLabel: (n: number) => `הערכה: כ־${n} קילוקלוריות פעילות`,
     moreExercises: (n: number) => (n === 1 ? 'ועוד תרגיל אחד' : 'ועוד {n} תרגילים'),
+    moreItems: (n: number) => (n === 1 ? 'ועוד פריט אחד' : 'ועוד {n} פריטים'),
+    lastTimeTitle: 'בפעם הקודמת',
     showLess: 'הצגת פחות',
     firstTime: 'היום רושמים את המשקלים שעובדים איתם. מהאימון הבא הם יופיעו כאן.',
     inProgress: 'בתהליך',

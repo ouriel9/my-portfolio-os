@@ -37,6 +37,7 @@ export const focusStrings = defineStrings({
     setTimer: 'Set time',
     holdTimer: 'Hold time',
     restLeft: 'Rest left',
+    restSince: 'Rest so far',
     overtimeLabel: 'Over the rest by',
 
     // Targets
@@ -329,6 +330,7 @@ export const focusStrings = defineStrings({
     setTimer: 'זמן הסט',
     holdTimer: 'זמן ההחזקה',
     restLeft: 'זמן מנוחה שנותר',
+    restSince: 'זמן מנוחה שעבר',
     overtimeLabel: 'חריגה מהמנוחה',
 
     target: 'יעד',
@@ -465,7 +467,7 @@ export const focusStrings = defineStrings({
     stateInSet: 'בסט',
     restLess: 'פחות 15 שנ׳',
     restMore: 'עוד 30 שנ׳',
-    restLessA11y: 'קיצור המנוחה ב-15 שניות',
+    restLessA11y: 'קיצור המנוחה ‑15 שניות',
     restMoreA11y: 'הוספת 30 שניות מנוחה',
     loggedCard: 'סט {n} נרשם',
     loggedCardWarmup: 'חימום {n} נרשם',

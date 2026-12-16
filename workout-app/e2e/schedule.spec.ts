@@ -160,7 +160,7 @@ test.describe('fixed training days', () => {
     // Back to the rotation: Today is the v1 screen again (next in rotation: A).
     await openPlan(page)
     await page.getByRole('button', { name: 'Rotation', exact: true }).click()
-    await expect(dayRow(page, 'Monday', 'Rest')).toBeVisible()
+    await expect(dayRow(page, 'Monday', 'Nothing planned')).toBeVisible()
     await backToTrain(page)
     await expect(page.getByRole('heading', { level: 1, name: 'Workout A' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'This week' })).toBeVisible()
@@ -175,8 +175,8 @@ test.describe('fixed training days', () => {
     await expect(dayRows(page).first()).toHaveAccessibleName(/^יום ראשון.*: אימון A$/)
     const stripFirst = () => page.getByRole('main').locator('li[data-state]').first().getByRole('group')
 
-    // Settings: "by language" (Sunday in Hebrew, Monday in English) until a day is picked.
-    await page.goto('./#/settings')
+    // Settings › General: "by language" (Sunday in Hebrew, Monday in English) until a day is picked.
+    await page.goto('./#/settings/general')
     const row = page.getByRole('button', { name: /^השבוע מתחיל ביום/ })
     await expect(row).toContainText('לפי השפה')
     await row.click()
@@ -195,11 +195,11 @@ test.describe('fixed training days', () => {
     await expect(dayRows(page).first()).toHaveAccessibleName(/^יום שני.*: אימון B$/)
 
     // English keeps the picked day; Sunday picked there wins over the English default.
-    await page.goto('./#/settings')
+    await page.goto('./#/settings/general')
     await page.getByRole('button', { name: /^שפה/ }).click()
     const lang = page.getByRole('dialog', { name: 'שפה' })
     await lang.getByRole('button', { name: 'English' }).click()
-    await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'General' })).toBeVisible()
     if (await lang.isVisible()) await page.keyboard.press('Escape')
     const enRow = page.getByRole('button', { name: /^Week starts on/ })
     await expect(enRow).toContainText('Monday')
@@ -214,7 +214,7 @@ test.describe('fixed training days', () => {
     await expect(dayRows(page).first()).toHaveAccessibleName(/^Sunday.*: Workout A$/)
 
     // Back to "By language": Monday first in English.
-    await page.goto('./#/settings')
+    await page.goto('./#/settings/general')
     await enRow.click()
     await enSheet.getByRole('button', { name: /^By language/ }).click()
     await expect(enRow).toContainText('By language')
@@ -268,7 +268,7 @@ test.describe('fixed training days', () => {
     await backToTrain(page)
     await openPlan(page)
     await page.getByRole('button', { name: 'סבב', exact: true }).click()
-    await expect(dayRow(page, 'יום שני', 'מנוחה')).toBeVisible()
+    await expect(dayRow(page, 'יום שני', 'לא מתוכנן כלום')).toBeVisible()
 
     // Tuesday 8 Dec: the copy becomes the active program. Monday's B was its plan, but the copy
     // was not the plan on Monday: no "still waiting", and Monday is not marked missed.

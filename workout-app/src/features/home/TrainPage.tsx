@@ -56,6 +56,11 @@ import { stretchStrings } from '@/features/stretching/strings'
 import { plannedEnd } from '@/core/endEstimate'
 import { useNow } from '@/features/workout/hooks'
 import { ActivitySheet } from '@/features/activities/components/ActivitySheet'
+import { ActivityRow } from '@/features/activities/components/ActivityRow'
+import { useEnergyContext, useRecentActivities } from '@/features/activities/hooks'
+import { useHrEffort } from '@/features/activities/useHrEffort'
+import { activityEnergy } from '@/core/activityEnergy'
+import { activityTypeOf } from '@/core/kinds'
 import { LiveActivityCard } from '@/features/activities/components/LiveActivity'
 import { TrainEffortPrompt } from '@/features/imports/components/EffortPrompt'
 import { WorkoutEffortPrompt } from '@/features/workout/components/EffortChip'
@@ -69,6 +74,7 @@ import {
   ExercisePreview,
   IconLink,
   PickWorkoutSheet,
+  RoutinePreview,
   SessionExerciseList,
   StickyAction,
   useLastDoneLabel,
@@ -280,11 +286,6 @@ function WorkoutHero({
           <MetaLine>
             {[
               <span key="last">{lastDone(info?.lastEndedAt)}</span>,
-              workout.exercises.length > 0 && (
-                <span key="ex">
-                  <Interp text={t.exercises(workout.exercises.length)} values={{ n: <Num value={workout.exercises.length} /> }} />
-                </span>
-              ),
               minutes != null && (
                 <span key="min">
                   <Interp text={t.aboutMinutes} values={{ n: <Num value={minutes} unit={c.min} /> }} />
@@ -434,7 +435,7 @@ function ScheduledTrain({ snap, program, day }: { snap: TrainSnapshot; program: 
       onDismiss={() => dismissMissed(dayKey(Date.now()))}
     />
   )
-  const strip = <WeekStripSection days={week} program={program} />
+  const strip = <WeekSection snap={snap} program={program} days={week} />
 
   const hero = byId(today.hero?.workoutId)
   if (hero && today.hero) {
@@ -468,13 +469,9 @@ function ScheduledTrain({ snap, program, day }: { snap: TrainSnapshot; program: 
         program={program}
         workout={hero}
         note={note}
-        top={
-          <>
-            {strip}
-            {missedPrompt}
-          </>
-        }
+        top={missedPrompt}
         pick={pick}
+        after={strip}
       />
     )
   }
@@ -536,7 +533,6 @@ function DayOffHero({
         actions={<HeaderActions />}
       />
       <LiveSlot snap={snap} />
-      {strip}
       {prompt}
       <TodayRest snap={snap} title={pt.plannedToday} className="mt-6" />
       {workout ? (
@@ -566,12 +562,13 @@ function DayOffHero({
         </>
       )}
       {program.workouts.length > 0 && (
-        <div className="px-4">
-          <Button variant="ghost" block icon={<SwapIcon />} onClick={() => setPickOpen(true)}>
+        <div className="mt-1 flex justify-center px-4">
+          <Button variant="ghost" icon={<SwapIcon />} onClick={() => setPickOpen(true)}>
             {t.pickAnother}
           </Button>
         </div>
       )}
+      {strip}
       {/* Done today: any pick (today's own workout too) becomes a second workout for today. */}
       <PickWorkoutSheet
         open={pickOpen}
@@ -649,43 +646,6 @@ function MissedPrompt({
         <Button variant="secondary" onClick={onMakeUp}>
           {s.makeUp(heading)}
         </Button>
-      </div>
-    </section>
-  )
-}
-
-/** The fixed-days week strip with "2/4 workouts this week" under it. */
-function WeekStripSection({ days, program, className }: { days: ScheduleDay[]; program: Program; className?: string }) {
-  const s = useStrings(scheduleStrings)
-  const { done, planned } = weekProgress(days)
-  return (
-    <section aria-label={s.section} className={cn('mt-4 px-4', className)}>
-      <ScheduleStrip days={days} program={program} />
-      <div className="mt-1 flex items-center justify-between gap-2">
-      {/* No training day: nothing to count ("0/0" says nothing). */}
-      {planned > 0 ? (
-        <p className="min-w-0 text-caption text-ink-2">
-          <MetaLine>
-            {[
-              <span key="n">
-                <span aria-hidden>
-                  <Interp text={s.weekProgress} values={{ n: <Num value={`${done}/${planned}`} /> }} />
-                </span>
-                <span className="sr-only">{s.weekProgressAria(done, planned)}</span>
-              </span>,
-              // v3 (§6.3): activities follow the lifting count, never inside it.
-              activityClause(days).count > 0 && (
-                <span key="a">
-                  <ActivityClause days={days} />
-                </span>
-              ),
-            ].filter(Boolean)}
-          </MetaLine>
-        </p>
-      ) : (
-        <span />
-      )}
-      <WeekPlanLink />
       </div>
     </section>
   )
@@ -775,34 +735,46 @@ function ActiveHero({ snap, session }: { snap: TrainSnapshot; session: Session }
 
 /* ───────────────────────── Week + program ───────────────────────── */
 
-function WeekSection({ snap, program }: { snap: TrainSnapshot; program: Program | null }) {
+function WeekSection({ snap, program, days: given }: { snap: TrainSnapshot; program: Program | null; days?: ScheduleDay[] }) {
   const t = useStrings(homeStrings)
+  const s = useStrings(scheduleStrings)
   const { locale } = useL()
   const now = Date.now()
   const fixed = program && isWeekdays(program)
   const ws = weekStartFor(locale, snap.settings.weekStartsOn)
   // Rebuilt when the data changes (the snapshot re-runs on any session change).
   const week = useMemo(() => buildWeek(snap.week, program, Date.now(), ws, snap.activities, snap.plan), [snap.week, program, ws, snap.activities, snap.plan])
-  const days = useMemo(
-    () => (fixed && program ? scheduleWeek(program, snap.recent, Date.now(), ws, snap.scheduleHistory, snap.activities, snap.plan) : null),
-    [fixed, program, snap.recent, snap.scheduleHistory, snap.activities, snap.plan, ws],
+  const own = useMemo(
+    () => (fixed && program && !given ? scheduleWeek(program, snap.recent, Date.now(), ws, snap.scheduleHistory, snap.activities, snap.plan) : null),
+    [fixed, program, given, snap.recent, snap.scheduleHistory, snap.activities, snap.plan, ws],
   )
+  const days = fixed ? (given ?? own) : null
   const count = weekSessionCount(week)
   const streak = weekStreak(snap.starts, now, ws)
-  if (days && program) {
-    // Fixed days (a workout in progress): the planned week, as on the hero screens.
-    return (
-      <section aria-labelledby="train-week" className="mt-6">
-        <h2 id="train-week" className="mb-2 flex min-h-11 items-end px-4 pb-1 text-label text-ink-2">
-          {t.thisWeek}
-        </h2>
-        <WeekStripSection days={days} program={program} className="mt-0" />
-      </section>
-    )
-  }
+  const progress = days ? weekProgress(days) : null
+  const line = days
+    ? [
+        // No training day: nothing to count ("0/0" says nothing).
+        progress!.planned > 0 && (
+          <span key="n">
+            <span aria-hidden>
+              <Interp text={s.weekProgress} values={{ n: <Num value={`${progress!.done}/${progress!.planned}`} /> }} />
+            </span>
+            <span className="sr-only">{s.weekProgressAria(progress!.done, progress!.planned)}</span>
+          </span>
+        ),
+        // v3 (§6.3): activities follow the lifting count, never inside it.
+        activityClause(days).count > 0 && <ActivityClause key="a" days={days} />,
+      ].filter(Boolean)
+    : [
+        <Interp key="n" text={t.weekCount(count)} values={{ n: <Num value={count} /> }} />,
+        // v3 (§6.3): "+ 2 activities (2 h 10 min)"; the streak stays lifting only (§17 decision 5).
+        activityClause(week).count > 0 && <ActivityClause key="a" days={week} />,
+        streak >= 2 && <Interp key="s" text={t.streak(streak)} values={{ n: <Num value={streak} /> }} />,
+      ].filter(Boolean)
   return (
-    // Same heading role as the Program group below (the ListGroup label): both are quiet
-    // context under the hero, so neither competes with the next workout's title.
+    // One section on every Today: the heading with the row into the weekly plan, the strip, one
+    // quiet line. Quiet context under the day, so it never competes with the hero.
     <section aria-labelledby="train-week" className="mt-6 px-4">
       <div className="mb-2 flex min-h-11 items-end justify-between gap-2">
         <h2 id="train-week" className="pb-1 text-label text-ink-2">
@@ -810,17 +782,12 @@ function WeekSection({ snap, program }: { snap: TrainSnapshot; program: Program 
         </h2>
         <WeekPlanLink className="-mb-2" />
       </div>
-      <WeekStrip days={week} program={program} />
-      <p className="mt-3 text-body text-ink-2">
-        <MetaLine>
-          {[
-            <Interp key="n" text={t.weekCount(count)} values={{ n: <Num value={count} /> }} />,
-            // v3 (§6.3): "+ 2 activities (2 h 10 min)"; the streak stays lifting only (§17 decision 5).
-            activityClause(week).count > 0 && <ActivityClause key="a" days={week} />,
-            streak >= 2 && <Interp key="s" text={t.streak(streak)} values={{ n: <Num value={streak} /> }} />,
-          ].filter(Boolean)}
-        </MetaLine>
-      </p>
+      {days && program ? <ScheduleStrip days={days} program={program} /> : <WeekStrip days={week} program={program} />}
+      {line.length > 0 && (
+        <p className="mt-3 text-caption text-ink-2">
+          <MetaLine>{line}</MetaLine>
+        </p>
+      )}
     </section>
   )
 }
@@ -948,10 +915,14 @@ function PlannedHero({
       />
       {nextLine && <p className="-mt-2 px-4 text-caption text-ink-2">{nextLine}</p>}
       <LiveSlot snap={snap} />
-      {strip}
       {prompt}
-      <TodayRest snap={snap} without={(i) => i.key === lead.key} title={pt.alsoToday} className="mt-6" />
-      <div className="flex-1" />
+      {routine ? (
+        <div className="mt-6">
+          <RoutinePreview routine={routine} sleeper={settings.stretchSleeper} />
+        </div>
+      ) : (
+        <LastOfType type={type} label={lead.label} />
+      )}
       <StickyAction>
         {lead.kind === 'routine' ? (
           <Button size="lg" block icon={<PlayIcon weight="fill" />} loading={stretch.starting} onClick={() => routine && stretch.start(routine.id)}>
@@ -975,6 +946,8 @@ function PlannedHero({
           </Button>
         )}
       </div>
+      <TodayRest snap={snap} without={(i) => i.key === lead.key} title={pt.alsoToday} className="mt-6" />
+      {strip}
       {stretch.sheet}
       {lead.kind === 'activity' && (
         <ActivitySheet open={sourceOpen} onOpenChange={setSourceOpen} step="start" startSource={{ type, ...(lead.label ? { label: lead.label } : {}) }} />
@@ -991,6 +964,37 @@ function PlannedHero({
         lastDoneOf={(wid) => snap.byWorkout[wid]?.lastEndedAt ?? null}
       />
     </>
+  )
+}
+
+/**
+ * 3.2: an activity that leads Today shows its last entry of the same type ('other' by label), as
+ * the lifting hero shows last time's weights: what was done, how long, the score. Nothing the
+ * first time.
+ */
+function LastOfType({ type, label }: { type: ActivityTypeId; label?: string }) {
+  const t = useStrings(homeStrings)
+  const recent = useRecentActivities(365)
+  const ctx = useEnergyContext()
+  const key = label?.trim().toLocaleLowerCase()
+  const last = useMemo(
+    () =>
+      (recent ?? [])
+        .filter((a) => a.endedAt != null && activityTypeOf(a) === type && (type !== 'other' || !key || a.label?.trim().toLocaleLowerCase() === key))
+        .sort((a, b) => b.startedAt - a.startedAt)[0] ?? null,
+    [recent, type, key],
+  )
+  const hr = useHrEffort(last)
+  if (!last) return null
+  return (
+    <section aria-labelledby="train-last" className="mt-6">
+      <h2 id="train-last" className="flex min-h-11 items-end px-4 pb-1 text-label text-ink-2">
+        {t.lastTimeTitle}
+      </h2>
+      <div className="border-y border-line">
+        <ActivityRow activity={last} kcal={ctx ? activityEnergy(last, ctx(last)).headline : null} hr={hr} />
+      </div>
+    </section>
   )
 }
 

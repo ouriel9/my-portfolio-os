@@ -32,6 +32,8 @@ export const importStrings = defineStrings({
 
     /* ── Imports page ── */
     title: 'Import from Garmin',
+    /** The page's own switch: its title and group already say Garmin and Health Connect (3.2.0). */
+    hcSwitch: 'Automatic import',
     hcGroup: 'Health Connect',
     hcHelp: 'Garmin Connect shares each synced activity with Health Connect: turn it on in Garmin Connect › Settings › Health Connect.',
     importNow: 'Import now',
@@ -91,7 +93,7 @@ export const importStrings = defineStrings({
 
     /* ── File import ── */
     fileGroup: 'File from Garmin Connect',
-    fileHelp: 'On Garmin Connect on the web, open an activity › the gear menu › Export Original. The ZIP is used as it is; a FIT file from the watch works too.',
+    fileHelp: 'On Garmin Connect on the web: an activity › the gear menu › Export Original. A FIT file from the watch works too.',
     choose: 'Choose a FIT or ZIP file',
     reading: 'Reading…',
     fileFound: (n: number) => (n === 1 ? '{n} activity in the file' : n === 0 ? 'No activity in the file' : '{n} activities in the files'),
@@ -171,11 +173,12 @@ export const importStrings = defineStrings({
     agoDays: (n: number) => (n === 1 ? 'אתמול' : n === 2 ? 'לפני יומיים' : 'לפני {n} ימים'),
 
     title: 'ייבוא מ‑Garmin',
+    hcSwitch: 'ייבוא אוטומטי',
     hcGroup: 'Health Connect',
     hcHelp: 'Garmin Connect משתפת כל פעילות שסונכרנה עם Health Connect. ההפעלה נעשית ב‑Garmin Connect › הגדרות › Health Connect.',
     importNow: 'ייבוא עכשיו',
     importing: 'הייבוא מתבצע…',
-    autoImportHelp: 'לכל היותר פעם ב-15 דקות, ורק כשהאפליקציה פתוחה. שום דבר לא רץ ברקע.',
+    autoImportHelp: 'לכל היותר פעם ב‑15 דקות, ורק כשהאפליקציה פתוחה. שום דבר לא רץ ברקע.',
     autoTypes: 'נכנסים אוטומטית',
     autoTypesHelp: 'סוגים אחרים מחכים בהיסטוריה להוספה או להתעלמות.',
     walks: 'ייבוא הליכות',
@@ -191,10 +194,10 @@ export const importStrings = defineStrings({
         ? 'אין פעילויות חדשות'
         : [added ? (added === 1 ? 'נוספה אחת' : 'נוספו {a}') : '', queued ? (queued === 1 ? 'אחת מחכה בהיסטוריה' : '{q} מחכות בהיסטוריה') : ''].filter(Boolean).join(' · '),
     mergedLine: (n: number) => (n === 1 ? 'עודכנה פעילות אחת' : 'עודכנו {n} פעילויות'),
-    backfilledLine: (n: number) => (n === 1 ? 'דופק וקלוריות נוספו לאימון אחד' : 'דופק וקלוריות נוספו ל-{n} אימונים'),
+    backfilledLine: (n: number) => (n === 1 ? 'דופק וקלוריות נוספו לאימון אחד' : 'דופק וקלוריות נוספו ‑{n} אימונים'),
     pendingInHistory: (n: number) => (n === 1 ? 'פעילות אחת מחכה בהיסטוריה' : '{n} פעילויות מחכות בהיסטוריה'),
     pendingHelp: 'שם אפשר להוסיף, למזג או להתעלם מכל אחת.',
-    privacy: 'הקריאה נעשית בטלפון בלבד. האפליקציה לא כותבת דבר ל‑Health Connect, ושום מידע לא יוצא מהטלפון.',
+    privacy: 'הכול נקרא בטלפון בלבד. דבר לא נכתב ל‑Health Connect ודבר לא יוצא מהטלפון.',
     errors: {
       PERMISSION: 'אין הרשאה לקרוא מ‑Health Connect. אפשר לאשר בהגדרות Health Connect.',
       RATE_LIMITED: 'Health Connect ביקש להמתין. הייבוא ינסה שוב מאוחר יותר.',
@@ -220,7 +223,7 @@ export const importStrings = defineStrings({
     permTitle: 'חיבור ל‑Health Connect',
     permRead: 'האפליקציה קוראת מ‑Health Connect רק אימונים, דופק, דופק במנוחה, קלוריות, מרחק ומהירות שנרשמו ב‑Garmin Connect. היא לא כותבת דבר, ושום מידע לא יוצא מהטלפון.',
     permUse: 'ריצות, משחקים ופעילויות אחרות מ‑Garmin נכנסים ליומן האימונים, ואימונים שנרשמו בספוטר מקבלים את הדופק והקלוריות שלהם.',
-    permHistory: 'פעילויות מלפני יותר מ-30 יום נקראות רק אם ניתנת גם ההרשאה לנתוני עבר.',
+    permHistory: 'פעילויות מלפני יותר מ‑30 יום נקראות רק אם ניתנת גם ההרשאה לנתוני עבר.',
     permRevoke: 'אפשר לבטל את הגישה בכל עת בהגדרות Health Connect.',
     permContinue: 'מעבר לאישור ההרשאות',
     permNotNow: 'לא עכשיו',
@@ -229,7 +232,7 @@ export const importStrings = defineStrings({
     permSideload: 'מסך ההרשאות לא נפתח. אפשר לאשר את ספוטר בהגדרות Health Connect.',
 
     fileGroup: 'קובץ מ‑Garmin Connect',
-    fileHelp: 'ב‑Garmin Connect באתר: פתיחת פעילות › תפריט גלגל השיניים › ייצוא הקובץ המקורי. קובץ ה‑ZIP נכנס כמו שהוא; גם קובץ FIT מהשעון מתאים.',
+    fileHelp: 'ב‑Garmin Connect באתר: פעילות › גלגל השיניים › ייצוא הקובץ המקורי. גם קובץ FIT מהשעון מתאים.',
     choose: 'בחירת קובץ FIT או ZIP',
     reading: 'הקריאה מתבצעת…',
     fileFound: (n: number) => (n === 1 ? 'פעילות אחת בקובץ' : n === 0 ? 'אין פעילות בקובץ' : '{n} פעילויות בקבצים'),

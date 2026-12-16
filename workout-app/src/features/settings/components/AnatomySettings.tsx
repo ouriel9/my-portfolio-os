@@ -20,7 +20,7 @@ import { ALL_CHANGES, type ExplainedChange, type ListRole } from '@/data/anatomy
 import { useL, useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
 import { Button } from '@/ui/Button'
-import { ArrowRightIcon, ClipboardTextIcon, DirIcon, EyeIcon, StackIcon } from '@/ui/icons'
+import { ArrowRightIcon, DirIcon } from '@/ui/icons'
 import { ListGroup, ListRow } from '@/ui/List'
 import { Num } from '@/ui/Num'
 import { Sheet } from '@/ui/Sheet'
@@ -61,20 +61,17 @@ export function AnatomySettings() {
   return (
     <>
       <ListRow
-        icon={<StackIcon />}
         label={t.volume}
         description={t.volumeHelp}
         switch={{ checked: s.volumeFromWorkMap, onCheckedChange: onVolume }}
       />
       <ListRow
-        icon={<ClipboardTextIcon />}
         label={t.changes}
         description={withNums(t.changesCount(String(ALL_CHANGES.length), String(groups.length)))}
         chevron
         onClick={() => setOpen(true)}
       />
       <ListRow
-        icon={<EyeIcon />}
         label={t.splits}
         description={t.splitsHelp}
         switch={{ checked: s.showReasoningSplits, onCheckedChange: (v) => void setSettings({ showReasoningSplits: v }) }}

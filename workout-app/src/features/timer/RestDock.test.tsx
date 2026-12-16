@@ -69,8 +69,8 @@ function finishLate(at: number) {
 describe('RestDock: a finish found late', () => {
   it('counts the late line from the real end on its first frame', () => {
     finishLate(T0 + 5_000 + 9 * 60_000) // the rest ended at T0 + 60 s, 8:05 ago
-    expect(first).toEqual({ late: '8:05', green: true })
-    expect(lateText()).toBe('8:05')
+    expect(first).toEqual({ late: '+8:05', green: true })
+    expect(lateText()).toBe('+8:05')
   })
 
   it('a finish over 30 min old never shows green, not even for a frame', () => {

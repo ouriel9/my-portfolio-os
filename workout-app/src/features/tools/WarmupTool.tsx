@@ -72,7 +72,8 @@ export function WarmupTool() {
         </div>
 
         <section aria-live="polite" className="mt-8">
-          <h2 className="text-title text-ink">{t.warmupSets}</h2>
+          {/* Each tool names its result the same way (1RM: "1RM משוער", plates: "לכל צד"). */}
+          <h2 className="text-label text-ink-2">{t.warmupSets}</h2>
           {steps.length === 0 ? (
             <p className="mt-2 text-body text-ink-2">{t.typeWorking}</p>
           ) : (

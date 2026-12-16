@@ -10,7 +10,6 @@ import type { Profile } from '@/core/types'
 import { useStrings } from '@/i18n'
 import { NumberSheet } from '@/features/progress/components/NumberSheet'
 import { Button } from '@/ui/Button'
-import { CalendarBlankIcon, HeartbeatIcon, UserCircleIcon } from '@/ui/icons'
 import { ListGroup, ListRow } from '@/ui/List'
 import { Num } from '@/ui/Num'
 import { ChoiceSheet } from './ChoiceSheet'
@@ -86,11 +85,11 @@ export function ProfileSection() {
 
   return (
     <>
-      <ListGroup title={t.profile} footer={t.profileFooter}>
-        <ListRow icon={<UserCircleIcon />} label={t.sex} detail={t.sexNames[p.sex ?? 'unset']} chevron onClick={() => setOpen('sex')} />
-        <ListRow icon={<CalendarBlankIcon />} label={t.birthYear} detail={p.birthYear != null ? <Num value={p.birthYear} grouping={false} /> : t.notSetProfile} chevron onClick={() => setOpen('birthYear')} />
-        <ListRow icon={<HeartbeatIcon />} label={t.restingHr} detail={value(p.restingHr, t.bpm)} chevron onClick={() => setOpen('restingHr')} />
-        <ListRow icon={<HeartbeatIcon weight="fill" />} label={t.maxHr} detail={value(p.maxHr, t.bpm)} chevron onClick={() => setOpen('maxHr')} />
+      <ListGroup footer={t.profileFooter}>
+        <ListRow label={t.sex} detail={t.sexNames[p.sex ?? 'unset']} chevron onClick={() => setOpen('sex')} />
+        <ListRow label={t.birthYear} detail={p.birthYear != null ? <Num value={p.birthYear} grouping={false} /> : t.notSetProfile} chevron onClick={() => setOpen('birthYear')} />
+        <ListRow label={t.restingHr} detail={value(p.restingHr, t.bpm)} chevron onClick={() => setOpen('restingHr')} />
+        <ListRow label={t.maxHr} detail={value(p.maxHr, t.bpm)} chevron onClick={() => setOpen('maxHr')} />
       </ListGroup>
 
       <ChoiceSheet<'male' | 'female' | 'unset'>

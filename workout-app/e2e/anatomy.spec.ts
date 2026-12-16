@@ -101,10 +101,10 @@ test('anatomy settings: volume switch with its change sheet, reasoning-only spli
 
   await page.goto('./#/settings')
   await expect(page.getByRole('heading', { level: 1, name: 'הגדרות' })).toBeVisible()
-  await settingsGroup(page, 'אימונים')
+  await settingsGroup(page, 'אימון')
   const volume = page.getByRole('switch', { name: /ספירת נפח לפי מפת העבודה/ })
-  // the rows sit in Settings › Training
-  const training = page.getByRole('region', { name: 'אימונים', exact: true })
+  // the rows sit in Settings › Workout › Muscle maps
+  const training = page.getByRole('region', { name: 'מפות שרירים', exact: true })
   await expect(training.getByRole('switch', { name: /ספירת נפח לפי מפת העבודה/ })).toBeVisible()
   await expect(volume).not.toBeChecked()
   await expect(page.getByRole('button', { name: /מה משתנה/ })).toContainText('תרגילים')
@@ -126,7 +126,7 @@ test('anatomy settings: volume switch with its change sheet, reasoning-only spli
   await expect(sheet).toHaveCount(0)
   await expect(volume).toBeChecked()
   await page.reload()
-  await settingsGroup(page, 'אימונים')
+  await settingsGroup(page, 'אימון')
   await expect(volume).toBeChecked()
 
   // off applies at once, no sheet
@@ -153,7 +153,7 @@ test('anatomy settings: volume switch with its change sheet, reasoning-only spli
   }
   await expect(await longHead()).toContainText('גבוה')
   await page.goto('./#/settings')
-  await settingsGroup(page, 'אימונים')
+  await settingsGroup(page, 'אימון')
   await splits.click()
   await expect(splits).toBeChecked()
   await expect(await longHead()).toContainText('בינוני')

@@ -14,6 +14,8 @@ export const watchStrings = defineStrings({
     screenClassicHelp: 'Every exercise and set on one page',
 
     watch: 'Watch and controls',
+    // 3.2.0 (D59): the watch page's groups.
+    onWatch: 'On the watch',
     androidOnly: 'Works in the Android app.',
     garmin: 'Garmin watch',
     garminUnavailable: "Garmin Connect isn't installed on this phone",
@@ -26,8 +28,8 @@ export const watchStrings = defineStrings({
     // The watch app is sideloaded (docs/GARMIN.md); Garmin Connect only shows the watch is paired.
     openWatchAppHelp: 'The watch app is not in the Connect IQ store: it is copied to GARMIN/APPS on the watch over USB.',
     media: 'Control with music buttons',
-    mediaHelp:
-      'Play / pause on the watch, headphones or lock screen starts and finishes sets, and Next ends the rest. During a workout these buttons stop controlling music.',
+    mediaHelp: 'Play / pause starts and finishes sets',
+    mediaFooter: 'On the watch, headphones or lock screen. Next ends the rest. During a workout these buttons stop controlling music.',
     watchLanguage: 'Watch language',
     watchLanguageHelp: 'Exercise names on the watch. Some watch fonts have no Hebrew letters.',
     // v3 (Garmin 2b, V3-SPEC §10.2 row 22; decisions 16, 21)
@@ -43,7 +45,7 @@ export const watchStrings = defineStrings({
     // 3.2.0 (requests §10, §15; DECISIONS D55, D56)
     fields: 'Watch fields',
     fieldsNone: 'None',
-    fieldsHelp: 'What the watch shows around the big number. The time of day and the sync dot sit at the top; the rest share the top line in this order.',
+    fieldsHelp: 'What the watch shows around the big number.',
     fieldsTop: 'Top line, in order',
     fieldsTopFooter: 'Each screen shows the first fields that fit and leaves the rest out. The big number never moves.',
     fieldsPlaced: 'In their own place',
@@ -85,6 +87,7 @@ export const watchStrings = defineStrings({
     screenClassicHelp: 'כל התרגילים והסטים בדף אחד',
 
     watch: 'שעון ושליטה',
+    onWatch: 'בשעון',
     androidOnly: 'פועל באפליקציה לאנדרואיד.',
     garmin: 'שעון Garmin',
     garminUnavailable: 'Garmin Connect לא מותקן בטלפון',
@@ -96,8 +99,8 @@ export const watchStrings = defineStrings({
     openWatchApp: 'פתיחת Garmin Connect',
     openWatchAppHelp: 'אפליקציית השעון לא נמצאת בחנות Connect IQ: היא מועתקת בכבל USB לתיקייה GARMIN/APPS בשעון.',
     media: 'שליטה מכפתורי המוזיקה',
-    mediaHelp:
-      'הפעלה והשהיה בשעון, באוזניות או במסך הנעילה מתחילות ומסיימות סטים, ו״הבא״ מסיים את המנוחה. בזמן אימון הכפתורים האלה לא שולטים במוזיקה.',
+    mediaHelp: 'הפעלה והשהיה מתחילות ומסיימות סטים',
+    mediaFooter: 'בשעון, באוזניות או במסך הנעילה. ״הבא״ מסיים את המנוחה. בזמן אימון הכפתורים האלה לא שולטים במוזיקה.',
     watchLanguage: 'שפת השעון',
     watchLanguageHelp: 'שמות התרגילים בשעון. בחלק מהשעונים אין גופן עברי.',
     recordGarmin: 'שמירת אימונים ב‑Garmin\u00a0Connect',
@@ -111,7 +114,7 @@ export const watchStrings = defineStrings({
     watchAppOldHelp: 'אפליקציית ספוטר בשעון ישנה: היא מציגה את הסטים אבל לא מקליטה. צריך להעתיק את הגרסה החדשה לתיקייה GARMIN/APPS בשעון.',
     fields: 'שדות בשעון',
     fieldsNone: 'אין',
-    fieldsHelp: 'מה השעון מציג סביב המספר הגדול. השעה ונקודת הסנכרון למעלה, והשאר בשורה העליונה לפי הסדר הזה.',
+    fieldsHelp: 'מה השעון מציג סביב המספר הגדול.',
     fieldsTop: 'השורה העליונה, לפי הסדר',
     fieldsTopFooter: 'כל מסך מציג את השדות הראשונים שנכנסים ומשמיט את השאר. המספר הגדול לא זז.',
     fieldsPlaced: 'במקום קבוע',

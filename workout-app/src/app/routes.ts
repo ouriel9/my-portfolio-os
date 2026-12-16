@@ -28,16 +28,20 @@ export const routes = {
   exercises: '/exercises',
   /** Exercise page. A section segment opens that section and scrolls to it (hash routing + query strings don't mix well). */
   exercise: (id: string, tab?: ExerciseTab) => `/exercises/${encodeURIComponent(id)}${tab ? `/${tab}` : ''}`,
-  /** v3 (row 45): a stretch item's page, opened from the library's Stretching chip. */
+  /** v3 (row 45): a stretch item's page, opened from the stretch catalog, a search or a routine. */
   stretchItem: (id: string) => `/exercises/stretch/${encodeURIComponent(id)}`,
   programs: '/programs',
   program: (pid: string) => `/programs/${pid}`,
   programWorkout: (pid: string, wid: string) => `/programs/${pid}/${wid}`,
   settings: '/settings',
+  /** 3.2.0 (D59): one settings group's page (SettingsPage's SETTINGS_GROUPS). */
+  settingsGroup: (group: string) => `/settings/${group}`,
   /** v3 (phase 2a): Import from Garmin (Health Connect, FIT / ZIP files). */
   imports: '/settings/imports',
   /** v3 (d): the Stretching screen and a routine's preview / editor. */
   stretching: '/stretching',
+  /** 3.2: every stretch item (the catalog), under the Stretching screen. */
+  stretchCatalog: '/stretching/all',
   stretchRoutine: (id: string, edit?: boolean) => `/stretching/${encodeURIComponent(id)}${edit ? '/edit' : ''}`,
   /** 3.2 (requests §6): the weekly plan, the one home for what is planned when. */
   schedule: '/schedule',

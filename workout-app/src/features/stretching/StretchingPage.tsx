@@ -18,7 +18,9 @@ import { tap } from '@/native/haptics'
 import { Interp } from '@/features/programs/components/Interp'
 import { Button, Duration, IconButton, ListGroup, ListRow, Num, PageHeader, Sheet, SkeletonGroup, SkeletonRow, TextField, toast } from '@/ui'
 import { Collapsible } from '@/ui/Collapsible'
-import { EyeIcon, PlayIcon, PlusIcon } from '@/ui/icons'
+import { EyeIcon, BookOpenTextIcon, PlayIcon, PlusIcon } from '@/ui/icons'
+import { STRETCH_LIBRARY } from '@/data/library'
+import { exStrings } from '@/features/exercises/strings'
 import { useStartStretch } from './useStartStretch'
 import { routineWeekdays } from '@/features/schedule/plan'
 import { usePlan } from '@/features/schedule/planData'
@@ -33,6 +35,7 @@ import { stretchStrings } from './strings'
 
 export default function StretchingPage() {
   const t = useStrings(stretchStrings)
+  const x = useStrings(exStrings)
   const { locale } = useL()
   const settings = useSettings()
   const [, go] = useLocation()
@@ -53,9 +56,8 @@ export default function StretchingPage() {
 
   return (
     <>
-      <PageHeader title={t.title} back={routes.exercises} />
+      <PageHeader title={t.title} back={routes.exercises} subtitle={t.intro} />
       <div className="flex flex-col gap-6 pb-6" data-testid="stretching-page">
-        <p className="px-4 text-body text-ink-2">{t.intro}</p>
 
         {rows === undefined ? (
           <SkeletonGroup label={t.routines}>
@@ -101,7 +103,7 @@ export default function StretchingPage() {
                       {r.record === false && (
                         <>
                           {' '}
-                          {' · '} {t.guideOnly}
+                          {' · '} {t.guideOnlyShort}
                         </>
                       )}
                       {expect && (
@@ -125,6 +127,24 @@ export default function StretchingPage() {
           </ListGroup>
         )}
 
+        {/* 3.2: the catalog of every item lives here, stretching's one home (the Library has no chip). */}
+        <ListGroup>
+          <ListRow
+            icon={<BookOpenTextIcon />}
+            label={x.stretchCatalog}
+            description={x.stretchCatalogHelp(STRETCH_LIBRARY.length)}
+            href={routes.stretchCatalog}
+          />
+          {hidden.length > 0 && (
+            <ListRow
+              icon={<EyeIcon />}
+              label={t.hidden}
+              detail={<Interp text={t.hiddenCount} values={{ n: <Num value={hidden.length} /> }} />}
+              onClick={() => setHiddenOpen(true)}
+            />
+          )}
+        </ListGroup>
+
         {week && <WeekGroup week={week} />}
 
         {offers.length > 0 && (
@@ -135,16 +155,6 @@ export default function StretchingPage() {
           </ListGroup>
         )}
 
-        {hidden.length > 0 && (
-          <ListGroup>
-            <ListRow
-              icon={<EyeIcon />}
-              label={t.hidden}
-              detail={<Interp text={t.hiddenCount} values={{ n: <Num value={hidden.length} /> }} />}
-              onClick={() => setHiddenOpen(true)}
-            />
-          </ListGroup>
-        )}
       </div>
 
       <Sheet open={hiddenOpen} onOpenChange={setHiddenOpen} title={t.hidden}>

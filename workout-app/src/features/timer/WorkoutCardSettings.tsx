@@ -1,10 +1,10 @@
 /**
- * The v3 Settings rows of V3-WORKOUT-UX §4.21, in the rest-timer group:
- *  - "מסך דולק בזמן אימון": smart / always / off (`screenAwake`; the v2 `keepScreenOn` is written
- *    alongside as `screenAwake !== 'off'` for older builds and backups);
- *  - Android: "סגנון ההתראה" (auto / colour card / Live Update, the last on Android 16+ only and
- *    marked experimental while auto does not pick it), its "עדכונים חיים" status row, and
- *    "צליל בסוף מנוחה באוזניות";
+ * The v3 Settings rows of V3-WORKOUT-UX §4.21:
+ *  - the workout page: "מסך דולק בזמן אימון": smart / always / off (`screenAwake`; the v2
+ *    `keepScreenOn` is written alongside as `screenAwake !== 'off'` for older builds and backups);
+ *  - the rest-timer page, Android: "סגנון ההתראה" (auto / colour card / Live Update, the last on
+ *    Android 16+ only and marked experimental while auto does not pick it), its "עדכונים חיים"
+ *    status row, and "צליל בסוף מנוחה באוזניות";
  *  - the hidden "force the Live Update" switch, shown only while it is on (turned on by 7 taps on
  *    the version in About: `useDebugTaps`).
  */
@@ -16,7 +16,6 @@ import { useStrings } from '@/i18n'
 import { keepAwakeSupported } from '@/native/keepAwake'
 import { getWorkoutSession } from '@/native/workoutSession'
 import { ListGroup, ListRow, Sheet } from '@/ui'
-import { CardsIcon, HeadphonesIcon, LightningIcon, SunIcon, WrenchIcon } from '@/ui/icons'
 import { toast } from '@/ui/Toaster'
 import { timerStrings } from './strings'
 import type { useTimerPermissions } from './useTimerPermissions'
@@ -38,7 +37,6 @@ export function ScreenAwakeRow() {
   return (
     <>
       <ListRow
-        icon={<SunIcon />}
         label={t.screenAwake}
         description={ok ? t.screenAwakeHints[s.screenAwake] : t.keepScreenOnUnsupported}
         detail={ok ? t.screenAwakeModes[s.screenAwake] : undefined}
@@ -66,7 +64,7 @@ export function ScreenAwakeRow() {
   )
 }
 
-/** Android only: the card style, the Live Updates status and the earbud chime. */
+/** Android only: the card style and the Live Updates status (the rest-timer page's notifications group). */
 export function WorkoutCardRows({ perms }: { perms: ReturnType<typeof useTimerPermissions> }) {
   const t = useStrings(timerStrings).settings
   const s = useSettings()
@@ -85,10 +83,9 @@ export function WorkoutCardRows({ perms }: { perms: ReturnType<typeof useTimerPe
   const experimental = !AUTO_LIVE_VERIFIED
   return (
     <>
-      <ListRow icon={<CardsIcon />} label={t.notifStyle} detail={chosen} description={t.notifStyleHints[effective]} onClick={() => setOpen(true)} chevron />
+      <ListRow label={t.notifStyle} detail={chosen} description={t.notifStyleHints[effective]} onClick={() => setOpen(true)} chevron />
       {showLive && (
         <ListRow
-          icon={<LightningIcon />}
           label={t.liveUpdates}
           detail={t.liveUpdatesStatus[liveState]}
           description={liveState === 'unavailable' ? t.liveUpdatesUnavailable : undefined}
@@ -96,15 +93,8 @@ export function WorkoutCardRows({ perms }: { perms: ReturnType<typeof useTimerPe
           chevron={liveState === 'off'}
         />
       )}
-      <ListRow
-        icon={<HeadphonesIcon />}
-        label={t.earbudChime}
-        description={t.earbudChimeHint}
-        switch={{ checked: s.earbudChime, onCheckedChange: (v) => void setSettings({ earbudChime: v }) }}
-      />
       {s.debugForceLive && (
         <ListRow
-          icon={<WrenchIcon />}
           label={t.debugForceLive}
           description={t.debugForceLiveHint}
           switch={{ checked: s.debugForceLive, onCheckedChange: (v) => void setSettings({ debugForceLive: v }) }}
@@ -136,6 +126,20 @@ export function WorkoutCardRows({ perms }: { perms: ReturnType<typeof useTimerPe
         </ListGroup>
       </Sheet>
     </>
+  )
+}
+
+/** Android only: the rest-end chime in earbuds (the rest-timer page's "when the rest ends" group). */
+export function EarbudChimeRow({ perms }: { perms: ReturnType<typeof useTimerPermissions> }) {
+  const t = useStrings(timerStrings).settings
+  const s = useSettings()
+  if (perms.platform !== 'android') return null
+  return (
+    <ListRow
+      label={t.earbudChime}
+      description={t.earbudChimeHint}
+      switch={{ checked: s.earbudChime, onCheckedChange: (v) => void setSettings({ earbudChime: v }) }}
+    />
   )
 }
 

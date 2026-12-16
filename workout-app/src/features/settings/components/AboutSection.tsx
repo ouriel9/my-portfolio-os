@@ -2,7 +2,6 @@ import { useState } from 'react'
 import pkgRaw from '../../../../package.json?raw'
 import { useDebugTaps } from '@/features/timer/WorkoutCardSettings'
 import { useStrings } from '@/i18n'
-import { BookOpenTextIcon, InfoIcon } from '@/ui/icons'
 import { ListGroup, ListRow } from '@/ui/List'
 import { Num } from '@/ui/Num'
 import { Sheet } from '@/ui/Sheet'
@@ -48,9 +47,9 @@ export function AboutSection() {
   const versionTap = useDebugTaps()
   return (
     <>
-      <ListGroup title={t.about} footer={t.privacy}>
-        <ListRow icon={<InfoIcon />} label={t.version} detail={<Num value={`Spotter ${APP_VERSION}`} />} onClick={versionTap} />
-        <ListRow icon={<BookOpenTextIcon />} label={t.licences} chevron onClick={() => setOpen(true)} />
+      <ListGroup footer={t.privacy}>
+        <ListRow label={t.version} detail={<Num value={`Spotter ${APP_VERSION}`} />} onClick={versionTap} />
+        <ListRow label={t.licences} chevron onClick={() => setOpen(true)} />
       </ListGroup>
       <Sheet open={open} onOpenChange={setOpen} title={t.licences} description={t.licencesHelp}>
         <ListGroup insetDividers={false} footer={t.demosCredit}>

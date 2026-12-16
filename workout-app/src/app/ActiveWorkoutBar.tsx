@@ -18,6 +18,7 @@
 import { Link, useLocation } from 'wouter'
 import type { Session } from '@/core/types'
 import { useRestClock } from '@/features/timer/api'
+import { RestCount, restCountText, useRestDisplay } from '@/features/timer/RestCount'
 import { useNow, useWorkoutIndex } from '@/features/workout/hooks'
 import { useStopwatch } from '@/features/workout/stopwatch'
 import { workoutStrings } from '@/features/workout/strings'
@@ -44,6 +45,7 @@ function Bar({ session }: { session: Session }) {
   const index = useWorkoutIndex(session)
   const now = useNow(1000)
   const rest = useRestClock()
+  const display = useRestDisplay()
   const sw = useStopwatch((s) => s.running)
   const hold = sw && sw.sessionId === session.id ? Math.max(0, Math.floor((now - sw.startedAt) / 1000)) : null
   const title = t.workoutTitle(session.title)
@@ -52,7 +54,7 @@ function Bar({ session }: { session: Session }) {
   const label = [
     `${t.keepLogging}: ${title}`,
     `${t.elapsed} ${formatClock(elapsed)}`,
-    hold != null ? `${t.stopwatchRunning} ${hold} ${c.sec}` : rest.active ? `${t.restLabel} ${formatClock(rest.remainingSec)}` : null,
+    hold != null ? `${t.stopwatchRunning} ${hold} ${c.sec}` : rest.active ? `${t.restLabel} ${restCountText(rest.remainingSec, rest.totalSec, display)}` : null,
   ]
     .filter(Boolean)
     .join(', ')
@@ -82,7 +84,7 @@ function Bar({ session }: { session: Session }) {
       ) : rest.active && (
         <span className="inline-flex shrink-0 items-center gap-1.5 text-label text-ink" aria-hidden>
           <TimerIcon size={18} aria-hidden className="text-ink-2" />
-          <Duration seconds={rest.remainingSec} condensed className="text-title font-bold" />
+          <RestCount leftSec={rest.remainingSec} totalSec={rest.totalSec} condensed className="text-title font-bold" />
         </span>
       )}
       <CaretUpIcon aria-hidden size={20} className="shrink-0 text-ink-3" />

@@ -30,6 +30,8 @@ export interface FocusScreen {
   go: FocusValues
   /** REST: whole seconds left (ceil). */
   restLeftSec: number
+  /** REST: the rest's length in seconds (3.2, D64: the count up and the total read from it). */
+  restTotalSec: number
   /** REST: the bar's filled share, 0 → 1 (it fills from the start side and reaches the end at GO). */
   restFill: number
   /** GO · late: whole seconds since the rest ended. GO · started: since the set began. */
@@ -100,7 +102,8 @@ export function focusScreen(plan: FocusPlan, state: FocusState, lv: LiveView, no
   const guardUntil =
     kind === 'done' ? 0 : c.phase === 'working' ? c.phaseStartedAt + endGuardMs(plan, set, 'app') : state.lastLogAt != null ? state.lastLogAt + START_GUARD_MS : 0
 
-  return { kind, lv, set, exercise, logged, loggedExercise, loggedValues, timed, go, restLeftSec, restFill, lateSec, startedSec, holdSec, holdTarget, holdFill, lastOfWorkout, inSet, guardUntil }
+  const restTotalSec = kind === 'rest' ? restSec : 0
+  return { kind, lv, set, exercise, logged, loggedExercise, loggedValues, timed, go, restLeftSec, restTotalSec, restFill, lateSec, startedSec, holdSec, holdTarget, holdFill, lastOfWorkout, inSet, guardUntil }
 }
 
 /** "3 % more than last workout A": the volume change in whole percent, or null when there is nothing to compare. */

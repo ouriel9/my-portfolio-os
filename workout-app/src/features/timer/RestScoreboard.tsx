@@ -9,7 +9,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useStrings } from '@/i18n'
 import { tap } from '@/native/haptics'
-import { Button, Duration, IconButton, Sheet } from '@/ui'
+import { Button, IconButton, Sheet } from '@/ui'
 import { cn } from '@/ui/cn'
 import { CheckIcon, DotsThreeIcon, PauseIcon, PlayIcon, SkipForwardIcon } from '@/ui/icons'
 import { adjustRest, pauseRest, resumeRest, skipRest } from './api'
@@ -19,6 +19,7 @@ import { FinishFlash } from './FinishFlash'
 import { timerStrings } from './strings'
 import { useLargeText } from './useLargeText'
 import type { RestClock } from './useRestClock'
+import { RestCount } from './RestCount'
 
 export interface RestScoreboardProps {
   open: boolean
@@ -144,7 +145,7 @@ export function RestScoreboard({ open, onOpenChange, clock, finishedShown, log }
         <FinishFlash at={finishedShown} className="-inset-x-4 rounded-md" />
         <div className={cn('flex flex-col items-center', large ? 'gap-1' : 'gap-3')}>
           <div role="timer" aria-label={t.timeLeft} className={cn('font-extrabold leading-none', clock.paused ? 'text-ink-2' : 'text-ink')}>
-            <Duration seconds={clock.remainingSec} size={large ? 'num-lg' : 'timer'} condensed="compressed" />
+            <RestCount leftSec={clock.remainingSec} totalSec={clock.totalSec} size={large ? 'num-lg' : 'timer'} totalBelow />
           </div>
           <p
             className={cn('text-body', large ? (status ? '' : 'sr-only') : 'min-h-6', finished || warn ? 'text-ink' : 'text-ink-2')}

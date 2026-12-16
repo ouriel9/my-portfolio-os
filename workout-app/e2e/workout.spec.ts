@@ -176,11 +176,13 @@ test.describe('workout logging', () => {
     await expect(dock.getByRole('button', { name: 'עוד 30 שנ׳' })).toBeVisible()
     await expectNoHorizontalScroll(page)
 
-    // At 0 the dock turns green ("עכשיו · next") and counts the time since the end.
+    // At 0 the dock turns green and counts the time since the end. The log bar right above names
+    // the next set, so the dock does not repeat it ("עכשיו · סט 2" only without the bar, D61).
     const left = clockToSec(await dock.getByRole('timer').innerText())
     await page.clock.fastForward((left + 42) * 1000)
     await expect(dock).toHaveAttribute('data-rest-over', 'true')
-    await expect(dock).toContainText('עכשיו')
+    await expect(dock).not.toContainText('עכשיו')
+    await expect(log).toBeVisible()
     const late = dock.locator('[data-rest-late]')
     await expect(late).toContainText('מאז סוף המנוחה')
     await expect(late.getByRole('timer')).toHaveText(/0:4[23]/)

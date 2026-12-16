@@ -69,7 +69,7 @@ export const hrStrings = defineStrings({
     energyOpenDevice: 'קלוריות, פרטים',
     kcal: 'קק״ל',
     outcomeSaved: 'נשמר ב‑Garmin Connect',
-    outcomeParts: (n: number) => (n === 2 ? 'נשמר בשני חלקים' : `נשמר ב-${n} חלקים`),
+    outcomeParts: (n: number) => (n === 2 ? 'נשמר בשני חלקים' : `נשמר ‑${n} חלקים`),
     outcomeFailed: 'ההקלטה בשעון נכשלה',
     outcomeNone: 'לא הוקלט בשעון',
   },

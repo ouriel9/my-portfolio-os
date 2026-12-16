@@ -16,10 +16,12 @@ import { programStrings } from '@/features/programs/strings'
 import { usePlanSummary } from '@/features/schedule/components/PlanSummary'
 import { planStrings } from '@/features/schedule/planStrings'
 import { useRoutines } from '@/features/stretching/hooks'
+import { exStrings } from '../strings'
 
 export function LibraryHome({ program }: { program: Program | null }) {
   const t = useStrings(planStrings)
   const p = useStrings(programStrings)
+  const x = useStrings(exStrings)
   const routines = useRoutines()
   const shown = routines?.filter((r) => !r.hidden)
   const plan = usePlanSummary(program)
@@ -54,7 +56,13 @@ export function LibraryHome({ program }: { program: Program | null }) {
           description={plan}
           href={routes.schedule}
         />
-        <ListRow icon={<PersonSimpleTaiChiIcon />} label={t.stretching} description={shown ? t.routines(shown.length) : undefined} href={routes.stretching} />
+        <ListRow
+          icon={<PersonSimpleTaiChiIcon />}
+          label={t.stretching}
+          // The routines and the catalog of every item (its one home, 3.2).
+          description={shown ? <MetaLine>{[t.routines(shown.length), x.stretchCatalog]}</MetaLine> : undefined}
+          href={routes.stretching}
+        />
         <ListRow icon={<CalculatorIcon />} label={t.tools} description={t.toolsHelp} href={routes.tools()} />
       </ListGroup>
     </div>

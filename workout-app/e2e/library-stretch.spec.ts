@@ -1,7 +1,9 @@
 /**
- * Library › Stretching chip (V3-SPEC §10.4 row 45, audit W3-X03): the chip lists the stretch items,
- * an item opens its own page (the still, the hold, the sides, how, "When to stop"), back returns to
- * the filtered list, and the strength library is untouched. Hebrew first, one English check.
+ * The stretch catalog (V3-SPEC §10.4 row 45, audit W3-X03; 3.2: its home is Library › מתיחות וניידות
+ * › כל המתיחות, the Library has no stretching chip): the catalog lists the stretch items by kind, an
+ * item opens its own page (the still, the hold, the sides, how, "When to stop"), back returns to the
+ * catalog, and the Library's own search finds the items after the exercises. Hebrew first, one
+ * English check.
  */
 import { expect, test, type Page } from '@playwright/test'
 import { BENCH, onboard } from './support'
@@ -13,6 +15,13 @@ const openLibrary = async (page: Page, name = 'ספרייה') => {
   await page.getByRole('navigation', { name: name === 'ספרייה' ? 'ניווט ראשי' : 'Main' }).getByRole('link', { name }).click()
 }
 const noHScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+/** Library › מתיחות וניידות › כל המתיחות. */
+const openCatalog = async (page: Page) => {
+  await page.getByTestId('library-home').getByRole('link', { name: /^מתיחות וניידות/ }).click()
+  await expect(page).toHaveURL(/#\/stretching$/)
+  await page.getByRole('link', { name: /^כל המתיחות/ }).click()
+  await expect(page).toHaveURL(/#\/stretching\/all$/)
+}
 
 test.describe('Library › Stretching', () => {
   test.beforeEach(async ({ page }) => {
@@ -20,14 +29,15 @@ test.describe('Library › Stretching', () => {
     await openLibrary(page)
   })
 
-  test('the chip lists the stretch items by kind; the strength list is untouched @small', async ({ page }) => {
-    const chip = page.getByRole('button', { name: 'מתיחות', exact: true })
-    await expect(chip).toHaveAttribute('aria-pressed', 'false')
+  test('one home: no chip in the Library; the catalog lists the items by kind @small', async ({ page }) => {
+    await expect(page.getByRole('button', { name: 'מתיחות', exact: true })).toHaveCount(0)
     await expect(page.getByRole('link', { name: new RegExp(BENCH) })).toBeVisible()
     await expect(page.getByRole('link', { name: new RegExp(CROSS) })).toHaveCount(0)
 
-    await chip.click()
-    await expect(chip).toHaveAttribute('aria-pressed', 'true')
+    await openCatalog(page)
+    await expect(page.getByRole('heading', { level: 1, name: 'כל המתיחות' })).toBeVisible()
+    // The Library tab stays lit.
+    await expect(page.getByRole('navigation', { name: 'ניווט ראשי' }).getByRole('link', { name: 'ספרייה' })).toHaveAttribute('aria-current', 'page')
     const list = page.getByTestId('stretch-list')
     await expect(list.getByRole('link', { name: new RegExp(CROSS) })).toBeVisible()
     await expect(list.getByRole('heading', { name: 'מתיחות', exact: true })).toBeVisible()
@@ -37,15 +47,19 @@ test.describe('Library › Stretching', () => {
     // A row says its dose.
     await expect(list.getByRole('link', { name: new RegExp(CROSS) })).toContainText('30')
     expect(await noHScroll(page)).toBe(true)
+  })
 
-    // Off again: the strength library is back as it was.
-    await chip.click()
-    await expect(page.getByRole('link', { name: new RegExp(BENCH) })).toBeVisible()
+  test('the Library search finds the stretch items after the exercises', async ({ page }) => {
+    await page.getByRole('searchbox').fill('כתף')
+    const list = page.getByTestId('stretch-list')
+    await expect(list.getByRole('heading', { name: /^מתיחות וניידות/ })).toBeVisible()
+    await expect(list.getByRole('link', { name: new RegExp(CROSS) })).toBeVisible()
+    await page.getByRole('searchbox').fill('')
     await expect(page.getByTestId('stretch-list')).toHaveCount(0)
   })
 
-  test('search and the area filter work inside the chip', async ({ page }) => {
-    await page.getByRole('button', { name: 'מתיחות', exact: true }).click()
+  test('search and the area filter work in the catalog', async ({ page }) => {
+    await openCatalog(page)
     const list = page.getByTestId('stretch-list')
     await page.getByRole('searchbox').fill('hamstring')
     await expect(list.getByRole('link', { name: /ירך אחורית|hamstring/i }).first()).toBeVisible()
@@ -63,8 +77,8 @@ test.describe('Library › Stretching', () => {
     await expect(list.getByRole('link', { name: new RegExp(POGO) })).toHaveCount(0)
   })
 
-  test('a two-sided item: still, hold, sides, how and "When to stop"; back returns to the stretch list @small', async ({ page }) => {
-    await page.getByRole('button', { name: 'מתיחות', exact: true }).click()
+  test('a two-sided item: still, hold, sides, how and "When to stop"; back returns to the catalog @small', async ({ page }) => {
+    await openCatalog(page)
     await page.getByTestId('stretch-list').getByRole('link', { name: new RegExp(CROSS) }).click()
     await expect(page).toHaveURL(/#\/exercises\/stretch\/cross-body-shoulder$/)
     const item = page.getByTestId('stretch-item-page')
@@ -89,13 +103,12 @@ test.describe('Library › Stretching', () => {
     expect(await noHScroll(page)).toBe(true)
 
     await page.getByRole('button', { name: 'חזרה' }).first().click()
-    await expect(page).toHaveURL(/#\/exercises$/)
-    await expect(page.getByRole('button', { name: 'מתיחות', exact: true })).toHaveAttribute('aria-pressed', 'true')
+    await expect(page).toHaveURL(/#\/stretching\/all$/)
     await expect(page.getByTestId('stretch-list').getByRole('link', { name: new RegExp(CROSS) })).toBeVisible()
   })
 
   test('an item with no sides reads as a plain hold, and still has "When to stop"', async ({ page }) => {
-    await page.getByRole('button', { name: 'מתיחות', exact: true }).click()
+    await openCatalog(page)
     await page.getByTestId('stretch-list').getByRole('link', { name: new RegExp(POGO) }).click()
     const item = page.getByTestId('stretch-item-page')
     await expect(page.getByRole('heading', { level: 1, name: POGO })).toBeVisible()
@@ -111,10 +124,11 @@ test.describe('Library › Stretching', () => {
   })
 })
 
-test('English: the chip, the list and an item page', async ({ page }) => {
+test('English: the catalog and an item page', async ({ page }) => {
   await onboard(page, { locale: 'en' })
   await openLibrary(page, 'Library')
-  await page.getByRole('button', { name: 'Stretching', exact: true }).click()
+  await page.getByTestId('library-home').getByRole('link', { name: /^Stretching & mobility/ }).click()
+  await page.getByRole('link', { name: /^All stretches/ }).click()
   const list = page.getByTestId('stretch-list')
   await expect(list.getByRole('heading', { name: 'Stretches', exact: true })).toBeVisible()
   await list.getByRole('link', { name: /Cross-body posterior shoulder/ }).click()

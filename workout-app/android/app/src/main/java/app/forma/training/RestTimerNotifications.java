@@ -183,6 +183,8 @@ final class RestTimerNotifications {
         /** v3: the §4.2 setting ('auto' | 'card' | 'live') and the hidden developer switch. */
         String notificationStyle = "auto";
         boolean debugForceLive;
+        /** 3.2.0 (requests §9, D57, D63): the rest display, the watch's {@code rd} bits (WorkoutCopy.RD_*). */
+        int restDisplay;
 
         boolean paused() {
             return active && pausedLeftSec > 0;
@@ -248,6 +250,7 @@ final class RestTimerNotifications {
         @Nullable String locale;
         @Nullable String notificationStyle;
         @Nullable Boolean debugForceLive;
+        @Nullable Integer restDisplay;
     }
 
     private static SharedPreferences prefs(Context ctx) {
@@ -279,6 +282,7 @@ final class RestTimerNotifications {
         s.locale = p.getString("locale", "");
         s.notificationStyle = p.getString("notificationStyle", "auto");
         s.debugForceLive = p.getBoolean("debugForceLive", false);
+        s.restDisplay = p.getInt("restDisplay", 0);
         return s;
     }
 
@@ -307,6 +311,7 @@ final class RestTimerNotifications {
             .putString("locale", s.locale)
             .putString("notificationStyle", s.notificationStyle)
             .putBoolean("debugForceLive", s.debugForceLive)
+            .putInt("restDisplay", s.restDisplay)
             .apply(); // in-memory immediately; flushed before a receiver/process finishes
     }
 
@@ -323,6 +328,7 @@ final class RestTimerNotifications {
         if (p.locale != null) s.locale = normalizeLocale(p.locale);
         if (p.notificationStyle != null) s.notificationStyle = "card".equals(p.notificationStyle) || "live".equals(p.notificationStyle) ? p.notificationStyle : "auto";
         if (p.debugForceLive != null) s.debugForceLive = p.debugForceLive;
+        if (p.restDisplay != null) s.restDisplay = Math.max(0, p.restDisplay) & 3;
         JSONObject str = p.strings;
         if (str != null) {
             // Merge: keys that JS leaves out keep their previous value.
@@ -873,10 +879,10 @@ final class RestTimerNotifications {
         } else {
             long remaining = Math.max(0L, s.endsAt - now);
             left = (int) Math.ceil(remaining / 1000.0);
-            b.setWhen(s.endsAt)
+            b.setWhen(chronoAt(s, now))
                 .setShowWhen(true)
                 .setUsesChronometer(true)
-                .setChronometerCountDown(true)
+                .setChronometerCountDown(!WorkoutCopy.restCountsUp(s.restDisplay))
                 .setTimeoutAfter(remaining + COUNTDOWN_GRACE_MS);
             // Deliberately no setShortCriticalText(): it outranks the live chronometer in the chip.
         }
@@ -916,7 +922,16 @@ final class RestTimerNotifications {
     }
 
     /**
-     * The countdown hero: a chronometer counting down to the end, or the frozen time when paused.
+     * Where the running rest's chronometer counts from: the end (down), or the moment that reads
+     * 0:00 when the owner counts the rest up (requests §9, D57): {@code total − left}, as the app.
+     */
+    static long chronoAt(State s, long now) {
+        return WorkoutCopy.restChronoAt(s.endsAt, s.totalSec, s.restDisplay, now);
+    }
+
+    /**
+     * The countdown hero: a chronometer counting down to the end (or up from the rest's start, §9),
+     * or the frozen time when paused.
      * @param chronoDp the chronometer's size in dp; 0 = the layout's own
      */
     private static void bindHero(RemoteViews r, State s, long now, int pausedDp, int chronoDp) {
@@ -928,8 +943,8 @@ final class RestTimerNotifications {
             r.setTextViewTextSize(R.id.ws_hero_text, TypedValue.COMPLEX_UNIT_DIP, pausedDp);
             r.setViewVisibility(R.id.ws_hero_text, View.VISIBLE);
         } else {
-            r.setChronometer(R.id.ws_hero_chrono, SystemClock.elapsedRealtime() + (s.endsAt - now), null, true);
-            r.setChronometerCountDown(R.id.ws_hero_chrono, true);
+            r.setChronometer(R.id.ws_hero_chrono, SystemClock.elapsedRealtime() + (chronoAt(s, now) - now), null, true);
+            r.setChronometerCountDown(R.id.ws_hero_chrono, !WorkoutCopy.restCountsUp(s.restDisplay));
             r.setViewVisibility(R.id.ws_hero_chrono, View.VISIBLE);
             r.setViewVisibility(R.id.ws_hero_text, View.GONE);
         }
@@ -964,6 +979,7 @@ final class RestTimerNotifications {
         int pausedDp = WorkoutCopy.expandedHeroDp(paused, WorkoutCopy.expandedHeroDp(paused), widthDp, title, 18f * scale);
         int chronoDp = WorkoutCopy.expandedHeroDp(WorkoutNotifications.CHRONO_SAMPLE, WorkoutNotifications.EXPANDED_TIME_DP, widthDp, title, 18f * scale);
         bindHero(r, s, now, pausedDp, chronoDp);
+        WorkoutNotifications.bindTotal(r, s.paused() ? "" : WorkoutCopy.restTotalText(s.totalSec, s.restDisplay));
         r.setTextViewTextSize(R.id.ws_title, TypedValue.COMPLEX_UNIT_DIP, 18f * scale);
         r.setTextViewTextSize(R.id.ws_line, TypedValue.COMPLEX_UNIT_DIP, 15f * scale);
         r.setTextViewText(R.id.ws_title, WorkoutCopy.viewTitle(title));

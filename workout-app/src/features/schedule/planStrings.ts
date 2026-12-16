@@ -17,7 +17,8 @@ export const planStrings = defineStrings({
     /** A date planned apart from its weekday. */
     changedMark: 'This date only',
     lifting: 'Strength workouts',
-    liftingRotationNote: 'In the rotation, the next workout waits on Today whatever the day. Fixed days put a workout on a day.',
+    /** A day with nothing planned in the rotation: not a rest day (the next workout still waits). */
+    nothingPlanned: 'Nothing planned',
     liftingDaysNote: 'Tap a day to add, order or remove what is planned on it.',
     /** Accessible name of a day row: "Monday, 21 Dec: Tennis, Workout B". */
     dayRow: (day: string, what: string) => `${day}: ${what}`,
@@ -35,6 +36,7 @@ export const planStrings = defineStrings({
     restore: 'Bring back',
     resetDate: 'Back to the weekly plan',
     emptyDay: 'Nothing planned. A rest day.',
+    emptyDayRotation: 'Nothing planned. The next workout still waits on Today.',
     pickTitle: 'Add to the day',
     pickLifting: 'Strength workout',
     pickActivity: 'Activity',
@@ -91,7 +93,7 @@ export const planStrings = defineStrings({
     rest: 'מנוחה',
     changedMark: 'רק בתאריך הזה',
     lifting: 'אימוני כוח',
-    liftingRotationNote: 'בסבב, האימון הבא מחכה במסך היום בכל יום. בימים קבועים לכל יום יש אימון משלו.',
+    nothingPlanned: 'לא מתוכנן כלום',
     liftingDaysNote: 'נגיעה ביום מוסיפה, מסדרת או מסירה את מה שמתוכנן בו.',
     dayRow: (day: string, what: string) => `${day}: ${what}`,
 
@@ -107,6 +109,7 @@ export const planStrings = defineStrings({
     restore: 'החזרה',
     resetDate: 'חזרה ללוח הקבוע',
     emptyDay: 'לא מתוכנן כלום. יום מנוחה.',
+    emptyDayRotation: 'לא מתוכנן כלום. האימון הבא עדיין מחכה במסך היום.',
     pickTitle: 'הוספה ליום',
     pickLifting: 'אימון כוח',
     pickActivity: 'פעילות',

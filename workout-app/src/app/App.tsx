@@ -41,6 +41,7 @@ const WorkoutEditorPage = lazy(() => import('@/features/programs/WorkoutEditorPa
 const SettingsPage = lazy(() => import('@/features/settings/SettingsPage'))
 const ImportsPage = lazy(() => import('@/features/imports/ImportsPage'))
 const StretchingPage = lazy(() => import('@/features/stretching/StretchingPage'))
+const StretchCatalogPage = lazy(() => import('@/features/exercises/StretchCatalogPage'))
 const RoutinePage = lazy(() => import('@/features/stretching/RoutinePage'))
 const ToolsPage = lazy(() => import('@/features/tools/ToolsPage'))
 const SchedulePage = lazy(() => import('@/features/schedule/SchedulePage'))
@@ -98,7 +99,9 @@ function Routes() {
       <Route path="/programs/:pid/:wid" component={WorkoutEditorPage} />
       <Route path="/settings" component={SettingsPage} />
       <Route path="/settings/imports" component={ImportsPage} />
+      <Route path="/settings/:group" component={SettingsPage} />
       <Route path="/stretching" component={StretchingPage} />
+      <Route path="/stretching/all" component={StretchCatalogPage} />
       <Route path="/stretching/:id/:mode?" component={RoutinePage} />
       <Route path="/tools/:tool?" component={ToolsPage} />
       <Route path="/schedule" component={SchedulePage} />

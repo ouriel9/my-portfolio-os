@@ -67,6 +67,8 @@ import { doneHrFrom } from './watchLive'
 import { CoolDownOffer } from './stretch/CoolDownOffer'
 import { stretchRunStrings } from './stretch/strings'
 import { ClockHero, LoadHero } from './components/Hero'
+import { restClock } from '@/features/timer/restDisplay'
+import { Overtime } from '@/features/timer/RestCount'
 import { Load } from './components/Load'
 import { LoggedCard } from './components/LoggedCard'
 import { DemoButton, ExerciseBlock, LiveRegion, LoopButton, NARROW_PX, ProgressTicks, RestPills, StateLabel, TimeBar, useViewport, type LabelTone } from './components/parts'
@@ -132,6 +134,8 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
   const now = useAlignedNow(clockAnchor(state, plan))
   const lv = liveView(sp, snap, now)
   const s = focusScreen(plan, state, lv, now, snap.logged?.durationSec ?? null)
+  // 3.2 (requests §9, D64): the rest count as the owner chose it; the bar and colours stay on the time left.
+  const restCount = restClock(s.restLeftSec, s.restTotalSec, settings)
 
   /* ── Garmin 2b: heart rate, live kcal, recovery (REST), the watch strip ── */
   const restRow = s.kind === 'rest' && s.logged ? c.sets.find((x) => x.id === s.logged!.setId) : undefined
@@ -482,7 +486,15 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
             )}
             <div ref={heroZone} data-hero-zone="" className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2">
               {s.kind === 'rest' && (
-                <ClockHero sec={s.restLeftSec} px={heroPx} scale={s.lv.nextExercise ? 0.85 : 1} tone={s.lv.last10 ? 'last10' : 'ink'} label={t.restLeft} />
+                <ClockHero
+                  sec={s.restLeftSec}
+                  text={restCount.count}
+                  total={restCount.total || undefined}
+                  px={heroPx}
+                  scale={s.lv.nextExercise ? 0.85 : 1}
+                  tone={s.lv.last10 ? 'last10' : 'ink'}
+                  label={settings.restCountUp ? t.restSince : t.restLeft}
+                />
               )}
               {s.kind === 'hold' && <ClockHero sec={s.holdTarget != null && s.holdTarget > 0 ? Math.max(0, s.holdTarget - s.holdSec) : s.holdSec} px={heroPx} tone="ink" label={t.holdTimer} />}
               {s.kind === 'go' && !s.inSet && <LoadHero values={s.go} logType={ex.logType} perHand={ex.perHand} cap={shrink >= 3 ? 90 : 112} onChange={openGoAdjust} />}
@@ -503,7 +515,7 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
                   {s.kind === 'hold' && s.holdTarget != null && tpl(t.targetLine, { value: <Num value={formatClock(s.holdTarget)} /> })}
                 </SubLine>
               )}
-              {s.kind === 'go' && s.lv.late && <SubLine data-late-line="">{tpl(t.lateLine, { time: <Num value={formatClock(s.lateSec)} /> })}</SubLine>}
+              {s.kind === 'go' && s.lv.late && <SubLine data-late-line="">{tpl(t.lateLine, { time: <Overtime sec={s.lateSec} /> })}</SubLine>}
             </div>
             {s.kind === 'rest' && showRecovery && <RecoveryRow live={live} withKcal={narrow} showSpark={shrink < 2} />}
             {s.kind === 'rest' && (

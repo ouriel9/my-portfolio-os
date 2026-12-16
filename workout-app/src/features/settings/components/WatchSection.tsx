@@ -1,8 +1,9 @@
 /**
- * v2 settings: which screen a workout opens (focus mode / full log), and the watch group:
- * the Garmin companion (toggle + live status, open Garmin Connect), music-button
- * control (opt-in, explained honestly) and the watch language. The native rows only do something
- * in the Android app; elsewhere they say so and their switches are off-limits.
+ * v2 settings: which screen a workout opens (focus mode / full log, on the workout page), and the
+ * watch page (3.2.0, D59): the Garmin companion (toggle + live status, open Garmin Connect, the
+ * recording rows), on the watch (its language and fields), controls (music buttons, opt-in,
+ * explained honestly), then the Garmin import rows. The native rows only do something in the
+ * Android app; elsewhere they say so and their switches are off-limits.
  */
 import { useEffect, useState } from 'react'
 import { setSettings, useSettings } from '@/app/settings'
@@ -17,7 +18,6 @@ import { isOldAndroid } from '@/features/imports/status'
 import { importStrings } from '@/features/imports/strings'
 import { getWatchMetrics } from '@/native/watchMetrics'
 import { getWorkoutSession, type GarminStatus } from '@/native/workoutSession'
-import { ArrowSquareOutIcon, CloudCheckIcon, HeartbeatIcon, PlayIcon, TranslateIcon, VibrateIcon, WarningCircleIcon, WatchIcon } from '@/ui/icons'
 import { ListGroup, ListRow } from '@/ui/List'
 import { LANGUAGE_NAMES } from '../strings'
 import { watchStrings } from '../watchStrings'
@@ -63,7 +63,6 @@ export function WorkoutScreenRow() {
   return (
     <>
       <ListRow
-        icon={<PlayIcon />}
         label={t.workoutScreen}
         detail={mode === 'classic' ? t.screenClassic : t.screenFocus}
         chevron
@@ -136,9 +135,8 @@ export function WatchSection() {
 
   return (
     <>
-      <ListGroup title={t.watch} footer={isOldAndroid(hc) ? it.oldAndroid : undefined}>
+      <ListGroup>
         <ListRow
-          icon={<WatchIcon />}
           label={t.garmin}
           description={native ? statusText(status) : t.androidOnly}
           disabled={!native}
@@ -146,51 +144,47 @@ export function WatchSection() {
         />
         {canOpenApp && (
           <ListRow
-            icon={<ArrowSquareOutIcon />}
             label={t.openWatchApp}
             description={status?.state === 'app-missing' ? t.openWatchAppHelp : undefined}
             onClick={() => void bridge.openGarminApp?.().catch(() => undefined)}
           />
         )}
-        {garminOn && app?.watchApp === 'v2' && s.garminRecord && (
-          <ListRow icon={<WarningCircleIcon />} label={t.watchAppOld} description={t.watchAppOldHelp} />
-        )}
+        {garminOn && app?.watchApp === 'v2' && s.garminRecord && <ListRow label={t.watchAppOld} description={t.watchAppOldHelp} />}
         {garminOn && (
           <>
-            <ListRow icon={<CloudCheckIcon />} label={t.recordGarmin} description={t.recordGarminHelp} switch={{ checked: s.garminRecord, onCheckedChange: toggleRecord }} />
+            <ListRow label={t.recordGarmin} description={t.recordGarminHelp} switch={{ checked: s.garminRecord, onCheckedChange: toggleRecord }} />
             <ListRow
-              icon={<HeartbeatIcon />}
               label={t.watchHr}
               description={t.watchHrHelp}
               switch={{ checked: s.watchHeartRate, onCheckedChange: (watchHeartRate) => void setSettings({ watchHeartRate }) }}
             />
             <ListRow
-              icon={<WatchIcon />}
               label={t.askOpen}
               description={t.askOpenHelp}
               switch={{ checked: s.openWatchApp, onCheckedChange: (openWatchApp) => void setSettings({ openWatchApp }) }}
             />
           </>
         )}
+      </ListGroup>
+
+      <ListGroup title={t.onWatch}>
+        <ListRow label={t.watchLanguage} description={t.watchLanguageHelp} detail={LANGUAGE_NAMES[s.watchLanguage ?? 'en']} chevron onClick={() => setLangOpen(true)} />
+        {/* 3.2.0 (§10, §15): what the watch shows around the big number. */}
+        <WatchFieldsRow />
+      </ListGroup>
+
+      <ListGroup footer={t.mediaFooter}>
         <ListRow
-          icon={<VibrateIcon />}
           label={t.media}
           description={native ? t.mediaHelp : `${t.androidOnly} ${t.mediaHelp}`}
           disabled={!native}
           switch={{ checked: native && s.watchMediaControl, onCheckedChange: toggleMedia }}
         />
-        <ListRow
-          icon={<TranslateIcon />}
-          label={t.watchLanguage}
-          description={t.watchLanguageHelp}
-          detail={LANGUAGE_NAMES[s.watchLanguage ?? 'en']}
-          chevron
-          onClick={() => setLangOpen(true)}
-        />
-        {/* 3.2.0 (§10, §15): what the watch shows around the big number. */}
-        <WatchFieldsRow />
+      </ListGroup>
+
+      {/* v3 (§10.2 row 22): the Garmin import rows; 3.1.0 (§18.5): what the effort from heart rate needs for tennis. */}
+      <ListGroup footer={isOldAndroid(hc) ? it.oldAndroid : undefined}>
         <GarminImportRows input={file} />
-        {/* 3.1.0 (§18.5): what the effort from heart rate needs for tennis, line by line. */}
         <TennisHrSetupRow />
       </ListGroup>
       {file.input}

@@ -47,8 +47,8 @@ test.describe('imports from Garmin', () => {
     const row = page.getByRole('link', { name: /ייבוא מ‑Garmin דרך Health Connect/ })
     await expect(row).toContainText('מחובר · ייבוא אחרון ממש עכשיו')
     await expect(row).toContainText('נכנסים אוטומטית: ריצה, הליכון, טניס')
-    // W3-A10 (row 22): the Health Connect row, the auto types and the file row live in "שעון ושליטה".
-    const watchGroup = page.getByRole('region', { name: 'שעון ושליטה' })
+    // W3-A10 (row 22): the Health Connect row, the auto types and the file row live in "שעון ושליטה" (its own page, D59).
+    const watchGroup = page.getByRole('main')
     await expect(watchGroup.getByRole('link', { name: /ייבוא מ‑Garmin דרך Health Connect/ })).toContainText('נכנסים אוטומטית')
     await expect(watchGroup.getByRole('button', { name: /ייבוא קובץ FIT או ZIP/ })).toBeVisible()
     await expect(page.getByRole('region', { name: 'ייבוא מ‑Garmin', exact: true })).toHaveCount(0)
@@ -168,7 +168,7 @@ test.describe('imports from Garmin', () => {
     await page.goto('./#/settings')
     await settingsGroup(page, 'שעון ושליטה')
     const chooser = page.waitForEvent('filechooser')
-    await page.getByRole('region', { name: 'שעון ושליטה' }).getByRole('button', { name: /ייבוא קובץ FIT או ZIP/ }).click()
+    await page.getByRole('main').getByRole('button', { name: /ייבוא קובץ FIT או ZIP/ }).click()
     await (await chooser).setFiles({ name: 'morning-run.fit', mimeType: 'application/octet-stream', buffer: Buffer.from(fitRun(start, 35, 6200)) })
     await expect(toastText(page, 'נוספה פעילות אחת מ‑Garmin')).toBeVisible()
 

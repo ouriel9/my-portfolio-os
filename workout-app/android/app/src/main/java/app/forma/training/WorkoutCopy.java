@@ -130,9 +130,19 @@ final class WorkoutCopy {
          */
         String trailingName;
         String sub = "";
-        /** Hero: a chronometer (REST, hold) or a text (GO load). */
+        /** Hero: a chronometer (REST, hold, the overtime after a rest) or a text (GO load). */
         Long heroChronoAt;
         boolean heroCountDown;
+        /**
+         * The hero chronometer's format: null for the system's own digits, {@link #OVER_FORMAT}
+         * ("+00:26") for the overtime after a rest (requests §16, D63).
+         */
+        String heroFormat;
+        /**
+         * CLASSIC expanded only: the rest's length under the count ("/ 02:00", requests §9, D57,
+         * D63); "" = not shown.
+         */
+        String heroTotal = "";
         String heroText = "";
         /** Hero: the check (DONE) instead of a time or a text. */
         boolean heroCheck;
@@ -148,6 +158,14 @@ final class WorkoutCopy {
         /** LIVE ProgressStyle: segment length and progress, seconds; 0 / 0 = full. */
         int progressMax;
         int progress;
+
+        /**
+         * The hero is a running chronometer: a time that is not frozen by a pause (the paused
+         * time is the chip), or the overtime count, which keeps the LIVE chip "סט 3".
+         */
+        boolean heroTicks() {
+            return !heroCheck && heroChronoAt != null && (chip == null || heroFormat != null);
+        }
     }
 
     private final Strings s;
@@ -188,6 +206,50 @@ final class WorkoutCopy {
         long r = sec % 60;
         if (h > 0) return String.format(Locale.ROOT, "%d:%02d:%02d", h, m, r);
         return String.format(Locale.ROOT, "%d:%02d", m, r);
+    }
+
+    /**
+     * The digits a system chronometer draws (DateUtils.formatElapsedTime): "02:00", "1:05:00".
+     * Text drawn beside a chronometer uses it, so both read alike.
+     */
+    static String chronoClock(long seconds) {
+        long sec = Math.max(0L, seconds);
+        long h = sec / 3600;
+        long m = (sec % 3600) / 60;
+        long r = sec % 60;
+        if (h > 0) return String.format(Locale.ROOT, "%d:%02d:%02d", h, m, r);
+        return String.format(Locale.ROOT, "%02d:%02d", m, r);
+    }
+
+    // ---- the rest display (requests §9 and §16, D57, D63) --------------------------------------
+
+    /** The watch's {@code rd} bits (src/features/timer/restDisplay.ts): 1 counts up, 2 shows the total. */
+    static final int RD_UP = 1;
+    static final int RD_TOTAL = 2;
+    /**
+     * The overtime chronometer's format: the system draws "+00:26" (its own MM:SS), counting up from
+     * the rest's end without a repost.
+     */
+    static final String OVER_FORMAT = "+%s";
+
+    /** The rest counts up (the time since it began) instead of down (the time left). */
+    static boolean restCountsUp(int rd) {
+        return (rd & RD_UP) != 0;
+    }
+
+    /**
+     * Where the rest's chronometer counts from (epoch ms): the end, counting down (the default); or,
+     * counting up, the moment the shown time was 0:00, so it reads {@code total − left} as the app's
+     * restClock does and reaches the total at the end. Never later than {@code now}.
+     */
+    static long restChronoAt(long endsAt, int totalSec, int rd, long now) {
+        if (!restCountsUp(rd)) return endsAt;
+        return Math.min(now, endsAt - Math.max(0, totalSec) * 1000L);
+    }
+
+    /** "/ 02:00" after the count when the owner shows the rest's length; "" otherwise. */
+    static String restTotalText(int totalSec, int rd) {
+        return (rd & RD_TOTAL) != 0 && totalSec > 0 ? "/ " + chronoClock(totalSec) : "";
     }
 
     /** "3/4". */
@@ -464,11 +526,14 @@ final class WorkoutCopy {
         if (v.rest()) {
             c.tone = TONE_REST;
             long ends = snap.restEndsAt != null ? snap.restEndsAt : v.now;
-            c.heroChronoAt = ends;
-            c.heroCountDown = true;
-            c.whenAt = ends;
-            c.whenCountDown = true;
             int restSec = snap.restSec != null ? Math.max(1, snap.restSec) : 1;
+            // The owner's rest display (§9, D57): down or up, and the length under it (CLASSIC expanded).
+            int rd = p.restDisplay;
+            c.heroChronoAt = restChronoAt(ends, restSec, rd, v.now);
+            c.heroCountDown = !restCountsUp(rd);
+            if (!live) c.heroTotal = restTotalText(restSec, rd);
+            c.whenAt = c.heroChronoAt;
+            c.whenCountDown = c.heroCountDown;
             c.progressMax = restSec;
             c.progress = (int) Math.max(0L, Math.min(restSec, restSec - (v.restLeftMs != null ? (v.restLeftMs + 999L) / 1000L : 0L)));
             if (v.nextExercise) {
@@ -500,6 +565,13 @@ final class WorkoutCopy {
                 c.whenCountDown = false;
             }
             c.chip = st.timed() ? s.get("ws_chip_hold", st.setNo) : s.get("ws_chip_go", st.setNo);
+            if (v.afterRest() && v.goAt != null) {
+                // §16 (D63): past the rest's end the hero counts the overtime up from it, "+00:26",
+                // drawn by the system (no repost each second); the GO colour and the buttons stay.
+                c.heroChronoAt = v.goAt;
+                c.heroCountDown = false;
+                c.heroFormat = OVER_FORMAT;
+            }
             if (v.intro) {
                 c.title = s.get("ws_title_go_new", ex);
                 String text = s.get("ws_text_intro", load, set);
@@ -520,13 +592,8 @@ final class WorkoutCopy {
                     c.text = s.get("ws_text_go_drop", ex);
                     c.cText = s.get("ws_c_drop");
                 } else if (v.afterRest()) {
-                    if (live) {
-                        c.text = s.get("ws_text_go_late", ex);
-                    } else {
-                        c.textChronoFrom = v.goAt;
-                        c.textAfter = s.get("ws_text_go_since", ex);
-                        c.text = c.textAfter;
-                    }
+                    // The hero counts the overtime (CLASSIC; LIVE: the header), so the line says what happened.
+                    c.text = s.get("ws_text_go_late", ex);
                     c.cTextChronoFrom = v.goAt;
                     c.cTextAfter = s.get("ws_c_go_since");
                     c.cText = c.cTextAfter;
