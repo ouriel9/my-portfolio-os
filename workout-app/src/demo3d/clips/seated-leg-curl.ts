@@ -30,7 +30,7 @@ const timing = rep({
   labels: { concentric: 'curl', eccentric: 'extend', bottom: 'squeeze', top: 'stretch' },
 })
 
-const LEVER_START = 15 // ~165° included: almost straight, tension kept
+const LEVER_START = 6 // ~174° included: straight or nearly (0–10° of flexion), plates still off the stack
 const LEVER_END = 113 // ~67° included: heels under the front of the seat
 const handles = machine.anchors({ lever: 0 })
 
@@ -38,7 +38,7 @@ export const seatedLegCurl = defineClip({
   id: 'seated-leg-curl',
   expect: [
     { joint: 'hipFlex', at: 'all', min: 80, max: 95, source: ['cues', 'maeo2021'], note: 'upright backrest: hip about 90°' },
-    { joint: 'kneeFlex', at: 'start', min: 0, max: 20, source: ['cues'], note: 'start: legs nearly straight, stretch behind the thigh' },
+    { joint: 'kneeFlex', at: 'start', min: 0, max: 10, source: ['cues'], note: 'start: legs straight or nearly (0–10°), stretch behind the thigh' },
     { joint: 'kneeFlex', at: 'end', min: 90, max: 135, source: ['cues', 'aaos1965'], note: 'bend past 90° until the heels are under the seat; knee norm 135°' },
   ],
   title: 'Seated leg curl',

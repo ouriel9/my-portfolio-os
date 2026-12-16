@@ -4,9 +4,10 @@
  * Seated tall, chest and armpits against the top of the pad, the backs of the
  * upper arms flat on the 45° pad and the elbows lined up with the machine's
  * pivot. Both hands hold the bar underhand (supinated), about shoulder width.
- * Only the elbows move: from a near-straight arm (~17° flexion, never locked)
- * up to forearms about vertical (~125°), squeeze 1 s, then a slow ~2.6 s
- * negative back to the stretched start. The bar rides the lever's circle
+ * Only the elbows move: from a near-straight arm (~8° flexion: 5–10° short of
+ * lockout, never locked, the plates still off the stack) up to forearms about
+ * vertical (~130°), squeeze 1 s, then a slow 3 s negative back to the
+ * stretched start and a 1 s pause there. The bar rides the lever's circle
  * around the elbows; the upper arms never leave the pad.
  */
 import { PreacherCurlMachine } from '../props/preacher-machine'
@@ -27,8 +28,8 @@ const timing = rep({
   labels: { concentric: 'curl', eccentric: 'down', bottom: 'squeeze', top: 'stretch' },
 })
 
-const LEVER_START = 17 // ~163° included: long, but no hard lockout
-const LEVER_END = 125 // ~55° included: forearms about vertical
+const LEVER_START = 11 // elbow ~8° (~172° included): 5–10° short of lockout, no hard lockout
+const LEVER_END = 130 // elbow ~130°: forearms about vertical
 
 const hip = machine.hip
 const LEGS = {
@@ -39,7 +40,7 @@ const LEGS = {
 export const preacherCurlMachine = defineClip({
   id: 'preacher-curl-machine',
   expect: [
-    { joint: 'elbowFlex', at: 'start', min: 15, max: 20, source: ['cues'], note: 'bottom: about 15–20° short of full lockout' },
+    { joint: 'elbowFlex', at: 'start', min: 5, max: 10, source: ['cues'], note: 'bottom: about 5–10° short of full lockout, not locked' },
     { joint: 'forearmIncline', at: 'end', min: 0, max: 10, source: ['cues'], note: 'top: forearms about vertical' },
     { joint: 'kneeFlex', at: 'all', min: 80, max: 100, source: ['cues'], note: 'feet flat, knees about 90°' },
   ],

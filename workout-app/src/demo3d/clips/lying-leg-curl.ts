@@ -62,7 +62,7 @@ export const lyingLegCurl = defineClip({
     const leg = (x: number) => ({
       ankle: machine.ankleAt(lever, x),
       pole: [0, -1, 0] as V3, // kneecaps toward the pad / floor
-      ankleFlex: mix(-8, -14, p), // toes gently pointed
+      ankleFlex: -10, // toes gently pointed, one ankle angle for the whole set
     })
     const arm = (s: 'l' | 'r') => hold(s === 'l' ? handles.handleL : handles.handleR, s, { thumb: 'in', pole: [0.35, 0, 1], poleSpace: 'body' })
     return {

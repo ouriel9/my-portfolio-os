@@ -95,7 +95,7 @@ export function makeSeatedCurl(o: SeatedCurlOptions) {
   const fkArm = (flex: number, p: number): ArmSpec => ({
     fk: { flex, abduct: mix(o.abduct[0], o.abduct[1], p), rotate: mix(rot[0], rot[1], p), elbow: mix(6, o.elbowTop, p) },
     pronation: mix(o.pronation[0], o.pronation[1], p),
-    wristFlex: mix(0, 6, p),
+    wristFlex: mix(0, 4, p), // wrists neutral: at most ~5° of flexion at the top
     hand: 'grip',
   })
   /** World angle of the left upper arm from vertical in the sagittal plane (+ = elbow ahead of the shoulder). */
