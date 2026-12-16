@@ -69,6 +69,11 @@ export const timerStrings = defineStrings({
       done: 'Done',
       autoStart: 'Start rest after each set',
       autoStartHint: 'Starts when you tick a set in the full log. Never after a drop set. Focus mode always times its rests.',
+      // 3.2.0 (requests §9, DECISIONS D57): how the rest count reads, on the watch too.
+      restCountUp: 'Count the rest up',
+      restCountUpHint: 'From 0:00 instead of the time left. The ring still shows the time left.',
+      restShowTotal: 'Show the rest’s length',
+      restShowTotalHint: 'Reads 1:22 / 2:00',
       // v3 (V3-SPEC §9.5): the same switches now also cover the stretch cues.
       sound: 'Timer sounds',
       vibration: 'Timer vibration',
@@ -188,6 +193,10 @@ export const timerStrings = defineStrings({
       done: 'סיום',
       autoStart: 'הפעלת מנוחה אחרי כל סט',
       autoStartHint: 'מתחילה כשמסמנים סט ביומן המלא. לא אחרי דרופ סט. במצב מיקוד יש תמיד טיימר מנוחה.',
+      restCountUp: 'ספירת מנוחה עולה',
+      restCountUpHint: 'מאפס ומעלה, במקום הזמן שנשאר. הטבעת עדיין מראה את הזמן שנשאר.',
+      restShowTotal: 'הצגת אורך המנוחה',
+      restShowTotalHint: 'מוצג כך: \u20661:22 / 2:00\u2069',
       sound: 'צלילי טיימר',
       vibration: 'רטט טיימר',
       alertMode: 'התראה בסוף המנוחה',

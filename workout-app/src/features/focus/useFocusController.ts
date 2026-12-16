@@ -38,8 +38,10 @@ import {
 } from '@/core/repo'
 import { traitsOf } from '@/core/stats'
 import type { ExerciseDef, ExerciseMemo, ExerciseMemoItem, ExercisePrefs, Session, SessionExercise, WorkoutSet } from '@/core/types'
+import { watchFieldCodes } from '@/core/watchFields'
 import { useExerciseLookup } from '@/data/library'
 import { adjustRest, skipRest, startRest, updateRestMeta, type RestMeta } from '@/features/timer/api'
+import { restDisplayBits } from '@/features/timer/restDisplay'
 import { useTimer } from '@/features/timer/timerStore'
 import { LoadText } from '@/features/workout/components/LoadText'
 import type { PRNotice } from '@/features/workout/components/PRBanner'
@@ -948,6 +950,8 @@ export function useFocusController(session: Session): FocusController {
       earbudChime: settings.earbudChime,
       watchHeartRate: settings.watchHeartRate,
       openWatchApp: settings.openWatchApp,
+      restDisplay: restDisplayBits(settings),
+      watchFields: watchFieldCodes(settings.watchFields),
       weekNo,
       memos,
       incrementKg: info.map((x) => x.stepKg),
@@ -974,6 +978,9 @@ export function useFocusController(session: Session): FocusController {
     settings.earbudChime,
     settings.watchHeartRate,
     settings.openWatchApp,
+    settings.restCountUp,
+    settings.restShowTotal,
+    settings.watchFields,
     session.kind,
     routineRecord,
     weekNo,

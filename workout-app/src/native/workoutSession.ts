@@ -126,6 +126,11 @@ export interface SessionPlan {
   activityKind?: 'strength' | 'stretch'
   /** This workout's number in the week (1 = the first lifting workout of the week), for the DONE text. */
   weekNo?: number
+  /* ── 3.2.0 (docs/V3-CONTRACTS.md §13.1; DECISIONS D56, D57) ── */
+  /** Settings.restCountUp / restShowTotal as the watch's `rd` bits: 1 counts up, 2 shows the total. Absent = 0. */
+  restDisplay?: number
+  /** Settings.watchFields as the watch's codes, in order (`wf`, core/watchFields.ts). Absent: not sent, the watch keeps its own. */
+  watchFields?: number[]
 }
 
 /** The live cursor (sent on every change). */
@@ -410,6 +415,10 @@ export interface WatchStateMessage {
   hs?: 0
   /** The activity kind when it is not strength ('stretch'). */
   ak?: string
+  /** 3.2.0 (D57): the rest display, bit 1 counts up, bit 2 shows the total (absent = 0, the time left alone). */
+  rd?: number
+  /** 3.2.0 (D56): the watch fields' codes, in order (absent: the watch keeps the last list it had). */
+  wf?: number[]
   /** The load in kg of the set `r` describes (absent for bodyweight, an assisted load and DONE). */
   wkg?: number
   /* ── phase 4, stretch auto pace (docs/V3-CONTRACTS.md §14.3), auto-paced non-DONE states only ── */

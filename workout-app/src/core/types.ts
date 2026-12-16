@@ -785,7 +785,17 @@ export interface Settings {
   stretchSleeper: boolean
   /** 3-2-1 ticks before a hold starts. */
   guidedTicks: boolean
+  /* ── 3.2.0 rest display and watch fields (requests §9, §15; DECISIONS D56, D57) ── */
+  /** The rest count reads the time since the rest began instead of the time left (the ring still drains). Sent to the watch as `rd`. */
+  restCountUp: boolean
+  /** The rest count shows the rest's length beside it, "1:22 / 2:00". Sent to the watch as `rd`. */
+  restShowTotal: boolean
+  /** The fields the watch shows, first first (core/watchFields.ts). Sent to the watch as `wf`. */
+  watchFields: WatchFieldId[]
 }
+
+/** A field the Garmin watch can show (core/watchFields.ts, DECISIONS D56). */
+export type WatchFieldId = 'time' | 'hr' | 'zone' | 'set' | 'exercise' | 'elapsed' | 'kcal' | 'prev' | 'sync'
 
 /** The Health Connect import's settings (V3-SPEC §7.5). */
 export interface HealthConnectImport {

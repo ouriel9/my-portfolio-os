@@ -1,5 +1,6 @@
 package app.forma.training;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -501,6 +502,12 @@ public class WorkoutAutoPaceTest {
         assertNull(p.steps.get(1).pace);
         assertNull(p.steps.get(1).cueAt);
         assertEquals("stretch", p.activityKind);
+        assertEquals(0, p.restDisplay); // 3.2.0: absent → 0, not sent
+        assertNull(p.watchFields); // absent → not sent
+        WorkoutMirror.Plan q = WorkoutSessionJson.plan(new JSONObject().put("sessionId", "s").put("restDisplay", 7).put("watchFields", new JSONArray().put(4).put(99).put(4).put(2)));
+        assertEquals(3, q.restDisplay); // two bits only
+        assertArrayEquals(new int[] {4, 2}, q.watchFields); // unknown and repeated codes dropped
+        assertArrayEquals(new int[0], WorkoutSessionJson.plan(new JSONObject().put("sessionId", "s").put("watchFields", new JSONArray())).watchFields);
         WorkoutMirror.Snapshot s = WorkoutSessionJson.snapshot(new JSONObject().put("phase", "working").put("phaseStartedAt", T0).put("holdSec", 40).put("pausedAt", T0 + 3).put("pace", "auto"));
         assertEquals(Integer.valueOf(40), s.holdSec);
         assertEquals(Long.valueOf(T0 + 3), s.pausedAt);

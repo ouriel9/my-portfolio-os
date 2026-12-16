@@ -343,13 +343,19 @@ final class WorkoutWatch {
         return Math.max(0, r);
     }
 
-    /** sid, rec, hs, ak of a non-idle state (V3-SPEC §5.2). */
+    /** sid, rec, hs, ak of a non-idle state (V3-SPEC §5.2); 3.2.0: rd and wf (D56, D57). */
     private static void putSession(Map<String, Object> m, WorkoutMirror.Plan plan) {
         if (plan.sessionId == null || plan.sessionId.isEmpty()) return;
         m.put("sid", plan.sessionId);
         if (plan.garminRecord) m.put("rec", 1);
         if (!plan.watchHeartRate) m.put("hs", 0);
         if (plan.activityKind != null && !plan.activityKind.isEmpty() && !KIND_STRENGTH.equals(plan.activityKind)) m.put("ak", plan.activityKind);
+        if (plan.restDisplay != 0) m.put("rd", plan.restDisplay);
+        if (plan.watchFields != null) {
+            List<Integer> wf = new ArrayList<>(plan.watchFields.length);
+            for (int c : plan.watchFields) wf.add(c);
+            m.put("wf", wf);
+        }
     }
 
     /**

@@ -442,10 +442,11 @@ describe('watch protocol keys (contract §7)', () => {
     idleAfterSave: ['ls', 'le'], // contract §10.6
     garmin2b: ['sid', 'rec', 'hs', 'ak', 'wkg', 'hg', 'hn'], // contract §13.1 (hg / hn: the store's acknowledgement, native only)
     autoPace: ['au', 'pz'], // contract §14.3
+    watchDisplay: ['rd', 'wf'], // contract §13.1, 3.2.0 (D56, D57)
   } as const
   /** Auto-pace details the companion sends; the watch reads what its screens need (contract §14.3). */
   const AUTO_DETAIL = ['lr', 'cu', 'sw', 'nlr', 'nrs', 'nd'] as const
-  const V3_STATE_KEYS = [...V3_GROUPS.oneTap, ...V3_GROUPS.idleAfterSave, ...V3_GROUPS.garmin2b, ...V3_GROUPS.autoPace, ...AUTO_DETAIL] as const
+  const V3_STATE_KEYS = [...V3_GROUPS.oneTap, ...V3_GROUPS.idleAfterSave, ...V3_GROUPS.garmin2b, ...V3_GROUPS.autoPace, ...V3_GROUPS.watchDisplay, ...AUTO_DETAIL] as const
   type Unlisted = Exclude<keyof WatchStateMessage, (typeof STATE_KEYS)[number] | (typeof V3_STATE_KEYS)[number]>
   const complete: [Unlisted] extends [never] ? true : false = true
 

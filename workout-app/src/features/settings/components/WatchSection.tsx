@@ -22,6 +22,7 @@ import { ListGroup, ListRow } from '@/ui/List'
 import { LANGUAGE_NAMES } from '../strings'
 import { watchStrings } from '../watchStrings'
 import { ChoiceSheet } from './ChoiceSheet'
+import { WatchFieldsRow } from './WatchFieldsRow'
 
 /** Latin device names inside Hebrew text: isolated so "(Gen 2)" never flips. */
 const iso = (s: string) => `⁨${s}⁩`
@@ -186,6 +187,8 @@ export function WatchSection() {
           chevron
           onClick={() => setLangOpen(true)}
         />
+        {/* 3.2.0 (§10, §15): what the watch shows around the big number. */}
+        <WatchFieldsRow />
         <GarminImportRows input={file} />
         {/* 3.1.0 (§18.5): what the effort from heart rate needs for tennis, line by line. */}
         <TennisHrSetupRow />

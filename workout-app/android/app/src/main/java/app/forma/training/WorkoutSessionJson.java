@@ -44,6 +44,8 @@ final class WorkoutSessionJson {
         p.watchHeartRate = o.optBoolean("watchHeartRate", true);
         p.openWatchApp = o.optBoolean("openWatchApp", true);
         p.activityKind = "stretch".equals(str(o, "activityKind")) ? "stretch" : WorkoutWatch.KIND_STRENGTH;
+        p.restDisplay = Math.max(0, intv(o, "restDisplay", 0)) & 3;
+        p.watchFields = fieldCodes(o.optJSONArray("watchFields"));
         JSONArray steps = o.optJSONArray("steps");
         if (steps != null) {
             for (int k = 0; k < steps.length(); k++) {
@@ -97,6 +99,19 @@ final class WorkoutSessionJson {
         s.pace = "auto".equals(pace) || "manual".equals(pace) ? pace : null;
         s.cueAt = cues(o.optJSONArray("cueAt"));
         return s;
+    }
+
+    /** The watch fields' codes (1..9, each once, in order); null when absent, empty when every field is off. */
+    private static int[] fieldCodes(JSONArray a) {
+        if (a == null) return null;
+        List<Integer> out = new ArrayList<>();
+        for (int k = 0; k < a.length(); k++) {
+            int c = a.optInt(k, 0);
+            if (c >= 1 && c <= 9 && !out.contains(c)) out.add(c);
+        }
+        int[] r = new int[out.size()];
+        for (int k = 0; k < r.length; k++) r[k] = out.get(k);
+        return r;
     }
 
     /** Sub-cue offsets: whole seconds ≥ 1, at most 8; null when none. */
