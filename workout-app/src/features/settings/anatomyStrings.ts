@@ -28,7 +28,7 @@ export const anatomyStrings = defineStrings({
     volume: 'ספירת נפח לפי מפת העבודה',
     volumeHelp: 'הסטים לשריר לפי מפת העבודה: רמה 3 כסט מלא, רמה 2 כחצי סט',
     changes: 'מה משתנה',
-    changesCount: (changes: string, exercises: string) => `${changes} שינויים ב-${exercises} תרגילים`,
+    changesCount: (changes: string, exercises: string) => `${changes} שינויים ‑${exercises} תרגילים`,
     splits: 'הצגת פיצולים משוערים',
     splitsHelp: 'הבדלים בתוך שריר שעוד לא נמדדו, בקווקו',
 

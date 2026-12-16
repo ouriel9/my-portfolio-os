@@ -135,7 +135,7 @@ export const stretchRunStrings = defineStrings({
     plus10A11y: 'הוספת 10 שניות להחזקה',
     holdLeft: 'זמן החזקה שנותר',
     countdownLeft: 'זמן עד תחילת ההחזקה',
-    pausedAt: 'הושהה ב-{time}',
+    pausedAt: 'הושהה ‑{time}',
 
     nextSide: 'הבא: {side}',
     nextItem: 'הבא: {item}',
@@ -175,7 +175,7 @@ export const stretchRunStrings = defineStrings({
     doneSkipped: '{n} דולגו',
     doneSkippedOne: 'אחד דולג',
     doneWeek: 'השבוע',
-    doneWeekFoot: 'יעד רך של כ-5 דקות לכל אזור בכל צד. אין מה להשלים.',
+    doneWeekFoot: 'יעד רך של כ‑5 דקות לכל אזור בכל צד. אין מה להשלים.',
     doneTargetOf: '{sec} מתוך {goal}',
     doneDominant: 'צד דומיננטי',
     doneOther: 'הצד השני',

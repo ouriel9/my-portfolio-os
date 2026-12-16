@@ -467,7 +467,7 @@ export const focusStrings = defineStrings({
     stateInSet: 'בסט',
     restLess: 'פחות 15 שנ׳',
     restMore: 'עוד 30 שנ׳',
-    restLessA11y: 'קיצור המנוחה ב-15 שניות',
+    restLessA11y: 'קיצור המנוחה ‑15 שניות',
     restMoreA11y: 'הוספת 30 שניות מנוחה',
     loggedCard: 'סט {n} נרשם',
     loggedCardWarmup: 'חימום {n} נרשם',
