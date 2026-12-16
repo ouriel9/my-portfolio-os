@@ -2,8 +2,10 @@
  * Hanging leg raise — straight legs, from a pull-up bar.
  *
  * Overhand grip about shoulder width, arms straight overhead, active shoulders
- * (pulled slightly down, not slumped). The legs stay straight and together
- * with pointed toes and swing up as one piece:
+ * (pulled down, long neck) held the same from the first frame to the last.
+ * The pelvis is already tucked ~5° (lower back flat) before the legs move.
+ * The legs stay straight and together with pointed toes and swing up as one
+ * piece:
  *   first two thirds — hip flexion,
  *   last third       — the pelvis curls back (posterior tilt) and the lower
  *                      spine rounds ~15°: "curl the pelvis up, don't just lift
@@ -53,16 +55,19 @@ interface State {
   prot: number
 }
 
+/** Active hang: shoulders pulled down (away from the ears) for the whole set. */
+const ACTIVE = { elevation: 0.1, protraction: -0.08 }
+
 /** Rep progress → body state. */
 function stateAt(p: number): State {
   const lift = smoothstep(p / 0.9) // legs come up through most of the rep
   const curl = smoothstep((p - 0.4) / 0.6) // pelvis curls in the last part
   return {
-    pelvis: -(5 * lift + 20 * curl),
-    curl: 15 * curl,
-    hip: 5 + 67 * lift - 2 * curl, // legs a touch in front of the body at the start
-    elev: mix(0.3, 0.12, lift),
-    prot: mix(0, -0.12, lift),
+    pelvis: -(5 + 20 * curl), // tucked ~5° from the start, ~25° at the top
+    curl: 5 + 10 * curl, // the lumbar spine flattens by the tuck, so the trunk hangs vertical
+    hip: -3 + 75 * lift - 2 * curl, // against the tucked pelvis: the legs hang ~2° in front of vertical
+    elev: ACTIVE.elevation,
+    prot: ACTIVE.protraction,
   }
 }
 
@@ -129,6 +134,8 @@ export const hangingLegRaise = defineClip({
   expect: [
     { joint: 'elbowFlex', at: 'all', min: 0, max: 10, source: ['cues'], note: 'active hang: arms straight' },
     { joint: 'kneeFlex', at: 'all', min: 0, max: 10, source: ['cues'], note: 'knees straight, legs together' },
+    { joint: 'thighIncline', at: 'start', min: 0, max: 5, source: ['cues'], note: 'the legs hang vertical and still under the bar' },
+    { joint: 'hipFlex', at: 'start', min: -5, max: 0, source: ['cues'], note: 'the pelvis is tucked ~5° before the legs move (hip slightly extended against it)' },
     { joint: 'thighIncline', at: 'end', min: 90, max: 120, source: ['cues'], note: 'raise the legs at least to parallel with the floor' },
     { joint: 'spineFlex', at: 'end', min: 10, max: 30, source: ['cues'], note: 'from parallel upward the pelvis curls' },
   ],

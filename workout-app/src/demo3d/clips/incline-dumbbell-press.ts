@@ -40,7 +40,7 @@ const timing = rep({ first: 'eccentric', eccentric: 2.4, bottomPause: 0.35, conc
 export const inclineDumbbellPress = defineClip({
   id: 'incline-dumbbell-press',
   expect: [
-    { joint: 'trunkIncline', at: 'all', min: 60, max: 75, source: ['cues'], note: 'backrest about 30° above flat (15–30°)' },
+    { joint: 'trunkIncline', at: 'all', min: 45, max: 65, source: ['cues'], note: 'backrest 30° above flat (30–45° acceptable, never steeper)' },
     { joint: 'elbowFlex', at: 'start', min: 0, max: 15, source: ['cues'], note: 'lockout: arms straight' },
     { joint: 'shoulderAbduct', at: 'end', min: 45, max: 60, source: ['cues'], note: 'elbows about 45–60° from the ribs' },
     { joint: 'forearmFrontal', at: 'end', min: 0, max: 10, source: ['cues'], note: 'each dumbbell stacked over its elbow at the bottom' },

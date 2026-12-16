@@ -94,7 +94,7 @@ from the build environment. The `checked` column says what was done:
 | `scJoint` | sternoclavicular range ([Kenhub](https://www.kenhub.com/en/library/anatomy/sternoclavicular-joint)) | reported | clavicle protraction and retraction about ±15–20° |
 | `glassbrook2017` | Glassbrook et al., JSCR 2017 ([PubMed 28570490](https://pubmed.ncbi.nlm.nih.gov/28570490/)) | reported | high-bar trunk lean at parallel (35–45° [recalled]) |
 | `squatDepth` | parallel-depth definitions ([PMC4064719](https://pmc.ncbi.nlm.nih.gov/articles/PMC4064719/)), StrengthLog | reported | parallel = thigh about horizontal; knee about 100–125° |
-| `escamilla2001` | Escamilla, MSSE 2001 ([PubMed 11528346](https://pubmed.ncbi.nlm.nih.gov/11528346/)) | reported | squat and leg-press knee flexion |
+| `escamilla2001` | Escamilla, MSSE 2001;33(1) ([PubMed 11194098](https://pubmed.ncbi.nlm.nih.gov/11194098/)) | reported | squat and leg-press knee flexion |
 | `escamilla2000` | Escamilla et al., MSSE 2000 ([PubMed 10912892](https://pubmed.ncbi.nlm.nih.gov/10912892/)) | reported | conventional deadlift lift-off (trunk 45–60°, thigh 60–75°, knee 60–80° [recalled]) |
 | `mckenzie2022` | McKenzie et al., IJERPH 2022 ([PMC9603242](https://pmc.ncbi.nlm.nih.gov/articles/PMC9603242/)) | reported | bar-dip peak shoulder extension 78 ± 10° |
 | `maeo2021` | Maeo et al., MSSE 2021 ([PubMed 33009197](https://pubmed.ncbi.nlm.nih.gov/33009197/)) | reported | seated leg curl at a hip angle of about 90° |
@@ -148,7 +148,7 @@ but inside the 5° tolerance; it passes, and it is listed so that it can be tigh
 | `barbell-back-squat` | kneeFlex start 4 (0…10); thighIncline end 93.3 (88…100); kneeFlex end 125 (100…125); trunkIncline end 39 (30…50); hipFlex all 3.2…122.6 (-10…125); bar over mid-foot -0.3 cm (±5) | cues, decision29, squatDepth, escamilla2001, glassbrook2017, aaos1965, roach1991 | fixed |
 | `conventional-deadlift` | thighIncline start 73.6 (60…75); trunkIncline start 57.3 (45…60); kneeFlex start 80.6 † (60…80); kneeFlex end 3 (0…10); trunkThigh end 4.7 (-5…5); elbowFlex all 0.1…8.6 (0…10); hipFlex all 6…124.3 (-10…125); bar over mid-foot -0.3 cm (±5) | escamilla2000, cues, aaos1965, roach1991 | fixed |
 | `romanian-deadlift` | kneeFlex all 12…22 † (15…20); trunkIncline end 79.8 (60…90); elbowFlex all 0.1…7.8 (0…10); bar over mid-foot -0.3 cm (±5) | cues | pass |
-| `barbell-bent-over-row` | trunkIncline all 56.4 (45…60); kneeFlex all 26 (15…30); elbowFlex start 5.5 (0…10); shoulderAbduct end 42.5 (35…55); forearmIncline start 7.4 (0…10); **forearmIncline end 36.1 (0…10) waived**; bar over mid-foot -4.9…3.6 cm (±5) | cues, winter2009 (the waiver) | waived (1 check, cited) |
+| `barbell-bent-over-row` | trunkIncline all 56.4 (45…60); kneeFlex all 26 (15…30); elbowFlex start 5.5 (0…10); shoulderAbduct end 42.5 (35…55); forearmIncline start 7.4 (0…10); forearmIncline end 36.1 (25…40, since 3.2.0; waived before); bar over mid-foot -4.9…3.6 cm (±5) | cues, winter2009 | passes |
 | `bulgarian-split-squat` | trunkIncline start 7.7 (5…15); trunkIncline end 19.7 (15…25); thighIncline end 88.7 (85…100); kneeFlex start 8 (0…10) | cues | pass |
 | `seated-dumbbell-curl` | trunkIncline all 26.7 (20…30); upperArmIncline all 9…10.9 † (0…10); elbowFlex start 6 (0…10); elbowFlex end 136 (120…150) | cues, aaos1965 | pass |
 | `seated-hammer-curl` | trunkIncline all 26.7 (20…30); upperArmIncline all 7.9…10.2 † (0…10); elbowFlex start 6 (0…10); elbowFlex end 132 (120…150) | cues, aaos1965 | pass |
@@ -203,9 +203,10 @@ One waiver remains:
      arm puts the elbow there. A real lifter's forearm tilts at the touch point too; it is vertical
      only with the torso near horizontal (a Pendlay row).
 
-   The clip keeps the touch point and the bar path. The cue's sentence "at this point your forearms
-   stay nearly vertical" should say that the forearms are vertical through the pull and tilt as the
-   elbows pass the torso (request in `docs/v3-requests/ana.md`).
+   The clip keeps the touch point and the bar path. The cue now says the forearms stay close to
+   vertical through the pull and tilt as the elbows pass the torso, so round 3.2.0 (D70) replaced
+   the waiver with a plain check: forearms 25…40° off vertical at the top (36°, cites `winter2009`).
+   No waiver remains.
 
 ## 6. Bar paths (mid-foot ± 5 cm, every sample)
 

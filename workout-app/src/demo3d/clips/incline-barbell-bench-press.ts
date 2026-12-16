@@ -65,7 +65,7 @@ const timing = rep({ first: 'eccentric', eccentric: 2.1, bottomPause: 0.3, conce
 export const inclineBarbellBenchPress = defineClip({
   id: 'incline-barbell-bench-press',
   expect: [
-    { joint: 'trunkIncline', at: 'all', min: 60, max: 75, source: ['cues'], note: 'backrest about 30° above flat (15–30°): trunk 60–75° from vertical' },
+    { joint: 'trunkIncline', at: 'all', min: 45, max: 65, source: ['cues'], note: 'backrest 30° above flat (30–45° acceptable, never steeper): trunk 45–65° from vertical' },
     { joint: 'elbowFlex', at: 'start', min: 0, max: 15, source: ['cues'], note: 'lockout: arms straight' },
     { joint: 'shoulderAbduct', at: 'end', min: 45, max: 60, source: ['cues', 'benchGrip'], note: 'elbows about 45–60° from the body at the chest' },
     { joint: 'forearmFrontal', at: 'end', min: 0, max: 10, source: ['cues'], note: 'bar on the upper chest: forearms vertical seen from the front' },

@@ -8,7 +8,7 @@
  * is placed under the shoulders; the arms are solved by IK from the bars:
  *   top    — arms straight (elbows ~7° soft), shoulders pushed down (no shrug),
  *            shoulders slightly ahead of the hands to balance the forward lean,
- *   bottom — elbows ~100°, travelling straight back (flare < 20°), forearms
+ *   bottom — elbows ~100°, travelling back and a little out (flare ~25°), forearms
  *            within ~13° of vertical (hands roughly under the elbows), upper arms
  *            about parallel to the floor, chest proud.
  * The lean grows early in the descent (eased) to ~34° at the bottom (the cue's
@@ -38,7 +38,7 @@ const timing = rep({
 
 /** Neutral grip (thumbs forward along the bar); elbows point straight back, barely out. */
 const arm = (side: Side): GripArmSpec =>
-  hold(side === 'l' ? D.handleL : D.handleR, side, { thumb: [0, 0, 1], pole: [0.22, -0.15, -1], poleSpace: 'body', wristFlex: -8 })
+  hold(side === 'l' ? D.handleL : D.handleR, side, { thumb: [0, 0, 1], pole: [0.34, -0.15, -1], poleSpace: 'body', wristFlex: -8 })
 
 /** Knees bent ~90°, thighs a little forward of the trunk line, feet together behind the body, slightly pointed. */
 const LEGS = {
@@ -127,6 +127,7 @@ export const parallelBarDip = defineClip({
     { joint: 'trunkIncline', at: 'start', min: 10, max: 20, source: ['cues'], note: 'lean about 15° at the top' },
     { joint: 'trunkIncline', at: 'end', min: 25, max: 35, source: ['cues'], note: 'lean about 30° at the bottom' },
     { joint: 'upperArmIncline', at: 'end', min: 80, max: 95, source: ['cues'], note: 'lower until the upper arms are about parallel to the floor' },
+    { joint: 'shoulderHoriz', at: 'end', min: 150, max: 160, source: ['cues'], note: 'elbows flared 20–30° from the body, not wide (180 = straight back)' },
     { joint: 'forearmSagittal', at: 'all', min: 0, max: 10, source: ['cues'], note: 'forearms close to vertical, hands roughly under the elbows' },
     { joint: 'shoulderFlex', at: 'end', min: -80, max: -50, source: ['mckenzie2022', 'aaos1965'], note: 'bottom shoulder extension between the clinical norm (60°) and the bar-dip mean (78 ± 10°)' },
   ],
