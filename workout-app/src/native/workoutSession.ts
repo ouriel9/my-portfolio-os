@@ -38,7 +38,7 @@ export interface SessionPlanStep {
   exerciseIndex: number
   setIndex: number
   exerciseId: string
-  /** Exercise name in both languages (notification uses `plan.locale`, watch `plan.watchLanguage`). */
+  /** Exercise name in every language (notification uses `plan.locale`, watch `plan.watchLanguage`). */
   exercise: LocalizedText
   /** 1-based "exercise n of M". */
   exerciseNo: number
@@ -49,7 +49,7 @@ export interface SessionPlanStep {
   kind: SetKind
   /** Target load, kg (bodyweight: added load; null = none). */
   weightKg: number | null
-  /** Pre-rendered load in the user's units: "80 kg" / "80 ק״ג", "12 kg/hand", "+5 kg", "" when none. */
+  /** Pre-rendered load in the user's units: "80 kg" / "80 ק״ג" / "82,5 kg", "12 kg/hand", "+5 kg", "" when none. */
   weightLabel: LocalizedText
   /** Target reps (null for duration sets). */
   reps: number | null
@@ -88,7 +88,7 @@ export interface SessionPlan {
   units: Units
   /** App language: notification text. */
   locale: Locale
-  /** Watch language (Settings.watchLanguage). */
+  /** The watch's language (3.2, D76): the app's, or 'en' with Settings.watchEnglish. Sent to the watch as `lg`. */
   watchLanguage: Locale
   /**
    * The remaining open sets in the order a straight run performs them, starting with the cursor
@@ -419,6 +419,8 @@ export interface WatchStateMessage {
   rd?: number
   /** 3.2.0 (D56): the watch fields' codes, in order (absent: the watch keeps the last list it had). */
   wf?: number[]
+  /** 3.2 (D76): the language of the watch's own words, the plan's `watchLanguage`. Every non-idle state, never in `nn`. */
+  lg?: Locale
   /** The load in kg of the set `r` describes (absent for bodyweight, an assisted load and DONE). */
   wkg?: number
   /* ── phase 4, stretch auto pace (docs/V3-CONTRACTS.md §14.3), auto-paced non-DONE states only ── */

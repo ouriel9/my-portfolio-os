@@ -25,7 +25,8 @@
      "exerciseId": "bench",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "exerciseNo": 1,
      "exerciseCount": 2,
@@ -35,7 +36,8 @@
      "weightKg": 40,
      "weightLabel": {
       "he": "40 ק״ג",
-      "en": "40 kg"
+      "en": "40 kg",
+      "fr": "40 kg"
      },
      "reps": 8,
      "durationSec": null,
@@ -52,7 +54,8 @@
      "exerciseId": "bench",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "exerciseNo": 1,
      "exerciseCount": 2,
@@ -62,7 +65,8 @@
      "weightKg": 80,
      "weightLabel": {
       "he": "80 ק״ג",
-      "en": "80 kg"
+      "en": "80 kg",
+      "fr": "80 kg"
      },
      "reps": 8,
      "durationSec": null,
@@ -79,7 +83,8 @@
      "exerciseId": "bench",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "exerciseNo": 1,
      "exerciseCount": 2,
@@ -89,7 +94,8 @@
      "weightKg": 80,
      "weightLabel": {
       "he": "80 ק״ג",
-      "en": "80 kg"
+      "en": "80 kg",
+      "fr": "80 kg"
      },
      "reps": 8,
      "durationSec": null,
@@ -106,7 +112,8 @@
      "exerciseId": "curl",
      "exercise": {
       "he": "כפיפת מרפקים",
-      "en": "Curl"
+      "en": "Curl",
+      "fr": "Curl"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -116,7 +123,8 @@
      "weightKg": 12.5,
      "weightLabel": {
       "he": "12.5 ק״ג לכל יד",
-      "en": "12.5 kg/hand"
+      "en": "12.5 kg/hand",
+      "fr": "12,5 kg/main"
      },
      "reps": 10,
      "durationSec": null,
@@ -133,7 +141,8 @@
      "exerciseId": "curl",
      "exercise": {
       "he": "כפיפת מרפקים",
-      "en": "Curl"
+      "en": "Curl",
+      "fr": "Curl"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -143,7 +152,8 @@
      "weightKg": 12.5,
      "weightLabel": {
       "he": "12.5 ק״ג לכל יד",
-      "en": "12.5 kg/hand"
+      "en": "12.5 kg/hand",
+      "fr": "12,5 kg/main"
      },
      "reps": 10,
      "durationSec": null,
@@ -189,7 +199,8 @@
      "exerciseId": "bench",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "exerciseNo": 1,
      "exerciseCount": 2,
@@ -199,7 +210,8 @@
      "weightKg": 80,
      "weightLabel": {
       "he": "80 ק״ג",
-      "en": "80 kg"
+      "en": "80 kg",
+      "fr": "80 kg"
      },
      "reps": 8,
      "durationSec": null,
@@ -216,7 +228,8 @@
      "exerciseId": "bench",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "exerciseNo": 1,
      "exerciseCount": 2,
@@ -226,7 +239,8 @@
      "weightKg": 80,
      "weightLabel": {
       "he": "80 ק״ג",
-      "en": "80 kg"
+      "en": "80 kg",
+      "fr": "80 kg"
      },
      "reps": 8,
      "durationSec": null,
@@ -243,7 +257,8 @@
      "exerciseId": "curl",
      "exercise": {
       "he": "כפיפת מרפקים",
-      "en": "Curl"
+      "en": "Curl",
+      "fr": "Curl"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -253,7 +268,8 @@
      "weightKg": 12.5,
      "weightLabel": {
       "he": "12.5 ק״ג לכל יד",
-      "en": "12.5 kg/hand"
+      "en": "12.5 kg/hand",
+      "fr": "12,5 kg/main"
      },
      "reps": 10,
      "durationSec": null,
@@ -270,7 +286,8 @@
      "exerciseId": "curl",
      "exercise": {
       "he": "כפיפת מרפקים",
-      "en": "Curl"
+      "en": "Curl",
+      "fr": "Curl"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -280,7 +297,8 @@
      "weightKg": 12.5,
      "weightLabel": {
       "he": "12.5 ק״ג לכל יד",
-      "en": "12.5 kg/hand"
+      "en": "12.5 kg/hand",
+      "fr": "12,5 kg/main"
      },
      "reps": 10,
      "durationSec": null,
@@ -326,7 +344,8 @@
      "exerciseId": "curl",
      "exercise": {
       "he": "כפיפת מרפקים",
-      "en": "Curl"
+      "en": "Curl",
+      "fr": "Curl"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -336,7 +355,8 @@
      "weightKg": 12.5,
      "weightLabel": {
       "he": "12.5 ק״ג לכל יד",
-      "en": "12.5 kg/hand"
+      "en": "12.5 kg/hand",
+      "fr": "12,5 kg/main"
      },
      "reps": 10,
      "durationSec": null,
@@ -353,7 +373,8 @@
      "exerciseId": "curl",
      "exercise": {
       "he": "כפיפת מרפקים",
-      "en": "Curl"
+      "en": "Curl",
+      "fr": "Curl"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -363,7 +384,8 @@
      "weightKg": 12.5,
      "weightLabel": {
       "he": "12.5 ק״ג לכל יד",
-      "en": "12.5 kg/hand"
+      "en": "12.5 kg/hand",
+      "fr": "12,5 kg/main"
      },
      "reps": 10,
      "durationSec": null,
@@ -409,7 +431,8 @@
      "exerciseId": "bench",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "exerciseNo": 1,
      "exerciseCount": 2,
@@ -419,7 +442,8 @@
      "weightKg": 80,
      "weightLabel": {
       "he": "80 ק״ג",
-      "en": "80 kg"
+      "en": "80 kg",
+      "fr": "80 kg"
      },
      "reps": 8,
      "durationSec": null,
@@ -436,7 +460,8 @@
      "exerciseId": "curl",
      "exercise": {
       "he": "כפיפת מרפקים",
-      "en": "Curl"
+      "en": "Curl",
+      "fr": "Curl"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -446,7 +471,8 @@
      "weightKg": 12.5,
      "weightLabel": {
       "he": "12.5 ק״ג לכל יד",
-      "en": "12.5 kg/hand"
+      "en": "12.5 kg/hand",
+      "fr": "12,5 kg/main"
      },
      "reps": 10,
      "durationSec": null,
@@ -463,7 +489,8 @@
      "exerciseId": "curl",
      "exercise": {
       "he": "כפיפת מרפקים",
-      "en": "Curl"
+      "en": "Curl",
+      "fr": "Curl"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -473,7 +500,8 @@
      "weightKg": 12.5,
      "weightLabel": {
       "he": "12.5 ק״ג לכל יד",
-      "en": "12.5 kg/hand"
+      "en": "12.5 kg/hand",
+      "fr": "12,5 kg/main"
      },
      "reps": 10,
      "durationSec": null,
@@ -519,7 +547,8 @@
      "exerciseId": "row",
      "exercise": {
       "he": "חתירה",
-      "en": "Row"
+      "en": "Row",
+      "fr": "Row"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -529,7 +558,8 @@
      "weightKg": 30,
      "weightLabel": {
       "he": "30 ק״ג",
-      "en": "30 kg"
+      "en": "30 kg",
+      "fr": "30 kg"
      },
      "reps": 10,
      "durationSec": null,
@@ -546,7 +576,8 @@
      "exerciseId": "press",
      "exercise": {
       "he": "לחיצת כתפיים",
-      "en": "Shoulder press"
+      "en": "Shoulder press",
+      "fr": "Shoulder press"
      },
      "exerciseNo": 1,
      "exerciseCount": 2,
@@ -556,7 +587,8 @@
      "weightKg": 20,
      "weightLabel": {
       "he": "20 ק״ג",
-      "en": "20 kg"
+      "en": "20 kg",
+      "fr": "20 kg"
      },
      "reps": 10,
      "durationSec": null,
@@ -572,7 +604,8 @@
      "exerciseId": "row",
      "exercise": {
       "he": "חתירה",
-      "en": "Row"
+      "en": "Row",
+      "fr": "Row"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -582,7 +615,8 @@
      "weightKg": 30,
      "weightLabel": {
       "he": "30 ק״ג",
-      "en": "30 kg"
+      "en": "30 kg",
+      "fr": "30 kg"
      },
      "reps": 10,
      "durationSec": null,
@@ -628,7 +662,8 @@
      "exerciseId": "row",
      "exercise": {
       "he": "חתירה",
-      "en": "Row"
+      "en": "Row",
+      "fr": "Row"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -638,7 +673,8 @@
      "weightKg": 30,
      "weightLabel": {
       "he": "30 ק״ג",
-      "en": "30 kg"
+      "en": "30 kg",
+      "fr": "30 kg"
      },
      "reps": 10,
      "durationSec": null,
@@ -655,7 +691,8 @@
      "exerciseId": "press",
      "exercise": {
       "he": "לחיצת כתפיים",
-      "en": "Shoulder press"
+      "en": "Shoulder press",
+      "fr": "Shoulder press"
      },
      "exerciseNo": 1,
      "exerciseCount": 2,
@@ -665,7 +702,8 @@
      "weightKg": 20,
      "weightLabel": {
       "he": "20 ק״ג",
-      "en": "20 kg"
+      "en": "20 kg",
+      "fr": "20 kg"
      },
      "reps": 10,
      "durationSec": null,
@@ -681,7 +719,8 @@
      "exerciseId": "row",
      "exercise": {
       "he": "חתירה",
-      "en": "Row"
+      "en": "Row",
+      "fr": "Row"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -691,7 +730,8 @@
      "weightKg": 30,
      "weightLabel": {
       "he": "30 ק״ג",
-      "en": "30 kg"
+      "en": "30 kg",
+      "fr": "30 kg"
      },
      "reps": 10,
      "durationSec": null,
@@ -737,7 +777,8 @@
      "exerciseId": "plank",
      "exercise": {
       "he": "פלאנק",
-      "en": "Plank"
+      "en": "Plank",
+      "fr": "Plank"
      },
      "exerciseNo": 1,
      "exerciseCount": 2,
@@ -747,7 +788,8 @@
      "weightKg": null,
      "weightLabel": {
       "he": "",
-      "en": ""
+      "en": "",
+      "fr": ""
      },
      "reps": null,
      "durationSec": 45,
@@ -763,7 +805,8 @@
      "exerciseId": "plank",
      "exercise": {
       "he": "פלאנק",
-      "en": "Plank"
+      "en": "Plank",
+      "fr": "Plank"
      },
      "exerciseNo": 1,
      "exerciseCount": 2,
@@ -773,7 +816,8 @@
      "weightKg": null,
      "weightLabel": {
       "he": "",
-      "en": ""
+      "en": "",
+      "fr": ""
      },
      "reps": null,
      "durationSec": 45,
@@ -789,7 +833,8 @@
      "exerciseId": "bench",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -799,7 +844,8 @@
      "weightKg": 80,
      "weightLabel": {
       "he": "80 ק״ג",
-      "en": "80 kg"
+      "en": "80 kg",
+      "fr": "80 kg"
      },
      "reps": 8,
      "durationSec": null,
@@ -845,7 +891,8 @@
      "exerciseId": "curl",
      "exercise": {
       "he": "כפיפת מרפקים",
-      "en": "Curl"
+      "en": "Curl",
+      "fr": "Curl"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -855,7 +902,8 @@
      "weightKg": 12.5,
      "weightLabel": {
       "he": "12.5 ק״ג לכל יד",
-      "en": "12.5 kg/hand"
+      "en": "12.5 kg/hand",
+      "fr": "12,5 kg/main"
      },
      "reps": 10,
      "durationSec": null,
@@ -872,7 +920,8 @@
      "exerciseId": "curl",
      "exercise": {
       "he": "כפיפת מרפקים",
-      "en": "Curl"
+      "en": "Curl",
+      "fr": "Curl"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -882,7 +931,8 @@
      "weightKg": 12.5,
      "weightLabel": {
       "he": "12.5 ק״ג לכל יד",
-      "en": "12.5 kg/hand"
+      "en": "12.5 kg/hand",
+      "fr": "12,5 kg/main"
      },
      "reps": 10,
      "durationSec": null,
@@ -928,7 +978,8 @@
      "exerciseId": "bench",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "exerciseNo": 1,
      "exerciseCount": 2,
@@ -938,7 +989,8 @@
      "weightKg": 40,
      "weightLabel": {
       "he": "40 ק״ג",
-      "en": "40 kg"
+      "en": "40 kg",
+      "fr": "40 kg"
      },
      "reps": 8,
      "durationSec": null,
@@ -955,7 +1007,8 @@
      "exerciseId": "bench",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "exerciseNo": 1,
      "exerciseCount": 2,
@@ -965,7 +1018,8 @@
      "weightKg": 80,
      "weightLabel": {
       "he": "80 ק״ג",
-      "en": "80 kg"
+      "en": "80 kg",
+      "fr": "80 kg"
      },
      "reps": 8,
      "durationSec": null,
@@ -982,7 +1036,8 @@
      "exerciseId": "bench",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "exerciseNo": 1,
      "exerciseCount": 2,
@@ -992,7 +1047,8 @@
      "weightKg": 80,
      "weightLabel": {
       "he": "80 ק״ג",
-      "en": "80 kg"
+      "en": "80 kg",
+      "fr": "80 kg"
      },
      "reps": 8,
      "durationSec": null,
@@ -1009,7 +1065,8 @@
      "exerciseId": "curl",
      "exercise": {
       "he": "כפיפת מרפקים",
-      "en": "Curl"
+      "en": "Curl",
+      "fr": "Curl"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -1019,7 +1076,8 @@
      "weightKg": 12.5,
      "weightLabel": {
       "he": "12.5 ק״ג לכל יד",
-      "en": "12.5 kg/hand"
+      "en": "12.5 kg/hand",
+      "fr": "12,5 kg/main"
      },
      "reps": 10,
      "durationSec": null,
@@ -1036,7 +1094,8 @@
      "exerciseId": "curl",
      "exercise": {
       "he": "כפיפת מרפקים",
-      "en": "Curl"
+      "en": "Curl",
+      "fr": "Curl"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -1046,7 +1105,8 @@
      "weightKg": 12.5,
      "weightLabel": {
       "he": "12.5 ק״ג לכל יד",
-      "en": "12.5 kg/hand"
+      "en": "12.5 kg/hand",
+      "fr": "12,5 kg/main"
      },
      "reps": 10,
      "durationSec": null,
@@ -1082,7 +1142,8 @@
      "exerciseId": "bench",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "exerciseNo": 1,
      "exerciseCount": 2,
@@ -1092,7 +1153,8 @@
      "weightKg": 80,
      "weightLabel": {
       "he": "80 ק״ג",
-      "en": "80 kg"
+      "en": "80 kg",
+      "fr": "80 kg"
      },
      "reps": 8,
      "durationSec": null,
@@ -1109,7 +1171,8 @@
      "exerciseId": "bench",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "exerciseNo": 1,
      "exerciseCount": 2,
@@ -1119,7 +1182,8 @@
      "weightKg": 80,
      "weightLabel": {
       "he": "80 ק״ג",
-      "en": "80 kg"
+      "en": "80 kg",
+      "fr": "80 kg"
      },
      "reps": 8,
      "durationSec": null,
@@ -1136,7 +1200,8 @@
      "exerciseId": "curl",
      "exercise": {
       "he": "כפיפת מרפקים",
-      "en": "Curl"
+      "en": "Curl",
+      "fr": "Curl"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -1146,7 +1211,8 @@
      "weightKg": 12.5,
      "weightLabel": {
       "he": "12.5 ק״ג לכל יד",
-      "en": "12.5 kg/hand"
+      "en": "12.5 kg/hand",
+      "fr": "12,5 kg/main"
      },
      "reps": 10,
      "durationSec": null,
@@ -1163,7 +1229,8 @@
      "exerciseId": "curl",
      "exercise": {
       "he": "כפיפת מרפקים",
-      "en": "Curl"
+      "en": "Curl",
+      "fr": "Curl"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -1173,7 +1240,8 @@
      "weightKg": 12.5,
      "weightLabel": {
       "he": "12.5 ק״ג לכל יד",
-      "en": "12.5 kg/hand"
+      "en": "12.5 kg/hand",
+      "fr": "12,5 kg/main"
      },
      "reps": 10,
      "durationSec": null,
@@ -1237,7 +1305,8 @@
      "exerciseId": "press",
      "exercise": {
       "he": "לחיצת כתפיים",
-      "en": "Shoulder press"
+      "en": "Shoulder press",
+      "fr": "Shoulder press"
      },
      "exerciseNo": 1,
      "exerciseCount": 2,
@@ -1247,7 +1316,8 @@
      "weightKg": 20,
      "weightLabel": {
       "he": "20 ק״ג",
-      "en": "20 kg"
+      "en": "20 kg",
+      "fr": "20 kg"
      },
      "reps": 10,
      "durationSec": null,
@@ -1263,7 +1333,8 @@
      "exerciseId": "row",
      "exercise": {
       "he": "חתירה",
-      "en": "Row"
+      "en": "Row",
+      "fr": "Row"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -1273,7 +1344,8 @@
      "weightKg": 30,
      "weightLabel": {
       "he": "30 ק״ג",
-      "en": "30 kg"
+      "en": "30 kg",
+      "fr": "30 kg"
      },
      "reps": 10,
      "durationSec": null,
@@ -1319,7 +1391,8 @@
      "exerciseId": "fly",
      "exercise": {
       "he": "פרפר",
-      "en": "Fly"
+      "en": "Fly",
+      "fr": "Fly"
      },
      "exerciseNo": 1,
      "exerciseCount": 2,
@@ -1329,7 +1402,8 @@
      "weightKg": 10,
      "weightLabel": {
       "he": "10 ק״ג",
-      "en": "10 kg"
+      "en": "10 kg",
+      "fr": "10 kg"
      },
      "reps": 12,
      "durationSec": null,
@@ -1345,7 +1419,8 @@
      "exerciseId": "dip",
      "exercise": {
       "he": "מקבילים",
-      "en": "Dip"
+      "en": "Dip",
+      "fr": "Dip"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -1355,7 +1430,8 @@
      "weightKg": 0,
      "weightLabel": {
       "he": "",
-      "en": ""
+      "en": "",
+      "fr": ""
      },
      "reps": 10,
      "durationSec": null,
@@ -1400,7 +1476,8 @@
      "exerciseId": "dip",
      "exercise": {
       "he": "מקבילים",
-      "en": "Dip"
+      "en": "Dip",
+      "fr": "Dip"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -1410,7 +1487,8 @@
      "weightKg": 0,
      "weightLabel": {
       "he": "",
-      "en": ""
+      "en": "",
+      "fr": ""
      },
      "reps": 10,
      "durationSec": null,
@@ -1455,7 +1533,8 @@
      "exerciseId": "plank",
      "exercise": {
       "he": "פלאנק",
-      "en": "Plank"
+      "en": "Plank",
+      "fr": "Plank"
      },
      "exerciseNo": 1,
      "exerciseCount": 2,
@@ -1465,7 +1544,8 @@
      "weightKg": null,
      "weightLabel": {
       "he": "",
-      "en": ""
+      "en": "",
+      "fr": ""
      },
      "reps": null,
      "durationSec": 45,
@@ -1481,7 +1561,8 @@
      "exerciseId": "bench",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -1491,7 +1572,8 @@
      "weightKg": 80,
      "weightLabel": {
       "he": "80 ק״ג",
-      "en": "80 kg"
+      "en": "80 kg",
+      "fr": "80 kg"
      },
      "reps": 8,
      "durationSec": null,
@@ -1537,7 +1619,8 @@
      "exerciseId": "calf",
      "exercise": {
       "he": "מתיחת שוק",
-      "en": "Calf stretch"
+      "en": "Calf stretch",
+      "fr": "Calf stretch"
      },
      "exerciseNo": 1,
      "exerciseCount": 2,
@@ -1547,7 +1630,8 @@
      "weightKg": null,
      "weightLabel": {
       "he": "",
-      "en": ""
+      "en": "",
+      "fr": ""
      },
      "reps": null,
      "durationSec": 30,
@@ -1565,7 +1649,8 @@
      "exerciseId": "calf",
      "exercise": {
       "he": "מתיחת שוק",
-      "en": "Calf stretch"
+      "en": "Calf stretch",
+      "fr": "Calf stretch"
      },
      "exerciseNo": 1,
      "exerciseCount": 2,
@@ -1575,7 +1660,8 @@
      "weightKg": null,
      "weightLabel": {
       "he": "",
-      "en": ""
+      "en": "",
+      "fr": ""
      },
      "reps": null,
      "durationSec": 30,
@@ -1593,7 +1679,8 @@
      "exerciseId": "pecs",
      "exercise": {
       "he": "מתיחת חזה",
-      "en": "Pec stretch"
+      "en": "Pec stretch",
+      "fr": "Pec stretch"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -1603,7 +1690,8 @@
      "weightKg": null,
      "weightLabel": {
       "he": "",
-      "en": ""
+      "en": "",
+      "fr": ""
      },
      "reps": null,
      "durationSec": 30,
@@ -1649,7 +1737,8 @@
      "exerciseId": "calf",
      "exercise": {
       "he": "מתיחת שוק",
-      "en": "Calf stretch"
+      "en": "Calf stretch",
+      "fr": "Calf stretch"
      },
      "exerciseNo": 1,
      "exerciseCount": 2,
@@ -1659,7 +1748,8 @@
      "weightKg": null,
      "weightLabel": {
       "he": "",
-      "en": ""
+      "en": "",
+      "fr": ""
      },
      "reps": null,
      "durationSec": 30,
@@ -1677,7 +1767,8 @@
      "exerciseId": "pecs",
      "exercise": {
       "he": "מתיחת חזה",
-      "en": "Pec stretch"
+      "en": "Pec stretch",
+      "fr": "Pec stretch"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -1687,7 +1778,8 @@
      "weightKg": null,
      "weightLabel": {
       "he": "",
-      "en": ""
+      "en": "",
+      "fr": ""
      },
      "reps": null,
      "durationSec": 30,
@@ -1733,7 +1825,8 @@
      "exerciseId": "pecs",
      "exercise": {
       "he": "מתיחת חזה",
-      "en": "Pec stretch"
+      "en": "Pec stretch",
+      "fr": "Pec stretch"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -1743,7 +1836,8 @@
      "weightKg": null,
      "weightLabel": {
       "he": "",
-      "en": ""
+      "en": "",
+      "fr": ""
      },
      "reps": null,
      "durationSec": 30,
@@ -1789,7 +1883,8 @@
      "exerciseId": "press",
      "exercise": {
       "he": "לחיצת כתפיים",
-      "en": "Shoulder press"
+      "en": "Shoulder press",
+      "fr": "Shoulder press"
      },
      "exerciseNo": 1,
      "exerciseCount": 2,
@@ -1799,7 +1894,8 @@
      "weightKg": 20,
      "weightLabel": {
       "he": "20 ק״ג",
-      "en": "20 kg"
+      "en": "20 kg",
+      "fr": "20 kg"
      },
      "reps": 10,
      "durationSec": null,
@@ -1815,7 +1911,8 @@
      "exerciseId": "row",
      "exercise": {
       "he": "חתירה",
-      "en": "Row"
+      "en": "Row",
+      "fr": "Row"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -1825,7 +1922,8 @@
      "weightKg": 30,
      "weightLabel": {
       "he": "30 ק״ג",
-      "en": "30 kg"
+      "en": "30 kg",
+      "fr": "30 kg"
      },
      "reps": 10,
      "durationSec": null,
@@ -1842,7 +1940,8 @@
      "exerciseId": "press",
      "exercise": {
       "he": "לחיצת כתפיים",
-      "en": "Shoulder press"
+      "en": "Shoulder press",
+      "fr": "Shoulder press"
      },
      "exerciseNo": 1,
      "exerciseCount": 2,
@@ -1852,7 +1951,8 @@
      "weightKg": 20,
      "weightLabel": {
       "he": "20 ק״ג",
-      "en": "20 kg"
+      "en": "20 kg",
+      "fr": "20 kg"
      },
      "reps": 10,
      "durationSec": null,
@@ -1868,7 +1968,8 @@
      "exerciseId": "row",
      "exercise": {
       "he": "חתירה",
-      "en": "Row"
+      "en": "Row",
+      "fr": "Row"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -1878,7 +1979,8 @@
      "weightKg": 30,
      "weightLabel": {
       "he": "30 ק״ג",
-      "en": "30 kg"
+      "en": "30 kg",
+      "fr": "30 kg"
      },
      "reps": 10,
      "durationSec": null,
@@ -1924,7 +2026,8 @@
      "exerciseId": "bench",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "exerciseNo": 1,
      "exerciseCount": 2,
@@ -1934,7 +2037,8 @@
      "weightKg": 80,
      "weightLabel": {
       "he": "80 ק״ג",
-      "en": "80 kg"
+      "en": "80 kg",
+      "fr": "80 kg"
      },
      "reps": 8,
      "durationSec": null,
@@ -1951,7 +2055,8 @@
      "exerciseId": "bench",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "exerciseNo": 1,
      "exerciseCount": 2,
@@ -1961,7 +2066,8 @@
      "weightKg": 80,
      "weightLabel": {
       "he": "80 ק״ג",
-      "en": "80 kg"
+      "en": "80 kg",
+      "fr": "80 kg"
      },
      "reps": 8,
      "durationSec": null,
@@ -1978,7 +2084,8 @@
      "exerciseId": "curl",
      "exercise": {
       "he": "כפיפת מרפקים",
-      "en": "Curl"
+      "en": "Curl",
+      "fr": "Curl"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -1988,7 +2095,8 @@
      "weightKg": 12.5,
      "weightLabel": {
       "he": "12.5 ק״ג לכל יד",
-      "en": "12.5 kg/hand"
+      "en": "12.5 kg/hand",
+      "fr": "12,5 kg/main"
      },
      "reps": 10,
      "durationSec": null,
@@ -2005,7 +2113,8 @@
      "exerciseId": "curl",
      "exercise": {
       "he": "כפיפת מרפקים",
-      "en": "Curl"
+      "en": "Curl",
+      "fr": "Curl"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -2015,7 +2124,8 @@
      "weightKg": 12.5,
      "weightLabel": {
       "he": "12.5 ק״ג לכל יד",
-      "en": "12.5 kg/hand"
+      "en": "12.5 kg/hand",
+      "fr": "12,5 kg/main"
      },
      "reps": 10,
      "durationSec": null,
@@ -2061,7 +2171,8 @@
      "exerciseId": "curl",
      "exercise": {
       "he": "כפיפת מרפקים",
-      "en": "Curl"
+      "en": "Curl",
+      "fr": "Curl"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -2071,7 +2182,8 @@
      "weightKg": 12.5,
      "weightLabel": {
       "he": "12.5 ק״ג לכל יד",
-      "en": "12.5 kg/hand"
+      "en": "12.5 kg/hand",
+      "fr": "12,5 kg/main"
      },
      "reps": 10,
      "durationSec": null,
@@ -2117,7 +2229,8 @@
      "exerciseId": "bench",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "exerciseNo": 1,
      "exerciseCount": 2,
@@ -2127,7 +2240,8 @@
      "weightKg": 80,
      "weightLabel": {
       "he": "80 ק״ג",
-      "en": "80 kg"
+      "en": "80 kg",
+      "fr": "80 kg"
      },
      "reps": 8,
      "durationSec": null,
@@ -2144,7 +2258,8 @@
      "exerciseId": "curl",
      "exercise": {
       "he": "כפיפת מרפקים",
-      "en": "Curl"
+      "en": "Curl",
+      "fr": "Curl"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -2154,7 +2269,8 @@
      "weightKg": 12.5,
      "weightLabel": {
       "he": "12.5 ק״ג לכל יד",
-      "en": "12.5 kg/hand"
+      "en": "12.5 kg/hand",
+      "fr": "12,5 kg/main"
      },
      "reps": 10,
      "durationSec": null,
@@ -2171,7 +2287,8 @@
      "exerciseId": "curl",
      "exercise": {
       "he": "כפיפת מרפקים",
-      "en": "Curl"
+      "en": "Curl",
+      "fr": "Curl"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -2181,7 +2298,8 @@
      "weightKg": 12.5,
      "weightLabel": {
       "he": "12.5 ק״ג לכל יד",
-      "en": "12.5 kg/hand"
+      "en": "12.5 kg/hand",
+      "fr": "12,5 kg/main"
      },
      "reps": 10,
      "durationSec": null,
@@ -2227,7 +2345,8 @@
      "exerciseId": "bench",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "exerciseNo": 1,
      "exerciseCount": 2,
@@ -2237,7 +2356,8 @@
      "weightKg": 80,
      "weightLabel": {
       "he": "80 ק״ג",
-      "en": "80 kg"
+      "en": "80 kg",
+      "fr": "80 kg"
      },
      "reps": 8,
      "durationSec": null,
@@ -2254,7 +2374,8 @@
      "exerciseId": "curl",
      "exercise": {
       "he": "כפיפת מרפקים",
-      "en": "Curl"
+      "en": "Curl",
+      "fr": "Curl"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -2264,7 +2385,8 @@
      "weightKg": 12.5,
      "weightLabel": {
       "he": "12.5 ק״ג לכל יד",
-      "en": "12.5 kg/hand"
+      "en": "12.5 kg/hand",
+      "fr": "12,5 kg/main"
      },
      "reps": 10,
      "durationSec": null,
@@ -2281,7 +2403,8 @@
      "exerciseId": "curl",
      "exercise": {
       "he": "כפיפת מרפקים",
-      "en": "Curl"
+      "en": "Curl",
+      "fr": "Curl"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -2291,7 +2414,8 @@
      "weightKg": 12.5,
      "weightLabel": {
       "he": "12.5 ק״ג לכל יד",
-      "en": "12.5 kg/hand"
+      "en": "12.5 kg/hand",
+      "fr": "12,5 kg/main"
      },
      "reps": 10,
      "durationSec": null,
@@ -2337,7 +2461,8 @@
      "exerciseId": "bench",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "exerciseNo": 1,
      "exerciseCount": 2,
@@ -2347,7 +2472,8 @@
      "weightKg": 40,
      "weightLabel": {
       "he": "40 ק״ג",
-      "en": "40 kg"
+      "en": "40 kg",
+      "fr": "40 kg"
      },
      "reps": 8,
      "durationSec": null,
@@ -2364,7 +2490,8 @@
      "exerciseId": "bench",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "exerciseNo": 1,
      "exerciseCount": 2,
@@ -2374,7 +2501,8 @@
      "weightKg": 80,
      "weightLabel": {
       "he": "80 ק״ג",
-      "en": "80 kg"
+      "en": "80 kg",
+      "fr": "80 kg"
      },
      "reps": 8,
      "durationSec": null,
@@ -2391,7 +2519,8 @@
      "exerciseId": "bench",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "exerciseNo": 1,
      "exerciseCount": 2,
@@ -2401,7 +2530,8 @@
      "weightKg": 80,
      "weightLabel": {
       "he": "80 ק״ג",
-      "en": "80 kg"
+      "en": "80 kg",
+      "fr": "80 kg"
      },
      "reps": 8,
      "durationSec": null,
@@ -2418,7 +2548,8 @@
      "exerciseId": "curl",
      "exercise": {
       "he": "כפיפת מרפקים",
-      "en": "Curl"
+      "en": "Curl",
+      "fr": "Curl"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -2428,7 +2559,8 @@
      "weightKg": 12.5,
      "weightLabel": {
       "he": "12.5 ק״ג לכל יד",
-      "en": "12.5 kg/hand"
+      "en": "12.5 kg/hand",
+      "fr": "12,5 kg/main"
      },
      "reps": 10,
      "durationSec": null,
@@ -2445,7 +2577,8 @@
      "exerciseId": "curl",
      "exercise": {
       "he": "כפיפת מרפקים",
-      "en": "Curl"
+      "en": "Curl",
+      "fr": "Curl"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -2455,7 +2588,8 @@
      "weightKg": 12.5,
      "weightLabel": {
       "he": "12.5 ק״ג לכל יד",
-      "en": "12.5 kg/hand"
+      "en": "12.5 kg/hand",
+      "fr": "12,5 kg/main"
      },
      "reps": 10,
      "durationSec": null,
@@ -2501,7 +2635,8 @@
      "exerciseId": "press",
      "exercise": {
       "he": "לחיצת כתפיים",
-      "en": "Shoulder press"
+      "en": "Shoulder press",
+      "fr": "Shoulder press"
      },
      "exerciseNo": 1,
      "exerciseCount": 2,
@@ -2511,7 +2646,8 @@
      "weightKg": 20,
      "weightLabel": {
       "he": "20 ק״ג",
-      "en": "20 kg"
+      "en": "20 kg",
+      "fr": "20 kg"
      },
      "reps": 10,
      "durationSec": null,
@@ -2527,7 +2663,8 @@
      "exerciseId": "row",
      "exercise": {
       "he": "חתירה",
-      "en": "Row"
+      "en": "Row",
+      "fr": "Row"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -2537,7 +2674,8 @@
      "weightKg": 30,
      "weightLabel": {
       "he": "30 ק״ג",
-      "en": "30 kg"
+      "en": "30 kg",
+      "fr": "30 kg"
      },
      "reps": 10,
      "durationSec": null,
@@ -2554,7 +2692,8 @@
      "exerciseId": "press",
      "exercise": {
       "he": "לחיצת כתפיים",
-      "en": "Shoulder press"
+      "en": "Shoulder press",
+      "fr": "Shoulder press"
      },
      "exerciseNo": 1,
      "exerciseCount": 2,
@@ -2564,7 +2703,8 @@
      "weightKg": 20,
      "weightLabel": {
       "he": "20 ק״ג",
-      "en": "20 kg"
+      "en": "20 kg",
+      "fr": "20 kg"
      },
      "reps": 10,
      "durationSec": null,
@@ -2580,7 +2720,8 @@
      "exerciseId": "row",
      "exercise": {
       "he": "חתירה",
-      "en": "Row"
+      "en": "Row",
+      "fr": "Row"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -2590,7 +2731,8 @@
      "weightKg": 30,
      "weightLabel": {
       "he": "30 ק״ג",
-      "en": "30 kg"
+      "en": "30 kg",
+      "fr": "30 kg"
      },
      "reps": 10,
      "durationSec": null,
@@ -2636,7 +2778,8 @@
      "exerciseId": "plank",
      "exercise": {
       "he": "פלאנק",
-      "en": "Plank"
+      "en": "Plank",
+      "fr": "Plank"
      },
      "exerciseNo": 1,
      "exerciseCount": 2,
@@ -2646,7 +2789,8 @@
      "weightKg": null,
      "weightLabel": {
       "he": "",
-      "en": ""
+      "en": "",
+      "fr": ""
      },
      "reps": null,
      "durationSec": 45,
@@ -2662,7 +2806,8 @@
      "exerciseId": "bench",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -2672,7 +2817,8 @@
      "weightKg": 80,
      "weightLabel": {
       "he": "80 ק״ג",
-      "en": "80 kg"
+      "en": "80 kg",
+      "fr": "80 kg"
      },
      "reps": 8,
      "durationSec": null,
@@ -2718,7 +2864,8 @@
      "exerciseId": "plank",
      "exercise": {
       "he": "פלאנק",
-      "en": "Plank"
+      "en": "Plank",
+      "fr": "Plank"
      },
      "exerciseNo": 1,
      "exerciseCount": 2,
@@ -2728,7 +2875,8 @@
      "weightKg": null,
      "weightLabel": {
       "he": "",
-      "en": ""
+      "en": "",
+      "fr": ""
      },
      "reps": null,
      "durationSec": 45,
@@ -2744,7 +2892,8 @@
      "exerciseId": "plank",
      "exercise": {
       "he": "פלאנק",
-      "en": "Plank"
+      "en": "Plank",
+      "fr": "Plank"
      },
      "exerciseNo": 1,
      "exerciseCount": 2,
@@ -2754,7 +2903,8 @@
      "weightKg": null,
      "weightLabel": {
       "he": "",
-      "en": ""
+      "en": "",
+      "fr": ""
      },
      "reps": null,
      "durationSec": 45,
@@ -2770,7 +2920,8 @@
      "exerciseId": "bench",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -2780,7 +2931,8 @@
      "weightKg": 80,
      "weightLabel": {
       "he": "80 ק״ג",
-      "en": "80 kg"
+      "en": "80 kg",
+      "fr": "80 kg"
      },
      "reps": 8,
      "durationSec": null,
@@ -2826,7 +2978,8 @@
      "exerciseId": "bench",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "exerciseNo": 1,
      "exerciseCount": 2,
@@ -2836,7 +2989,8 @@
      "weightKg": 40,
      "weightLabel": {
       "he": "40 ק״ג",
-      "en": "40 kg"
+      "en": "40 kg",
+      "fr": "40 kg"
      },
      "reps": 8,
      "durationSec": null,
@@ -2853,7 +3007,8 @@
      "exerciseId": "bench",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "exerciseNo": 1,
      "exerciseCount": 2,
@@ -2863,7 +3018,8 @@
      "weightKg": 80,
      "weightLabel": {
       "he": "80 ק״ג",
-      "en": "80 kg"
+      "en": "80 kg",
+      "fr": "80 kg"
      },
      "reps": 8,
      "durationSec": null,
@@ -2880,7 +3036,8 @@
      "exerciseId": "bench",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "exerciseNo": 1,
      "exerciseCount": 2,
@@ -2890,7 +3047,8 @@
      "weightKg": 80,
      "weightLabel": {
       "he": "80 ק״ג",
-      "en": "80 kg"
+      "en": "80 kg",
+      "fr": "80 kg"
      },
      "reps": 8,
      "durationSec": null,
@@ -2907,7 +3065,8 @@
      "exerciseId": "curl",
      "exercise": {
       "he": "כפיפת מרפקים",
-      "en": "Curl"
+      "en": "Curl",
+      "fr": "Curl"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -2917,7 +3076,8 @@
      "weightKg": 12.5,
      "weightLabel": {
       "he": "12.5 ק״ג לכל יד",
-      "en": "12.5 kg/hand"
+      "en": "12.5 kg/hand",
+      "fr": "12,5 kg/main"
      },
      "reps": 10,
      "durationSec": null,
@@ -2934,7 +3094,8 @@
      "exerciseId": "curl",
      "exercise": {
       "he": "כפיפת מרפקים",
-      "en": "Curl"
+      "en": "Curl",
+      "fr": "Curl"
      },
      "exerciseNo": 2,
      "exerciseCount": 2,
@@ -2944,7 +3105,8 @@
      "weightKg": 12.5,
      "weightLabel": {
       "he": "12.5 ק״ג לכל יד",
-      "en": "12.5 kg/hand"
+      "en": "12.5 kg/hand",
+      "fr": "12,5 kg/main"
      },
      "reps": 10,
      "durationSec": null,
@@ -3216,7 +3378,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -3272,7 +3435,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -3328,7 +3492,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -3384,7 +3549,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -3440,7 +3606,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -3496,7 +3663,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -3552,7 +3720,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -3608,7 +3777,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -3664,7 +3834,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -3720,7 +3891,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -3776,7 +3948,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -3832,7 +4005,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -3888,7 +4062,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -3944,7 +4119,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -4004,7 +4180,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -4063,7 +4240,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -4122,7 +4300,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -4178,7 +4357,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -4234,7 +4414,8 @@
      "setId": "b1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 2,
@@ -4291,7 +4472,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -4347,7 +4529,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -4403,7 +4586,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -4459,7 +4643,8 @@
      "setId": "b1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 2,
@@ -4515,7 +4700,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -4571,7 +4757,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -4672,7 +4859,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -4773,7 +4961,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -4874,7 +5063,8 @@
      "setId": "b1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 2,
@@ -4976,7 +5166,8 @@
      "setId": "b1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 2,
@@ -5033,7 +5224,8 @@
      "setId": "b1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 2,
@@ -5090,7 +5282,8 @@
      "setId": "a1",
      "exercise": {
       "he": "לחיצת כתפיים",
-      "en": "Shoulder press"
+      "en": "Shoulder press",
+      "fr": "Shoulder press"
      },
      "setNo": 1,
      "setCount": 2,
@@ -5233,7 +5426,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -5290,7 +5484,8 @@
      "setId": "b1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 2,
@@ -5346,7 +5541,8 @@
      "setId": "b2",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 2,
      "setCount": 2,
@@ -5402,7 +5598,8 @@
      "setId": "b2",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 2,
      "setCount": 2,
@@ -5503,7 +5700,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -5643,7 +5841,8 @@
      "setId": "a1",
      "exercise": {
       "he": "לחיצת כתפיים",
-      "en": "Shoulder press"
+      "en": "Shoulder press",
+      "fr": "Shoulder press"
      },
      "setNo": 1,
      "setCount": 2,
@@ -5699,7 +5898,8 @@
      "setId": "a1",
      "exercise": {
       "he": "לחיצת כתפיים",
-      "en": "Shoulder press"
+      "en": "Shoulder press",
+      "fr": "Shoulder press"
      },
      "setNo": 1,
      "setCount": 2,
@@ -5755,7 +5955,8 @@
      "setId": "a1",
      "exercise": {
       "he": "לחיצת כתפיים",
-      "en": "Shoulder press"
+      "en": "Shoulder press",
+      "fr": "Shoulder press"
      },
      "setNo": 1,
      "setCount": 2,
@@ -5811,7 +6012,8 @@
      "setId": "r1",
      "exercise": {
       "he": "חתירה",
-      "en": "Row"
+      "en": "Row",
+      "fr": "Row"
      },
      "setNo": 1,
      "setCount": 2,
@@ -5867,7 +6069,8 @@
      "setId": "r1",
      "exercise": {
       "he": "חתירה",
-      "en": "Row"
+      "en": "Row",
+      "fr": "Row"
      },
      "setNo": 1,
      "setCount": 2,
@@ -5923,7 +6126,8 @@
      "setId": "f1",
      "exercise": {
       "he": "פרפר",
-      "en": "Fly"
+      "en": "Fly",
+      "fr": "Fly"
      },
      "setNo": 1,
      "setCount": 2,
@@ -5979,7 +6183,8 @@
      "setId": "f1",
      "exercise": {
       "he": "פרפר",
-      "en": "Fly"
+      "en": "Fly",
+      "fr": "Fly"
      },
      "setNo": 1,
      "setCount": 2,
@@ -6035,7 +6240,8 @@
      "setId": "f1",
      "exercise": {
       "he": "פרפר",
-      "en": "Fly"
+      "en": "Fly",
+      "fr": "Fly"
      },
      "setNo": 1,
      "setCount": 2,
@@ -6091,7 +6297,8 @@
      "setId": "f2",
      "exercise": {
       "he": "פרפר",
-      "en": "Fly"
+      "en": "Fly",
+      "fr": "Fly"
      },
      "setNo": 2,
      "setCount": 2,
@@ -6320,7 +6527,8 @@
      "setId": "p1",
      "exercise": {
       "he": "פלאנק",
-      "en": "Plank"
+      "en": "Plank",
+      "fr": "Plank"
      },
      "setNo": 1,
      "setCount": 2,
@@ -6641,7 +6849,8 @@
      "setId": "cR",
      "exercise": {
       "he": "מתיחת שוק",
-      "en": "Calf stretch"
+      "en": "Calf stretch",
+      "fr": "Calf stretch"
      },
      "setNo": 1,
      "setCount": 2,
@@ -6698,7 +6907,8 @@
      "setId": "cL",
      "exercise": {
       "he": "מתיחת שוק",
-      "en": "Calf stretch"
+      "en": "Calf stretch",
+      "fr": "Calf stretch"
      },
      "setNo": 2,
      "setCount": 2,
@@ -6757,7 +6967,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -6827,7 +7038,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -6903,7 +7115,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -6973,7 +7186,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -7043,7 +7257,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -7114,7 +7329,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -7178,7 +7394,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -7242,7 +7459,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -7306,7 +7524,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -7370,7 +7589,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -7434,7 +7654,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -7498,7 +7719,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -7568,7 +7790,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -7929,7 +8152,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -8001,7 +8225,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -8074,7 +8299,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -8139,7 +8365,8 @@
      "setId": "w1",
      "exercise": {
       "he": "לחיצת חזה",
-      "en": "Bench press"
+      "en": "Bench press",
+      "fr": "Bench press"
      },
      "setNo": 1,
      "setCount": 1,
@@ -8265,7 +8492,8 @@
       "setId": "w1",
       "exercise": {
        "he": "לחיצת חזה",
-       "en": "Bench press"
+       "en": "Bench press",
+       "fr": "Bench press"
       },
       "setNo": 1,
       "setCount": 1,
@@ -8316,6 +8544,7 @@
      "gn": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 40,
      "cy": 1,
      "ps": 30000,
@@ -8516,6 +8745,7 @@
        "sk": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 80,
        "cy": 1,
        "ps": 60000,
@@ -8559,6 +8789,7 @@
      "sk": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 80,
      "cy": 1,
      "ps": 60000,
@@ -8604,6 +8835,7 @@
        "sk": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 80,
        "cy": 1,
        "ps": 60000,
@@ -8723,6 +8955,7 @@
      "sk": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 80,
      "cy": 1,
      "ps": 60000,
@@ -8906,6 +9139,7 @@
        "gn": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 80,
        "cy": 1,
        "ps": 63500,
@@ -8955,6 +9189,7 @@
      "gn": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 80,
      "cy": 1,
      "ps": 63500,
@@ -9006,6 +9241,7 @@
        "gn": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 80,
        "cy": 1,
        "ps": 63500,
@@ -9128,6 +9364,7 @@
      "sk": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 80,
      "cy": 1,
      "ps": 60000,
@@ -9267,7 +9504,8 @@
       "setId": "w1",
       "exercise": {
        "he": "לחיצת חזה",
-       "en": "Bench press"
+       "en": "Bench press",
+       "fr": "Bench press"
       },
       "setNo": 1,
       "setCount": 1,
@@ -9318,6 +9556,7 @@
      "gn": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 40,
      "cy": 1,
      "ps": 30000,
@@ -9569,6 +9808,7 @@
        "sk": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 80,
        "cy": 1,
        "ps": 32000,
@@ -9612,6 +9852,7 @@
      "sk": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 80,
      "cy": 1,
      "ps": 32000,
@@ -9657,6 +9898,7 @@
        "sk": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 80,
        "cy": 1,
        "ps": 32000,
@@ -9740,7 +9982,8 @@
       "setId": "w1",
       "exercise": {
        "he": "לחיצת חזה",
-       "en": "Bench press"
+       "en": "Bench press",
+       "fr": "Bench press"
       },
       "setNo": 1,
       "setCount": 1,
@@ -9791,6 +10034,7 @@
      "gn": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 40,
      "cy": 1,
      "ps": 30000,
@@ -10042,6 +10286,7 @@
        "sk": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 80,
        "cy": 1,
        "ps": 60000,
@@ -10085,6 +10330,7 @@
      "sk": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 80,
      "cy": 1,
      "ps": 60000,
@@ -10130,6 +10376,7 @@
        "sk": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 80,
        "cy": 1,
        "ps": 60000,
@@ -10213,7 +10460,8 @@
       "setId": "w1",
       "exercise": {
        "he": "לחיצת חזה",
-       "en": "Bench press"
+       "en": "Bench press",
+       "fr": "Bench press"
       },
       "setNo": 1,
       "setCount": 1,
@@ -10264,6 +10512,7 @@
      "gn": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 40,
      "cy": 1,
      "ps": 30000,
@@ -10536,6 +10785,7 @@
        "gn": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 80,
        "cy": 1,
        "ps": 64000,
@@ -10585,6 +10835,7 @@
      "gn": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 80,
      "cy": 1,
      "ps": 64000,
@@ -10636,6 +10887,7 @@
        "gn": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 80,
        "cy": 1,
        "ps": 64000,
@@ -10758,6 +11010,7 @@
      "sk": 101,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 12.5,
      "cy": 1,
      "ps": 600000,
@@ -10967,6 +11220,7 @@
        "ot": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "cy": 1,
        "tp": 642500,
        "aw": 482113907,
@@ -10996,6 +11250,7 @@
      "ot": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "cy": 1,
      "tp": 642500,
      "aw": 482113907,
@@ -11027,6 +11282,7 @@
        "ot": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "cy": 1,
        "tp": 642500,
        "aw": 482113907,
@@ -11087,7 +11343,8 @@
       "setId": "b1",
       "exercise": {
        "he": "לחיצת חזה",
-       "en": "Bench press"
+       "en": "Bench press",
+       "fr": "Bench press"
       },
       "setNo": 1,
       "setCount": 2,
@@ -11135,6 +11392,7 @@
      "sk": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 80,
      "cy": 1,
      "ps": 60000,
@@ -11308,6 +11566,7 @@
        "gn": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 80,
        "cy": 1,
        "ps": 64000,
@@ -11357,6 +11616,7 @@
      "gn": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 80,
      "cy": 1,
      "ps": 64000,
@@ -11408,6 +11668,7 @@
        "gn": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 80,
        "cy": 1,
        "ps": 64000,
@@ -11534,6 +11795,7 @@
      "gn": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 40,
      "cy": 1,
      "ps": 30000,
@@ -11724,6 +11986,7 @@
        "sk": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 80,
        "cy": 1,
        "ps": 60000,
@@ -11767,6 +12030,7 @@
      "sk": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 80,
      "cy": 1,
      "ps": 60000,
@@ -11812,6 +12076,7 @@
        "sk": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 80,
        "cy": 1,
        "ps": 60000,
@@ -11895,7 +12160,8 @@
       "setId": "w1",
       "exercise": {
        "he": "לחיצת חזה",
-       "en": "Bench press"
+       "en": "Bench press",
+       "fr": "Bench press"
       },
       "setNo": 1,
       "setCount": 1,
@@ -11946,6 +12212,7 @@
      "gn": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 40,
      "cy": 1,
      "ps": 30000,
@@ -12039,6 +12306,7 @@
        "gn": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 40,
        "cy": 1,
        "ps": 30000,
@@ -12128,6 +12396,7 @@
        "gn": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 40,
        "cy": 1,
        "ps": 30000,
@@ -12212,7 +12481,8 @@
       "setId": "w1",
       "exercise": {
        "he": "לחיצת חזה",
-       "en": "Bench press"
+       "en": "Bench press",
+       "fr": "Bench press"
       },
       "setNo": 1,
       "setCount": 1,
@@ -12263,6 +12533,7 @@
      "gn": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 40,
      "cy": 1,
      "ps": 30000,
@@ -12463,6 +12734,7 @@
        "sk": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 80,
        "cy": 1,
        "ps": 60000,
@@ -12506,6 +12778,7 @@
      "sk": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 80,
      "cy": 1,
      "ps": 60000,
@@ -12555,6 +12828,7 @@
        "gn": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 40,
        "cy": 1,
        "ps": 30000,
@@ -12640,6 +12914,7 @@
        "sk": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 80,
        "cy": 1,
        "ps": 60000,
@@ -12723,7 +12998,8 @@
       "setId": "w1",
       "exercise": {
        "he": "לחיצת חזה",
-       "en": "Bench press"
+       "en": "Bench press",
+       "fr": "Bench press"
       },
       "setNo": 1,
       "setCount": 1,
@@ -12774,6 +13050,7 @@
      "gn": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 40,
      "cy": 1,
      "ps": 30000,
@@ -12974,6 +13251,7 @@
        "sk": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 80,
        "cy": 1,
        "ps": 60000,
@@ -13048,6 +13326,7 @@
        "sk": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 80,
        "cy": 1,
        "ps": 60000,
@@ -13091,6 +13370,7 @@
      "sk": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 80,
      "cy": 1,
      "ps": 60000,
@@ -13136,6 +13416,7 @@
        "sk": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 80,
        "cy": 1,
        "ps": 60000,
@@ -13220,6 +13501,7 @@
        "sk": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 80,
        "cy": 1,
        "ps": 60000,
@@ -13303,7 +13585,8 @@
       "setId": "w1",
       "exercise": {
        "he": "לחיצת חזה",
-       "en": "Bench press"
+       "en": "Bench press",
+       "fr": "Bench press"
       },
       "setNo": 1,
       "setCount": 1,
@@ -13354,6 +13637,7 @@
      "gn": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 40,
      "cy": 1,
      "ps": 30000,
@@ -13626,6 +13910,7 @@
        "gn": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 80,
        "cy": 1,
        "ps": 64000,
@@ -13675,6 +13960,7 @@
      "gn": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 80,
      "cy": 1,
      "ps": 64000,
@@ -13726,6 +14012,7 @@
        "gn": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 80,
        "cy": 1,
        "ps": 64000,
@@ -13812,7 +14099,8 @@
       "setId": "w1",
       "exercise": {
        "he": "לחיצת חזה",
-       "en": "Bench press"
+       "en": "Bench press",
+       "fr": "Bench press"
       },
       "setNo": 1,
       "setCount": 1,
@@ -13863,6 +14151,7 @@
      "gn": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 40,
      "cy": 1,
      "ps": 30000,
@@ -14068,6 +14357,7 @@
        "gn": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 40,
        "cy": 1,
        "ps": 30000,
@@ -14116,6 +14406,7 @@
      "gn": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 40,
      "cy": 1,
      "ps": 30000,
@@ -14166,6 +14457,7 @@
        "gn": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 40,
        "cy": 1,
        "ps": 30000,
@@ -14250,7 +14542,8 @@
       "setId": "w1",
       "exercise": {
        "he": "לחיצת חזה",
-       "en": "Bench press"
+       "en": "Bench press",
+       "fr": "Bench press"
       },
       "setNo": 1,
       "setCount": 1,
@@ -14301,6 +14594,7 @@
      "gn": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 40,
      "cy": 1,
      "ps": 30000,
@@ -14485,6 +14779,7 @@
        "gn": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 80,
        "cy": 1,
        "ps": 40000,
@@ -14534,6 +14829,7 @@
      "gn": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 80,
      "cy": 1,
      "ps": 40000,
@@ -14585,6 +14881,7 @@
        "gn": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 80,
        "cy": 1,
        "ps": 40000,
@@ -14671,7 +14968,8 @@
       "setId": "w1",
       "exercise": {
        "he": "לחיצת חזה",
-       "en": "Bench press"
+       "en": "Bench press",
+       "fr": "Bench press"
       },
       "setNo": 1,
       "setCount": 1,
@@ -14722,6 +15020,7 @@
      "gn": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 40,
      "cy": 1,
      "ps": 30000,
@@ -14926,6 +15225,7 @@
        "gn": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 40,
        "cy": 1,
        "ps": 30000,
@@ -14975,6 +15275,7 @@
      "gn": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 40,
      "cy": 1,
      "ps": 30000,
@@ -15025,7 +15326,8 @@
         "exerciseId": "bench",
         "exercise": {
          "he": "לחיצת חזה",
-         "en": "Bench press"
+         "en": "Bench press",
+         "fr": "Bench press"
         },
         "exerciseNo": 1,
         "exerciseCount": 2,
@@ -15035,7 +15337,8 @@
         "weightKg": 40,
         "weightLabel": {
          "he": "40 ק״ג",
-         "en": "40 kg"
+         "en": "40 kg",
+         "fr": "40 kg"
         },
         "reps": 8,
         "durationSec": null,
@@ -15052,7 +15355,8 @@
         "exerciseId": "bench",
         "exercise": {
          "he": "לחיצת חזה",
-         "en": "Bench press"
+         "en": "Bench press",
+         "fr": "Bench press"
         },
         "exerciseNo": 1,
         "exerciseCount": 2,
@@ -15062,7 +15366,8 @@
         "weightKg": 80,
         "weightLabel": {
          "he": "80 ק״ג",
-         "en": "80 kg"
+         "en": "80 kg",
+         "fr": "80 kg"
         },
         "reps": 8,
         "durationSec": null,
@@ -15079,7 +15384,8 @@
         "exerciseId": "bench",
         "exercise": {
          "he": "לחיצת חזה",
-         "en": "Bench press"
+         "en": "Bench press",
+         "fr": "Bench press"
         },
         "exerciseNo": 1,
         "exerciseCount": 2,
@@ -15089,7 +15395,8 @@
         "weightKg": 80,
         "weightLabel": {
          "he": "80 ק״ג",
-         "en": "80 kg"
+         "en": "80 kg",
+         "fr": "80 kg"
         },
         "reps": 8,
         "durationSec": null,
@@ -15106,7 +15413,8 @@
         "exerciseId": "curl",
         "exercise": {
          "he": "כפיפת מרפקים",
-         "en": "Curl"
+         "en": "Curl",
+         "fr": "Curl"
         },
         "exerciseNo": 2,
         "exerciseCount": 2,
@@ -15116,7 +15424,8 @@
         "weightKg": 12.5,
         "weightLabel": {
          "he": "12.5 ק״ג לכל יד",
-         "en": "12.5 kg/hand"
+         "en": "12.5 kg/hand",
+         "fr": "12,5 kg/main"
         },
         "reps": 10,
         "durationSec": null,
@@ -15133,7 +15442,8 @@
         "exerciseId": "curl",
         "exercise": {
          "he": "כפיפת מרפקים",
-         "en": "Curl"
+         "en": "Curl",
+         "fr": "Curl"
         },
         "exerciseNo": 2,
         "exerciseCount": 2,
@@ -15143,7 +15453,8 @@
         "weightKg": 12.5,
         "weightLabel": {
          "he": "12.5 ק״ג לכל יד",
-         "en": "12.5 kg/hand"
+         "en": "12.5 kg/hand",
+         "fr": "12,5 kg/main"
         },
         "reps": 10,
         "durationSec": null,
@@ -15221,6 +15532,7 @@
       "mm": "מושב 3 · אחיזה רחבה",
       "sid": "strength",
       "rec": 1,
+      "lg": "en",
       "wkg": 40,
       "cy": 1,
       "ps": 0,
@@ -15270,6 +15582,7 @@
        "gn": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 40,
        "cy": 1,
        "ps": 30000,
@@ -15357,6 +15670,7 @@
        "mm": "מושב 3 · אחיזה רחבה",
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 40,
        "cy": 1,
        "ps": 0,
@@ -15440,7 +15754,8 @@
       "setId": "w1",
       "exercise": {
        "he": "לחיצת חזה",
-       "en": "Bench press"
+       "en": "Bench press",
+       "fr": "Bench press"
       },
       "setNo": 1,
       "setCount": 1,
@@ -15491,6 +15806,7 @@
      "gn": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 40,
      "cy": 1,
      "ps": 30000,
@@ -15784,6 +16100,7 @@
        "gn": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 40,
        "cy": 1,
        "ps": 30000,
@@ -15832,6 +16149,7 @@
      "gn": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 40,
      "cy": 1,
      "ps": 30000,
@@ -15882,6 +16200,7 @@
        "gn": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 40,
        "cy": 1,
        "ps": 30000,
@@ -16002,6 +16321,7 @@
      "sk": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 80,
      "cy": 1,
      "ps": 60000,
@@ -16202,6 +16522,7 @@
        "sk": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 80,
        "cy": 1,
        "ps": 60000,
@@ -16246,6 +16567,7 @@
      "sk": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 80,
      "cy": 1,
      "ps": 60000,
@@ -16296,7 +16618,8 @@
         "exerciseId": "bench",
         "exercise": {
          "he": "לחיצת חזה",
-         "en": "Bench press"
+         "en": "Bench press",
+         "fr": "Bench press"
         },
         "exerciseNo": 1,
         "exerciseCount": 2,
@@ -16306,7 +16629,8 @@
         "weightKg": 80,
         "weightLabel": {
          "he": "80 ק״ג",
-         "en": "80 kg"
+         "en": "80 kg",
+         "fr": "80 kg"
         },
         "reps": 8,
         "durationSec": null,
@@ -16323,7 +16647,8 @@
         "exerciseId": "bench",
         "exercise": {
          "he": "לחיצת חזה",
-         "en": "Bench press"
+         "en": "Bench press",
+         "fr": "Bench press"
         },
         "exerciseNo": 1,
         "exerciseCount": 2,
@@ -16333,7 +16658,8 @@
         "weightKg": 80,
         "weightLabel": {
          "he": "80 ק״ג",
-         "en": "80 kg"
+         "en": "80 kg",
+         "fr": "80 kg"
         },
         "reps": 8,
         "durationSec": null,
@@ -16350,7 +16676,8 @@
         "exerciseId": "curl",
         "exercise": {
          "he": "כפיפת מרפקים",
-         "en": "Curl"
+         "en": "Curl",
+         "fr": "Curl"
         },
         "exerciseNo": 2,
         "exerciseCount": 2,
@@ -16360,7 +16687,8 @@
         "weightKg": 12.5,
         "weightLabel": {
          "he": "12.5 ק״ג לכל יד",
-         "en": "12.5 kg/hand"
+         "en": "12.5 kg/hand",
+         "fr": "12,5 kg/main"
         },
         "reps": 10,
         "durationSec": null,
@@ -16377,7 +16705,8 @@
         "exerciseId": "curl",
         "exercise": {
          "he": "כפיפת מרפקים",
-         "en": "Curl"
+         "en": "Curl",
+         "fr": "Curl"
         },
         "exerciseNo": 2,
         "exerciseCount": 2,
@@ -16387,7 +16716,8 @@
         "weightKg": 12.5,
         "weightLabel": {
          "he": "12.5 ק״ג לכל יד",
-         "en": "12.5 kg/hand"
+         "en": "12.5 kg/hand",
+         "fr": "12,5 kg/main"
         },
         "reps": 10,
         "durationSec": null,
@@ -16431,7 +16761,8 @@
        "setId": "w1",
        "exercise": {
         "he": "לחיצת חזה",
-        "en": "Bench press"
+        "en": "Bench press",
+        "fr": "Bench press"
        },
        "setNo": 1,
        "setCount": 1,
@@ -16479,6 +16810,7 @@
       "gn": 1,
       "sid": "strength",
       "rec": 1,
+      "lg": "en",
       "wkg": 40,
       "cy": 1,
       "ps": 30000,
@@ -16525,6 +16857,7 @@
        "sk": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 80,
        "cy": 1,
        "ps": 60000,
@@ -16614,6 +16947,7 @@
        "gn": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 40,
        "cy": 1,
        "ps": 30000,
@@ -16698,7 +17032,8 @@
       "setId": "w1",
       "exercise": {
        "he": "לחיצת חזה",
-       "en": "Bench press"
+       "en": "Bench press",
+       "fr": "Bench press"
       },
       "setNo": 1,
       "setCount": 1,
@@ -16749,6 +17084,7 @@
      "gn": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 40,
      "cy": 1,
      "ps": 30000,
@@ -16943,6 +17279,7 @@
        "gn": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 40,
        "cy": 1,
        "ps": 30000,
@@ -16992,6 +17329,7 @@
      "gn": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 40,
      "cy": 1,
      "ps": 30000,
@@ -17043,6 +17381,7 @@
        "gn": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 40,
        "cy": 1,
        "ps": 30000,
@@ -17129,7 +17468,8 @@
       "setId": "w1",
       "exercise": {
        "he": "לחיצת חזה",
-       "en": "Bench press"
+       "en": "Bench press",
+       "fr": "Bench press"
       },
       "setNo": 1,
       "setCount": 1,
@@ -17180,6 +17520,7 @@
      "gn": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 40,
      "cy": 1,
      "ps": 30000,
@@ -17381,6 +17722,7 @@
        "sk": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 80,
        "cy": 1,
        "ps": 61500,
@@ -17424,6 +17766,7 @@
      "sk": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 80,
      "cy": 1,
      "ps": 61500,
@@ -17469,6 +17812,7 @@
        "sk": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 80,
        "cy": 1,
        "ps": 61500,
@@ -17588,6 +17932,7 @@
      "sk": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 80,
      "cy": 1,
      "ps": 60000,
@@ -17917,6 +18262,7 @@
        "mm": "כבל נמוך",
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 80,
        "cy": 1,
        "ps": 110000,
@@ -17966,6 +18312,7 @@
      "mm": "כבל נמוך",
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 80,
      "cy": 1,
      "ps": 110000,
@@ -18017,6 +18364,7 @@
        "mm": "כבל נמוך",
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 80,
        "cy": 1,
        "ps": 110000,
@@ -18139,6 +18487,7 @@
      "mm": "מושב 3 · אחיזה רחבה",
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 40,
      "cy": 1,
      "ps": 0,
@@ -18283,6 +18632,7 @@
        "mm": "מושב 3 · אחיזה רחבה",
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 40,
        "cy": 1,
        "ps": 2000,
@@ -18327,6 +18677,7 @@
      "mm": "מושב 3 · אחיזה רחבה",
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 40,
      "cy": 1,
      "ps": 2000,
@@ -18373,6 +18724,7 @@
        "mm": "מושב 3 · אחיזה רחבה",
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 40,
        "cy": 1,
        "ps": 2000,
@@ -18492,6 +18844,7 @@
      "sk": 0,
      "sid": "superset",
      "rec": 1,
+     "lg": "en",
      "wkg": 20,
      "cy": 1,
      "ps": 0,
@@ -18792,6 +19145,7 @@
        "mm": "ידית V",
        "sid": "superset",
        "rec": 1,
+       "lg": "en",
        "wkg": 30,
        "cy": 1,
        "ps": 22000,
@@ -18836,6 +19190,7 @@
      "mm": "ידית V",
      "sid": "superset",
      "rec": 1,
+     "lg": "en",
      "wkg": 30,
      "cy": 1,
      "ps": 22000,
@@ -18882,6 +19237,7 @@
        "mm": "ידית V",
        "sid": "superset",
        "rec": 1,
+       "lg": "en",
        "wkg": 30,
        "cy": 1,
        "ps": 22000,
@@ -18965,7 +19321,8 @@
       "setId": "p1",
       "exercise": {
        "he": "פלאנק",
-       "en": "Plank"
+       "en": "Plank",
+       "fr": "Plank"
       },
       "setNo": 1,
       "setCount": 2,
@@ -19018,6 +19375,7 @@
      "gn": 1,
      "sid": "timed",
      "rec": 1,
+     "lg": "en",
      "cy": 1,
      "ps": 47000,
      "re": 107000,
@@ -19223,6 +19581,7 @@
        "sk": 1,
        "sid": "timed",
        "rec": 1,
+       "lg": "en",
        "cy": 1,
        "ps": 110000,
        "nn": {
@@ -19268,6 +19627,7 @@
      "sk": 1,
      "sid": "timed",
      "rec": 1,
+     "lg": "en",
      "cy": 1,
      "ps": 110000,
      "nn": {
@@ -19315,6 +19675,7 @@
        "sk": 1,
        "sid": "timed",
        "rec": 1,
+       "lg": "en",
        "cy": 1,
        "ps": 110000,
        "nn": {
@@ -19437,6 +19798,7 @@
      "sk": 0,
      "sid": "timed",
      "rec": 1,
+     "lg": "en",
      "cy": 1,
      "ps": 0,
      "nn": {
@@ -19620,6 +19982,7 @@
        "gn": 1,
        "sid": "timed",
        "rec": 1,
+       "lg": "en",
        "cy": 1,
        "ps": 47000,
        "re": 107000,
@@ -19670,6 +20033,7 @@
      "gn": 1,
      "sid": "timed",
      "rec": 1,
+     "lg": "en",
      "cy": 1,
      "ps": 47000,
      "re": 107000,
@@ -19722,6 +20086,7 @@
        "gn": 1,
        "sid": "timed",
        "rec": 1,
+       "lg": "en",
        "cy": 1,
        "ps": 47000,
        "re": 107000,
@@ -19848,6 +20213,7 @@
      "gn": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 40,
      "cy": 1,
      "ps": 30000,
@@ -20039,6 +20405,7 @@
        "mm": "מושב 3 · אחיזה רחבה",
        "sid": "strength-2",
        "rec": 1,
+       "lg": "en",
        "wkg": 40,
        "cy": 1,
        "ps": 0,
@@ -20083,6 +20450,7 @@
      "mm": "מושב 3 · אחיזה רחבה",
      "sid": "strength-2",
      "rec": 1,
+     "lg": "en",
      "wkg": 40,
      "cy": 1,
      "ps": 0,
@@ -20129,6 +20497,7 @@
        "mm": "מושב 3 · אחיזה רחבה",
        "sid": "strength-2",
        "rec": 1,
+       "lg": "en",
        "wkg": 40,
        "cy": 1,
        "ps": 0,
@@ -20212,7 +20581,8 @@
       "setId": "w1",
       "exercise": {
        "he": "לחיצת חזה",
-       "en": "Bench press"
+       "en": "Bench press",
+       "fr": "Bench press"
       },
       "setNo": 1,
       "setCount": 1,
@@ -20263,6 +20633,7 @@
      "gn": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 40,
      "cy": 1,
      "ps": 30000,
@@ -20463,6 +20834,7 @@
        "sk": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 80,
        "cy": 1,
        "ps": 61500,
@@ -20506,6 +20878,7 @@
      "sk": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 80,
      "cy": 1,
      "ps": 61500,
@@ -20551,6 +20924,7 @@
        "sk": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 80,
        "cy": 1,
        "ps": 61500,
@@ -20671,6 +21045,7 @@
      "mm": "מושב 3 · אחיזה רחבה",
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 40,
      "cy": 1,
      "ps": 0,
@@ -20942,6 +21317,7 @@
        "gn": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 40,
        "cy": 1,
        "ps": 2000,
@@ -20990,6 +21366,7 @@
      "gn": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 40,
      "cy": 1,
      "ps": 2000,
@@ -21040,6 +21417,7 @@
        "gn": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 40,
        "cy": 1,
        "ps": 2000,
@@ -21153,6 +21531,7 @@
      "sk": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 80
     },
     "presses": [
@@ -21268,6 +21647,7 @@
        "sk": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 80
       },
       "ignored": true,
@@ -21328,6 +21708,7 @@
        "gn": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 80
       },
       "ignored": false,
@@ -21412,6 +21793,7 @@
      "sk": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 80
     },
     "presses": [
@@ -21527,6 +21909,7 @@
        "sk": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 80
       },
       "ignored": true,
@@ -21583,6 +21966,7 @@
        "sk": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 80
       },
       "ignored": false,
@@ -21667,6 +22051,7 @@
      "sk": 1,
      "sid": "strength",
      "rec": 1,
+     "lg": "en",
      "wkg": 80
     },
     "presses": [
@@ -21888,6 +22273,7 @@
        "gn": 1,
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 80
       },
       "ignored": true,
@@ -21949,6 +22335,7 @@
        "mm": "כבל נמוך",
        "sid": "strength",
        "rec": 1,
+       "lg": "en",
        "wkg": 80
       },
       "ignored": false,

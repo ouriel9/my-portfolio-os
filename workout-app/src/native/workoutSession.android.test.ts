@@ -442,7 +442,7 @@ describe('watch protocol keys (contract §7)', () => {
     idleAfterSave: ['ls', 'le'], // contract §10.6
     garmin2b: ['sid', 'rec', 'hs', 'ak', 'wkg', 'hg', 'hn'], // contract §13.1 (hg / hn: the store's acknowledgement, native only)
     autoPace: ['au', 'pz'], // contract §14.3
-    watchDisplay: ['rd', 'wf'], // contract §13.1, 3.2.0 (D56, D57)
+    watchDisplay: ['rd', 'wf', 'lg'], // contract §13.1, 3.2.0 (D56, D57), 3.2 (D76)
   } as const
   /** Auto-pace details the companion sends; the watch reads what its screens need (contract §14.3). */
   const AUTO_DETAIL = ['lr', 'cu', 'sw', 'nlr', 'nrs', 'nd'] as const
