@@ -413,7 +413,7 @@ function SlotEditor({
               />
             </div>
           )}
-          <Button variant="ghost" size="md" icon={<TrashIcon />} className="-ms-3 self-start text-danger" onClick={onRemove}>
+          <Button variant="destructive" size="md" icon={<TrashIcon />} className="-ms-3 self-start" onClick={onRemove}>
             {t.removeItem}
           </Button>
         </div>

@@ -1556,6 +1556,14 @@ Problems:
   - Today's "לוח שבועי" link beside the week strip;
   - the active program's "לוח שבועי" row in its editor.
 - An inactive program keeps its own days section.
+- **Stretching has one home (D60).** The Library has no stretching chip. "מתיחות וניידות" holds the
+  routines and "כל המתיחות" (`#/stretching/all`): every stretch item by kind, with search and the
+  area filter. The Library's search lists the matching stretch items after the exercises, so a
+  search there still finds everything. The Library's row reads "6 שגרות · כל המתיחות".
+- **One row for a stretch item:** the still at the start, the name, the dose, in the catalog, a
+  search, a routine's items and the editor's picker.
+- **The routine editor works like the workout editor:** a drag handle and a swipe to remove (with
+  Undo, back at its place) on each item; a tap opens its controls, which end with "הסרה מהשגרה".
 
 **The weekly plan (D48, D49).** `#/schedule`, "לוח שבועי".
 
@@ -1564,10 +1572,14 @@ Problems:
   Anything done without a plan follows it in the same style, so a workout on a rest day never reads
   "מנוחה". A date with its own list says "רק בתאריך הזה". Below the week are the strength section
   (rotation or fixed days, the quick fill) and the reminder.
+- An empty day reads "מנוחה" only in fixed-days mode. In the rotation no day is a rest day, as on
+  Today's week strip: an empty day is a quiet "—" named "לא מתוכנן כלום", and its day sheet says the
+  next workout still waits on Today (D60). The rows are 56 px, so the week and the strength section
+  fit one screen at 390 px. The note under the week is the same tap hint in both modes.
 - A day opens the day sheet:
   - "כל יום רביעי" changes the weekly plan;
   - "רק ב‑16 בדצמ׳" changes that date only, for today or later;
-  - each item has ↑ ↓ and ✕;
+  - each item has ↑ ↓ and ✕ (a day holds two or three items: buttons, not drag handles);
   - "הוספה" picks a strength workout, an activity type or a routine.
 - In the date scope, a removed weekly item is listed as "דילוג בתאריך הזה" with "החזרה", and
   "חזרה ללוח הקבוע" drops the date's own list.
