@@ -98,6 +98,8 @@ export const DEFAULT_SETTINGS: Settings = {
   restCountUp: false,
   restShowTotal: false,
   watchFields: [...DEFAULT_WATCH_FIELDS],
+  // 3.2.0 (D71): off until the counter is checked against real sets on the wrist (GARMIN.md R1–R7).
+  watchRepCount: false,
 }
 
 /** The distance unit that goes with a weight unit: kg → km, lb → mi (§17 decision 8 recommends km). */
@@ -144,6 +146,7 @@ export function withSettingsDefaults(row?: Partial<Settings> | null): Settings {
   s.restCountUp = bool(r.restCountUp, DEFAULT_SETTINGS.restCountUp)
   s.restShowTotal = bool(r.restShowTotal, DEFAULT_SETTINGS.restShowTotal)
   s.watchFields = watchFieldsOf(r.watchFields)
+  s.watchRepCount = bool(r.watchRepCount, DEFAULT_SETTINGS.watchRepCount)
   if (r.dominantHand !== 'right' && r.dominantHand !== 'left') delete s.dominantHand
   if (r.backhand !== 'one' && r.backhand !== 'two') delete s.backhand
   return s

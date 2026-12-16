@@ -76,6 +76,9 @@ export interface SessionPlanStep {
   pace?: 'manual' | 'auto'
   /** Sub-cue offsets inside the hold, seconds (PNF: [5]). Absent = none. */
   cueAt?: number[]
+  /* ── 3.2.0 (D71) ── */
+  /** The watch counts this set's reps by this movement class (src/data/repMotion.ts). Absent = not counted. */
+  mv?: number
 }
 
 export interface SessionPlan {
@@ -460,6 +463,8 @@ export interface WatchStateV4 extends WatchStateMessage {
   pu?: number
   /** Manual pace, the preview of the state after the cursor set is done (READY, REST, WORKING). */
   nn?: WatchNextPreview
+  /** Manual pace, 3.2.0 (D71): the cursor set's movement class when the watch counts its reps. */
+  mv?: number
   /* added at send by the companion (GarminLink.outgoing, `withWatchSync` below) */
   /** Phone session ms at send. */
   tp?: number
@@ -486,6 +491,8 @@ export type WatchNextPreview =
       sk: number
       /** The rest after the cursor set, seconds (0: GO at once). */
       rl: number
+      /** That set's movement class (D71). */
+      mv?: number
     })
 
 /** Step key of a plan step (`sk`, V3-SPEC §5.2): exerciseIndex × 100 + setIndex. */
@@ -601,7 +608,7 @@ export const WATCH_TRANSIT_MAX_MS = 15_000
  * (`stripWatchV4`). `nd` is not here: auto pace sends it to every watch (V3-CONTRACTS §14.3); in
  * manual pace it is v4 only, so `stripWatchV4` drops it when the state has no `au`.
  */
-export const WATCH_V4_KEYS = ['cy', 'aw', 'aq', 'ad', 'tp', 'tw', 'tr', 'ps', 're', 'pu', 'nn'] as const
+export const WATCH_V4_KEYS = ['cy', 'aw', 'aq', 'ad', 'tp', 'tw', 'tr', 'ps', 're', 'pu', 'nn', 'mv'] as const
 
 /** What a v3 watch (level < 4) receives: the state without the v4 keys (GarminLink.outgoing). */
 export function stripWatchV4(m: WatchStateV4): WatchStateMessage {

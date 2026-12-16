@@ -18,6 +18,8 @@ final class WorkoutSessionJson {
 
     /** SessionPlanStep.memo is at most 40 characters (V3-WORKOUT-UX §6.2). */
     static final int MEMO_MAX = 40;
+    /** The highest movement class of the watch's rep counter (RepCount.mc, src/data/repMotion.ts). */
+    static final int MV_MAX = 6;
 
     // ---- JS → native -------------------------------------------------------------------------
 
@@ -98,6 +100,9 @@ final class WorkoutSessionJson {
         String pace = str(o, "pace");
         s.pace = "auto".equals(pace) || "manual".equals(pace) ? pace : null;
         s.cueAt = cues(o.optJSONArray("cueAt"));
+        // 3.2.0 (D71): the watch's rep counter class; anything else reads as not counted.
+        int mv = intv(o, "mv", 0);
+        s.mv = mv >= 1 && mv <= MV_MAX ? mv : 0;
         return s;
     }
 

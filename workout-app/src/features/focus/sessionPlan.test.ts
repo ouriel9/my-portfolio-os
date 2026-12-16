@@ -124,6 +124,56 @@ describe('timed sets on the watch (k / d)', () => {
   })
 })
 
+describe('3.2.0 rep counting on the watch (mv, D71)', () => {
+  const ids = ['barbell-bench-press', 'leg-extension', 'push-up']
+  const rp = buildPlan({
+    session: { id: 'r', startedAt: T0 - 60_000, title: 'R', exercises: ids.map((id) => se(id, 90)) },
+    sets: [row('b1', ids[0], 0), row('b2', ids[0], 1), row('l1', ids[1], 0), row('p1', ids[2], 0)],
+    // push-up is timed here, to show a hold is never counted even when its exercise has a class.
+    exercise: (id) => ({ name: { he: id, en: id }, logType: id === 'push-up' ? 'duration' : 'weight_reps' }),
+    ghosts: {
+      b1: { weightKg: 80, reps: 8, durationSec: null },
+      b2: { weightKg: 80, reps: 8, durationSec: null },
+      l1: { weightKg: 40, reps: 12, durationSec: null },
+      p1: { weightKg: null, reps: null, durationSec: 30 },
+    },
+  })
+  const on = { ...opts, repCount: true }
+  const watch = (s: FocusState, now: number, o: Parameters<typeof toSessionPlan>[2] = on) => toWatchState(toSessionPlan(rp, s, o), toSnapshot(rp, s), now, { plan: rp, state: s, opts: o })
+  const go = (s: FocusState, n: number, at: number) => {
+    for (let i = 0; i < n; i++) s = focusReducer(rp, s, { type: 'TAP', at: at + i * 1000 }).state
+    return s
+  }
+
+  it('marks each counted set with its class, only when the switch is on', () => {
+    const ready = initFocusState(rp, T0)
+    expect(toSessionPlan(rp, ready, on).steps.map((x) => x.mv)).toEqual([1, 1, undefined, undefined])
+    expect(toSessionPlan(rp, ready, opts).steps.every((x) => !('mv' in x))).toBe(true)
+  })
+
+  it('sends mv for the cursor set in READY, WORKING and the rest before it, and in nn', () => {
+    const ready = initFocusState(rp, T0)
+    expect(watch(ready, T0)).toMatchObject({ ph: 'ready', mv: 1, nn: { mv: 1 } })
+    expect(watch(go(ready, 1, T0), T0 + 2_000)).toMatchObject({ ph: 'working', mv: 1 })
+    const rest = go(ready, 2, T0) // b1 logged, rest before b2
+    const w = watch(rest, T0 + 5_000)
+    expect(w).toMatchObject({ ph: 'rest', sk: 1, mv: 1 })
+    // The rest after b2 leads to the leg extension: the preview carries no class.
+    expect(w.nn).toBeDefined()
+    expect(w.nn).not.toHaveProperty('mv')
+    expect(watch(rest, T0 + 5_000, opts)).not.toHaveProperty('mv')
+  })
+
+  it('sends no mv for a set the watch does not count (still hands, a hold)', () => {
+    let s = go(initFocusState(rp, T0), 4, T0) // b1, b2 logged: READY or REST on l1
+    expect(watch(s, T0 + 10_000)).toMatchObject({ sk: 100 })
+    expect(watch(s, T0 + 10_000)).not.toHaveProperty('mv')
+    s = go(s, 2, T0 + 20_000) // l1 logged: on the push-up hold
+    expect(watch(s, T0 + 30_000)).toMatchObject({ sk: 200 })
+    expect(watch(s, T0 + 30_000)).not.toHaveProperty('mv')
+  })
+})
+
 describe('watchCommandToNative', () => {
   it('maps watch buttons to native commands', () => {
     expect(watchCommandToNative({ t: 'cmd', p: 1, c: 'skip', rv: 1 })).toEqual({ c: 'endRest' })

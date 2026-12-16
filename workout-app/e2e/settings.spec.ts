@@ -110,4 +110,17 @@ test.describe('settings', () => {
     await settingsGroup(page, 'טיימר מנוחה')
     await expect(page.getByRole('switch', { name: /ספירת מנוחה עולה/ })).toBeChecked()
   })
+
+  test('3.2.0 (D71): counting reps on the watch is a switch on the watch page, off by default @small', async ({ page }) => {
+    await onboard(page)
+    await page.getByRole('link', { name: 'הגדרות' }).click()
+    await settingsGroup(page, 'שעון ושליטה')
+    const reps = page.getByRole('switch', { name: /^ספירת חזרות/ })
+    await expect(reps).not.toBeChecked()
+    await reps.click()
+    await expect(reps).toBeChecked()
+    await page.reload()
+    await settingsGroup(page, 'שעון ושליטה')
+    await expect(page.getByRole('switch', { name: /^ספירת חזרות/ })).toBeChecked()
+  })
 })

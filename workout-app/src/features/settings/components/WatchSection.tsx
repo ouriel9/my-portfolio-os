@@ -171,6 +171,12 @@ export function WatchSection() {
         <ListRow label={t.watchLanguage} description={t.watchLanguageHelp} detail={LANGUAGE_NAMES[s.watchLanguage ?? 'en']} chevron onClick={() => setLangOpen(true)} />
         {/* 3.2.0 (§10, §15): what the watch shows around the big number. */}
         <WatchFieldsRow />
+        {/* 3.2.0 (§7, D71): the watch counts the reps; off until checked on real sets. */}
+        <ListRow
+          label={t.repCount}
+          description={t.repCountHelp}
+          switch={{ checked: s.watchRepCount, onCheckedChange: (watchRepCount) => void setSettings({ watchRepCount }) }}
+        />
       </ListGroup>
 
       <ListGroup footer={t.mediaFooter}>
