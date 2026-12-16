@@ -2244,6 +2244,12 @@ old 28–39 are now 31–42.
 match's recording; §7.2 points to the tennis FIT ids; §4.1 adds the watch's `tennis` fields; §18.5
 line 4 counts a watch match. The watch redesign is D45, described in `GARMIN.md`.
 
+**16 December 2026, release 3.2.0.** The owner's batched requests: the app's structure, the weekly plan,
+Today, the end estimate and the launch (D47–D52); the watch's buttons, buzzes, time of day, fields, rest
+display and resume (D53–D58); the phone's design pass, settings pages, tennis score by sets, rest display
+and the notification card's overtime (D59–D64); the cue review and professional names (D65–D67); the
+clips (D68–D70); rep counting on the watch and what Garmin gets (D71–D73); three languages (D74–D76, §19).
+
 ---
 
 ## 17. החלטות שמחכות לבעלים

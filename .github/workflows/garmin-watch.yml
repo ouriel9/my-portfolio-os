@@ -182,7 +182,7 @@ jobs:
           chat=$(printf '%s' "$TELEGRAM_CHAT_ID" | tr -d '[:space:]')
           ver=$(node -p "require(process.env.GITHUB_WORKSPACE + '/workout-app/package.json').version" 2>/dev/null || true)
           caption="Spotter ${ver:-3} לשעון · build ${RUN_NUMBER} · ${GITHUB_SHA::7}
-          להעתיק את spotter.prg לתיקייה GARMIN/APPS בשעון (ולמחוק משם forma.prg אם יש)."
+          הקובץ ל‑epix Pro 51 מ״מ (47 ו‑42 מ״מ ב‑artifact). להעתיק את spotter.prg לתיקייה GARMIN/APPS בשעון (ולמחוק משם forma.prg אם יש)."
           code=$(curl -sS -o "$RUNNER_TEMP/telegram.json" -w '%{http_code}' \
             --form-string "chat_id=${chat}" \
             --form-string "caption=${caption:0:1000}" \
