@@ -387,9 +387,9 @@ const INCLINE_CURL = map('seated-dumbbell-curl', 'backrest-65', 'B', [
 ])
 
 const HAMMER = map('seated-hammer-curl', 'backrest-65-neutral', 'C', [
-  r(['Brach'], 3, { ev: 'C', basis: ['moment-arm', 'emg'], src: ['kleiber2015', 'marcolin2023'] }),
+  r(['Brach'], 3, { ev: 'C', basis: ['moment-arm', 'emg'], src: ['kleiber2015', 'coratella2023bc'] }),
   r(['BR'], 3, { ev: 'C', contested: true, basis: ['emg', 'moment-arm'], src: ['kleiber2015'], note: N.hammer }),
-  r(['Bic'], 2, { ev: 'C', basis: ['emg'], src: ['marcolin2023', 'kleiber2015'] }),
+  r(['Bic'], 2, { ev: 'C', basis: ['emg'], src: ['coratella2023bc', 'kleiber2015'] }),
   iso(['FExt', 'FFlex'], 1),
 ], { contested: true })
 
