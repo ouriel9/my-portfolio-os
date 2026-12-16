@@ -101,7 +101,7 @@ function StretchItemView({ id }: { id: string }) {
 
         {(setup.length > 0 || steps.length > 0) && (
           <section className="flex flex-col gap-2 px-4" aria-labelledby="stretch-how">
-            <h2 id="stretch-how" className="text-label text-ink-2">
+            <h2 id="stretch-how" className="flex min-h-11 items-end pb-1 text-label text-ink-2">
               {s.howTo}
             </h2>
             {setup.length > 0 && <p className="text-body text-ink-2">{setup[0]}</p>}
@@ -124,7 +124,7 @@ function StretchItemView({ id }: { id: string }) {
 
         {pnf && (
           <section className="flex flex-col gap-1 px-4">
-            <h2 className="text-label text-ink-2">{s.pnfTitle}</h2>
+            <h2 className="flex min-h-11 items-end pb-1 text-label text-ink-2">{s.pnfTitle}</h2>
             <p className="text-body text-ink">
               <BidiText text={text(pnf.cue)} />
             </p>
@@ -141,7 +141,7 @@ function StretchItemView({ id }: { id: string }) {
 
         {meta?.substitution && (
           <section className="flex flex-col gap-1 px-4">
-            <h2 className="text-label text-ink-2">{s.substitution}</h2>
+            <h2 className="flex min-h-11 items-end pb-1 text-label text-ink-2">{s.substitution}</h2>
             <p className="text-body text-ink">
               <BidiText text={meta.substitution[locale] || meta.substitution.en} />
             </p>

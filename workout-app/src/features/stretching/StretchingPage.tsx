@@ -18,7 +18,7 @@ import { tap } from '@/native/haptics'
 import { Interp } from '@/features/programs/components/Interp'
 import { Button, Duration, IconButton, ListGroup, ListRow, Num, PageHeader, Sheet, SkeletonGroup, SkeletonRow, TextField, toast } from '@/ui'
 import { Collapsible } from '@/ui/Collapsible'
-import { EyeIcon, CardsIcon, PlayIcon, PlusIcon } from '@/ui/icons'
+import { EyeIcon, BookOpenTextIcon, PlayIcon, PlusIcon } from '@/ui/icons'
 import { STRETCH_LIBRARY } from '@/data/library'
 import { exStrings } from '@/features/exercises/strings'
 import { useStartStretch } from './useStartStretch'
@@ -103,7 +103,7 @@ export default function StretchingPage() {
                       {r.record === false && (
                         <>
                           {' '}
-                          {' · '} {t.guideOnly}
+                          {' · '} {t.guideOnlyShort}
                         </>
                       )}
                       {expect && (
@@ -130,7 +130,7 @@ export default function StretchingPage() {
         {/* 3.2: the catalog of every item lives here, stretching's one home (the Library has no chip). */}
         <ListGroup>
           <ListRow
-            icon={<CardsIcon />}
+            icon={<BookOpenTextIcon />}
             label={x.stretchCatalog}
             description={x.stretchCatalogHelp(STRETCH_LIBRARY.length)}
             href={routes.stretchCatalog}

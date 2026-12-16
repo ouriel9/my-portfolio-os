@@ -2,6 +2,7 @@
  * Stretch items as rows (a still, the name, the dose): by kind while browsing the catalog, or one
  * ranked list while searching (the catalog's search and the Library's own search).
  */
+import type { ReactNode } from 'react'
 import type { ExerciseDef } from '@/core/types'
 import { routes } from '@/app/routes'
 import { slotDose, newSlot } from '@/features/stretching/lib/model'
@@ -12,16 +13,20 @@ import { groupStretchByKind } from '../StretchModel'
 import { exStrings } from '../strings'
 import { ExerciseRow } from './ExerciseRow'
 
-export function StretchRow({ item }: { item: ExerciseDef }) {
+/**
+ * One stretch item: its still at the start, the name, the dose. Every list of items has this row
+ * (the catalog, a search, a routine's items, the routine editor's picker). A link to the item's page
+ * by default; `onClick` instead (a routine's how-to sheet, the picker), `caption` for another line.
+ */
+export function StretchRow({ item, onClick, caption }: { item: ExerciseDef; onClick?: () => void; caption?: ReactNode }) {
   const { text } = useL()
   const slot = newSlot(item.id)
   return (
     <ExerciseRow
       exercise={item}
-      href={routes.stretchItem(item.id)}
-      chevron
+      {...(onClick ? { onClick } : { href: routes.stretchItem(item.id), chevron: true })}
       leading={<Thumb item={item.id} label={text(item.name)} size={44} />}
-      caption={slot ? <DoseText dose={slotDose(slot, item)} /> : undefined}
+      caption={caption ?? (slot ? <DoseText dose={slotDose(slot, item)} /> : undefined)}
     />
   )
 }

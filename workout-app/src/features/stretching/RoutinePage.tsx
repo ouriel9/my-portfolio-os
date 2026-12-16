@@ -7,7 +7,7 @@
  * in the editor each item is one closed row ("60 s per side", ↑ ↓ and remove), and a tap opens its
  * hold, sides and PNF controls, one item at a time (no drag to reorder).
  */
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { useLocation, useParams } from 'wouter'
 import { useActiveProgram } from '@/app/hooks'
 import { routes } from '@/app/routes'
@@ -26,7 +26,6 @@ import {
   Button,
   ConfirmDialog,
   EmptyState,
-  IconButton,
   ListGroup,
   ListRow,
   Num,
@@ -36,13 +35,19 @@ import {
   Stepper,
   TextField,
   toast,
+  toastUndo,
 } from '@/ui'
 import { cn } from '@/ui/cn'
-import { ArrowDownIcon, ArrowUpIcon, CalendarBlankIcon, CaretDownIcon, CopyIcon, EyeIcon, InfoIcon, PlusIcon, TrashIcon } from '@/ui/icons'
+import { CalendarBlankIcon, CaretDownIcon, CopyIcon, EyeIcon, InfoIcon, PlusIcon, TrashIcon } from '@/ui/icons'
+import { programStrings } from '@/features/programs/strings'
+import { ListGroupShell, rowDivider } from '@/features/programs/components/ListShell'
+import { SortableList } from '@/features/programs/components/SortableList'
+import { SwipeToRemove } from '@/features/programs/components/SwipeToRemove'
 import { StickyAction } from '@/features/home/components/TrainParts'
+import { StretchRow } from '@/features/exercises/components/StretchList'
 import { ItemSheet } from './components/ItemSheet'
 import { useRoutines } from './hooks'
-import { DoseText, Thumb, useWeekdayNames } from './components/shared'
+import { DoseText, useWeekdayNames } from './components/shared'
 import { dominantSide, type SidePolicy } from './lib/expand'
 import {
   addItem,
@@ -50,9 +55,10 @@ import {
   hasPnf,
   HOLD_LIMIT_SEC,
   HOLD_MIN_SEC,
-  moveSlot,
+  insertSlotAt,
   PNF_LIMIT,
   removeSlot,
+  reorderSlots,
   renameRoutine,
   routineMeta,
   setHold,
@@ -106,6 +112,17 @@ function Routine({ routine, edit }: { routine: StretchRoutine; edit: boolean }) 
   const blurb = routineBlurb(routine, locale)
   const expect = routineExpect(routine, locale)
   const save = (next: StretchRoutine) => void db.routines.put(next)
+  const p = useStrings(programStrings)
+  /** Removes an item with Undo (back at its place, unless the item was added again meanwhile). */
+  const remove = (slot: ProgramExercise) => {
+    const at = routine.exercises.findIndex((x) => x.id === slot.id)
+    if (openSlot === slot.id) setOpenSlot(null)
+    save(removeSlot(routine, slot.id))
+    const item = getStretchItem(slot.exerciseId)
+    toastUndo(t.removedItem(item ? text(item.name) : ''), () => {
+      void db.routines.get(routine.id).then((now) => now && save(insertSlotAt(now, slot, at)))
+    })
+  }
   const setEdit = (on: boolean) => go(routes.stretchRoutine(routine.id, on), { replace: true })
   const after = (routine.offerAfter ?? [])
     .map((w) => program?.workouts.find((x) => x.id === w)?.name)
@@ -153,21 +170,31 @@ function Routine({ routine, edit }: { routine: StretchRoutine; edit: boolean }) 
             <div className="px-4">
               <NameField key={routine.id} value={routine.name ?? bundledName} onCommit={(v) => save(renameRoutine(routine, v, bundledName))} />
             </div>
-            <ul role="list" className="flex flex-col border-y border-line" data-testid="stretch-slots">
-              {slots.map((s, i) => (
-                <SlotEditor
-                  key={s.id}
-                  slot={s}
-                  first={i === 0}
-                  last={i === slots.length - 1}
-                  onChange={save}
-                  routine={routine}
-                  open={openSlot === s.id}
-                  onToggle={() => setOpenSlot((o) => (o === s.id ? null : s.id))}
-                  onInfo={() => setItemId(s.exerciseId)}
+            {/* The same list as the workout editor: a handle to drag, a swipe (or the item's own
+                "Remove from the routine") to remove with Undo, a tap to open the item's controls. */}
+            <ListGroupShell footer={p.editorFooter}>
+              <div data-testid="stretch-slots">
+                <SortableList
+                  items={slots}
+                  itemName={(s) => text(getStretchItem(s.exerciseId)?.name ?? { he: '', en: '' })}
+                  onCommit={(ids) => save(reorderSlots(routine, ids))}
+                  className="flex flex-col border-y border-line"
+                  itemClassName={rowDivider}
+                  renderItem={(s, { handle }) => (
+                    <SlotEditor
+                      slot={s}
+                      handle={handle}
+                      onChange={save}
+                      onRemove={() => remove(s)}
+                      routine={routine}
+                      open={openSlot === s.id}
+                      onToggle={() => setOpenSlot((o) => (o === s.id ? null : s.id))}
+                      onInfo={() => setItemId(s.exerciseId)}
+                    />
+                  )}
                 />
-              ))}
-            </ul>
+              </div>
+            </ListGroupShell>
             <div className="px-4">
               <Button variant="secondary" size="lg" block icon={<PlusIcon />} onClick={() => setPickerOpen(true)}>
                 {t.addItem}
@@ -227,15 +254,7 @@ function Routine({ routine, edit }: { routine: StretchRoutine; edit: boolean }) 
               <ListGroup title={t.preview} footer={t.safety}>
                 {slots.map((s) => {
                   const item = getStretchItem(s.exerciseId)!
-                  return (
-                    <ListRow
-                      key={s.id}
-                      label={text(item.name)}
-                      description={<DoseText dose={slotDose(s, item)} />}
-                      trailing={<Thumb item={s.exerciseId} label={text(item.name)} size={48} />}
-                      onClick={() => setItemId(s.exerciseId)}
-                    />
-                  )
+                  return <StretchRow key={s.id} item={item} caption={<DoseText dose={slotDose(s, item)} />} onClick={() => setItemId(s.exerciseId)} />
                 })}
               </ListGroup>
             )}
@@ -300,18 +319,19 @@ function PlanDays({ routine, dayNames }: { routine: StretchRoutine; dayNames: Re
 function SlotEditor({
   slot,
   routine,
-  first,
-  last,
+  handle,
   onChange,
+  onRemove,
   open,
   onToggle,
   onInfo,
 }: {
   slot: ProgramExercise
   routine: StretchRoutine
-  first: boolean
-  last: boolean
+  /** The drag handle (SortableList). */
+  handle: ReactNode
   onChange: (r: StretchRoutine) => void
+  onRemove: () => void
   /** This item's controls are showing. */
   open: boolean
   onToggle: () => void
@@ -325,29 +345,29 @@ function SlotEditor({
   const policy: SidePolicy = slot.sidePolicy ?? 'both'
   const panelId = `slot-${slot.id}`
   return (
-    <li className="flex flex-col border-b border-line last:border-b-0" data-slot={slot.exerciseId} data-open={open || undefined}>
-      <div className="flex items-center gap-1 pe-3">
-        <button
-          type="button"
-          onClick={onToggle}
-          aria-expanded={open}
-          aria-controls={panelId}
-          className="flex min-h-14 min-w-0 flex-1 items-center gap-2 py-2 ps-4 text-start outline-offset-[-2px] transition-colors duration-fast active:bg-press"
-        >
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="text-body break-words text-ink">{text(item.name)}</span>
-            <span className="text-caption text-ink-2">
-              <DoseText dose={slotDose(slot, item)} />
+    <div className="flex flex-col" data-slot={slot.exerciseId} data-open={open || undefined}>
+      <div className="flex items-stretch">
+        <div className="flex items-center ps-1">{handle}</div>
+        <SwipeToRemove className="flex-1" label={t.remove} onRemove={onRemove}>
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-expanded={open}
+            aria-controls={panelId}
+            className="flex min-h-14 w-full min-w-0 items-center gap-3 py-2 ps-1 pe-4 text-start outline-offset-[-2px] transition-colors duration-fast active:bg-press"
+          >
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="text-body break-words text-ink">{text(item.name)}</span>
+              <span className="text-caption text-ink-2">
+                <DoseText dose={slotDose(slot, item)} />
+              </span>
             </span>
-          </span>
-          <CaretDownIcon aria-hidden size={18} className={cn('shrink-0 text-ink-3 transition-transform duration-moderate motion-reduce:transition-none', open && 'rotate-180')} />
-        </button>
-        <IconButton label={t.moveUp} icon={<ArrowUpIcon />} size="sm" disabled={first} onClick={() => onChange(moveSlot(routine, slot.id, -1))} />
-        <IconButton label={t.moveDown} icon={<ArrowDownIcon />} size="sm" disabled={last} onClick={() => onChange(moveSlot(routine, slot.id, 1))} />
-        <IconButton label={t.remove} icon={<TrashIcon />} size="sm" onClick={() => onChange(removeSlot(routine, slot.id))} />
+            <CaretDownIcon aria-hidden size={18} className={cn('shrink-0 text-ink-3 transition-transform duration-moderate motion-reduce:transition-none', open && 'rotate-180')} />
+          </button>
+        </SwipeToRemove>
       </div>
       {open && (
-        <div id={panelId} className="flex flex-col gap-3 px-4 pb-4">
+        <div id={panelId} className="flex flex-col gap-3 ps-13 pe-4 pb-4">
           <Button variant="ghost" size="md" icon={<InfoIcon />} className="-ms-3 self-start" onClick={onInfo}>
             {t.itemInfo}
           </Button>
@@ -393,9 +413,12 @@ function SlotEditor({
               />
             </div>
           )}
+          <Button variant="ghost" size="md" icon={<TrashIcon />} className="-ms-3 self-start text-danger" onClick={onRemove}>
+            {t.removeItem}
+          </Button>
         </div>
       )}
-    </li>
+    </div>
   )
 }
 
@@ -413,20 +436,13 @@ function PickerSheet({
   onPick: (itemId: string) => void
 }) {
   const t = useStrings(stretchStrings)
-  const { text } = useL()
   const have = new Set(routine.exercises.map((s) => s.exerciseId))
   const items = STRETCH_ITEMS.filter((i) => sleeper || !stretchMeta(i.id)?.optIn)
   return (
     <Sheet open={open} onOpenChange={onOpenChange} title={t.pickItem}>
       <ListGroup>
         {items.map((i) => (
-          <ListRow
-            key={i.id}
-            label={text(i.name)}
-            description={have.has(i.id) ? t.already : undefined}
-            trailing={<Thumb item={i.id} label={text(i.name)} size={44} />}
-            onClick={() => onPick(i.id)}
-          />
+          <StretchRow key={i.id} item={i} caption={have.has(i.id) ? t.already : undefined} onClick={() => onPick(i.id)} />
         ))}
       </ListGroup>
     </Sheet>

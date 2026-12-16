@@ -114,6 +114,28 @@ export function moveSlot(r: StretchRoutine, slotId: string, delta: -1 | 1, now =
   return touch(r, next, now)
 }
 
+/**
+ * The shown slots in a new order (the editor's drag handles). Slots the editor does not show (an
+ * opt-in item while it is off) keep their places; the shown ones fill the other places in `ids` order.
+ * Unknown ids are ignored; a shown slot missing from `ids` keeps its order after them.
+ */
+export function reorderSlots(r: StretchRoutine, ids: readonly string[], now = Date.now()): StretchRoutine {
+  const byId = new Map(r.exercises.map((s) => [s.id, s]))
+  const moved = ids.map((id) => byId.get(id)).filter((s): s is ProgramExercise => !!s)
+  const movedIds = new Set(moved.map((s) => s.id))
+  const queue = [...moved]
+  const next = r.exercises.map((s) => (movedIds.has(s.id) ? queue.shift()! : s))
+  return next.every((s, i) => s === r.exercises[i]) ? r : touch(r, next, now)
+}
+
+/** A removed slot put back at its old index (the editor's undo). */
+export function insertSlotAt(r: StretchRoutine, slot: ProgramExercise, at: number, now = Date.now()): StretchRoutine {
+  if (r.exercises.some((s) => s.id === slot.id)) return r
+  const next = [...r.exercises]
+  next.splice(Math.max(0, Math.min(at, next.length)), 0, slot)
+  return touch(r, next, now)
+}
+
 export const HOLD_MIN_SEC = 5
 export const HOLD_LIMIT_SEC = 120
 
