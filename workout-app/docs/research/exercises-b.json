@@ -104,9 +104,10 @@
     },
     {
       "id": "seated-cable-row",
-      "name_en": "Seated Cable Row (V-Handle)",
-      "name_he": "חתירה בישיבה בפולי תחתון (משולש)",
+      "name_en": "Seated Cable Row",
+      "name_he": "חתירה בישיבה בפולי תחתון",
       "aliases_en": [
+        "Seated Cable Row (V-Handle)",
         "Low cable row",
         "Seated row",
         "Close-grip cable row",
@@ -114,6 +115,7 @@
         "Seated pulley row"
       ],
       "aliases_he": [
+        "חתירה בישיבה בפולי תחתון (משולש)",
         "חתירה בישיבה",
         "חתירה בפולי",
         "חתירה עם משולש",
@@ -205,9 +207,10 @@
     },
     {
       "id": "seated-dumbbell-curl",
-      "name_en": "Seated Incline Dumbbell Curl (65°)",
-      "name_he": "כפיפת מרפקים בישיבה בשיפוע קל (65°)",
+      "name_en": "65° Incline Dumbbell Curl",
+      "name_he": "כפיפת מרפקים בשיפוע 65°",
       "aliases_en": [
+        "Seated Incline Dumbbell Curl (65°)",
         "Seated Dumbbell Curl",
         "Seated biceps curl",
         "Seated DB curl",
@@ -216,6 +219,7 @@
         "Slight-incline dumbbell curl"
       ],
       "aliases_he": [
+        "כפיפת מרפקים בישיבה בשיפוע קל (65°)",
         "כפיפת מרפקים בישיבה עם משקולות יד",
         "כפיפת מרפקים בישיבה",
         "בייספס בישיבה",
@@ -304,9 +308,10 @@
     },
     {
       "id": "seated-hammer-curl",
-      "name_en": "Seated Incline Hammer Curl (65°)",
-      "name_he": "כפיפת פטישים בישיבה בשיפוע קל (65°)",
+      "name_en": "65° Incline Hammer Curl",
+      "name_he": "כפיפת פטיש בשיפוע 65°",
       "aliases_en": [
+        "Seated Incline Hammer Curl (65°)",
         "Seated Hammer Curl",
         "Seated neutral-grip curl",
         "Seated dumbbell hammer curl",
@@ -314,6 +319,7 @@
         "Slight-incline hammer curl"
       ],
       "aliases_he": [
+        "כפיפת פטישים בישיבה בשיפוע קל (65°)",
         "פטישים בישיבה",
         "פטישים",
         "כפיפת מרפקים באחיזת פטיש",
@@ -495,9 +501,10 @@
     },
     {
       "id": "leg-press",
-      "name_en": "Leg Press (45-Degree Sled)",
+      "name_en": "45° Leg Press",
       "name_he": "לחיצת רגליים 45°",
       "aliases_en": [
+        "Leg Press (45-Degree Sled)",
         "45-degree leg press",
         "Sled leg press",
         "Incline leg press",
@@ -589,7 +596,7 @@
     {
       "id": "leg-press-calf-raise",
       "name_en": "Leg Press Calf Raise",
-      "name_he": "תאומים במכונת לחיצת רגליים",
+      "name_he": "הרמת עקבים בלחיצת רגליים",
       "aliases_en": [
         "Calf press",
         "Leg press calf press",
@@ -597,6 +604,7 @@
         "Calf raise on leg press"
       ],
       "aliases_he": [
+        "תאומים במכונת לחיצת רגליים",
         "תאומים בלחיצת רגליים",
         "הרמות עקבים בלג פרס",
         "לחיצת תאומים",
@@ -937,15 +945,16 @@
     },
     {
       "id": "hip-abduction-machine",
-      "name_en": "Hip Abduction Machine",
-      "name_he": "מרחיקים במכונה",
+      "name_en": "Seated Hip Abduction",
+      "name_he": "הרחקת ירכיים במכונה",
       "aliases_en": [
-        "Seated hip abduction",
+        "Hip Abduction Machine",
         "Abductor machine",
         "Outer thigh machine",
         "Machine hip abduction"
       ],
       "aliases_he": [
+        "מרחיקים במכונה",
         "מכונת מרחיקים",
         "מרחיקים",
         "מרחיקי ירך",
@@ -1025,15 +1034,16 @@
     },
     {
       "id": "hip-adduction-machine",
-      "name_en": "Hip Adduction Machine",
-      "name_he": "מקרבים במכונה",
+      "name_en": "Seated Hip Adduction",
+      "name_he": "קירוב ירכיים במכונה",
       "aliases_en": [
-        "Seated hip adduction",
+        "Hip Adduction Machine",
         "Adductor machine",
         "Inner thigh machine",
         "Machine hip adduction"
       ],
       "aliases_he": [
+        "מקרבים במכונה",
         "מכונת מקרבים",
         "מקרבים",
         "מקרבי ירך",
@@ -1111,9 +1121,10 @@
     },
     {
       "id": "back-extension-45",
-      "name_en": "45-Degree Back Extension",
+      "name_en": "45° Back Extension",
       "name_he": "פשיטת גב בספסל 45°",
       "aliases_en": [
+        "45-Degree Back Extension",
         "45-degree hyperextension",
         "Hyperextension",
         "Roman chair back extension",
@@ -1208,9 +1219,10 @@
     },
     {
       "id": "side-back-extension",
-      "name_en": "Side Back Extension (45-Degree Bench)",
+      "name_en": "45° Side Bend",
       "name_he": "כפיפה צידית בספסל 45°",
       "aliases_en": [
+        "Side Back Extension (45-Degree Bench)",
         "Lateral hyperextension",
         "Side hyperextension",
         "Roman chair side bend",

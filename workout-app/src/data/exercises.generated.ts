@@ -1127,19 +1127,19 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
   {
     "id": "pec-deck",
     "name": {
-      "he": "מכונת פרפר",
-      "en": "Pec Deck (Machine Fly)"
+      "he": "פרפר במכונה",
+      "en": "Pec Deck Fly"
     },
     "aliases": {
       "he": [
-        "פרפר במכונה",
+        "מכונת פרפר",
         "פק דק",
         "פרפר בישיבה",
         "באטרפליי"
       ],
       "en": [
+        "Pec Deck (Machine Fly)",
         "Machine Fly",
-        "Pec Deck Fly",
         "Butterfly Machine",
         "Seated Chest Fly"
       ]
@@ -2083,17 +2083,18 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
   {
     "id": "cable-lateral-raise-bilateral",
     "name": {
-      "he": "הרחקת כתפיים לצדדים בשני פולים תחתונים",
-      "en": "Bilateral Cable Lateral Raise"
+      "he": "הרחקת כתפיים בשני פולים תחתונים",
+      "en": "Dual Cable Lateral Raise"
     },
     "aliases": {
       "he": [
+        "הרחקת כתפיים לצדדים בשני פולים תחתונים",
         "הרחקת כתפיים בפולי",
         "הרחקת כתפיים בהצלבה",
         "צדדיות בפולי"
       ],
       "en": [
-        "Dual Cable Lateral Raise",
+        "Bilateral Cable Lateral Raise",
         "Cross-Cable Lateral Raise",
         "Cable Crossover Lateral Raise"
       ]
@@ -3108,7 +3109,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
     "id": "ab-crunch-machine",
     "name": {
       "he": "כפיפות בטן במכונה",
-      "en": "Ab Crunch Machine"
+      "en": "Machine Crunch"
     },
     "aliases": {
       "he": [
@@ -3117,7 +3118,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         "בטן במכונה"
       ],
       "en": [
-        "Machine Crunch",
+        "Ab Crunch Machine",
         "Seated Ab Crunch",
         "Abdominal Crunch Machine"
       ]
@@ -3827,11 +3828,12 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
   {
     "id": "seated-cable-row",
     "name": {
-      "he": "חתירה בישיבה בפולי תחתון (משולש)",
-      "en": "Seated Cable Row (V-Handle)"
+      "he": "חתירה בישיבה בפולי תחתון",
+      "en": "Seated Cable Row"
     },
     "aliases": {
       "he": [
+        "חתירה בישיבה בפולי תחתון (משולש)",
         "חתירה בישיבה",
         "חתירה בפולי",
         "חתירה עם משולש",
@@ -3839,6 +3841,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         "פולי תחתון לגב"
       ],
       "en": [
+        "Seated Cable Row (V-Handle)",
         "Low cable row",
         "Seated row",
         "Close-grip cable row",
@@ -4235,11 +4238,12 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
   {
     "id": "seated-dumbbell-curl",
     "name": {
-      "he": "כפיפת מרפקים בישיבה בשיפוע קל (65°)",
-      "en": "Seated Incline Dumbbell Curl (65°)"
+      "he": "כפיפת מרפקים בשיפוע 65°",
+      "en": "65° Incline Dumbbell Curl"
     },
     "aliases": {
       "he": [
+        "כפיפת מרפקים בישיבה בשיפוע קל (65°)",
         "כפיפת מרפקים בישיבה עם משקולות יד",
         "כפיפת מרפקים בישיבה",
         "בייספס בישיבה",
@@ -4247,6 +4251,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         "בייספס בשיפוע קל"
       ],
       "en": [
+        "Seated Incline Dumbbell Curl (65°)",
         "Seated Dumbbell Curl",
         "Seated biceps curl",
         "Seated DB curl",
@@ -4568,11 +4573,12 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
   {
     "id": "seated-hammer-curl",
     "name": {
-      "he": "כפיפת פטישים בישיבה בשיפוע קל (65°)",
-      "en": "Seated Incline Hammer Curl (65°)"
+      "he": "כפיפת פטיש בשיפוע 65°",
+      "en": "65° Incline Hammer Curl"
     },
     "aliases": {
       "he": [
+        "כפיפת פטישים בישיבה בשיפוע קל (65°)",
         "פטישים בישיבה",
         "פטישים",
         "כפיפת מרפקים באחיזת פטיש",
@@ -4581,6 +4587,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         "פטישים בשיפוע קל"
       ],
       "en": [
+        "Seated Incline Hammer Curl (65°)",
         "Seated Hammer Curl",
         "Seated neutral-grip curl",
         "Seated dumbbell hammer curl",
@@ -5253,7 +5260,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
     "id": "leg-press",
     "name": {
       "he": "לחיצת רגליים 45°",
-      "en": "Leg Press (45-Degree Sled)"
+      "en": "45° Leg Press"
     },
     "aliases": {
       "he": [
@@ -5263,6 +5270,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         "לחיצת רגליים בשיפוע"
       ],
       "en": [
+        "Leg Press (45-Degree Sled)",
         "45-degree leg press",
         "Sled leg press",
         "Incline leg press",
@@ -5609,11 +5617,12 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
   {
     "id": "leg-press-calf-raise",
     "name": {
-      "he": "תאומים במכונת לחיצת רגליים",
+      "he": "הרמת עקבים בלחיצת רגליים",
       "en": "Leg Press Calf Raise"
     },
     "aliases": {
       "he": [
+        "תאומים במכונת לחיצת רגליים",
         "תאומים בלחיצת רגליים",
         "הרמות עקבים בלג פרס",
         "לחיצת תאומים",
@@ -6972,18 +6981,19 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
   {
     "id": "hip-abduction-machine",
     "name": {
-      "he": "מרחיקים במכונה",
-      "en": "Hip Abduction Machine"
+      "he": "הרחקת ירכיים במכונה",
+      "en": "Seated Hip Abduction"
     },
     "aliases": {
       "he": [
+        "מרחיקים במכונה",
         "מכונת מרחיקים",
         "מרחיקים",
         "מרחיקי ירך",
         "הרחקת ירכיים בישיבה"
       ],
       "en": [
-        "Seated hip abduction",
+        "Hip Abduction Machine",
         "Abductor machine",
         "Outer thigh machine",
         "Machine hip abduction"
@@ -7289,18 +7299,19 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
   {
     "id": "hip-adduction-machine",
     "name": {
-      "he": "מקרבים במכונה",
-      "en": "Hip Adduction Machine"
+      "he": "קירוב ירכיים במכונה",
+      "en": "Seated Hip Adduction"
     },
     "aliases": {
       "he": [
+        "מקרבים במכונה",
         "מכונת מקרבים",
         "מקרבים",
         "מקרבי ירך",
         "קירוב ירכיים בישיבה"
       ],
       "en": [
-        "Seated hip adduction",
+        "Hip Adduction Machine",
         "Adductor machine",
         "Inner thigh machine",
         "Machine hip adduction"
@@ -7603,7 +7614,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
     "id": "back-extension-45",
     "name": {
       "he": "פשיטת גב בספסל 45°",
-      "en": "45-Degree Back Extension"
+      "en": "45° Back Extension"
     },
     "aliases": {
       "he": [
@@ -7614,6 +7625,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         "פשיטת גב בספסל משופע"
       ],
       "en": [
+        "45-Degree Back Extension",
         "45-degree hyperextension",
         "Hyperextension",
         "Roman chair back extension",
@@ -7958,7 +7970,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
     "id": "side-back-extension",
     "name": {
       "he": "כפיפה צידית בספסל 45°",
-      "en": "Side Back Extension (45-Degree Bench)"
+      "en": "45° Side Bend"
     },
     "aliases": {
       "he": [
@@ -7969,6 +7981,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         "אלכסונים בספסל 45°"
       ],
       "en": [
+        "Side Back Extension (45-Degree Bench)",
         "Lateral hyperextension",
         "Side hyperextension",
         "Roman chair side bend",
@@ -9366,17 +9379,19 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
   {
     "id": "standing-overhead-press",
     "name": {
-      "he": "לחיצת כתפיים בעמידה",
-      "en": "Standing Overhead Press"
+      "he": "לחיצת כתפיים במוט בעמידה",
+      "en": "Barbell Overhead Press"
     },
     "aliases": {
       "he": [
+        "לחיצת כתפיים בעמידה",
         "לחיצת כתפיים עם מוט",
         "לחיצה צבאית",
         "מיליטרי פרס",
         "OHP"
       ],
       "en": [
+        "Standing Overhead Press",
         "OHP",
         "Overhead Press",
         "Military Press",
@@ -10845,11 +10860,12 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
   {
     "id": "lat-pulldown",
     "name": {
-      "he": "פולי עליון",
+      "he": "פולי עליון לחזה",
       "en": "Lat Pulldown"
     },
     "aliases": {
       "he": [
+        "פולי עליון",
         "משיכה בפולי עליון",
         "פולי עליון רחב",
         "משיכת פולי לחזה"
@@ -11227,11 +11243,12 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
   {
     "id": "barbell-bent-over-row",
     "name": {
-      "he": "חתירה במוט",
+      "he": "חתירה במוט בהטיית גו",
       "en": "Barbell Bent-Over Row"
     },
     "aliases": {
       "he": [
+        "חתירה במוט",
         "חתירה בהטיה עם מוט",
         "חתירה עם מוט",
         "חתירה בכפיפה"
@@ -12872,12 +12889,12 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
   {
     "id": "barbell-hip-thrust",
     "name": {
-      "he": "היפ תראסט",
+      "he": "היפ תראסט עם מוט",
       "en": "Barbell Hip Thrust"
     },
     "aliases": {
       "he": [
-        "היפ תראסט עם מוט",
+        "היפ תראסט",
         "דחיפות אגן",
         "גשר ישבן על ספסל"
       ],
@@ -13454,16 +13471,18 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
   {
     "id": "cable-crossover",
     "name": {
-      "he": "קרוסאובר מלמעלה למטה",
-      "en": "Cable Crossover (High-to-Low)"
+      "he": "קרוס אובר מלמעלה למטה",
+      "en": "High-to-Low Cable Crossover"
     },
     "aliases": {
       "he": [
+        "קרוסאובר מלמעלה למטה",
         "קרוסאובר",
         "קרוס אובר בכבלים",
         "פרפר בכבלים מלמעלה למטה"
       ],
       "en": [
+        "Cable Crossover (High-to-Low)",
         "High-to-Low Cable Fly",
         "Cable Fly",
         "Standing Cable Crossover",
@@ -14362,12 +14381,12 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
   {
     "id": "hanging-leg-raise",
     "name": {
-      "he": "הרמות רגליים בתלייה",
+      "he": "הרמת רגליים בתלייה",
       "en": "Hanging Leg Raise"
     },
     "aliases": {
       "he": [
-        "הרמת רגליים בתלייה",
+        "הרמות רגליים בתלייה",
         "הרמות רגליים במתח",
         "הרמות רגליים על מתח"
       ],
@@ -14672,7 +14691,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
     "id": "lying-ez-bar-skull-crusher",
     "name": {
       "he": "פשיטת מרפקים בשכיבה עם מוט EZ",
-      "en": "Lying EZ-Bar Skull Crusher"
+      "en": "EZ-Bar Skull Crusher"
     },
     "aliases": {
       "he": [
@@ -14681,6 +14700,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         "סקאל קראשר"
       ],
       "en": [
+        "Lying EZ-Bar Skull Crusher",
         "Skull Crusher",
         "EZ-Bar Lying Triceps Extension",
         "Lying Triceps Extension",
