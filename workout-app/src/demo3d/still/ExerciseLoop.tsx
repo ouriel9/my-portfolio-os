@@ -29,6 +29,10 @@ export const exerciseLoopStrings = defineStrings({
     label: (name: string) => `${name} · הדגמה`,
     fallback: 'הדגמת התרגיל',
   },
+  fr: {
+    label: (name: string) => `${name} · démo`,
+    fallback: 'Démo de l’exercice',
+  },
 })
 
 /** The strip's URL, loaded once the loop is mounted (null until then, and when the file is missing). */

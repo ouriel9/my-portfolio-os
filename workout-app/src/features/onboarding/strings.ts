@@ -9,9 +9,8 @@ export const onboardingStrings = defineStrings({
     /** One quiet line under the Spotter wordmark on the first screen. */
     tagline: 'A strength training log with 3D exercise demos.',
 
+    /** Also shown under the title in the other languages, for someone who can't read this one. */
     languageTitle: 'App language',
-    /** Shown under the title in the OTHER language, for someone who can't read this one. */
-    languageOther: 'שפת האפליקציה',
 
     unitsTitle: 'Weight units',
     unitsBody: 'You can change this any time in Settings.',
@@ -47,7 +46,6 @@ export const onboardingStrings = defineStrings({
     tagline: 'יומן אימוני כוח עם הדגמות תרגילים בתלת־ממד.',
 
     languageTitle: 'שפת האפליקציה',
-    languageOther: 'App language',
 
     unitsTitle: 'יחידות משקל',
     unitsBody: 'אפשר לשנות בכל רגע בהגדרות.',
@@ -74,5 +72,40 @@ export const onboardingStrings = defineStrings({
     alertsDenied: 'ההתראות חסומות. אפשר להפעיל אותן בהגדרות הטלפון.',
     alertsDeniedWeb: 'ההתראות חסומות לאתר הזה. אפשר לאשר אותן בהגדרות האתר בדפדפן.',
     alertsUnsupported: 'הדפדפן הזה לא מציג התראות. הטיימר עדיין מופיע על המסך.',
+  },
+  fr: {
+    step: (n: number, of: number) => `Étape ${n} sur ${of}`,
+    continue: 'Continuer',
+    back: 'Retour',
+
+    tagline: 'Un carnet de musculation, avec des démonstrations d’exercices en 3D.',
+
+    languageTitle: 'Langue de l’application',
+
+    unitsTitle: 'Unité de poids',
+    unitsBody: 'Modifiable à tout moment dans les paramètres.',
+    kg: 'Kilogrammes',
+    lb: 'Livres',
+    kgShort: 'kg',
+    lbShort: 'lb',
+
+    programTitle: 'Programme d’entraînement',
+    programBody: 'Le programme A/B est prêt. Exercices, séries et temps de repos restent modifiables par la suite.',
+    buildOwn: 'Je créerai le mien plus tard',
+    buildOwnBody: 'Commencer sans programme',
+    exercises: (n: number) => `${n} exercice${n < 2 ? '' : 's'}`,
+    showExercises: 'Afficher les exercices',
+    hideExercises: 'Masquer les exercices',
+
+    alertsTitle: 'Alertes de fin de repos',
+    alertsBody: 'Pour savoir quand le repos est terminé, même écran éteint ou dans une autre application.',
+    enableAlerts: 'Activer les alertes',
+    notNow: 'Plus tard',
+    finish: 'Terminer la configuration',
+    alertsLater: 'Vous pourrez modifier ce choix plus tard dans les paramètres.',
+    alertsOn: 'Les alertes sont activées.',
+    alertsDenied: 'Les alertes sont bloquées. Vous pouvez les activer dans les paramètres du téléphone.',
+    alertsDeniedWeb: 'Les alertes sont bloquées pour ce site. Vous pouvez les autoriser dans les paramètres du site de votre navigateur.',
+    alertsUnsupported: 'Ce navigateur ne peut pas afficher d’alertes. Le minuteur reste visible à l’écran.',
   },
 })

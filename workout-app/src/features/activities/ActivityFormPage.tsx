@@ -255,7 +255,7 @@ function ActivityForm({
   const yesterday = dayKey(Date.now() - 86_400_000)
   const startDay = dayKey(d.startedAt)
   const whenText =
-    startDay === today ? t.whenToday(time) : startDay === yesterday ? t.whenYesterday(time) : `${fmtDate(d.startedAt, locale, { weekday: 'short', day: 'numeric', month: 'short' })}, ${time}`
+    startDay === today ? t.whenToday(time) : startDay === yesterday ? t.whenYesterday(time) : t.whenDay(fmtDate(d.startedAt, locale, { weekday: 'short', day: 'numeric', month: 'short' }), time)
 
   const head = energy?.headline ?? null
   // End mode: when the entry will end as the form stands (start + duration + pauses).

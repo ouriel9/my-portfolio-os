@@ -4,6 +4,10 @@ import { defineStrings } from '@/i18n'
 /** An LTR isolate, so "170°" keeps its order inside a Hebrew sentence. */
 const iso = (s: string) => `⁦${s}⁩`
 
+/** French "de" + a part named with its article: "du genou", "de la hanche", "de l’épaule", "des orteils". */
+const deFr = (p: string) =>
+  p.startsWith('le ') ? `du ${p.slice(3)}` : p.startsWith('les ') ? `des ${p.slice(4)}` : /^(la |l’)/.test(p) ? `de ${p}` : /^[aeéèêiouh]/i.test(p) ? `d’${p}` : `de ${p}`
+
 /**
  * Strings of the pose stills (accessible names and descriptions, fallbacks, level-line labels).
  * Body-part names are the lifter's own left / right. English puts the side on the limb ("back of
@@ -150,6 +154,79 @@ export const stillStrings = defineStrings({
         ElbowBack: 'גב מרפק',
         ForearmBack: 'גב אמה',
         other: 'נקודה מסומנת',
+      },
+    },
+  },
+  fr: {
+    still: 'image de la démo',
+    noClip: 'Pas de démo 3D pour cet exercice.',
+    failed: 'Impossible de charger l’image.',
+    retry: 'Réessayer',
+    level: {
+      pulley: 'Poulie',
+      shoulder: 'Épaules',
+      hip: 'Hanches',
+    },
+    describe: {
+      angle: (part: string, deg: number) => `angle ${deFr(part)} : ${deg}°`,
+      level: {
+        pulley: 'ligne à hauteur de la poulie',
+        shoulder: 'ligne à hauteur des épaules',
+        hip: 'ligne à hauteur des hanches',
+      },
+      arrow: (dir: string, part: string) => `flèche ${dir} au niveau ${deFr(part)}`,
+      marked: (parts: string) => `repères : ${parts}`,
+      dir: {
+        up: 'vers le haut',
+        down: 'vers le bas',
+        forward: 'vers l’avant',
+        back: 'vers l’arrière',
+        in: 'vers l’intérieur',
+        out: 'vers l’extérieur',
+      },
+      /** The side follows the last noun and agrees with it: "la main droite", "l’arrière de la cuisse gauche", "les orteils droits". */
+      sided: (side: 'l' | 'r', part: string) => {
+        const fem = /(?:épaule|main|hanche|cheville|cuisse|paume)$/.test(part)
+        const word = side === 'l' ? 'gauche' : fem ? 'droite' : 'droit'
+        return `${part} ${word}${part.startsWith('les ') ? 's' : ''}`
+      },
+      part: {
+        pelvis: 'le bassin',
+        lumbar: 'le bas du dos',
+        thorax: 'le buste',
+        neckBase: 'la base du cou',
+        headPivot: 'la tête',
+        Shoulder: 'l’épaule',
+        Elbow: 'le coude',
+        Wrist: 'le poignet',
+        Grip: 'la main',
+        Hip: 'la hanche',
+        Knee: 'le genou',
+        Ankle: 'la cheville',
+        Heel: 'le talon',
+        Toe: 'les orteils',
+        sitBones: 'les ischions',
+        sacrum: 'le sacrum',
+        lowerBack: 'le bas du dos',
+        upperBack: 'le haut du dos',
+        chest: 'la poitrine',
+        sternum: 'le sternum',
+        belly: 'le ventre',
+        hipFront: 'l’avant des hanches',
+        headBack: 'l’arrière de la tête',
+        Palm: 'la paume',
+        Sole: 'la plante du pied',
+        Ball: 'l’avant du pied',
+        ShinFront: 'le tibia',
+        CalfBack: 'le mollet',
+        KneeFront: 'l’avant du genou',
+        ThighFront: 'l’avant de la cuisse',
+        UpperThigh: 'le haut de la cuisse',
+        ThighBack: 'l’arrière de la cuisse',
+        UpperArmBack: 'l’arrière du bras',
+        ElbowBack: 'l’arrière du coude',
+        ForearmBack: 'l’arrière de l’avant-bras',
+        other: 'un point marqué',
       },
     },
   },

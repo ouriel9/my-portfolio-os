@@ -34,7 +34,7 @@ describe('recording outcome strings', () => {
   it('has the four lines in both languages (D14: no personal address)', () => {
     expect(hrStrings.he.outcomeSaved).toBe('נשמר ב‑Garmin\u00a0Connect')
     expect(hrStrings.he.outcomeParts(2)).toBe('נשמר בשני חלקים')
-    expect(hrStrings.he.outcomeParts(3)).toBe('נשמר ‑3 חלקים')
+    expect(hrStrings.he.outcomeParts(3)).toBe('נשמר ב‑3 חלקים')
     expect(hrStrings.he.outcomeFailed).toBe('ההקלטה בשעון נכשלה')
     expect(hrStrings.he.outcomeNone).toBe('לא הוקלט בשעון')
     expect(hrStrings.en.outcomeParts(2)).toBe('Saved in 2 parts')
