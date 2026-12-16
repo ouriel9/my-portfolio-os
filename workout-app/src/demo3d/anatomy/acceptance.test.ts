@@ -221,9 +221,13 @@ describe('§8.7 #8 the shoulder girdle: what the blade and the arm do to the bac
     for (const c of ['push-up', 'standing-overhead-press', 'seated-dumbbell-shoulder-press']) expect(delta('serratus-anterior', 'serratus-anterior', c), c).toBeLessThan(-0.15)
     const lat = regionCurve(left('latissimus-dorsi'), 'lats.upper', 'standing-overhead-press')
     expect(Math.max(...lat)).toBeGreaterThan(1.3)
-    // and the rhomboids are longest with the blade forward, at the start of the face pull
-    const rh = regionCurve(left('rhomboids'), 'rhomboids', 'face-pull')
+    // and the rhomboids are longest with the blade forward, at the start of the row
+    const rh = regionCurve(left('rhomboids'), 'rhomboids', 'seated-cable-row')
     expect(rh[0]).toBeGreaterThan(Math.min(...rh) + 0.4)
+    // the face pull holds the blade forward for the whole set (rear-delt work, D65): they change about half
+    // as much, only with the rig's own rhythm as the elbows rise to shoulder height
+    const fp = regionCurve(left('rhomboids'), 'rhomboids', 'face-pull')
+    expect(Math.max(...fp) - Math.min(...fp)).toBeLessThan(0.25)
   })
 
   it('the deadlift holds the latissimus and the middle trapezius nearly still (isometric): within a fifth of their length', () => {
