@@ -18,6 +18,7 @@
  *   --timeout <sec>    max wait for a page to finish rendering (default 180; one retry)
  *   --no-hmr / --serve start a private Vite (hmr: false, watch: null) instead of using --url
  *   --port <n>         port for --no-hmr (default 5199; the next free one if taken)
+ *   --query <qs>       extra sheet params, e.g. "ts=0,end,0.8&views=front,side,top,200:30&el=15"
  *
  * With no ids, every registered clip is shot. Each sheet is saved as
  * <out>/<clip-id>.png and the validator report is printed. Exit code 1 if any
@@ -53,6 +54,7 @@ const out = resolve(opt('out', './.shots'))
 const cell = Number(opt('cell', '300'))
 const timeoutMs = Number(opt('timeout', '180')) * 1000
 const port = Number(opt('port', '5199'))
+const extra = opt('query', '')
 const frames = []
 for (let f = opt('frame'); f; f = opt('frame')) frames.push(f)
 const ids = argv.filter((a) => !a.startsWith('--'))
@@ -103,7 +105,7 @@ try {
   }
   for (const id of list) {
     const t0 = Date.now()
-    await openReady(`${url}/dev-demo.html?sheet=${encodeURIComponent(id)}&cell=${cell}`)
+    await openReady(`${url}/dev-demo.html?sheet=${encodeURIComponent(id)}&cell=${cell}${extra ? `&${extra}` : ''}`)
     const file = join(out, `${id}.png`)
     await page.screenshot({ path: file, fullPage: true })
     const report = await page.evaluate(() => window.__demoReport ?? '')

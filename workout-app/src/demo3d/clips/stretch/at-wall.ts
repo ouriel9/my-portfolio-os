@@ -35,7 +35,12 @@ function extreme(pose: PoseSpec, bones: string[], axis: V3): number {
 
 /** The figure, its left side to the wall: shoulder, elbow below shoulder height and the wall's x. */
 function pecSetup() {
-  const base: PoseSpec = { ...stand({ spine: { flex: 0, twist: -12 }, neck: { flex: 3, twist: -10 } }), root: { pos: [0, 0.9394, 0], yaw: -8 } }
+  // the shoulder blade of the arm on the wall set back and down, so the front of the shoulder does not poke forward
+  const base: PoseSpec = {
+    ...stand({ spine: { flex: 0, twist: -12 }, neck: { flex: 3, twist: -10 } }),
+    root: { pos: [0, 0.9394, 0], yaw: -8 },
+    scapula: { l: { protraction: -0.3, elevation: -0.2 } },
+  }
   const S = solvePose(base).joints.lShoulder
   // the upper arm out at about 50° and a little behind the body (the chest turns away from it)
   const dy = 0.2
@@ -74,8 +79,9 @@ export const wallPecLow: StretchStillDef<WallSet> = {
 
 /* ───────────────────────── 6. couch stretch ───────────────────────── */
 
-const COUCH_KNEE_FLEX = 138
-const COUCH_SHIN_BACK = 8
+const COUCH_KNEE_FLEX = 140
+const COUCH_SHIN_BACK = 16
+const COUCH_PELVIS = -7 // posterior tilt (the cue's tuck), degrees
 
 /** The couch stretch, before the wall is placed: left knee down, shin up behind, right foot ahead. */
 function couchBuild(kneeY: number, frontZ = 0.62): PoseSpec {
@@ -87,10 +93,11 @@ function couchBuild(kneeY: number, frontZ = 0.62): PoseSpec {
   const thighDir: V3 = [0, Math.cos(a), Math.sin(a)]
   const hipL = add(knee, [thighDir[0] * THIGH, thighDir[1] * THIGH, thighDir[2] * THIGH])
   const ankle = add(knee, [shinDir[0] * SHANK, shinDir[1] * SHANK, shinDir[2] * SHANK])
-  const root: RootSpec = { pos: [hipL[0] - HIP_HALF_WIDTH, hipL[1], hipL[2]], pitch: 14 }
+  // the pelvis tucked (posterior tilt) and the low back neutral, not arched; the spine brings the trunk upright over it
+  const root: RootSpec = { pos: [hipL[0] - HIP_HALF_WIDTH, hipL[1], hipL[2]], pitch: COUCH_PELVIS }
   return {
     root,
-    spine: { flex: -4, lumbar: { flex: -4 } },
+    spine: { flex: 10, lumbar: { flex: 3 } },
     neck: { flex: 2 },
     legs: {
       l: { ankle, poleTarget: poleThrough(hipL, knee, ankle), ankleFlex: -45, toeOut: 0 },

@@ -19,10 +19,10 @@ const machine = new PreloadedLegExtension({ position: [0, 0, 0], seatHeight: 0.5
 
 const timing = rep({
   first: 'concentric',
-  concentric: 1.15,
-  bottomPause: 1.0, // "hold the top for a full second"
-  eccentric: 2.6, // slow lowering
-  topPause: 0.35,
+  concentric: 1,
+  bottomPause: 1, // "hold the top for a full second"
+  eccentric: 3, // slow lowering
+  topPause: 0,
   labels: { concentric: 'extend', eccentric: 'down', bottom: 'squeeze' },
 })
 

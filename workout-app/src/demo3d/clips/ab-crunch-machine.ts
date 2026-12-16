@@ -26,10 +26,10 @@ const machine = new AbCrunchLever({ position: [0, 0, 0], seatHeight: 0.48, kneeF
 
 const timing = rep({
   first: 'concentric',
-  concentric: 1.3,
-  bottomPause: 1.0,
-  eccentric: 2.3,
-  topPause: 0.45,
+  concentric: 1,
+  bottomPause: 1,
+  eccentric: 3,
+  topPause: 0,
   labels: { concentric: 'curl', eccentric: 'up', bottom: 'squeeze', top: 'stretch' },
 })
 

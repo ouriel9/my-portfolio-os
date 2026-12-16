@@ -27,10 +27,10 @@ const BAR_AXIS: V3 = [1, 0, 0]
 
 const timing = rep({
   first: 'concentric',
-  concentric: 1.1,
-  bottomPause: 0.8,
-  eccentric: 2.6,
-  topPause: 0.15,
+  concentric: 1,
+  bottomPause: 1,
+  eccentric: 3,
+  topPause: 0,
   labels: { concentric: 'curl', eccentric: 'down', bottom: 'squeeze' },
 })
 

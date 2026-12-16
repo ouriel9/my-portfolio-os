@@ -13,7 +13,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.58,
+        "phase": 0.62,
         "view": "side",
         "highlight": [
           "lWrist",
@@ -45,7 +45,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.96,
+        "phase": 0.0,
         "view": "side",
         "highlight": [
           "headPivot",
@@ -130,7 +130,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.58,
+        "phase": 0.62,
         "view": "side",
         "highlight": [
           "chest",

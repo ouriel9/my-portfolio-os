@@ -42,7 +42,7 @@ function torso(a: number, tuck: number): PoseSpec {
     // ribs down + slight posterior pelvic tilt at lockout (no lumbar arch)
     spine: { flex: 3 + 4 * tuck, lumbar: { flex: 2 * tuck } },
     neck: { flex: 30 }, // chin tucked: gaze toward the knees
-    scapula: { l: { elevation: 0.05, protraction: -0.25 }, r: { elevation: 0.05, protraction: -0.25 } },
+    scapula: { l: { elevation: 0, protraction: -0.25 }, r: { elevation: 0, protraction: -0.25 } },
   }
   const s0 = solvePose(spec)
   const back = torsoSurface(s0, SCAP_R, -1)
@@ -101,10 +101,10 @@ function armSpec(side: Side, c: V3) {
 
 const timing = rep({
   first: 'concentric',
-  concentric: 1.0,
-  bottomPause: 1.8, // ~2 s squeeze at lockout
-  eccentric: 2.0,
-  topPause: 0.3,
+  concentric: 1,
+  bottomPause: 2, // ~2 s squeeze at lockout
+  eccentric: 2,
+  topPause: 0,
   labels: { concentric: 'up', eccentric: 'down', bottom: 'squeeze' },
 })
 

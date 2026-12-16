@@ -29,7 +29,7 @@ Conventions:
 - Tempo: 2-1-1-0 = 2 s lowering, ≤1 s motionless touch, 1 s press, 0 s hold (a breath at lockout).
 - Must show: scapulae pinned through lockout (no reach); forearms vertical at the bottom (front view); arrow-shaped elbows (45–70°) from above; J bar path ending over the shoulders; glutes on the pad.
 - Must not show: shoulders protracting off the pad at lockout; elbows flared to 90° with the bar drifting toward the neck; bar bouncing; glutes lifting; bar finishing over the chest.
-- Clip today: matches the spec (SCAP_BENCH elevation −0.45 / protraction −0.75 held constant; grip solved for vertical forearms; touch 3.5 cm caudal of the chest landmark; J path via bezier; expect shoulderAbduct 45–70°). Minor: bottomPause 0.35 s vs ≤1 s in the code (fine); lockout elbows ~8° soft (within 0–10°).
+- Clip today: matches the spec (SCAP_BENCH elevation −0.45 / protraction −0.75 held constant; grip solved for vertical forearms; touch 3.5 cm caudal of the chest landmark; J path via bezier; upper arms ~59° from the torso; lockout elbows ~8°); tempo 2-1-1-0 (D68).
 
 ### decline-barbell-bench-press — Decline Barbell Bench Press
 - Target: pectoralis major (sternocostal), triceps, less front delt than flat; joint action: shoulder horizontal adduction with less flexion relative to the torso than flat (arm path closer to adduction/extension), elbow extension.
@@ -41,7 +41,7 @@ Conventions:
 - Tempo: 2-1-1-0 = 2 s lowering, ≤1 s motionless touch, 1 s press, 0 s hold (a fresh breath at lockout).
 - Must show: the bench slope (head lower than hips); feet fixed on the raised step; touch at the bottom of the pecs; vertical forearms; scapulae pinned at lockout.
 - Must not show: bar to the upper chest or neck; body sliding toward the rack; shoulders lifting off the pad at lockout; feet on the bare floor with over-extended hips.
-- Clip today: matches the spec (six-plate stack ≈13°, the steepest the Bench prop allows, inside the 10–20° window; SCAP_BENCH constant; feet on per-foot steps, knees ~85°; grip capped at 0.42 m half-width; near-vertical path). Nothing to change.
+- Clip today: matches the spec (six-plate stack ≈13°, the steepest the Bench prop allows, inside the 10–20° window; SCAP_BENCH constant; feet on per-foot steps, knees ~85°; grip capped at 0.42 m half-width; near-vertical path); tempo 2-1-1-0 (D68).
 
 ### incline-barbell-bench-press — Incline Barbell Bench Press
 - Target: pectoralis major, clavicular (upper) part; front delts and triceps assist; joint action: shoulder flexion + horizontal adduction in an upward plane, elbow extension.
@@ -53,7 +53,7 @@ Conventions:
 - Tempo: 2-1-1-0 = 2 s lowering, ≤1 s motionless touch, 1 s press, 0 s hold.
 - Must show: bench at 30°; touch high on the chest (under the collarbones); vertical forearms; scapulae pinned with the shoulders away from the ears at the bottom; hips in the seat crease.
 - Must not show: backrest steeper than 45°; touch at the nipple line; shoulders shrugging at the bottom or rolling forward at lockout; hips lifting off the seat; elbows at 90°.
-- Clip today: geometry matches (bench angle 30, seatAngle 12, SCAP_BENCH constant, touch ~6 cm under the collarbones, grip capped at 0.4 m half-width). Only the expect note on trunkIncline says "15–30°": the cues now say 30° default, 30–45° acceptable; keep the clip at 30°.
+- Clip today: matches the spec (bench angle 30, seatAngle 12, SCAP_BENCH constant, touch ~6 cm under the collarbones, grip capped at 0.4 m half-width; the trunkIncline check reads the 30–45° backrest window); tempo 2-1-1-0 (D68).
 
 ### pec-deck — Pec Deck Fly
 - Target: pectoralis major (sternocostal and clavicular parts), anterior deltoid assisting; joint action: glenohumeral horizontal adduction with the arm abducted ~70–80°.
@@ -65,7 +65,7 @@ Conventions:
 - Tempo: 3-1-1-1 = 3 s opening (eccentric), 1 s pause at the stretch, 1 s closing (concentric), 1 s hold at the squeeze.
 - Must show: shoulder blades staying flat on the pad at the squeeze (no forward roll of the shoulders); a constant 15–20° elbow bend; elbows slightly below shoulder height; the open position at the torso line with the stack still lifted; head on the pad.
 - Must not show: shoulders protracting off the pad as the handles meet; elbows bending and straightening; arms above shoulder height; arms opening far behind the torso; plates touching between reps; shrugging.
-- Clip today: matches the spec (SCAP elevation −0.25 / protraction −0.35 held for the set, ANGLE_OPEN 4°, ANGLE_CLOSED 103°, elbows ~18°); only the timing differs: eccentric 2.4 s and stretch pause 0.35 s vs 3 s and 1 s.
+- Clip today: matches the spec (SCAP elevation −0.25 / protraction −0.35 held for the set, ANGLE_OPEN 4°, ANGLE_CLOSED 103°, elbows ~18°); tempo 3-1-1-1 (D68).
 
 ### incline-dumbbell-press — Incline Dumbbell Press
 - Target: pectoralis major, clavicular (upper) part; front delts, triceps; joint action: shoulder flexion + horizontal adduction in an upward plane, elbow extension.
@@ -77,7 +77,7 @@ Conventions:
 - Tempo: 3-1-1-0 = 3 s lowering, 1 s pause in the stretch, 1 s press, 0 s hold.
 - Must show: bench at 30°; dumbbells beside the upper chest; vertical forearms; arms vertical to the floor at the top; shoulders away from the ears at the bottom.
 - Must not show: arms finishing tilted toward the belly (flat-bench path); dumbbells touching; shoulders shrugging or rolling forward; hips leaving the seat.
-- Clip today: mostly matches (bench 30°, seat 12°, touchR 0.44 upper chest, handleTurn 20, SCAP_BENCH constant). The bottom is ~4 cm shallow: bottomDrop +0.04 keeps the handles above the upper-chest surface; spec: level or up to ~5 cm below (bottomDrop ≤ 0). topToward 0.5: check that the arms end vertical to the floor over the shoulders. The trunkIncline expect note "15–30°" should read "30° (30–45° acceptable)".
+- Clip today: matches the spec: bench 30°, seat 12°, touchR 0.44 (upper chest), handles level with the upper chest at the bottom (bottomDrop 0), elbows below the backrest plane, forearms vertical, arms vertical over the shoulder joints at the top (topToward 1), SCAP_BENCH constant; tempo 3-1-1-0 (D68). Cannot match: "elbows ~90–100°" at the bottom – vertical forearms with the handles at chest level and the elbows below the backrest bend the elbow ~135° (D69).
 
 ### dumbbell-bench-press — Dumbbell Bench Press
 - Target: pectoralis major (sternocostal emphasis), front delts, triceps (less than with a barbell); joint action: shoulder horizontal adduction + flexion, elbow extension.
@@ -89,7 +89,7 @@ Conventions:
 - Tempo: 3-1-1-0 = 3 s lowering, 1 s pause in the stretch, 1 s press, 0 s hold.
 - Must show: vertical forearms at the bottom; arrow-shaped elbows (45–60°); hands converging only near the top; dumbbells not touching at the top; shoulders still on the pad at lockout.
 - Must not show: dumbbells clanking or pressed over the midline; arms ending tilted toward the feet; shoulders rolling forward at the top or bottom; elbows at 90°.
-- Clip today: the top is short of the spec – topToward 0.55 puts lockout between the touch line and the shoulders (≈ over the nipple line), so the arms finish tilted toward the feet; spec: arms vertical over the shoulder joints (topToward ≈ 1). touchR 0.28 (≈8 cm below the nipple line) with the ~59° upper-arm angle, bottomDrop 0, handleTurn 30 and SCAP_BENCH constant all match.
+- Clip today: matches the spec: arms vertical over the shoulder joints at the top (topToward 1), touchR 0.28 (≈8 cm below the nipple line), upper arms ~55–60° from the torso, forearms vertical, bottomDrop 0, handleTurn 30, SCAP_BENCH constant; tempo 3-1-1-0 (D68). Cannot match: "elbows ~90–100°" at the bottom – the same geometry bends the elbow ~122° (D69).
 
 ### parallel-bar-dip — Parallel Bar Dip
 - Target: pectoralis major (lower sternocostal fibres) and triceps brachii, anterior deltoid assisting; joint actions: shoulder flexion out of extension, elbow extension, scapular depression; a forward lean shifts emphasis to the chest, an upright torso to the triceps.
@@ -101,7 +101,7 @@ Conventions:
 - Tempo: 2-1-1-0 = 2 s descent (eccentric), 1 s pause at the bottom, 1 s press (concentric), no hold at the top.
 - Must show: shoulders pushed down at the top; the forward lean growing to ~30°; forearms near vertical under the elbows; stopping at upper arms parallel; full lockout.
 - Must not show: sinking below parallel; shoulders up at the ears or rolling forward at the bottom; elbows flaring wide; kicking or swinging legs; half reps.
-- Clip today: matches the spec (lean 15° → 35°, elbows ~7° → ~100°, upper arms ~parallel, forearms ≤13° from vertical, scapula elevation −0.55 → +0.05 and protraction −0.1 → −0.4 = held back; elevation must not exceed ~+0.1). Minor: elbow flare a little under 20° vs 20–30°; bottom pause 0.6 s vs 1 s.
+- Clip today: matches the spec (lean 15° → 34°, elbows ~7° → 100°, upper arms ~parallel, forearms ≤ 12° from vertical, elbows flared ~25°, scapula elevation −0.55 → +0.05 and protraction −0.1 → −0.4 = held back); tempo 2-1-1-0 (D68).
 
 ### push-up — Push-Up
 - Target: pectoralis major, triceps, front delts; serratus anterior at the top (scapular protraction); abs and glutes as anti-extension stabilisers; joint action: shoulder horizontal adduction + flexion, elbow extension, scapular protraction.
@@ -113,7 +113,7 @@ Conventions:
 - Tempo: 2-1-1-0 = 2 s lowering, 1 s pause above the floor, 1 s push (ending in protraction), 0 s hold.
 - Must show: scapulae moving (together at the bottom, spread at the top); straight body line; arrow-shaped elbows (30–45°); chest arriving first.
 - Must not show: scapulae held retracted the whole rep (bench style); winging or the upper back sinking between the blades at the top; hips sagging or piking; head pecking; elbows at 90°.
-- Clip today: matches the spec (PROT_TOP 0.55 → PROT_BOTTOM −0.6 with smoothstep, elevation −0.2; elbows ~40°; hands 70 cm apart and 16 cm toward the feet; rigid board). The bottom is at the shallow edge: chest 8.5 cm above the mat vs 3–8 cm – could go 1–4 cm deeper.
+- Clip today: matches the spec (PROT_TOP 0.55 → PROT_BOTTOM −0.6 with smoothstep, elevation −0.2; elbows ~40°; hands 70 cm apart and 16 cm toward the feet; rigid board; the chest stops ~5 cm above the mat); tempo 2-1-1-0 (D68).
 
 ### cable-crossover — High-to-Low Cable Crossover
 - Target: pectoralis major, sternocostal part with its lower fibres emphasised by the downward line; anterior deltoid assisting; joint action: glenohumeral horizontal adduction combined with adduction/extension, from about shoulder height down toward the hips.
@@ -125,7 +125,7 @@ Conventions:
 - Tempo: 3-0-1-1 = 3 s return to the stretch (eccentric), no pause (smooth turnaround), 1 s sweep in (concentric), 1 s hold at the squeeze.
 - Must show: shoulder blades staying back at the squeeze (sternum up, collarbones wide); fixed elbow bend; the downward diagonal arc finishing at hip height; the torso angle unchanged; no shrug.
 - Must not show: shoulders rounding/protracting as the hands meet; elbows bending into a press; hands drifting far behind the body at the stretch; shoulders pulled up toward the ears by the cables; torso rocking or bowing; hands finishing at chest height.
-- Clip today: scapula protraction goes −0.45 → +0.05 over the sweep (`body(p)`: mix(-0.45, 0.05, …)), i.e. the blades slide forward at the squeeze; must stay ≈ −0.45 (retracted) for the whole rep. Rest matches (elbows ~25–29°, trunk 15°, hands end at hip height); timing close (eccentric 2.6 s vs 3 s, squeeze 0.8 s vs 1 s, stretch 0.3 s vs 0).
+- Clip today: matches the spec: the blades stay back and down for the whole rep, the squeeze included (CROSSOVER_SCAPULA elevation −0.2 / protraction −0.45; clavicleProtraction −6.5° constant); elbows ~25–29°, trunk 15°, hands end at hip height; tempo 3-0-1-1 (D68). The hands finish ~40 cm in front of the belly (spec 25–35 cm): with the elbows fixed at ~25° and the blades back, the arms do not reach closer (D69).
 
 ## Back
 
@@ -139,7 +139,7 @@ Conventions:
 - Tempo: 2-1-1-1 = 2 s lowering, 1 s pause in the dead hang, 1 s pull, 1 s hold at the top.
 - Must show: shoulders clearly up by the ears in the hang and clearly down at the top; the 3–5 cm rise with straight arms before the elbows bend; elbows ending beside the ribs; chest (not face) toward the bar with the head neutral; still legs.
 - Must not show: kipping or leg swing; chin craning; shrugged shoulders at the top; bent elbows at the bottom; a very wide grip.
-- Clip today: matches the spec — HANG elev 0.6 / prot 0.1, SET elev −0.25 / prot −0.2 with straight arms (body rises ~3–4 cm), TOP elev −0.85 / prot −0.85; trunk pitch −8° + 5° thoracic extension ≈ 13° lean; legs fixed; grip 58 cm; timing 1.35 s pull / 0.7 s top hold / 2.3 s lowering / 0.85 s hang (top hold a little under the spec's 1 s, harmless).
+- Clip today: matches the spec — HANG elev 0.6 / prot 0.1, SET elev −0.25 / prot −0.2 with straight arms (body rises ~3–4 cm), TOP elev −0.85 / prot −0.85; trunk pitch −8° + 5° thoracic extension ≈ 13° lean; legs fixed; grip 58 cm; tempo 2-1-1-1 (D68).
 
 ### seated-cable-row — Seated Cable Row
 - Target: latissimus dorsi and upper back (middle trapezius, rhomboids; teres major, posterior deltoid; biceps/brachialis); joint action: shoulder extension with the arm close to the body, scapular retraction + slight depression, elbow flexion.
@@ -151,7 +151,7 @@ Conventions:
 - Tempo: 2-1-1-1 = 2 s return forward, 1 s pause in the stretch, 1 s pull, 1 s hold at the abdomen.
 - Must show: the shoulder blades clearly forward at the stretch and clearly back at the finish; the spine staying long while the shoulders reach forward; elbows close to the ribs and ending behind the trunk; torso vertical at the finish.
 - Must not show: lumbar or thoracic rounding at the reach; leaning back past vertical or rocking; shrugging; elbows flared with a high pull to the chest; locked knees.
-- Clip today: matches the spec — trunk pitch 12° → −3° (finished at p = 0.6), spine flex 2 → −3; scapula protraction 0.75 → −0.9, elevation 0.05 → −0.4; handle path straight at the upper abdomen, ~3 cm off it at the end; knees soft and fixed; finish ~107° elbow flexion, ~19° abduction.
+- Clip today: matches the spec — trunk pitch 12° → −3° (finished at p = 0.6), spine flex 2 → −3; scapula protraction 0.75 → −0.9, elevation 0.05 → −0.4; handle path straight at the upper abdomen, ~3 cm off it at the end; knees soft and fixed; finish ~107° elbow flexion, ~19° abduction; tempo 2-1-1-1 (D68).
 
 ### back-extension-45 — 45° Back Extension
 - Target: gluteus maximus and hamstrings (biceps femoris long head, semimembranosus, semitendinosus); joint action: hip extension from ~90° flexion to 0° with a neutral spine; erector spinae isometric (hold the spine, do not move it).
@@ -163,7 +163,7 @@ Conventions:
 - Tempo: 2-1-1-1 = 2 s lowering, 1 s pause at the bottom, ~1 s rise, 1 s hold in the straight line.
 - Must show: the pelvis tipping forward over the pad (pad below the hip crease); a spine that keeps one shape top to bottom; the top ending exactly in the straight line; a neutral neck.
 - Must not show: lumbar flexion / curling over the pad; arching past the straight line (hyperextension); head lifted to look forward; bent knees; swinging.
-- Clip today: matches the spec (hip 0° → 90°, spine flex 0 throughout, neck flex 8°, scapula protraction −0.15 constant, timing 2.0 / 0.8 / 1.15 / 0.85 s).
+- Clip today: matches the spec (hip 0° → 90°, spine flex 0 throughout, neck flex 8°, scapula protraction −0.15 constant); tempo 2-1-1-1 (D68).
 
 ### conventional-deadlift — Conventional Deadlift
 - Target: gluteus maximus, adductor magnus, hamstrings (hip extension) and quadriceps (knee extension, floor to knee); erectors, lats and upper back isometric; joint action: hip and knee extension from a dead stop.
@@ -175,7 +175,7 @@ Conventions:
 - Tempo: 2-1-1-0 = 2 s lowering, 1 s dead stop on the floor (breath and brace reset), 1 s pull, 0 s hold at lockout.
 - Must show: bar path vertical over the mid-foot and in contact with the legs; back angle unchanged until the bar passes the knees; hips between knees and shoulders at the start with the shoulder blades over the bar; neutral spine throughout; lockout with shoulders over hips and no lean back.
 - Must not show: hips rising before the shoulders off the floor; bar drifting forward around the knees; lumbar rounding; elbows bending; lean back, shrug or scapular pinch at lockout; bounce off the floor.
-- Clip today: matches the spec in bar path, leg contact, straight arms and lockout. Small gaps: thorax pitch 61° from vertical at the start (= 29° above horizontal, just under the 30–45° range); scapula protraction 0.15 → −0.1 (drift from slightly protracted to slightly retracted; spec holds one neutral position, ≈ 0); timing has a 0.5 s pause at lockout (spec 0) and 0.55 s on the floor (spec 1 s).
+- Clip today: matches the spec in bar path, leg contact, straight arms and lockout; the torso starts ~33° above horizontal; the blades are held neutral and down for the whole rep (DL_SCAPULA elevation −0.15 / protraction 0); tempo 2-1-1-0 (D68).
 
 ### lat-pulldown — Lat Pulldown
 - Target: latissimus dorsi (with lower trapezius, rhomboids, teres major; biceps/brachialis); joint action: shoulder adduction + extension, scapular depression then slight retraction and downward rotation, elbow flexion.
@@ -187,7 +187,7 @@ Conventions:
 - Tempo: 3-0-1-1 = 3 s return (bar up), 0 s pause in the stretch, 1 s pull, 1 s hold at the chest.
 - Must show: shoulders visibly elevated at the top and depressed at the bottom; the bar dropping a few cm before the elbows bend; a fixed 10–20° lean (no rocking); the bar passing in front of the face; elbows ending at the sides of the ribs.
 - Must not show: leaning back past ~20° or rocking; the bar behind the neck; shrugged shoulders at the bottom; curled wrists; the stack touching down between reps.
-- Clip today: matches the spec — pelvis pitch −9° + thoracic −5° ≈ 14° lean held all rep; scapula elevation 0.65 → −0.55 (drop finished by p = 0.32), protraction 0.15 → −0.5; 9 % of the bar travel happens during the scapular drop; the bar ends ~4.5 cm in front of the chest; grip 70 cm. Its 0.45 s stretch pause is longer than the spec's 0 s (harmless).
+- Clip today: matches the spec — pelvis pitch −9° + thoracic −5° ≈ 14° lean held all rep; scapula elevation 0.65 → −0.55 (drop finished by p = 0.32), protraction 0.15 → −0.5; 9 % of the bar travel happens during the scapular drop; the bar ends ~4.5 cm in front of the chest; grip 70 cm; tempo 3-0-1-1 (D68).
 
 ### barbell-bent-over-row — Barbell Bent-Over Row
 - Target: latissimus dorsi and upper back (middle trapezius, rhomboids; posterior deltoid, teres major; biceps/brachialis), erector spinae isometric; joint action: shoulder extension with ~45° abduction (part horizontal abduction), scapular retraction, elbow flexion.
@@ -199,7 +199,7 @@ Conventions:
 - Tempo: 2-0-1-1 = 2 s lowering, 0 s pause at the bottom, 1 s pull, 1 s hold at the top.
 - Must show: a fixed 45–60° torso with a neutral spine; scapulae visibly spreading at the bottom and drawing together at the top; elbows ~45° out ending above the back; the bar touching the upper abdomen over the mid-foot.
 - Must not show: the torso rising or dipping (hip heave); lumbar rounding; shrugging toward the neck; the head craned to a mirror; a bar arcing forward off the mid-foot.
-- Clip today: matches the spec — pelvis pitch 58° (torso ~35° above horizontal), knees 26°, spine flex −2.5 (braced); scapula protraction 0.55 → −0.9, elevation 0.05 → −0.12; elbows ~40–45° abduction; the bar touches the upper abdomen over the foot. The waived `forearmIncline end` check (forearms ~35° at the touch point) now agrees with the cue text ("the forearms tilt as the elbows pass the torso", the wording proposed in docs/v3-requests/ana.md), so the clip owner can replace the waiver with a start-only check.
+- Clip today: matches the spec — pelvis pitch 58° (torso ~35° above horizontal), knees 26°, spine flex −2.5 (braced); scapula protraction 0.55 → −0.9, elevation 0.05 → −0.12; elbows ~40–45° abduction; the bar touches the upper abdomen over the foot. The forearms are checked near vertical where the pull starts and at 25–40° at the touch point (36°, the tilt the cue describes), which replaced the waiver (D70); tempo 2-0-1-1 (D68).
 
 ### one-arm-dumbbell-row — One-Arm Dumbbell Row
 - Target: latissimus dorsi and upper back (middle trapezius, rhomboids; teres major, posterior deltoid; biceps/brachialis); joint action: shoulder extension with the upper arm close to the body (≤15° abduction), scapular protraction → retraction, elbow flexion; the trunk resists rotation.
@@ -211,7 +211,7 @@ Conventions:
 - Tempo: 2-1-1-1 = 2 s lowering, 1 s pause in the stretch, 1 s pull, 1 s hold at the top.
 - Must show: the working shoulder blade sinking toward the floor at the bottom and drawing toward the spine at the top; a level line across both shoulders and both hips; the elbow close to the ribs on an arc toward the hip; a near-vertical forearm.
 - Must not show: the trunk twisting open; the elbow flaring out over the bench with a pull to the chest; the shoulder shrugging toward the ear; a rounded back or sagging hips; a bent arm at the bottom.
-- Clip today: matches the spec — right scapula protraction 0.6 → −0.85, elevation 0.05 → −0.2; shoulder flexion ~80° (hanging) → −24° (extension), abduction 8° → 15°, elbow 4° → 111°; forearm kept vertical; trunk 12° head-up, fixed, no twist; support arm straight with a 10° soft elbow.
+- Clip today: matches the spec — right scapula protraction 0.6 → −0.85, elevation 0.05 → −0.2; shoulder flexion ~80° (hanging) → −24° (extension), abduction 8° → 15°, elbow 4° → 111°; forearm kept vertical; trunk 12° head-up, fixed, no twist; support arm straight with a 10° soft elbow; tempo 2-1-1-1 (D68).
 
 ## Shoulders
 
@@ -225,7 +225,7 @@ Conventions:
 - Tempo: 3-0-1-0 = 3 s lowering, 0 s pause at the bottom, 1 s raise, 0 s hold (a brief touch) at the top.
 - Must show: the X of the cables in front of the hips at the bottom; elbows leading, level with the shoulders at the top; the forward plane (top view: a wide V); no shrug; still torso.
 - Must not show: same-side cables (no cross); shrugging; "pouring" at the top; arms above shoulder height; torso swing.
-- Clip today: matches the spec (crossed routing, pulleys 0.14 m, plane ≈25° forward, elbow 18°, palms down at the top, scapula elevation −0.15 / protraction 0.05 = neutral); the eccentric is 2.4 s against the 3 s in the tempo (minor).
+- Clip today: matches the spec (crossed routing, pulleys 0.14 m, plane ≈25° forward, elbow 18°, palms down at the top, scapula elevation −0.15 / protraction 0.05 = neutral); tempo 3-0-1-0 (D68).
 
 ### face-pull — Face Pull
 - Target: posterior deltoid (glenohumeral horizontal abduction / extension at ~90° abduction) and posterior rotator cuff (infraspinatus, teres minor: external rotation at the finish); rhomboids / middle trapezius isometric only (they hold the protracted scapula).
@@ -237,7 +237,7 @@ Conventions:
 - Tempo: 2-0-1-1 = 2 s return, 0 s pause at the stretch, 1 s pull, 1 s hold at the finish (scapula still protracted).
 - Must show: the gap between the shoulder blades unchanged from start to finish (back view); elbows at shoulder height through the pull; fists above the elbows at the finish; elbows in line with the torso, not behind it (top view); no shrug.
 - Must not show: shoulder blades squeezed together at the finish or in the hold; elbows travelling behind the torso; elbows dropping to the sides (row); shrugging; leaning back.
-- Clip today: scapula protraction mix(0.55, −0.85) = clearly RETRACTS (≈3.4 cm back) through the pull — must stay ≈ +0.5 for the whole rep (elevation 0.05 → −0.2 is fine); the `clavicleProtraction` expect at `end` (−20…−10 = retraction) must become protraction like the start (≈ +5…+20); the header comment ("shoulder blades squeezed") must change; `shoulderHoriz` end 80–100 and `shoulderRotation` end 80–100 already match; pulley 1.69 m and timing (1.15 / 0.7 / 2.2 / 0.35 s) match; `muscles.primary` lists upper-back (see the lead note).
+- Clip today: matches the spec: the blades stay protracted for the whole set, the finish and the hold included (FACE_PULL_SCAPULA elevation −0.1 / protraction 0.5; clavicleProtraction ~8° constant); the finish has the elbows in the frontal plane (shoulderHoriz ~89°), upper arms about horizontal, ~82° of external rotation, fists beside the temples ~55 cm apart; pulley 1.69 m; tempo 2-0-1-1 (D68). Cannot match: "elbows ~90–100°" at the finish – with the elbows in the frontal plane at shoulder height and the fists beside the temples the elbow is bent ~130° (D69).
 
 ### cable-reverse-fly — Cable Reverse Fly
 - Target: posterior deltoid; joint action: glenohumeral horizontal abduction in the transverse plane at ~90° abduction, scapula held still (rhomboids / middle trapezius isometric).
@@ -249,7 +249,7 @@ Conventions:
 - Tempo: 2-0-1-1 = 2 s return to the cross, 0 s pause at the stretch, 1 s opening, 1 s hold in the T.
 - Must show: shoulder blades spread and unchanged through the rep (back view); hands at shoulder height along the whole arc; the fixed elbow bend; the cables still taut and coming from in front at the T.
 - Must not show: blades squeezing together at the T; hands going behind the torso line; elbows bending (row); hands sinking toward the hips; shrugging.
-- Clip today: scapula protraction mix(0.25, −0.35) from p 0.4 = RETRACTS at the T — must stay constant ≈ +0.25…+0.5 for the whole set; THETA1 = 92° (just behind the frontal plane) should be ≈ 88–90° (in line, not behind); the header comment ("shoulder blades retract slightly near the end") must change; elbow 12°, neutral thumbs-up grip, pulley 13 cm above the joint centre, crossed routing and timing (1.2 / 0.45 / 2.3 / 0.3 s) match.
+- Clip today: matches the spec: the blades stay protracted for the whole set (REVERSE_FLY_SCAPULA elevation −0.15 / protraction 0.35, constant; clavicleProtraction ~5°); the arms finish in a T in the frontal plane (shoulderHoriz 90°), hands ~6 cm in front of the shoulder line; elbow 12°, neutral thumbs-up grip, pulley 13 cm above the joint centre, crossed routing; tempo 2-0-1-1 (D68).
 
 ### standing-overhead-press — Barbell Overhead Press
 - Target: anterior deltoid (shoulder flexion / elevation) and triceps (elbow extension), with the lateral deltoid, clavicular pectoralis and the scapular upward rotators (upper / lower trapezius, serratus anterior).
@@ -261,7 +261,7 @@ Conventions:
 - Tempo: 2-0-1-1 = 2 s lowering, 0 s pause on the chest (no bounce), 1 s press, 1 s lockout hold.
 - Must show: vertical forearms at the bottom; chin tuck then head through; the bar's vertical line over the mid-foot; the shoulders rising slightly at lockout (reach up); no lumbar arch.
 - Must not show: the bar looping forward around the face; lower-back hyperextension or more than 5° of lean; blades held back and down at lockout; a knee dip.
-- Clip today: matches the spec (vertical path over the mid-foot, chin tuck, lean −5° → 0°, scapula elevation 0.55 at lockout ≈ 2.75 cm plus the rig's rhythm, protraction ≈ 0 at the top); the lockout hold is 0.45 s against 1 s in the tempo (minor).
+- Clip today: matches the spec (vertical path over the mid-foot, chin tuck, lean −5° → 0°, scapula elevation 0.55 at lockout ≈ 2.75 cm plus the rig's rhythm, protraction ≈ 0 at the top); tempo 2-0-1-1 (D68).
 
 ### seated-dumbbell-shoulder-press — Seated Dumbbell Shoulder Press
 - Target: anterior deltoid (shoulder elevation in the scapular plane) and triceps, with the lateral deltoid and clavicular pectoralis; the scapular upward rotators at the top.
@@ -273,7 +273,7 @@ Conventions:
 - Tempo: 3-0-1-0 = 3 s lowering, 0 s pause at the bottom (no bounce), 1 s press, 0 s hold at the top.
 - Must show: vertical forearms and the forward elbow plane at the bottom; the shoulders rising slightly as the arms reach lockout; upper back, glutes and head on the pad.
 - Must not show: chest lifting off the pad / lumbar arch; elbows flared in the frontal plane; dumbbells drifting in front of the face; blades pinned back and down at lockout; clanging the dumbbells.
-- Clip today: the scapula is fixed at elevation −0.15 / protraction −0.3 (bench-style depressed and retracted) for the whole rep — at lockout it should go to elevation ≈ +0.3 and protraction ≈ 0 (the rig's automatic rhythm adds only ~2.8 cm of rise); bottom geometry (abduction 62°, 25° forward, forearms vertical), the 85° bench and the top (elbow 8°) match; the eccentric is 2.4 s against 3 s in the tempo (minor).
+- Clip today: matches the spec: the blades rise and rotate up into lockout (elevation −0.1 → +0.3, protraction −0.1 → 0 over the top of the press; the shoulder rises ~3.4 cm), bottom geometry (abduction 62°, 25° forward, forearms vertical), the 85° bench and the top (elbow 8°); tempo 3-0-1-0 (D68).
 
 ### dumbbell-lateral-raise — Dumbbell Lateral Raise
 - Target: lateral (middle) deltoid; joint action: glenohumeral abduction in the scapular plane.
@@ -285,7 +285,7 @@ Conventions:
 - Tempo: 2-0-1-1 = 2 s lowering, 0 s pause at the bottom, 1 s raise, 1 s hold at shoulder height.
 - Must show: elbows leading and level with the shoulders at the top; the 20–30° forward plane (top view: a wide V); dumbbells level, palms down; ear-to-shoulder gap unchanged (no shrug); still torso.
 - Must not show: shrugging; thumbs / front end tipping down ("pouring"); hands above the elbows; arms above shoulder height; elbows bending more during the rep; torso swinging or leaning back.
-- Clip today: matches the spec (plane 30°, elbow 15°, lean 10°, top at upper arm horizontal, neutral scapula: elevation −0.2 → −0.05, protraction ±0.05; timing 1.05 / 0.9 / 2.1 s). ROT_TOP = −6° internal rotation at the top is acceptable but should not grow — check that the dumbbell's front end is not lower than the back.
+- Clip today: matches the spec (plane 30°, elbow 15°, lean 10°, top at upper arm horizontal with the hands ~3 cm under the elbows, neutral scapula: elevation −0.2 → −0.05, protraction ±0.05); the dumbbell is level at the top (ROT_TOP −12, a little external rotation; it tipped ~5° front-down before); tempo 2-0-1-1 (D68).
 
 ## Arms
 
@@ -299,7 +299,7 @@ Conventions:
 - Tempo: 2-0-1-1 = 2 s rise (eccentric), no pause at the top, 1 s push (concentric), 1 s hold at lockout.
 - Must show: elbows staying at the sides of the ribs on the rise (no forward drift); upper arms vertical; the rope spreading beside the thighs with straight wrists; full lockout; a constant small trunk lean.
 - Must not show: elbows drifting forward and back (shoulder extension); elbows flaring out (adduction joins in); leaning or rounding over the rope; hands rising to the face; bent wrists; partial reps.
-- Clip today: matches the spec (elbows 100° → ~1°, upper arms vertical, trunk ~10°, scapula elevation −0.3 / protraction −0.15 fixed); only the lockout hold is 0.45 s vs 1 s.
+- Clip today: matches the spec (elbows 100° → ~1°, upper arms vertical, trunk ~10°, scapula elevation −0.3 / protraction −0.15 fixed); tempo 2-0-1-1 (D68).
 
 ### overhead-cable-triceps-extension — Overhead Cable Triceps Extension
 - Target: triceps brachii, long head emphasised (lengthened by ~160–170° of shoulder flexion); joint action: elbow extension with the shoulder held in full flexion.
@@ -311,7 +311,7 @@ Conventions:
 - Tempo: 3-1-1-0 = 3 s return into the stretch (eccentric), 1 s pause there, 1 s extension (concentric), no timed hold at lockout (a brief ~0.5 s squeeze).
 - Must show: upper arms fixed beside the ears; elbows forward and in; ribs down with a steady 30° lean; hands reaching the base of the skull; at the stretch the cable leaves the hands back and down, visibly crossing the forearms rather than running along them.
 - Must not show: elbows flaring; upper arms dropping (pullover); lumbar arch / rib flare; a shallow stretch with the hands still above the head; the cable running along the forearms at the bottom.
-- Clip today: pulley at 1.80 m (head height) → must move to ~1.20–1.30 m (chest), with the cable rest length reset so the stack stays lifted. On the clip's own pose the cable's moment arm about the elbow (negative = resists extension) from 1.80 m is −0.33 m at 45°, −0.11 m at 110°, 0 at ~124° and +0.09 m at 135° (assists extension), so the clip's deepest stretch is unloaded; from 1.30 m it is −0.31 m at 90°, −0.14 m at 125°, −0.07 m at 135°; from 1.10 m −0.13 m at 135°; for pulleys ≥1.10 m the cable stays ≥0.15 m from the head centre. Body matches (LEAN 30°, shoulder flexion ~168°, elbows 140° → ~6°, scapula elevation +0.3); timing short (eccentric 2.2 s vs 3 s, stretch pause 0.45 s vs 1 s).
+- Clip today: matches the spec: the pulley sits at chest height (1.25 m), the cable is shortest in the stretch and lengthens all the way to lockout, and it stays ≥ 20 cm from the head centre; LEAN 30°, shoulder flexion ~168°, elbows 140° → ~6°, scapula elevation +0.3; tempo 3-1-1 with a 0.5 s squeeze at lockout (D68).
 
 ### seated-dumbbell-curl — 65° Incline Dumbbell Curl
 - Target: biceps brachii, long head lengthened at the shoulder; brachialis and brachioradialis assist; joint action: elbow flexion with full forearm supination, shoulder held in ~25° extension.
@@ -323,7 +323,7 @@ Conventions:
 - Tempo: 3-0-1-1 = 3 s lowering, 0 s at the bottom, 1 s curl, 1 s hold at the top.
 - Must show: the upper arm hanging vertical and visibly behind the reclined trunk line; scapulae and head staying on the pad; palms turning to face the shoulders at the top; forearms stopping short of vertical; full extension at the bottom.
 - Must not show: shoulders rolling forward off the pad; head lifting; elbows swinging forward; palms drifting to a thumbs-up grip; wrists curling at the top; a deep 45° backrest.
-- Clip today: matches the spec (backrest 65°, trunk ~25°, upper arms vertical, ≤ 7° drift, elbow 6° → 136°, pronation −78 → −84 = supinated, scapula protraction −0.4 / elevation −0.25 = back and down on the pad); lowering 2.6 s vs 3 s; wrist flexion ramps to 6° at the top (spec: ≤ 5°).
+- Clip today: matches the spec (backrest 65°, trunk ~25°, upper arms vertical, ≤ 7° drift, elbow 6° → 136°, pronation −78 → −84 = supinated, scapula protraction −0.4 / elevation −0.25 = back and down on the pad; wrist flexion ≤ 4° at the top); tempo 3-0-1-1 (D68).
 
 ### seated-hammer-curl — 65° Incline Hammer Curl
 - Target: the three elbow flexors – brachialis, brachioradialis and biceps brachii (smaller biceps share than with palms up); joint action: elbow flexion with the forearm held in neutral (mid-position), shoulder held in ~25° extension.
@@ -335,7 +335,7 @@ Conventions:
 - Tempo: 3-0-1-1 = 3 s lowering, 0 s at the bottom, 1 s curl, 1 s hold at the top.
 - Must show: the neutral grip held the whole rep (handles front-to-back); scapulae and head on the pad; upper arms vertical behind the trunk line; the handle staying perpendicular to the forearm; full extension at the bottom.
 - Must not show: palms turning up mid-rep; the dumbbell tipping (wrist deviation); elbows swinging forward; shoulders rolling off the pad or torso rocking; a deep 45° backrest.
-- Clip today: matches the spec (shared builder: backrest 65°, upper arms vertical, ≤ 7° drift, elbow 6° → 132°, pronation 2 = neutral throughout, scapula protraction −0.4 / elevation −0.25); lowering 2.6 s vs 3 s; wrist flexion ramps to 6° at the top (spec: ≤ 5°).
+- Clip today: matches the spec (shared builder: backrest 65°, upper arms vertical, ≤ 7° drift, elbow 6° → 132°, pronation 2 = neutral throughout, scapula protraction −0.4 / elevation −0.25; wrist flexion ≤ 4° at the top); tempo 3-0-1-1 (D68).
 
 ### preacher-curl-machine — Machine Preacher Curl
 - Target: biceps brachii and brachialis (brachioradialis assists); joint action: elbow flexion with the forearms supinated, shoulder fixed in ~40–50° flexion on the pad.
@@ -347,7 +347,7 @@ Conventions:
 - Tempo: 3-1-1-1 = 3 s lowering (slowing near the bottom), 1 s pause at the bottom with the plates lifted, 1 s curl, 1 s hold at the top.
 - Must show: elbows on the pivot line; the backs of the arms never leaving the pad; the near-straight (but not locked) bottom with a visible pause; forearms stopping about vertical; shoulders staying down.
 - Must not show: elbows lifting off the pad; shrugging or leaning back; shoulders rolling forward over the pad; a hard lockout or the stack landing at the bottom; half reps at the top; wrists curling.
-- Clip today: bottom elbow is LEVER_START = 17° and the `expect` asks 15–20° short of lockout – the spec is now 5–10° (≈ 8°), so LEVER_START and the expect range need to change; top LEVER_END = 125° (forearms about vertical) matches; no scapula parameters (default neutral) – fine if the shoulders never elevate; timing 1.05 s curl, 0.9 s top hold, 2.6 s lowering, 0.6 s bottom pause vs 3-1-1-1.
+- Clip today: matches the spec: the bottom elbow is ~8° short of straight (LEVER_START 11, expect 5–10°), the top stops with the forearm ~7° short of vertical (LEVER_END 130); no scapula parameters (neutral) and the shoulders never rise; tempo 3-1-1-1 (D68).
 
 ### barbell-curl — Barbell Curl
 - Target: biceps brachii (both heads), with brachialis and brachioradialis; joint action: elbow flexion with the forearms held fully supinated by the bar.
@@ -359,7 +359,7 @@ Conventions:
 - Tempo: 3-0-1-1 = 3 s lowering, 0 s at the bottom, 1 s curl, 1 s hold at the top.
 - Must show: upper arms staying beside the torso; the bar drawing an arc, not a vertical line; full elbow extension with the bar touching the thighs; a vertical, motionless torso; shoulders level (not rising) at the top.
 - Must not show: leaning back / hip drive; elbows swinging forward; shrugging or shoulders rolling forward at the top; wrists curling at the top; half reps; a bounce off the thighs.
-- Clip today: matches the spec (elbow 5° → 138°, upper arms pinned until the forearm passes horizontal then +8°, scapula protraction −0.3 / elevation −0.25 = lightly back and down, wrist flexion ≤ 5°, torso fixed); timing 1.1 s curl, 0.8 s top hold, 2.6 s lowering, 0.15 s at the bottom – lowering slightly shorter than 3 s.
+- Clip today: matches the spec (elbow 5° → 138°, upper arms pinned until the forearm passes horizontal then +8°, scapula protraction −0.3 / elevation −0.25 = lightly back and down, wrist flexion ≤ 5°, torso fixed); tempo 3-0-1-1 (D68).
 
 ### lying-ez-bar-skull-crusher — EZ-Bar Skull Crusher
 - Target: triceps brachii (long head moderately lengthened by ~100–110° of shoulder flexion); joint action: elbow extension with the shoulder held flexed.
@@ -371,7 +371,7 @@ Conventions:
 - Tempo: 3-0-1-0 = 3 s lowering (eccentric), smooth turnaround, 1 s extension (concentric), no hold.
 - Must show: the upper arms' backward tilt staying constant; elbows pointing up at shoulder width; the bar stopping short of the head; no snap at lockout; scapulae flat on the bench.
 - Must not show: upper arms swinging (pullover or press); vertical upper arms at the top; elbows flaring; the bar dropping fast or touching the head; wrists bent back.
-- Clip today: matches the spec (UA_TILT 14°, START 6°, bottom ~120°, elbows ~29 cm apart, scapula elevation −0.3 / protraction −0.4); only the timing differs: lowering 2.4 s vs 3 s, a 0.3 s bottom pause and a 0.5 s top pause vs none.
+- Clip today: matches the spec (UA_TILT 14°, START 6°, bottom ~120°, elbows ~29 cm apart, scapula elevation −0.3 / protraction −0.4); tempo 3-0-1-0 (D68).
 
 ## Legs
 
@@ -385,7 +385,7 @@ Conventions:
 - Tempo: 3-1-1-0 = 3 s lowering, 1 s pause at the bottom, 1 s pressing, 0 s at the top.
 - Must show: pelvis and lower back fixed on the pad at the bottom; knees over the toes; heels flat; soft knees at the top.
 - Must not show: the pelvis rolling off the pad (lumbar flexion) at the bottom; knees caving in; heels lifting; locked or snapped knees; hands on the knees.
-- Clip today: backrest 35° from the floor, feet mid-plate, heels ~30 cm apart, toes out 25°, top 12° short of lockout – matches. Differences: bottom knee flexion 87° (spec 90–100°) while hip flexion peaks at 127.7° (spec ≤ ~125°, the pelvis limit) – both already flagged in docs/v3-research/clip-audit.md; bottom pause 0.7 s vs 1 s; descent 2.6 s vs 3 s.
+- Clip today: matches the spec: the sled stops where the hips reach ~125° of flexion (the pelvis limit; TRAVEL_BOTTOM is solved for it), backrest 35° from the floor, feet mid-plate, heels ~30 cm apart, toes out 25°, top 12° short of lockout; tempo 3-1-1-0 (D68). At that depth the knee is bent ~82° (spec 90–100°) and the ankle ~34° (spec 15–25°): with this foot height the three cannot all hold, and the spec's "whichever comes first" makes the hip limit win (D70).
 
 ### leg-press-calf-raise — Leg Press Calf Raise
 - Target: gastrocnemius (both heads) and soleus; joint action: ankle plantar flexion with the knee straight (keeps the two-joint gastrocnemius long).
@@ -397,7 +397,7 @@ Conventions:
 - Tempo: 2-2-1-1 = 2 s lowering, 2 s pause in the stretch, 1 s lifting, 1 s hold at the top.
 - Must show: the ball of the foot (not just the toes) on the edge; a deep stretch with the heels well below the edge and a visible pause; knees fixed and straight; a full rise.
 - Must not show: bouncing out of the stretch; knees bending and straightening; only the toes on the edge; ankles rolling out at the top; short top-half reps.
-- Clip today: backrest 45°, feet hip-width (22 cm), toes straight, knees fixed at 10°, top 32° of plantar flexion, 1 s squeeze – matches. Differences: the stretch is only 16° of dorsiflexion (spec 20–25°; Kassiano 2023 trained to 25°); stretch pause 1.5 s vs 2 s.
+- Clip today: matches the spec (backrest 45°, feet hip-width, toes straight, knees fixed at 10°, stretch ~22° of dorsiflexion, top 32° of plantar flexion); tempo 2-2-1-1 (D68). The hip angle changes ~8° as the sled travels: the seat is fixed and the feet move with the plate.
 
 ### leg-extension — Leg Extension
 - Target: quadriceps, all four heads (the rectus femoris is the two-joint head: it also flexes the hip); joint action: knee extension (open chain).
@@ -409,7 +409,7 @@ Conventions:
 - Tempo: 3-0-1-1 = 3 s lowering, 0 s at the bottom (no touch-down), 1 s extending, 1 s hold at full extension.
 - Must show: knee axis on the pivot; full extension with a 1 s hold; slow lowering to at least 90°; back and hips staying on the pad.
 - Must not show: hips lifting or the trunk folding forward on the hard reps; pointed toes / the pad sliding; partial reps stopping at ~45°; the stack resting between reps; kicking.
-- Clip today: recline 15° (hip ~75°, inside the upright default of decision 29), knee 95° → 3°, 1 s squeeze, ankles 6° → 14° dorsiflexed (toes up) – matches the spec. Only difference: lowering 2.6 s vs 3 s.
+- Clip today: matches the spec (recline 15°, hip ~75°, inside the upright default of decision 29; knee 95° → 3°; ankles 6° → 14° dorsiflexed, toes up); tempo 3-0-1-1 (D68).
 
 ### seated-leg-curl — Seated Leg Curl
 - Target: hamstrings (semitendinosus, semimembranosus, biceps femoris long head = two-joint; short head = one-joint); joint action: knee flexion with the hip held flexed ~90° or more (two-joint hamstrings at long length).
@@ -421,7 +421,7 @@ Conventions:
 - Tempo: 3-0-1-1 = 3 s return (lowering), 0 s pause at the straight-knee bottom, 1 s curl (lifting), 1 s hold at full bend.
 - Must show: knee joint exactly on the lever pivot (roller does not slide on the shin); thighs pinned under the pad; constant hip angle (no sliding forward, no recline); knees straight or nearly at the bottom with the stack still off; heels under the seat edge at the top.
 - Must not show: buttocks sliding forward or trunk leaning back / pulling on the handles; a forward lean made by rounding the lower back; thighs lifting off the seat; plates resting between reps; ankle angle changing mid-set.
-- Clip today: upright backrest (recline 0, hip ~90°), end 113° flexion, ankle ~neutral (2→6°), 1.1 s curl, 0.9 s squeeze, 2.6 s return — matches, except the start: LEVER_START 15 (knee 165° included) is short of the spec's 0–10° flexion at the bottom; set ~5–8° so the stretch end shows straight knees.
+- Clip today: matches the spec: upright backrest (recline 0, hip ~90°), the stretch end with nearly straight knees (LEVER_START 6, kneeFlex 0–10° at the start), end 113° flexion, ankle ~neutral; tempo 3-0-1-1 (D68).
 
 ### lying-leg-curl — Lying Leg Curl
 - Target: hamstrings (semitendinosus, semimembranosus, biceps femoris long and short heads); joint action: knee flexion with the hip nearly extended (the angled bench sets ~15–20° hip flexion).
@@ -433,7 +433,7 @@ Conventions:
 - Tempo: 3-0-1-1 = 3 s lowering, 0 s at the bottom, 1 s curl, 1 s hold at the top.
 - Must show: knees on the axle with the kneecaps free of the pad; front of the pelvis staying on the pad through the top of the curl; shins past vertical at the top; straight knees with the stack still off at the bottom.
 - Must not show: buttocks rising / hip flexing and lower back arching near the top; kicking the weight up and dropping it; kneecaps on the pad; stopping at 90°; ankle angle switching.
-- Clip today: hip 15° constant, start 6° (174° included), end 118°, 1.1 s curl, 0.9 s squeeze, 2.6 s lowering, hips on the pad — matches the spec. Minor: ankleFlex goes −8 → −14° during the rep; the cue says the ankle stays at one angle, so a constant value (~−10°) would match better.
+- Clip today: matches the spec: hip 15° constant, knee 6° → 118°, ankles held at one angle (~10° of flexion) for the whole rep, hips on the pad; tempo 3-0-1-1 (D68).
 
 ### hip-abduction-machine — Seated Hip Abduction
 - Target: gluteus medius and minimus, upper gluteus maximus (TFL as a synergist); joint action: hip abduction with the hip flexed ~90° (thighs swing apart in the horizontal plane).
@@ -445,7 +445,7 @@ Conventions:
 - Tempo: 2-0-1-1 = 2 s return (in), 0 s at the start, 1 s out, 1 s hold at the widest point.
 - Must show: pelvis fixed on the seat through the end range; the same torso angle every rep; a visible 1 s hold at the widest point; the return stopping just before the stack.
 - Must not show: torso rocking or throwing forward; buttocks lifting or pelvis tilting at the end; legs snapping shut; a lean made by rounding the lower back.
-- Clip today: upright, 12° recline, spread 2° → 40°, 1 s out, 1 s hold, 2.2 s return — matches the upright spec. The forward-lean variant isn't shown (fine; it is an option). Scapula −0.2 protraction/elevation is incidental.
+- Clip today: matches the upright spec (12° recline, spread 2° → 40°); the forward-lean variant is an option and not shown; tempo 2-0-1-1 (D68).
 
 ### hip-adduction-machine — Seated Hip Adduction
 - Target: adductor longus, brevis and magnus, pectineus, gracilis; joint action: hip adduction with the hip flexed ~90°.
@@ -457,7 +457,7 @@ Conventions:
 - Tempo: 3-1-1-1 = 3 s opening, 1 s pause in the stretch, 1 s closing, 1 s squeeze.
 - Must show: a slow, even opening; a still 1 s pause at the stretch with the stack not touching; lower back staying on the pad at the wide end; pads nearly meeting at the end.
 - Must not show: legs flung open or bouncing out of the stretch; hips sliding forward or the lower back peeling off the pad; torso rocking.
-- Clip today: spread 40° → 5°, 1 s in, 1 s squeeze, 2.6 s opening, 0.8 s stretch pause, upright 12° recline — matches the spec.
+- Clip today: matches the spec (spread 40° → 5°, upright 12° recline); tempo 3-1-1-1 (D68).
 
 ### barbell-back-squat — Barbell Back Squat
 - Target: quadriceps (vasti) and gluteus maximus + adductor magnus; joint action: knee extension and hip extension (closed chain); spinal erectors and abdominals hold the spine isometrically.
@@ -469,7 +469,7 @@ Conventions:
 - Tempo: 3-0-1-1 = 3 s lowering, 0 s pause (controlled turnaround, no bounce), 1 s lifting, 1 s at the top (breath and re-brace).
 - Must show: the bar over the mid-foot all the way; knees tracking the toes and passing them; parallel depth with a neutral pelvis; hips and shoulders rising together; heels flat.
 - Must not show: knees caving in; hips shooting up before the shoulders; heels lifting; pelvis tucking / lumbar rounding at the bottom; bar on the neck, or elbows high behind with bent-back wrists.
-- Clip today: matches on bar path (bar over the mid-foot, −0.3 cm), depth (thighIncline 93°), knee 125°, trunk 39°, toes out 22°, scapulae retracted (protraction −0.8). Check: lumbar flexion reaches ~16° at the bottom (LUMBAR_BOTTOM = 18° of posterior pelvic tilt) – make sure it does not read as a pelvic tuck; descent 2.5 s vs 3 s; top pause 0.7 s vs 1 s.
+- Clip today: matches on bar path (bar over the mid-foot, −0.3 cm), depth (thighIncline 93°), knee 125°, trunk 39°, toes out 22°, scapulae retracted (protraction −0.8). The lumbar spine flattens ~11° against the pelvis at the bottom (LUMBAR_BOTTOM; hip flexion 123°) and reads as a flat back, not a tuck, on the close-ups; tempo 3-0-1-1 (D68).
 
 ### romanian-deadlift — Romanian Deadlift
 - Target: hamstrings (semitendinosus, semimembranosus, biceps femoris long head), gluteus maximus, adductor magnus; joint action: hip flexion under load (eccentric) and hip extension with the knee held at 15–20°; erectors and lats isometric.
@@ -481,7 +481,7 @@ Conventions:
 - Tempo: 3-1-1-0 = 3 s lowering, 1 s stop at the bottom, 1 s rise, 0 s hold at the top.
 - Must show: hips travelling back with near-vertical shins; a constant knee bend; bar in contact with the thighs on a vertical path; a neutral spine at the bottom; standing tall with no lean back.
 - Must not show: knees bending more during the descent (squat); lumbar rounding or pelvic tuck to reach lower; bar swinging forward of the knees; plates touching the floor; lean back or shrug at the top.
-- Clip today: knee flexion 12° at the top → 22° at the bottom (spec 15–20°, change ≤ 5°, e.g. 16° → 20°); scapula protraction −0.3 → −0.05 (blades drift forward as the torso tilts; spec holds one value, ≈ −0.15); bottom pause 0.25 s (spec ~1 s); top pause 0.6 s (spec 0). Bar path, mid-shin depth (0.39 m) and the rigid spine match.
+- Clip today: matches the spec: knees 16° → 20°, the blades held back and down for the whole rep (RDL_SCAPULA elevation −0.15 / protraction −0.15), the torso ~12° above horizontal at the bottom, bar path over the mid-foot and a rigid spine; tempo 3-1-1-0 (D68).
 
 ### bulgarian-split-squat — Bulgarian Split Squat
 - Target: front-leg quadriceps and gluteus maximus (+ adductor magnus); joint action: front knee extension and hip extension; gluteus medius holds the femur in the frontal plane.
@@ -493,7 +493,7 @@ Conventions:
 - Tempo: 3-1-1-0 = 3 s lowering, 1 s pause at the bottom, 1 s lifting, 0 s at the top.
 - Must show: vertical drop; front heel flat; front knee on the toe line; the lean coming from the hip with a flat back; the rear foot resting on the bench.
 - Must not show: the front heel lifting; the front knee caving in; spine rounding; drifting forward like a lunge; the rear knee straightening to push.
-- Clip today: trunk 7.7° → 19.7°, front thigh parallel (88.7°), rear knee 5 cm above the floor, feet 18 cm apart – matches. Differences: the front shin is only ~12° forward at the bottom (spec 15–30°; Arakawa 2025 measured ~29–33° in both stances), which implies a stance longer than one leg length – stance length not measured; descent 2.5 s vs 3 s; bottom pause 0.7 s vs 1 s.
+- Clip today: matches the spec: the front shin leans ~18° forward at the bottom (solved), knee ~105°, front thigh parallel, trunk ~8° → 20°, rear knee 5 cm above the floor, feet 18 cm apart; tempo 3-1-1-0 (D68). With the thigh parallel and the trunk at ~20° the front hip is flexed past the spec's 85–100°; the clip keeps the thigh and trunk cues (D69).
 
 ### barbell-hip-thrust — Barbell Hip Thrust
 - Target: gluteus maximus (upper and lower); joint action: hip extension from ~90° flexion to 0° with the knee held near 90° (hamstrings slack at the knee); quads and adductors secondary.
@@ -505,7 +505,7 @@ Conventions:
 - Tempo: 2-0-1-2 = 2 s lowering, 0 s pause at the bottom, 1 s drive, 2 s hold at the top.
 - Must show: vertical shins and a straight shoulder–hip–knee line at the top; the slight posterior pelvic tilt with the ribs down; the chin tuck held all rep; the torso pivoting on the bench edge.
 - Must not show: lumbar arch or rib flare above the line; head thrown back to the ceiling; knees caving in; bench contact at the neck; plates resting on the floor between reps.
-- Clip today: matches the spec (top hip extension ~2° with a +2° lumbar tuck, neck flex 30°, shins vertical, timing 1.0 / 1.8 / 2.0 / 0.3 s); minor: a 0.3 s pause at the bottom (spec 0) and scapula elevation +0.05 (spec neutral, ≈ 0).
+- Clip today: matches the spec (top hip extension ~2° with a +2° lumbar tuck, neck flex 30°, shins vertical, scapula neutral); tempo 2-0-1-2 (D68).
 
 ## Core
 
@@ -519,7 +519,7 @@ Conventions:
 - Tempo: 3-0-1-1 = 3 s lowering (uncurl to upright), 0 s pause (top, weight stays off the stack), 1 s lifting (the curl), 1 s hold (bottom, air out).
 - Must show: the ribcage-to-pelvis distance shrinking; a clearly rounded back at the bottom; sit bones and pelvis staying on the seat (no forward tip over the thighs); handles moving only with the trunk (arms locked to it); the head following the upper back.
 - Must not show: a flat-back fold at the hips; arms pulling the handles down; legs lifting into the rollers; head jutting forward; the plates landing on the stack or a bounce.
-- Clip today: spineFlex 0 → 42° with hipFlex expected 0–10°, arms riding with the thorax, scapula protraction 0.1 → 0.3 and neck 8 → 12° – matches the spec. Timing only: eccentric 2.3 s (spec 3 s) and a 0.45 s top pause labelled "stretch" (spec 0 s); curl 1.3 s and bottom hold 1.0 s match.
+- Clip today: matches the spec (spineFlex 0 → 42° with hipFlex 0–10°, arms riding with the thorax, scapula protraction 0.1 → 0.3, neck 8 → 12°); tempo 3-0-1-1 (D68).
 
 ### side-back-extension — 45° Side Bend
 - Target: external and internal obliques and quadratus lumborum of the top side; joint action: lateral flexion of the lumbar and lower thoracic spine in the frontal plane (eccentric on the way down, concentric on the way up).
@@ -531,7 +531,7 @@ Conventions:
 - Tempo: 2-1-1-1 = 2 s lowering, 1 s pause in the side stretch, ~1 s rise, 1 s hold past straight.
 - Must show: shoulders stacked through the whole rep (no rotation); the pelvis still on the pad while the ribs move; the top finish slightly past straight toward the ceiling; the set mirrored on the other side.
 - Must not show: chest turning toward the floor or ceiling; forward or backward lean; the pelvis tipping with the trunk; bouncing at the bottom.
-- Clip today: matches the spec (spine lateral +12° → −35°, pelvis fixed on the pad, no rotation, neck lateral 0.12 × trunk, timing 2.0 / 0.8 / 1.2 / 0.85 s).
+- Clip today: matches the spec (spine lateral +12° → −35°, pelvis fixed on the pad, no rotation, neck lateral 0.12 × trunk); tempo 2-1-1-1 (D68).
 
 ### plank — Plank
 - Target: rectus abdominis and obliques (isometric anti-extension); glutes and quads hold the pelvis and the knees; serratus anterior holds the scapulae on the ribcage.
@@ -543,7 +543,7 @@ Conventions:
 - Tempo: 0-0-0-30 = 0 s lowering, 0 s pause, 0 s lifting, 30 s hold (the whole set; 30–60 s).
 - Must show: elbows under the shoulders (vertical upper arms); a flat upper back with the shoulder blades slightly spread; a straight head-to-heel line with a slight posterior pelvic tilt (flat lumbar); locked knees; a neutral neck.
 - Must not show: sagging hips / arched lower back; piked hips; the chest sinking between the shoulder blades (retraction or winging); elbows behind the shoulders; the head lifted to the mirror or dropped.
-- Clip today: matches the spec for the arms (upper arms solved vertical, elbows ~90°), scapula (protraction 0.35, +0.09 with the breath; elevation −0.15), legs (knees 2°) and neck (−4°). The posterior pelvic tilt is only implied by spine flex 1.5°; there is no explicit pelvic pitch, so the main abs cue (pelvis ~5–10° back, lumbar flat) is barely visible.
+- Clip today: matches the spec: the pelvis is tucked 7° (posterior tilt, TUCK) and the lumbar spine flattens by the same amount, so the body stays one line (trunk-thigh ~0.5°, knees 2°); upper arms solved vertical, elbows ~89°, scapula protraction 0.35 (+0.09 with the breath), elevation −0.15, neck −4°.
 
 ### hanging-leg-raise — Hanging Leg Raise
 - Target: hip flexors (iliopsoas, rectus femoris) lift the legs; rectus abdominis and obliques hold the pelvis against them below parallel, then shorten in a posterior pelvic tilt + lumbar flexion at the top.
@@ -555,7 +555,7 @@ Conventions:
 - Tempo: 3-1-1-1 = 3 s lowering, 1 s pause (dead stop at the bottom, body still), 1 s lifting, 1 s hold (top, pelvis curled).
 - Must show: the pelvis already tilted back at the start and the lower back never arching while the legs rise; a visible pelvic curl / lumbar rounding at the top; shoulders down (long neck) for the whole set; a still body at the bottom with the legs stopping at vertical.
 - Must not show: a swing or kip, legs passing behind the body; an arched lower back while the legs rise; a shrugged or passive hang; knees bending in the straight-leg version; elbows bending.
-- Clip today: the hip / curl schedule matches (curl in the last ~60 % of the raise, pelvis pitch −25°, lumbar 15°, thighs ~95° from vertical, COM under the bar). Differences: (a) pelvis pitch starts at 0° and reaches −5° only with the lift – spec wants ~−5° (posterior tilt) before the legs move; (b) scapula elevation 0.3 → 0.12 – the shoulders start higher (toward a passive hang) and depress only as the legs rise; spec wants the active hang (≤ ~0.1) constant from the first frame; (c) bottom pause 0.45 s vs 1 s in the spec (raise 1.1 s, top hold 0.9 s, lowering 2.6 s are close).
+- Clip today: matches the spec: the pelvis is tucked ~5° and the shoulders are down (active hang, scapula elevation 0.1) from the first frame to the last, the legs hang ~3° in front of vertical at the start; the curl comes in the last ~60 % of the raise (pelvis −25°, lumbar 15°, thighs ~95° from vertical) with the centre of mass under the bar; tempo 3-1-1-1 (D68).
 
 ## Stretching, mobility and drills
 
@@ -570,7 +570,7 @@ Left side = the item's side (sideRef). "Still today" compares with `src/demo3d/c
 - Hold: 30 s static, no bounce.
 - Must show: the pulled arm's elbow near the opposite shoulder line; chest facing forward; the pulled side's shoulder blade staying back on the ribs (shoulder not wrapped forward); the hand above the elbow, not on the forearm.
 - Must not show: the shoulder rolling forward / scapula protracted around the ribs; trunk turning toward the arm; shrug; the arm higher than the shoulder; pulling on the forearm.
-- Still today: scapula l protraction +0.1 (slightly forward) → should be −0.1…−0.3; elevation −0.25 matches; arm at shoulder height, across ≈ 53° past straight-ahead, elbow soft, grip above the elbow, trunk twist +4 (away from the arm) all match.
+- Still today: the pulled side's blade is held back and down (protraction −0.2, elevation −0.25); arm at shoulder height, across ≈ 53° past straight-ahead, elbow soft, grip above the elbow, trunk twist +4 (away from the arm): matches.
 
 ### sleeper-modified — Modified sleeper stretch
 - Target tissue: posterior capsule and posterior rotator cuff; joint action = glenohumeral internal rotation with the scapula pinned.
@@ -586,7 +586,7 @@ Left side = the item's side (sideRef). "Still today" compares with `src/demo3d/c
 - Hold: 30 s.
 - Must show: elbow clearly below shoulder height; the chest turned away from the wall; shoulder blade back; the front of the shoulder not poking forward.
 - Must not show: elbow at or above shoulder height; humeral head translating forward (shoulder rolled forward while the trunk turns); lumbar arch.
-- Still today: arm ~50° and a little behind, forearm up the wall, chest twist −12 + yaw −8 (turned away): matches; scapula not set (0) → set protraction −0.3, elevation −0.2.
+- Still today: arm ~50° and a little behind, forearm up the wall, chest twist −12 + yaw −8 (turned away), the wall-side blade back and down (protraction −0.3, elevation −0.2): matches.
 
 ### kneeling-lat-bench — Kneeling lat stretch on the floor (no bench)
 - Target tissue: latissimus dorsi (both sides), triceps long head (elbows straight), teres major; joint action = shoulder flexion past overhead with the pelvis moving away (lat lengthened from both ends).
@@ -594,7 +594,7 @@ Left side = the item's side (sideRef). "Still today" compares with `src/demo3d/c
 - Hold: 30–45 s; breathing into the side ribs. Option: both hands walked to one side = more stretch on the opposite lat.
 - Must show: hands fixed far ahead; hips back over the heels; chest low between the arms; arms beside the ears.
 - Must not show: hips high above the knees with the back rounded (spine flexion instead of shoulder flexion); elbows bent; hands drifting back toward the knees.
-- Still today: hipRise 48° leaves the hips well above the heels → sit further back (~20–30°); arms nearly straight, palms down, chest sinking (spine −6, thorax −4), scapula elevation 0.5: match.
+- Still today: hips sat back as far as the rig's knee allows (150°): the thigh is ~33–37° above the shins, not 20–30°; chest low between the arms (pelvis pitch −14, spine −6, thorax −4), arms straight overhead ~170°, palms down, scapula elevation 0.5.
 
 ### half-kneeling-hip-flexor — Half-kneeling hip-flexor stretch
 - Target tissue: iliopsoas (iliacus, psoas major), rectus femoris and TFL of the kneeling leg; joint action = hip extension with the pelvis tilted posteriorly.
@@ -610,7 +610,7 @@ Left side = the item's side (sideRef). "Still today" compares with `src/demo3d/c
 - Hold: 30–45 s.
 - Must show: shin on the wall; tucked pelvis; trunk as upright as the tuck allows.
 - Must not show: arched low back / pelvis tipped forward with the trunk upright; the hip of the back leg flexed (sitting back).
-- Still today: root pitch +14 (pelvis tipped forward) and spine/lumbar extension (−4 / −4) show the arch the cue forbids → pitch −5…−10, lumbar 0…+4; knee flexion 138° and hands on the front thigh match.
+- Still today: pelvis tucked (pitch −7), lumbar +3 (no arch), trunk upright with the chest a little ahead of the pelvis, knee 140° with the shin up the wall, hands on the front thigh: matches. The back hip sits ~31° extended against the tucked pelvis, which is what the shin-on-the-wall geometry asks; a less flexible person leans forward from the hips.
 
 ### supine-hamstring — Supine hamstring stretch (hands behind the thigh)
 - Target tissue: hamstrings (semitendinosus, semimembranosus, biceps femoris long head); joint action = hip flexion with knee extension.
@@ -618,7 +618,7 @@ Left side = the item's side (sideRef). "Still today" compares with `src/demo3d/c
 - Hold: 30 s; PNF: 5 s isometric press of the back of the thigh down into the hands (hip extension, ~25%), relax, draw closer.
 - Must show: nearly straight raised knee; the floor leg straight and flat; pelvis on the floor.
 - Must not show: the floor leg bent or lifting; the raised buttock lifting / pelvis curling; ankle pulled into dorsiflexion; hands on the knee joint.
-- Still today: raised leg flex 84, knee 12, other leg flex 0 / knee 4, pelvis tilt 0: match; ankleFlex +10 (dorsiflexed) → 0 to −10 (relaxed).
+- Still today: raised leg flex 84, knee 12, foot relaxed (ankleFlex −6), other leg flex 0 / knee 4, pelvis tilt 0: matches.
 
 ### figure-4 — Supine figure-4 stretch
 - Target tissue: deep hip external rotators (piriformis, gemelli, obturators) and gluteus maximus of the crossed leg; joint action = crossed hip flexion past 90° (to ~110–120°) with ~40–50° external rotation.
@@ -626,7 +626,7 @@ Left side = the item's side (sideRef). "Still today" compares with `src/demo3d/c
 - Hold: 30 s.
 - Must show: bottom thigh close to the chest; tailbone and both sides of the pelvis on the floor; flexed foot on the crossed leg.
 - Must not show: pelvis rolling toward the crossed leg or lifting; a hand pushing the crossed knee; the ankle on the kneecap.
-- Still today: bottom thigh flex 92°, knee 90, hands behind it, crossed ankle on the thigh below the knee: posture right; draw the bottom thigh further (~110–120°) so the crossed hip passes 90°.
+- Still today: bottom thigh drawn to ~115° (crossed hip ~94°), knee 90, hands behind it, crossed ankle on the thigh below the knee: matches.
 
 ### calf-wall-straight — Wall gastrocnemius stretch, straight knee
 - Target tissue: gastrocnemius (crosses the knee); joint action = ankle dorsiflexion with the knee fully extended.
@@ -658,7 +658,7 @@ Left side = the item's side (sideRef). "Still today" compares with `src/demo3d/c
 - Hold: 30 s.
 - Must show: palm down, fist, wrist bent down and toward the little finger, elbow straight.
 - Must not show: elbow bent; forearm rolled toward neutral (thumb up); bend toward the thumb side.
-- Still today: wristFlex 62 and fist match; palm [−0.3,−1,0] is a little toward neutral → [0 … +0.2, −1, 0] (full pronation) and add ~15° ulnar deviation.
+- Still today: forearm fully pronated (palm [0.1, −1, 0], a touch outward), soft fist, wristFlex 62 with ~15° of ulnar deviation (wristDev), elbow straight, the other hand on the back of the fist: matches.
 
 ### thread-the-needle — Thread the needle (quadruped T-spine rotation)
 - Target tissue: thoracic rotation (thoracic spine joints, rhomboid / mid-trap of the threading side, obliques); joint action = axial rotation of the thoracic spine with the pelvis still.
@@ -758,7 +758,7 @@ Left side = the item's side (sideRef). "Still today" compares with `src/demo3d/c
 - Hold: 15 s.
 - Must show: level pelvis; soft standing knee.
 - Must not show: pelvis dropping toward the lifted leg; trunk leaning over the stance leg.
-- Still today: root roll −2, spine lateral 2, lifted foot by the calf: close; not checked numerically for pelvic drop.
+- Still today: pelvis level (both hip joints at one height, root roll 0), trunk upright, standing knee 14°, lifted foot by the calf: matches.
 
 ### pogo — Pogo hops
 - Target: ankle stiffness / Achilles elastic recoil.
@@ -786,7 +786,7 @@ Left side = the item's side (sideRef). "Still today" compares with `src/demo3d/c
 - Hold: 30–60 s.
 - Must show: stretched-side shoulder clearly lower than the other; ear toward the opposite shoulder; chin slightly down; hand resting, not pulling.
 - Must not show: the stretched shoulder rising; the head turned; the hand pulling the head down.
-- Still today: scapula elevation −0.7 matches; neck lateral −30 ok; neck flex 6 → 10–20; neck twist −6 → 0.
+- Still today: scapula elevation −0.7, neck lateral −30, chin a little down (neck flex 15), no rotation (twist 0), hand resting above the ear: matches.
 
 ### overhead-triceps — Overhead triceps stretch
 - Target tissue: triceps (all heads; long head needs the shoulder flexed), latissimus dorsi; joint action = full elbow flexion with full shoulder flexion.

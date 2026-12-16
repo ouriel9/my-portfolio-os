@@ -4,11 +4,13 @@
  * A pure hip hinge solved from constraints at module load (same machinery as
  * the conventional deadlift):
  *   - the torso pivots about the hips as one rigid, neutral unit (fixed spine
- *     shape), from vertical to ~11° above horizontal,
- *   - the knees stay soft and nearly fixed (12° → 22°), the shins near vertical,
+ *     shape), from vertical to ~10° above horizontal,
+ *   - the knees stay soft and nearly fixed (16° → 20°), the shins near vertical,
+ *   - the shoulder blades stay in one place (down, lats on, neither pinched nor
+ *     rounded forward) from the top to the bottom,
  *   - the bar stays on a VERTICAL line over the mid-foot and SLIDES DOWN THE
  *     LEGS: the front of the thigh is a few millimetres behind it, the shin
- *     about 1 cm, from the hips down to mid-shin (~39 cm off the floor),
+ *     about 1 cm, from the hips down to mid-shin (~41 cm off the floor),
  *   - the arms hang long (elbows ~6°): for each torso angle the hip height and
  *     fore-aft position are solved so the hands still reach the bar — the
  *     hips travel ~10 cm straight back, ending behind the heels.
@@ -36,19 +38,17 @@ const gapAt = (u: number) => mix(0.004, 0.011, u * u)
 const ELBOW = 6
 
 const PITCH_TOP = 4 // with the braced spine the thorax is ~vertical: standing tall, no lean back
-const KNEE_TOP = 12 // soft knees, locked in
-const KNEE_BOTTOM = 22 // barely changes (hinge, not squat)
-const BAR_BOTTOM = 0.39 // mid-shin: the hamstring stretch, plates well off the floor
+const KNEE_TOP = 16 // soft knees (15–20°), locked in
+const KNEE_BOTTOM = 20 // barely changes (hinge, not squat): ≤ 5° more than at the top
+const RDL_SCAPULA = { elevation: -0.15, protraction: -0.15 }
+const BAR_BOTTOM = 0.415 // mid-shin: the hamstring stretch with the torso ~10° above horizontal, plates well off the floor
 
 function body(pitch: number, k: number, y: number, z: number): PoseSpec {
   return {
     root: { pos: [0, y, z], pitch },
     spine: { flex: -2.5 }, // long, neutral spine: identical shape top to bottom
     neck: { flex: mix(0, -12, k) }, // head in line, eyes drift to the floor ~1 m ahead
-    scapula: {
-      l: { elevation: -0.15, protraction: mix(-0.3, -0.05, k) }, // shoulders back, lats on
-      r: { elevation: -0.15, protraction: mix(-0.3, -0.05, k) },
-    },
+    scapula: { l: RDL_SCAPULA, r: RDL_SCAPULA }, // shoulders down, lats on: one position all rep
     legs: LEGS,
   }
 }
@@ -109,7 +109,7 @@ function solveHinge() {
 let HINGE: ReturnType<typeof solveHinge> | undefined
 const hinge = () => (HINGE ??= solveHinge())
 
-const timing = rep({ first: 'eccentric', eccentric: 2.7, bottomPause: 0.25, concentric: 1.15, topPause: 0.6 })
+const timing = rep({ first: 'eccentric', eccentric: 3, bottomPause: 1, concentric: 1, topPause: 0 })
 
 export const romanianDeadlift = defineClip({
   id: 'romanian-deadlift',

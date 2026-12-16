@@ -9,7 +9,7 @@
  * heels hanging off below it. The knees are held almost straight (~10°
  * flexion) and never change; only the ankles move. Rocking the rigid foot
  * about its forefoot contact pushes the sled up the rails: from a deep calf
- * stretch (~16° dorsiflexion, 1.5 s pause) up onto the balls of the feet
+ * stretch (~22° dorsiflexion, 2 s pause) up onto the balls of the feet
  * (~32° plantar flexion, 1 s squeeze) and slowly back down. The sled
  * position is solved every frame so the knee angle stays constant.
  */
@@ -28,10 +28,10 @@ const machine = new LongStrokeLegPress({ position: [0, 0, 0], railAngle: 45, rec
 
 const timing = rep({
   first: 'concentric',
-  concentric: 1.0,
-  bottomPause: 1.0,
-  eccentric: 2.0,
-  topPause: 1.5,
+  concentric: 1,
+  bottomPause: 1,
+  eccentric: 2,
+  topPause: 2,
   labels: { concentric: 'up', eccentric: 'down', bottom: 'squeeze', top: 'stretch' },
 })
 
@@ -74,7 +74,7 @@ const BODY = torso(NECK)
 /** Sled travel that keeps the knees at KNEE for a foot rotation. */
 const travelFor = (lift: number) => solve1d((tr) => solvePose({ ...BODY, legs: legs(tr, lift) }).angles.lKnee - KNEE, -0.05, machine.maxTravel)
 const ankleAt = (lift: number) => solvePose({ ...BODY, legs: legs(travelFor(lift), lift) }).angles.lAnkle
-const LIFT_STRETCH = solve1d((l) => ankleAt(l) - 16, -40, 70) // deep stretch, heels below the edge
+const LIFT_STRETCH = solve1d((l) => ankleAt(l) - 22, -40, 70) // deep stretch (~22°, spec 20–25°), heels well below the edge
 const LIFT_TOP = solve1d((l) => ankleAt(l) + 32, -40, 70) // up on the balls of the feet
 
 // travel lookup over the rep (cheap per frame)
@@ -94,7 +94,7 @@ export const legPressCalfRaise = defineClip({
   id: 'leg-press-calf-raise',
   expect: [
     { joint: 'kneeFlex', at: 'all', min: 0, max: 15, source: ['decision29'], note: 'straight knees (decision 29), not hard-locked' },
-    { joint: 'ankleDorsi', at: 'start', min: 15, max: 25, source: ['kassiano2023'], note: 'stretch: about 25° of dorsiflexion' },
+    { joint: 'ankleDorsi', at: 'start', min: 20, max: 25, source: ['kassiano2023'], note: 'stretch: 20–25° of dorsiflexion, heels well below the edge' },
     { joint: 'ankleDorsi', at: 'end', min: -40, max: -25, source: ['kassiano2023', 'aaos1965'], note: 'top: at least 25° of plantar flexion, within the 50° norm' },
   ],
   title: 'Leg press calf raise',

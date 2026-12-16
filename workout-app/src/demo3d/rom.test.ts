@@ -14,7 +14,7 @@ import { solvePose, type PoseSpec } from './rig/pose'
 import { ROM_JOINTS, SIDED_JOINTS, measureJoint } from './rig/rom'
 
 /** Expectations a clip is known to miss, each with its cited reason in the clip file (`waive`). */
-const WAIVED = ['barbell-bent-over-row: forearmIncline (l) end']
+const WAIVED: string[] = []
 
 const clips = listClips().filter((c) => c.id !== 'idle-stand')
 

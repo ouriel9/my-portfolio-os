@@ -13,7 +13,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.92,
+        "phase": 0.9,
         "view": "side",
         "highlight": [
           "lKnee"
@@ -49,7 +49,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.92,
+        "phase": 0.9,
         "view": "side",
         "highlight": [
           "lShoulder",
@@ -118,7 +118,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.13,
+        "phase": 0.11,
         "view": "side",
         "highlight": [
           "lElbow"
@@ -144,7 +144,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.32,
+        "phase": 0.3,
         "view": "side",
         "highlight": [
           "lElbow",
@@ -164,7 +164,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.32,
+        "phase": 0.3,
         "view": "back",
         "highlight": [
           "lShoulder",

@@ -6,7 +6,7 @@
  * handles. Both thighs rotate outward together in the horizontal plane about
  * the hip joints (the machine's vertical pivots): from nearly together
  * (knees ~10 cm apart) to ~40° per side (knees ~75 cm apart), hold 1 s, then
- * a controlled ~2.2 s return that stops short of the stack. Pelvis, trunk,
+ * a controlled ~2 s return that stops short of the stack. Pelvis, trunk,
  * hip-flexion and knee angles stay fixed; the shins and feet travel with the
  * thighs.
  */
@@ -21,10 +21,10 @@ const machine = new HipMachine({ position: [0, 0, 0], mode: 'abduction', seatHei
 
 const timing = rep({
   first: 'concentric',
-  concentric: 1.0,
-  bottomPause: 1.0,
-  eccentric: 2.2,
-  topPause: 0.3,
+  concentric: 1,
+  bottomPause: 1,
+  eccentric: 2,
+  topPause: 0,
   labels: { concentric: 'out', eccentric: 'in', bottom: 'hold', top: 'hold' },
 })
 

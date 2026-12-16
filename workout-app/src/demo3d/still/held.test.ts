@@ -52,8 +52,8 @@ describe('surface distance', () => {
   })
 
   it('counts a stretched unit cylinder (a rope strand) in world units: the rope runs through the fist', () => {
-    const { parts } = scene('face-pull', 0.34)
-    const grip = new THREE.Vector3(...evaluateClip(getClip('face-pull')!, 0.34).solved.joints.lGrip)
+    const { parts } = scene('face-pull', 0.37)
+    const grip = new THREE.Vector3(...evaluateClip(getClip('face-pull')!, 0.37).solved.joints.lGrip)
     const strands = parts.filter((p) => p.cable && p.unit.userData.attachment)
     expect(strands.length).toBeGreaterThan(1)
     expect(Math.min(...strands.map((p) => surfaceDistance(p.mesh, grip, HELD)))).toBeLessThan(0.02)
@@ -62,31 +62,31 @@ describe('surface distance', () => {
 
 describe('held units stay solid, whole', () => {
   it('seated hammer curl at the top: both dumbbells, heads and handle (the cue is about the grip)', () => {
-    const { solid, named } = scene('seated-hammer-curl', 0.33)
+    const { solid, named } = scene('seated-hammer-curl', 0.29)
     for (const db of ['dbL', 'dbR']) expect(states(solid, named(/dumbbell/, db))).toEqual(['held'])
   })
 
   it('dumbbell bench press at the bottom, one-arm row: the dumbbells', () => {
-    const a = scene('dumbbell-bench-press', 0.59)
+    const a = scene('dumbbell-bench-press', 0.69)
     for (const db of ['dbL', 'dbR']) expect(states(a.solid, a.named(/dumbbell/, db))).toEqual(['held'])
-    const b = scene('one-arm-dumbbell-row', 0.32)
+    const b = scene('one-arm-dumbbell-row', 0.31)
     expect(states(b.solid, b.named(/dumbbell/, 'db'))).toEqual(['held'])
   })
 
   it('bent-over row: the bar stays, its plates can still be outlined', () => {
-    const { solid, named } = scene('barbell-bent-over-row', 0.32)
+    const { solid, named } = scene('barbell-bent-over-row', 0.37)
     expect(states(solid, named(/^barbell\//))).toEqual(['held'])
     expect(states(solid, named(/^plates-[lr]\//))).toEqual(['free'])
   })
 
   it('face pull: the rope (strands, knobs, ring) stays, the tower can be outlined', () => {
-    const { solid, parts, named } = scene('face-pull', 0.34)
+    const { solid, parts, named } = scene('face-pull', 0.37)
     expect(states(solid, parts.filter((p) => p.unit.userData.attachment))).toEqual(['held'])
     expect(states(solid, named(/tower:frame|stack-top|carriage|pulley/))).toEqual(['free'])
   })
 
   it('preacher machine: the lever with its handles stays, the frame and the stack can be outlined', () => {
-    const { solid, named } = scene('preacher-curl-machine', 0.94)
+    const { solid, named } = scene('preacher-curl-machine', 0.91)
     expect(states(solid, named(/^lever\//))).toEqual(['held'])
     expect(states(solid, named(/preacher-machine:frame$/))).toEqual(['free'])
     expect(states(solid, named(/^stack/))).toEqual(['free'])
@@ -103,24 +103,24 @@ describe('held units stay solid, whole', () => {
 
 describe('pads the body rests on', () => {
   it('incline press: the seat and back pad (one merged mesh) rest the body; the bench frame does not', () => {
-    const { solid, named } = scene('incline-dumbbell-press', 0.59)
+    const { solid, named } = scene('incline-dumbbell-press', 0.69)
     expect(states(solid, named(/bench:upholstery$/))).toEqual(['resting'])
     expect(states(solid, named(/bench:frame$/))).toEqual(['free'])
   })
 
   it('preacher machine: the arm pad and the seat', () => {
-    const { solid, named } = scene('preacher-curl-machine', 0.94)
+    const { solid, named } = scene('preacher-curl-machine', 0.91)
     expect(states(solid, named(/preacher-machine:upholstery$/))).toEqual(['resting'])
   })
 
   it('pec deck: the back pad rests the body, the column behind it is free', () => {
-    const { solid, named } = scene('pec-deck', 0.5)
+    const { solid, named } = scene('pec-deck', 0.39)
     expect(states(solid, named(/pec-fly-back:upholstery$/))).toEqual(['resting'])
     expect(states(solid, named(/pec-fly-back:frame$/))).toEqual(['free'])
   })
 
   it('leg press: the platform rests the feet, its plates are a part of their own and free', () => {
-    const { solid, named } = scene('leg-press', 0.6)
+    const { solid, named } = scene('leg-press', 0.7)
     expect(states(solid, named(/^sled\/sled:frameLight$/))).toEqual(['resting'])
     expect(states(solid, named(/^sled-plates\//))).toEqual(['free'])
   })

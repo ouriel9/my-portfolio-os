@@ -35,10 +35,10 @@ const A = bar.anchors({})
 
 const timing = rep({
   first: 'concentric',
-  concentric: 1.35,
-  bottomPause: 0.7,
-  eccentric: 2.3,
-  topPause: 0.85,
+  concentric: 1,
+  bottomPause: 1,
+  eccentric: 2,
+  topPause: 1,
   labels: { concentric: 'pull', eccentric: 'down', bottom: 'squeeze', top: 'hold' },
 })
 

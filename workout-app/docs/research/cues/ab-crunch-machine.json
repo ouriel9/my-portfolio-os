@@ -30,7 +30,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.95,
+        "phase": 0.0,
         "view": "side",
         "highlight": ["lShinFront", "sitBones", "lowerBack"]
       }
@@ -58,7 +58,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.35,
+        "phase": 0.29,
         "view": "side",
         "highlight": ["thorax", "lumbar", "abs"],
         "overlays": [{ "type": "arrow", "joint": "thorax", "dir": "down" }]
@@ -87,7 +87,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.35,
+        "phase": 0.29,
         "view": "side",
         "highlight": ["neckBase", "headPivot"]
       }

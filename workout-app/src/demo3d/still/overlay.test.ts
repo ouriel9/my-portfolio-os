@@ -67,11 +67,11 @@ describe('angle maths', () => {
   it('elbow and knee interior angles are 180° minus the solver flexion, at many frames', () => {
     for (const [id, t] of [
       ['seated-dumbbell-curl', 0],
-      ['seated-dumbbell-curl', 0.33],
-      ['barbell-back-squat', 0.56],
-      ['push-up', 0.58],
-      ['leg-extension', 0.32],
-      ['cable-reverse-fly', 0.33],
+      ['seated-dumbbell-curl', 0.29],
+      ['barbell-back-squat', 0.6],
+      ['push-up', 0.62],
+      ['leg-extension', 0.3],
+      ['cable-reverse-fly', 0.36],
     ] as const) {
       const { e } = frame(id, t)
       const s = e.solved
@@ -148,7 +148,7 @@ describe('the lifter frame', () => {
   })
 
   it('a deep hinge still means horizontal forward / back (hips back in an RDL)', () => {
-    const { e } = frame('romanian-deadlift', 0.6)
+    const { e } = frame('romanian-deadlift', 0.7)
     expect(isLying(e.solved)).toBe(false)
     const back = lifterDir(e.solved, 'pelvis', 'back')
     expect(Math.abs(back[1])).toBeLessThan(1e-9)
@@ -197,7 +197,7 @@ describe('segment distance and body occlusion', () => {
 
 describe('buildOverlays', () => {
   it('front view of the reverse fly at the T: level, angle, arrows, rings', () => {
-    const { clip, e, bounds } = frame('cable-reverse-fly', 0.33)
+    const { clip, e, bounds } = frame('cable-reverse-fly', 0.36)
     const camera = stillCamera(clip.camera, bounds, 'front')
     const s = e.solved
     const shapes = buildOverlays({
@@ -244,7 +244,7 @@ describe('buildOverlays', () => {
   })
 
   it('pulley level: at the pulley height, drawn at the depth of the figure', () => {
-    const { clip, e, bounds } = frame('face-pull', 0.96)
+    const { clip, e, bounds } = frame('face-pull', 0.0)
     const camera = stillCamera(clip.camera, bounds, 'side')
     const pulley: V3 = [0, 1.69, 2]
     const [level] = buildOverlays({ solved: e.solved, camera, overlays: [{ type: 'level', at: 'pulley' }], pulleys: [pulley] })
@@ -263,20 +263,20 @@ describe('buildOverlays', () => {
   })
 
   it('a muscle id never gets a ring, even where a landmark has its name (chest); sternum does', () => {
-    const { clip, e, bounds } = frame('dumbbell-bench-press', 0.59)
+    const { clip, e, bounds } = frame('dumbbell-bench-press', 0.69)
     const camera = stillCamera(clip.camera, bounds, 'side')
     const names = (hl: string[]) => only(buildOverlays({ solved: e.solved, camera, highlight: hl }), 'ring').map((r) => r.name)
     expect(names(['chest', 'lElbow'])).toEqual(['lElbow'])
     expect(names(['sternum', 'biceps'])).toEqual(['sternum'])
     // the engine's shapes follow the same rule
-    const shapes = stillShapes({ clipId: 'dumbbell-bench-press', phase: 0.59, view: 'side', highlight: ['chest', 'lElbow'] })
+    const shapes = stillShapes({ clipId: 'dumbbell-bench-press', phase: 0.69, view: 'side', highlight: ['chest', 'lElbow'] })
     expect(only(shapes, 'ring').map((r) => r.name)).toEqual(['lElbow'])
   })
 
   describe('`in` arrow pairs never meet or cross the midline', () => {
     for (const [id, t, view, joint] of [
-      ['hip-adduction-machine', 0.28, 'front', 'Knee'],
-      ['seated-cable-row', 0.32, 'back', 'Shoulder'],
+      ['hip-adduction-machine', 0.25, 'front', 'Knee'],
+      ['seated-cable-row', 0.3, 'back', 'Shoulder'],
     ] as const) {
       it(`${id} @ ${t}, ${view}: ${joint}s in`, () => {
         const { clip, e, bounds } = frame(id, t)
@@ -312,7 +312,7 @@ describe('buildOverlays', () => {
 
   it('`out` from crossed hands: the pair leaves the hands outward (← ●● →), never one ↔ through both rings', () => {
     // crossed hold of the reverse fly: the hands ~10 cm apart, each past the midline
-    const { clip, e, bounds } = frame('cable-reverse-fly', 0.96)
+    const { clip, e, bounds } = frame('cable-reverse-fly', 0.0)
     const camera = stillCamera(clip.camera, bounds, 'front')
     const s = e.solved
     const shapes = buildOverlays({
@@ -345,7 +345,7 @@ describe('buildOverlays', () => {
   })
 
   it('`out` from hands that have not crossed starts at the joint, full length', () => {
-    const { clip, e, bounds } = frame('cable-reverse-fly', 0.33)
+    const { clip, e, bounds } = frame('cable-reverse-fly', 0.36)
     const camera = stillCamera(clip.camera, bounds, 'front')
     const s = e.solved
     const [a] = only(buildOverlays({ solved: s, camera, overlays: [{ type: 'arrow', joint: 'lGrip', dir: 'out' }] }), 'arrow')
@@ -356,7 +356,7 @@ describe('buildOverlays', () => {
 
   it('an `in` arrow with room before the midline starts at the joint and stops short of it', () => {
     // hands wide at the T: plenty of room
-    const { clip, e, bounds } = frame('cable-reverse-fly', 0.33)
+    const { clip, e, bounds } = frame('cable-reverse-fly', 0.36)
     const camera = stillCamera(clip.camera, bounds, 'front')
     const s = e.solved
     const [a] = only(buildOverlays({ solved: s, camera, overlays: [{ type: 'arrow', joint: 'lGrip', dir: 'in' }] }), 'arrow')

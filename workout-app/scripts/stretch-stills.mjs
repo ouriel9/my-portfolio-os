@@ -4,7 +4,7 @@
  * src/assets/stretch-stills/*.webp and writes their manifest (src/demo3d/still/stretchStills.data.ts):
  * frames, the motion arrows in image units, the look (work map or clay) and what is tinted.
  *
- *   node scripts/stretch-stills.mjs [--port 5235] [--size 320] [--dpr 2] [--q 0.72] [--alpha 4] [--only slug,slug]
+ *   node scripts/stretch-stills.mjs [--port 5235 | --url <dev server>] [--size 320] [--dpr 2] [--q 0.72] [--alpha 4] [--only slug,slug]
  *                                   [--review <png>] [--dump <dir>] [--out <app dir>] [--dry]
  *
  * It starts its own Vite (HMR and the file watcher off, so other edits cannot reload the page
@@ -41,16 +41,21 @@ const outRoot = resolve(opt('out', root))
 const outDir = join(outRoot, 'src/assets/stretch-stills')
 const manifestFile = join(outRoot, 'src/demo3d/still/stretchStills.data.ts')
 
-const { createServer } = await import('vite')
-const server = await createServer({
-  root,
-  configFile: join(root, 'vite.config.ts'),
-  logLevel: 'warn',
-  server: { port, strictPort: true, hmr: false, watch: null },
-})
-await server.listen()
-const base = `http://localhost:${port}`
-console.log(`[stretch-stills] private Vite at ${base}`)
+// --url <base>: use a running dev server (Vite allows one per project) instead of a private one
+const external = opt('url', '')
+let server = null
+if (!external) {
+  const { createServer } = await import('vite')
+  server = await createServer({
+    root,
+    configFile: join(root, 'vite.config.ts'),
+    logLevel: 'warn',
+    server: { port, strictPort: true, hmr: false, watch: null },
+  })
+  await server.listen()
+}
+const base = external ? external.replace(/\/$/, '') : `http://localhost:${port}`
+console.log(`[stretch-stills] ${external ? 'dev server' : 'private Vite'} at ${base}`)
 
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
 let failed = false
@@ -109,6 +114,6 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ ${JSO
   failed = true
 } finally {
   await browser.close()
-  await server.close()
+  await server?.close()
 }
 process.exit(failed ? 1 : 0)

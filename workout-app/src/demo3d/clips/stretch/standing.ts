@@ -24,7 +24,8 @@ export const crossBodyShoulder: StretchStillDef = {
   props: {},
   camera: { azimuthDeg: 38, elevationDeg: 10 },
   frames: () => {
-    const base: PoseSpec = { ...stand({ spine: { flex: -1, twist: 4 } }), scapula: { l: { protraction: 0.1, elevation: -0.25 }, r: { protraction: 0.05, elevation: -0.1 } } }
+    // the left shoulder blade held back and down on the ribs (not wrapped forward around them)
+    const base: PoseSpec = { ...stand({ spine: { flex: -1, twist: 4 } }), scapula: { l: { protraction: -0.2, elevation: -0.25 }, r: { protraction: 0.05, elevation: -0.1 } } }
     const s0 = solvePose(base)
     const sh = s0.joints.lShoulder
     // the left arm across the chest at shoulder height, toward the right and a little forward, elbow soft
@@ -47,7 +48,7 @@ export const crossBodyShoulder: StretchStillDef = {
  * The stretched (left) arm straight ahead at shoulder height; the right palm presses on the left
  * hand ('palm' side of the fingers for the flexors, 'back' of the hand for the extensors).
  */
-function wristStretch(arm: { palm: V3; wristFlex: number; hand: 'flat' | 'grip' }, on: 'palm' | 'back'): PoseSpec {
+function wristStretch(arm: { palm: V3; wristFlex: number; wristDev?: number; hand: 'flat' | 'grip' }, on: 'palm' | 'back'): PoseSpec {
   const base = stand({ spine: { flex: 0 }, neck: { flex: 8 } })
   // the arm straight ahead toward the midline, so the other hand reaches it with a soft elbow
   const sh = solvePose(base).joints.lShoulder
@@ -91,8 +92,8 @@ export const wristExtensor: StretchStillDef = {
   props: {},
   camera: { azimuthDeg: 62, elevationDeg: 12 },
   closeOn: WRIST_CLOSE,
-  // elbow straight, palm down, a soft fist bent down and turned slightly in
-  frames: () => [{ pose: wristStretch({ palm: [-0.3, -1, 0], wristFlex: 62, hand: 'grip' }, 'back') }],
+  // elbow straight, forearm fully pronated (palm down, a touch outward), a soft fist bent down and toward the little finger
+  frames: () => [{ pose: wristStretch({ palm: [0.1, -1, 0], wristFlex: 62, wristDev: 15, hand: 'grip' }, 'back') }],
 }
 
 /* ───────────────────────── 21. arm circles ───────────────────────── */
@@ -169,10 +170,11 @@ export const singleLegBalance: StretchStillDef = {
   props: {},
   camera: { azimuthDeg: 30, elevationDeg: 8 },
   frames: () => {
-    // the pelvis over the left foot, the right foot lifted beside the standing calf, soft knee
+    // the pelvis over the left foot and level (no drop on the lifted side), trunk upright,
+    // the right foot lifted beside the standing calf, soft knee
     const pose: PoseSpec = {
-      root: { pos: [0.05, 0.925, 0], roll: -2 },
-      spine: { flex: 0, lateral: 2 },
+      root: { pos: [0.05, 0.936, 0] },
+      spine: { flex: 0 },
       neck: { flex: 4 },
       arms: {
         l: { fk: { flex: 4, abduct: 22, elbow: 18 }, hand: 'relaxed' },

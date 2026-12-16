@@ -8,14 +8,15 @@
  * down, forward and in on a great-circle arc around each shoulder (fixed
  * radius = fixed elbow angle, plane tilted ~45° below horizontal) until they
  * meet ~35 cm in front of the lower abdomen / hips, palms facing each other.
- * Squeeze, then a slow return along the same arc.
+ * Squeeze, then a slow return along the same arc. The shoulder blades stay
+ * back and down the whole time: sternum up, collarbones wide, no rounding
+ * forward at the squeeze.
  *
  * The hands drive the D-handles: the grip path is computed from the shoulder,
  * the handle axis follows the solved thumb.
  */
 import { OccludingCableCrossover } from '../props/occluding-crossover'
 import { type GripArmSpec, type PoseSpec, type Side, solvePose, thumbDir } from '../rig/pose'
-import { clamp01, smoothstep } from '../rig/math'
 import { type V3, DEG, add, cross, dist, dot, mix, normalize, rotateAxis, scale } from './helpers'
 import { rep } from './timing'
 import { defineClip } from './types'
@@ -24,15 +25,21 @@ const crossover = new OccludingCableCrossover({ position: [0, 0, -0.32], halfSpa
 
 const timing = rep({
   first: 'concentric',
-  concentric: 1.1,
-  bottomPause: 0.8,
-  eccentric: 2.6,
-  topPause: 0.3,
+  concentric: 1,
+  bottomPause: 1,
+  eccentric: 3,
+  topPause: 0,
   labels: { concentric: 'in', eccentric: 'out', bottom: 'squeeze', top: 'stretch' },
 })
 
-function body(p: number): PoseSpec {
-  const sc = { elevation: -0.2, protraction: mix(-0.45, 0.05, smoothstep(clamp01(p))) }
+/**
+ * Shoulder blades back and down for the whole set, the squeeze included: the chest is worked by
+ * moving the arm, the shoulders never round forward as the hands meet (spec: no protraction).
+ */
+export const CROSSOVER_SCAPULA = { elevation: -0.2, protraction: -0.45 }
+
+function body(): PoseSpec {
+  const sc = CROSSOVER_SCAPULA
   return {
     root: { pos: [0, 0.903, -0.025], pitch: 15 },
     spine: { flex: 2 },
@@ -47,12 +54,12 @@ function body(p: number): PoseSpec {
 
 /** Fixed shoulder → grip radius for ~25° elbows (measured once with FK). */
 const R = (() => {
-  const s = solvePose({ ...body(0), arms: { l: { fk: { flex: 30, abduct: 40, elbow: 29 }, hand: 'grip' } } })
+  const s = solvePose({ ...body(), arms: { l: { fk: { flex: 30, abduct: 40, elbow: 29 }, hand: 'grip' } } })
   return dist(s.joints.lShoulder, s.joints.lGrip)
 })()
 
-const S0 = solvePose(body(0))
-const S1 = solvePose(body(1))
+const S0 = solvePose(body())
+const S1 = solvePose(body())
 const TH = S0.frames.thorax
 /** Left-arm start direction (world): out to the side, ~13° up toward the cable, ~11° behind the chest line. */
 const U0 = normalize(add(add(TH.x, scale(TH.y, 0.24)), scale(TH.z, -0.2)))
@@ -99,6 +106,7 @@ export const cableCrossover = defineClip({
     { joint: 'trunkIncline', at: 'all', min: 10, max: 20, source: ['cues'], note: 'torso leaning about 15° forward from the hips' },
     { joint: 'shoulderHoriz', at: 'start', min: 90, max: 120, source: ['cues', 'aaos1965'], note: 'start: hands just behind the chest line; with the elbows bent the upper arm is 0–30° behind the frontal plane, inside the 45° horizontal-abduction norm' },
     { joint: 'shoulderHoriz', at: 'end', min: -10, max: 15, source: ['cues'], note: 'finish: hands meet in front of the hips' },
+    { joint: 'clavicleProtraction', at: 'all', min: -15, max: -5, source: ['cues', 'scJoint'], note: 'shoulder blades back and down for the whole set: no rounding forward as the hands meet' },
   ],
   title: 'Cable crossover (high to low)',
   durationSec: timing.durationSec,
@@ -112,7 +120,7 @@ export const cableCrossover = defineClip({
   ],
   frame(t) {
     const p = timing.progress(t) // 0 = arms out (stretch), 1 = hands together in front of the hips
-    const base = body(p)
+    const base = body()
     const b = solvePose(base)
     const pass1 = solvePose({ ...base, arms: { l: arm(p, 'l', b.joints.lShoulder, null), r: arm(p, 'r', b.joints.rShoulder, null) } })
     const arms = {

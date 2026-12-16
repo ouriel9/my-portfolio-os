@@ -133,8 +133,10 @@ describe('scapula frames', () => {
     expect(Math.max(...iaX('pull-up')) - rest[0]).toBeGreaterThan(0.03)
     // the end of a row: retraction (and a little downward rotation) brings it toward the spine
     for (const id of ['seated-cable-row', 'barbell-bent-over-row']) expect(Math.min(...iaX(id)) - rest[0], id).toBeLessThan(-0.03)
-    // the girdle forward (the start of the face pull, the top of the push-up) turns the blade round the chest
+    // the girdle forward (the stretch of a row, the top of the push-up) turns the blade round the chest
     const internal = (id: string) => clipFrames(id).map((f) => solveScapula(f, 'l').internalDeg)
-    for (const id of ['face-pull', 'push-up']) expect(Math.max(...internal(id)) - Math.min(...internal(id)), id).toBeGreaterThan(15)
+    for (const id of ['seated-cable-row', 'push-up']) expect(Math.max(...internal(id)) - Math.min(...internal(id)), id).toBeGreaterThan(15)
+    // the face pull holds the blade forward for the whole set (D65)
+    expect(Math.max(...internal('face-pull')) - Math.min(...internal('face-pull'))).toBeLessThan(5)
   })
 })

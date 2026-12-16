@@ -4,8 +4,11 @@
  * Reclined on the backrest with the pelvis and back on the pad, head in line, and the
  * hands on the side handles. Feet flat in the middle of the platform, a bit
  * wider than the hips, toes turned out ~25°. The sled runs straight down the
- * 45° rails until the knees reach ~87° of flexion (pelvis still on the seat,
- * heels down, knees tracking over the toes), pauses, then is pressed back up
+ * 45° rails to the pelvis limit — hip flexion ~125°, the point where the
+ * pelvis would start to roll off the pad, reached at ~82° of knee flexion on
+ * this backrest, before the 90° the cue names (its "whichever comes first") —
+ * with the pelvis still on the seat, heels down and the knees tracking over
+ * the toes, pauses, then is pressed back up
  * to soft knees (~12° short of lockout). Only hips, knees and ankles move; the
  * feet never move on the plate. The sled stroke is solved from those knee
  * angles.
@@ -13,22 +16,24 @@
 import { LegPress } from '../props'
 import { type PoseSpec, type Side, solvePose } from '../rig/pose'
 import { landmark } from '../rig/landmarks'
+import { measureJoint } from '../rig/rom'
 import { DEG, aboveplane, hold, mix, rotateAxis, solve1d } from './helpers'
 import { rep } from './timing'
 import { defineClip } from './types'
 
-// backrest 35° from the floor (the reclined end of the usual 35-45°). With the feet in the middle of the
-// plate, toes out 25° (knees following them) and the bottom at ~87° of knee flexion, the hips reach ~128° of
-// flexion: the edge of the normal hip range, where the pelvis would start to roll off the pad (the cue's
-// bottom). Lower feet open the hips more but push the ankles past the rig's dorsiflexion limit (~38°).
+// backrest 35° from the floor (the reclined end of the usual 35-45°: the most hip room). With the feet in the
+// middle of the plate and toes out 25° (knees following them), the hips reach ~125° of flexion — the edge of
+// the normal hip range, where the pelvis would start to roll off the pad — at ~82° of knee flexion, so the
+// pelvis limit ends the descent (the cue's bottom: 90–100° of knee flexion or the pelvis limit, whichever
+// comes first). Lower feet open the hips more but push the ankles past the rig's dorsiflexion limit (~38°).
 const machine = new LegPress({ position: [0, 0, 0], railAngle: 45, recline: 55 })
 
 const timing = rep({
   first: 'eccentric',
-  eccentric: 2.6,
-  bottomPause: 0.7,
-  concentric: 1.15,
-  topPause: 0.45,
+  eccentric: 3,
+  bottomPause: 1,
+  concentric: 1,
+  topPause: 0,
   labels: { eccentric: 'down', concentric: 'push', bottom: 'hold', top: 'hold' },
 })
 
@@ -64,7 +69,9 @@ const BODY = torso(NECK)
 const kneeAt = (travel: number) => solvePose({ ...BODY, legs: legs(travel) }).angles.lKnee
 // sled stroke from the knee angles the coaching asks for
 const TRAVEL_TOP = solve1d((tr) => kneeAt(tr) - 12, -0.05, 1.05) // soft knees, never locked
-const TRAVEL_BOTTOM = solve1d((tr) => kneeAt(tr) - 87, -0.05, 1.05) // "about 90°" of knee flexion, pelvis still down
+// the bottom: the pelvis limit (hip flexion ~125°), which this backrest reaches before 90° of knee flexion
+const hipAt = (travel: number) => measureJoint(solvePose({ ...BODY, legs: legs(travel) }), 'hipFlex', 'l')
+const TRAVEL_BOTTOM = solve1d((tr) => hipAt(tr) - 125, -0.05, 1.05)
 
 const arm = (side: Side) =>
   hold(side === 'l' ? handles.handleL : handles.handleR, side, { pole: [0.6, 0, -1], poleSpace: 'body' })
@@ -74,8 +81,9 @@ export const legPress = defineClip({
   id: 'leg-press',
   expect: [
     { joint: 'kneeFlex', at: 'start', min: 5, max: 15, source: ['cues'], note: 'top: legs almost straight, just short of lockout' },
-    { joint: 'kneeFlex', at: 'end', min: 90, max: 110, source: ['cues', 'escamilla2001'], note: 'bottom: knees bent about 90° or a bit more' },
+    { joint: 'kneeFlex', at: 'end', min: 80, max: 110, source: ['cues', 'escamilla2001'], note: 'bottom: knees bent about 90°, or less where the pelvis limit comes first' },
     { joint: 'hipFlex', at: 'all', min: -10, max: 125, source: ['cues', 'aaos1965', 'roach1991'], note: 'the bottom is where the pelvis would start to roll off the pad: hip flexion within the 120–125° norm' },
+    { joint: 'hipFlex', at: 'end', min: 115, max: 125, source: ['cues', 'aaos1965', 'roach1991'], note: 'the descent ends at the pelvis limit (hip ~115–125°), not past it' },
   ],
   title: 'Leg press',
   durationSec: timing.durationSec,

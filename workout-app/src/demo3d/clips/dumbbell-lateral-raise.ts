@@ -7,10 +7,10 @@
  *
  * Movement: the shoulders only. The arms rise in the scapular plane (30°
  * forward of a pure side raise) until the upper arms are parallel to the
- * floor; the elbow bend stays fixed, the elbows lead (a few degrees of
- * internal rotation near the top keeps the hands level with / just under the
- * elbows), palms end facing down with the handles horizontal, pointing
- * forward. 1 s pause at the top, 2 s lowering, no rest at the sides.
+ * floor; the elbow bend stays fixed, the elbows lead (the hands end ~3 cm
+ * under the elbows), palms end facing down with the handles level — front and
+ * back ends at one height, never "pouring": in the 30° plane with the 10° lean
+ * that takes ~12° of external rotation (ROT_TOP). 1 s pause at the top, 2 s lowering, no rest at the sides.
  *
  * Arms: pass 1 solves FK arms (elevation in a fixed plane → shoulder flex /
  * abduction) for the elbow and wrist; pass 2 re-poses them as reach arms with
@@ -29,9 +29,9 @@ const dbR = new Dumbbell()
 
 const timing = rep({
   first: 'concentric',
-  concentric: 1.05,
-  bottomPause: 0.9,
-  eccentric: 2.1,
+  concentric: 1,
+  bottomPause: 1,
+  eccentric: 2,
   labels: { concentric: 'up', eccentric: 'down', bottom: 'hold' },
 })
 
@@ -39,7 +39,7 @@ const LEAN = 10 // hip hinge, degrees
 const PLANE = 30 // scapular plane, degrees forward of the frontal plane
 const ELBOW = 15 // fixed elbow bend
 const E0 = 15 // start elevation (hands just clear of the thighs)
-const ROT_TOP = -6 // internal rotation at the top
+const ROT_TOP = -12 // a little external rotation at the top keeps the dumbbell level (front and back ends at one height) in the 30° plane with the 10° lean
 
 const BODY: PoseSpec = {
   root: { pos: [0, 0.94, -0.035], pitch: LEAN },

@@ -72,7 +72,7 @@ describe('PoseStill', () => {
       root.render(
         <PoseStill
           exerciseId="cable-reverse-fly"
-          phase={0.33}
+          phase={0.36}
           view="front"
           highlight={['lGrip', 'rear-delts']}
           overlays={[{ type: 'level', at: 'shoulder' }]}
@@ -98,11 +98,11 @@ describe('PoseStill', () => {
     expect(svg.textContent).toContain('165°')
     expect(svg.textContent).toContain(stillStrings.en.level.shoulder)
     // the picture only depends on the tinted muscle, not on the ring
-    expect(engine.specs[0]).toMatchObject({ clipId: 'cable-reverse-fly', phase: 0.33, view: 'front', muscles: ['rear-delts'], size: 280 })
+    expect(engine.specs[0]).toMatchObject({ clipId: 'cable-reverse-fly', phase: 0.36, view: 'front', muscles: ['rear-delts'], size: 280 })
   })
 
   it('describes what the overlay shows: angles with values, levels, arrows, marked points', async () => {
-    await act(async () => root.render(<PoseStill exerciseId="cable-reverse-fly" phase={0.33} view="front" label="Stop at a T" />))
+    await act(async () => root.render(<PoseStill exerciseId="cable-reverse-fly" phase={0.36} view="front" label="Stop at a T" />))
     await flush()
     const box = el.querySelector('[data-pose-still]')!
     const id = box.getAttribute('aria-describedby')!
@@ -124,7 +124,7 @@ describe('PoseStill', () => {
 
   it('falls back to "<exercise> — demo still" and Hebrew strings', async () => {
     setLocale('he')
-    await act(async () => root.render(<PoseStill exerciseId="cable-reverse-fly" phase={0.33} view="back" overlays={[{ type: 'level', at: 'hip' }]} />))
+    await act(async () => root.render(<PoseStill exerciseId="cable-reverse-fly" phase={0.36} view="back" overlays={[{ type: 'level', at: 'hip' }]} />))
     await flush()
     const box = el.querySelector('[data-pose-still]')!
     expect(box.getAttribute('aria-label')).toMatch(new RegExp(`— ${stillStrings.he.still}$`))

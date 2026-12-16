@@ -13,7 +13,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.91,
+        "phase": 0.9,
         "view": "front",
         "highlight": [
           "pelvis",
@@ -33,7 +33,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.91,
+        "phase": 0.9,
         "view": "three-quarter",
         "highlight": [
           "lAnkle",

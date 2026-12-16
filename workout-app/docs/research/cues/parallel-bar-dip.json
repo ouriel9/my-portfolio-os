@@ -13,7 +13,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.96,
+        "phase": 0.0,
         "view": "front",
         "highlight": [
           "lShoulder",
@@ -66,7 +66,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.57,
+        "phase": 0.63,
         "view": "back",
         "highlight": [
           "lElbow",
@@ -86,7 +86,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.57,
+        "phase": 0.63,
         "view": "side",
         "highlight": [
           "lShoulder",

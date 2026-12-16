@@ -94,7 +94,7 @@ export const supineHamstring: StretchStillDef = {
   props: {},
   camera: { azimuthDeg: 70, elevationDeg: 18 },
   frames: () => {
-    const legs: PoseSpec['legs'] = { l: { fk: { flex: 84, abduct: 2, knee: 12 }, ankleFlex: 10 }, r: { fk: { flex: 0, abduct: 3, knee: 4 }, ankleFlex: -14 } }
+    const legs: PoseSpec['legs'] = { l: { fk: { flex: 84, abduct: 2, knee: 12 }, ankleFlex: -6 }, r: { fk: { flex: 0, abduct: 3, knee: 4 }, ankleFlex: -14 } }
     const base = supine({ legs, scapula: { l: { protraction: 0.9 }, r: { protraction: 0.9 } } })
     const s = solvePose(base)
     const pose = handsBehindThigh(base, s, 'l', THIGH * 0.34, [0, -0.3, 1], { l: [1, -0.2, 0], r: [-1, -0.2, 0] })
@@ -115,8 +115,8 @@ export const figure4: StretchStillDef = {
   props: {},
   camera: { azimuthDeg: 110, elevationDeg: 16, zoom: 0.95 },
   frames: () => {
-    // the right (bottom) thigh drawn toward the chest, knee bent
-    const rLeg = { fk: { flex: 92, abduct: 0, knee: 90 }, ankleFlex: 4 }
+    // the right (bottom) thigh drawn toward the chest (hip ~115°, so the crossed hip passes 90°), knee bent
+    const rLeg = { fk: { flex: 115, abduct: 0, knee: 90 }, ankleFlex: 4 }
     const lower = supine({ legs: { r: rLeg }, scapula: { l: { protraction: 0.9 }, r: { protraction: 0.9 } } })
     const s0 = solvePose(lower)
     const Hr = s0.joints.rHip

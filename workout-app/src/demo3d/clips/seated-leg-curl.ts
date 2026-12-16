@@ -7,7 +7,7 @@
  * calf roller just above the heels; hands on the side handles. Only
  * the knees move: from nearly straight (~15° flexion) the heels sweep down
  * and back on the roller's arc to ~113° of flexion (heels under the front of
- * the seat), squeeze 1 s, then a slow ~2.6 s return. Thighs, pelvis and
+ * the seat), squeeze 1 s, then a slow ~3 s return. Thighs, pelvis and
  * trunk stay pinned. The roller and the ankles share one value (`lever`), so
  * the knee is always exactly on the pivot.
  */
@@ -23,14 +23,14 @@ const machine = new SeatedLegCurl({ position: [0, 0, 0], seatHeight: 0.5, reclin
 
 const timing = rep({
   first: 'concentric',
-  concentric: 1.1,
-  bottomPause: 0.9,
-  eccentric: 2.6,
-  topPause: 0.35,
+  concentric: 1,
+  bottomPause: 1,
+  eccentric: 3,
+  topPause: 0,
   labels: { concentric: 'curl', eccentric: 'extend', bottom: 'squeeze', top: 'stretch' },
 })
 
-const LEVER_START = 15 // ~165° included: almost straight, tension kept
+const LEVER_START = 6 // ~174° included: straight or nearly (0–10° of flexion), plates still off the stack
 const LEVER_END = 113 // ~67° included: heels under the front of the seat
 const handles = machine.anchors({ lever: 0 })
 
@@ -38,7 +38,7 @@ export const seatedLegCurl = defineClip({
   id: 'seated-leg-curl',
   expect: [
     { joint: 'hipFlex', at: 'all', min: 80, max: 95, source: ['cues', 'maeo2021'], note: 'upright backrest: hip about 90°' },
-    { joint: 'kneeFlex', at: 'start', min: 0, max: 20, source: ['cues'], note: 'start: legs nearly straight, stretch behind the thigh' },
+    { joint: 'kneeFlex', at: 'start', min: 0, max: 10, source: ['cues'], note: 'start: legs straight or nearly (0–10°), stretch behind the thigh' },
     { joint: 'kneeFlex', at: 'end', min: 90, max: 135, source: ['cues', 'aaos1965'], note: 'bend past 90° until the heels are under the seat; knee norm 135°' },
   ],
   title: 'Seated leg curl',

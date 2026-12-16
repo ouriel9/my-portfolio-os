@@ -29,7 +29,7 @@
         "he": "להחליק לאחור עד שהישבן בפינה שבין המושב למשענת, ואז להישען כך שהראש, הגב העליון והישבן על הריפוד. כשמסתכלים ישר למעלה, המוט שעל המתלים בערך מעל העיניים, כך שההוצאה היא דחיפה קצרה למעלה. ישיבה נמוכה מדי על הספסל משאירה את המוט מאחורי הראש, וצריך להושיט את הידיים לאחור כדי להוציא אותו – מנח חלש לכתף. בדיקה: הגוף לא מחליק במהלך הסט; אם הוא מחליק, להרים את המושב בחריץ.",
         "en": "Slide back until your glutes are in the corner where the seat meets the backrest, then lie back so your head, upper back and glutes are on the pad. Looking straight up, the racked bar is roughly above your eyes, so unracking is a short push up. Sitting too far down the bench leaves the bar behind your head and makes you reach back for it – a weak position for the shoulders. Self-check: you don't slide during the set; if you do, raise the seat a notch."
       },
-      "diagram": { "kind": "pose", "phase": 0.93, "view": "side", "highlight": ["sitBones", "upperBack", "headBack"] }
+      "diagram": { "kind": "pose", "phase": 0.0, "view": "side", "highlight": ["sitBones", "upperBack", "headBack"] }
     },
     {
       "id": "safeties",
@@ -52,7 +52,7 @@
         "he": "אצל רוב האנשים זה יוצא כ־1.3–1.5 מרוחב הכתפיים, מעט צר יותר מבספסל שטוח. בתחתית כל שורש כף יד בדיוק מעל המרפק שלו, כך שהכוח עולה ישר דרך האמה. אחיזה רחבה מפי 1.5 מרוחב הכתפיים מעמיסה על קדמת הכתף בלי להוסיף עבודה לחזה; צרה מדי מעבירה עבודה ליד האחורית. המוט נמוך בכף היד, מעל עצמות האמה, והאגודל סגור סביבו. בדיקה: לצלם סט מלפנים ולבדוק את האמות בתחתית.",
         "en": "For most people this lands at about 1.3–1.5× shoulder width, a little narrower than on the flat bench. At the bottom each wrist sits straight above its elbow, so force travels straight up the forearm. Wider than 1.5× shoulder width loads the front of the shoulder without adding chest work; too narrow shifts work to the triceps. The bar sits low in the palm, over the forearm bones, with the thumbs wrapped around it. Self-check: film a set from the front and check the forearms at the bottom."
       },
-      "diagram": { "kind": "pose", "phase": 0.55, "view": "front", "highlight": ["lWrist", "lElbow", "rWrist", "rElbow"] }
+      "diagram": { "kind": "pose", "phase": 0.63, "view": "front", "highlight": ["lWrist", "lElbow", "rWrist", "rElbow"] }
     },
     {
       "id": "blades-pinned",
@@ -75,7 +75,7 @@
         "he": "לכוון לחלק העליון של החזה, כ־5–8 ס״מ (שלוש אצבעות) מתחת לעצמות הבריח. בנגיעה כאן האמות נשארות אנכיות והזרוע נעה למעלה ופנימה ביחס לגו, בקו של הסיבים העליונים של החזה שיוצאים מעצם הבריח. נגיעה נמוכה, בקו הפטמות כמו בשטוח, מטה את האמות ומושכת את הכתפיים קדימה; נגיעה גבוהה מדי, ליד הגרון, מעמיסה על הכתף. בדיקה: ברגע הנגיעה המוט בדיוק מעל המרפקים.",
         "en": "Aim for the top of the chest, about 5–8 cm (three fingers) below the collarbones. Touching here keeps the forearms vertical, and the arm moves up and across relative to the torso, along the line of the upper chest fibres that start on the collarbone. Touching lower, at the nipple line as on a flat bench, tilts the forearms and pulls the shoulders forward; touching too high, near the throat, loads the shoulder. Self-check: at the touch the bar is directly above your elbows."
       },
-      "diagram": { "kind": "pose", "phase": 0.55, "view": "side", "highlight": ["upper-chest", "lWrist", "lElbow"] }
+      "diagram": { "kind": "pose", "phase": 0.63, "view": "side", "highlight": ["upper-chest", "lWrist", "lElbow"] }
     },
     {
       "id": "elbows-arrow",
@@ -87,7 +87,7 @@
         "he": "במבט מלמעלה בתחתית, הזרועות והגו יוצרים חץ והמרפקים מכוונים מעט לכיוון האגן. כך החזה העליון מקבל מתיחה מלאה, ומפרק הכתף לא נכנס למנח הצבוט של מרפקים פתוחים ל־90° (T). מרפקים צמודים לגמרי לגוף הופכים את הלחיצה להרמה קדמית של הזרוע – יותר כתף קדמית. בדיקה: בתחתית המרפקים מעט מתחת לקו המשענת והאמות אנכיות. הטעות הנפוצה: לתת למרפקים להיפתח לצדדים כשהסט נעשה קשה.",
         "en": "Seen from above at the bottom, your arms and torso form an arrow, with the elbows angled slightly toward your hips. That gives the upper chest a full stretch while keeping the shoulder out of the pinched position of a 90° flare (a T). Elbows glued to the body turn the press into more of a front raise – more front delt. Self-check: at the bottom the elbows are slightly below the backrest line and the forearms are vertical. The usual mistake: letting the elbows flare out as the set gets hard."
       },
-      "diagram": { "kind": "pose", "phase": 0.55, "view": "top", "highlight": ["lElbow", "rElbow", "lShoulder", "rShoulder"] }
+      "diagram": { "kind": "pose", "phase": 0.63, "view": "top", "highlight": ["lElbow", "rElbow", "lShoulder", "rShoulder"] }
     },
     {
       "id": "control-touch",

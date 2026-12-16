@@ -74,10 +74,10 @@ function arm(side: Side, a: ReturnType<Barbell['anchors']>, p: number) {
 
 const timing = rep({
   first: 'concentric',
-  concentric: 1.0,
-  bottomPause: 0.45,
-  eccentric: 2.0,
-  topPause: 0.35,
+  concentric: 1,
+  bottomPause: 1,
+  eccentric: 2,
+  topPause: 0,
   labels: { concentric: 'pull', eccentric: 'down', bottom: 'squeeze', top: 'stretch' },
 })
 
@@ -89,7 +89,7 @@ export const barbellBentOverRow = defineClip({
     { joint: 'elbowFlex', at: 'start', min: 0, max: 10, source: ['cues'], note: 'bottom: straight arms, shoulder blades spread' },
     { joint: 'shoulderAbduct', at: 'end', min: 35, max: 55, source: ['cues'], note: 'elbows about 45° out from the body' },
     { joint: 'forearmIncline', at: 'start', min: 0, max: 10, source: ['cues'], note: 'bar hanging under the shoulders: the arms hang straight down and the pull starts along the forearms' },
-    { joint: 'forearmIncline', at: 'end', min: 0, max: 10, source: ['cues'], note: 'bar at the upper belly: the forearms stay nearly vertical', waive: 'Not reachable by a human of normal proportions at the cued torso angle, so the clip follows the touch point and the bar path instead [winter2009]: with a 33 cm upper arm and a 26 cm forearm, the point a forearm length above the bar on the upper belly lies 15–20 cm from the shoulder joint when the torso leans 45–60°. The rig computes 35° at best over the whole elbow circle; touching at the navel with the torso at 60° gives 18° but moves the bar 11–14 cm behind the mid-foot, against the bar-path cue. The forearms are vertical through the pull and tilt only as the elbows pass the torso; the cue text is asked to say so (docs/v3-requests/ana.md).' },
+    { joint: 'forearmIncline', at: 'end', min: 25, max: 40, source: ['cues', 'winter2009'], note: 'bar at the upper belly: the elbows have passed the torso and the forearms tilt (~35°), as the cue says; vertical forearms there would need a torso near horizontal' },
     { path: 'midfoot', prop: 'bar', anchor: 'center', max: 0.05, source: ['cues'], note: 'near-vertical bar line over the mid-foot' },
   ],
   title: 'Barbell bent-over row',

@@ -61,7 +61,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.97,
+        "phase": 0.0,
         "view": "front",
         "highlight": [
           "lElbow",
@@ -87,7 +87,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.97,
+        "phase": 0.0,
         "view": "top",
         "highlight": [
           "lGrip",
@@ -128,7 +128,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.31,
+        "phase": 0.3,
         "view": "front",
         "highlight": [
           "lGrip",

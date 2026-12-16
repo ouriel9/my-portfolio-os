@@ -103,7 +103,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.33,
+        "phase": 0.29,
         "view": "front",
         "highlight": [
           "lWrist",
@@ -136,7 +136,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.33,
+        "phase": 0.29,
         "view": "side",
         "highlight": [
           "lWrist",

@@ -13,7 +13,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.965,
+        "phase": 0.0,
         "view": "front",
         "highlight": [
           "lKnee",
@@ -76,7 +76,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.33,
+        "phase": 0.37,
         "view": "front",
         "highlight": [
           "lKnee",
@@ -108,7 +108,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.33,
+        "phase": 0.37,
         "view": "top",
         "highlight": [
           "lKnee",

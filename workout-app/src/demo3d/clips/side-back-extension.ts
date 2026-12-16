@@ -25,10 +25,10 @@ const FWD = bench.forward // belly faces +X
 
 const timing = rep({
   first: 'eccentric',
-  eccentric: 2.0,
-  bottomPause: 0.8,
-  concentric: 1.2,
-  topPause: 0.85,
+  eccentric: 2,
+  bottomPause: 1,
+  concentric: 1,
+  topPause: 1,
   labels: { eccentric: 'down', concentric: 'up', bottom: 'stretch', top: 'squeeze' },
 })
 

@@ -7,8 +7,9 @@
  *     orientation is fixed and the ankle angle is re-solved every frame from
  *     the shin, so the foot rolls on the pad instead of sliding,
  *   - the stride (front foot to bench) and the bottom position are solved
- *     together: front thigh about parallel, front shin ~12° forward, rear
- *     knee ~5 cm above the floor,
+ *     together: front thigh about parallel, front shin ~18° forward (the
+ *     default stance, about one leg length from the bench), rear knee ~5 cm
+ *     above the floor,
  *   - the body drops almost vertically, the torso leans a little more at the
  *     bottom, the front knee tracks over the toes and the heel stays down,
  *   - the arms hang straight (FK, vertical in the world) and the dumbbells
@@ -89,7 +90,7 @@ function rearKneeLow(s: SolvedPose): number {
   return lo
 }
 
-// ── bottom + stride: front thigh ~parallel (hip 1 cm above the knee), front shin 12° forward,
+// ── bottom + stride: front thigh ~parallel (hip 3 cm above the knee), front shin 18° forward,
 //    rear knee 5 cm off the floor. Unknowns: pelvis y, pelvis z, rear-foot position on the pad.
 const BOTTOM = (() => {
   const [y, z, pz] = newton(
@@ -97,7 +98,7 @@ const BOTTOM = (() => {
       const { s } = legPose(1, y, z, pz, 0)
       const J = s.joints
       const shinFwd = Math.atan2(J.lKnee[2] - J.lAnkle[2], J.lKnee[1] - J.lAnkle[1]) / DEG
-      return [J.lHip[1] - J.lKnee[1] - 0.01, rearKneeLow(s) - 0.05, (shinFwd - 12) * 0.01]
+      return [J.lHip[1] - J.lKnee[1] - 0.03, rearKneeLow(s) - 0.05, (shinFwd - 18) * 0.01]
     },
     [0.5, -0.3, -0.85],
     40,
@@ -122,7 +123,7 @@ function hangingArm(lean: number): ArmSpec {
   return { fk: { flex: lean, abduct: 9, rotate: 0, elbow: 6 }, pronation: 0, hand: 'grip' }
 }
 
-const timing = rep({ first: 'eccentric', eccentric: 2.5, bottomPause: 0.7, concentric: 1.1, topPause: 0.4 })
+const timing = rep({ first: 'eccentric', eccentric: 3, bottomPause: 1, concentric: 1, topPause: 0 })
 
 export const bulgarianSplitSquat = defineClip({
   id: 'bulgarian-split-squat',

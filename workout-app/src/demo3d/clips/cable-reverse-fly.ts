@@ -16,9 +16,13 @@
  * horizontal adduction, the right wrist just over the left), elbows ~12°.
  * Sweep: each hand travels a horizontal circular arc around its shoulder
  * (fixed radius = fixed elbow angle) at constant shoulder height, out to a T
- * in the frontal plane. Elbows, wrists, torso and head stay fixed; the
- * shoulder blades retract slightly near the end. Neutral grip (thumbs up),
- * leading with the backs of the hands.
+ * until the upper arms reach the frontal plane (a T, in line with the torso,
+ * not behind it; the hands ride ~6 cm in front of it because of the elbow
+ * bend). Elbows, wrists, torso and head stay fixed, and so do the shoulder
+ * blades: spread forward (protracted) and a little down for the whole set,
+ * the T and the hold included (D65), so the rear delts move the arm around a
+ * still shoulder blade. Neutral grip (thumbs up), leading with the backs of
+ * the hands.
  */
 import { OccludingCableCrossover } from '../props/occluding-crossover'
 import { type GripArmSpec, type PoseSpec, type Side, solvePose, thumbDir } from '../rig/pose'
@@ -29,15 +33,18 @@ import { defineClip } from './types'
 
 const timing = rep({
   first: 'concentric',
-  concentric: 1.2,
-  bottomPause: 0.45,
-  eccentric: 2.3,
-  topPause: 0.3,
+  concentric: 1,
+  bottomPause: 1,
+  eccentric: 2,
+  topPause: 0,
   labels: { concentric: 'out', eccentric: 'in', bottom: 'squeeze', top: 'stretch' },
 })
 
-function body(p: number): PoseSpec {
-  const sc = { elevation: -0.15, protraction: mix(0.25, -0.35, smoothstep(clamp01((p - 0.4) / 0.6))) }
+/** Shoulder blades spread forward and a little down for the whole set: no squeeze at the T (D65). */
+export const REVERSE_FLY_SCAPULA = { elevation: -0.15, protraction: 0.35 }
+
+function body(): PoseSpec {
+  const sc = REVERSE_FLY_SCAPULA
   return {
     root: { pos: [0, 0.928, 0], pitch: 2 },
     spine: { flex: 0 },
@@ -50,8 +57,8 @@ function body(p: number): PoseSpec {
   }
 }
 
-const THETA0 = -22 // start: across the midline
-const THETA1 = 92 // finish: a T, just behind the frontal plane
+const THETA0 = -26 // start: across the midline (upper arms ~17° past it)
+const THETA1 = 81 // finish: the upper arms in the frontal plane (the hands, past the soft elbows, ~6 cm in front of it)
 
 /**
  * Hand direction from the shoulder: horizontal, `theta` from straight ahead
@@ -79,7 +86,7 @@ function armAt(theta: number, side: Side, shoulder: V3, radius: number): GripArm
 
 /** Shoulder → grip radius that keeps the elbows ~12° bent through the arc. */
 const R = (() => {
-  const base = body(0.5)
+  const base = body()
   const sh = solvePose(base).joints.lShoulder
   return solve1d((r) => solvePose({ ...base, arms: { l: armAt(45, 'l', sh, r) } }).angles.lElbow - 12, 0.5, 0.69)
 })()
@@ -88,7 +95,7 @@ function arm(p: number, side: Side, shoulder: V3): GripArmSpec {
   return armAt(mix(THETA0, THETA1, p), side, shoulder, R)
 }
 
-const S_MID = solvePose(body(0.5))
+const S_MID = solvePose(body())
 /**
  * Pulley height above the shoulder-joint centres: 13 cm ≈ 8–9 cm above the acromion (which sits
  * ~4–5 cm above the joint centre), "slightly above shoulder height", 8–10 cm above the acromion line
@@ -109,7 +116,9 @@ export const cableReverseFly = defineClip({
     { joint: 'elbowFlex', at: 'all', min: 10, max: 15, source: ['cues'], note: 'a slight elbow bend, 10–15°, that never changes' },
     { joint: 'upperArmIncline', at: 'all', min: 75, max: 95, source: ['cues'], note: 'hands stay at shoulder height while the arms sweep' },
     { joint: 'shoulderHoriz', at: 'start', min: -30, max: 0, source: ['cues'], note: 'start: hands crossed in front of the chest' },
-    { joint: 'shoulderHoriz', at: 'end', min: 80, max: 100, source: ['cues'], note: 'finish: arms out to the sides in line with the shoulders' },
+    { joint: 'shoulderHoriz', at: 'end', min: 85, max: 90, source: ['cues'], note: 'finish: upper arms out to the sides in line with the torso, not behind it' },
+    { joint: 'clavicleProtraction', at: 'all', min: 3, max: 20, source: ['cues', 'scJoint'], note: 'shoulder blades spread forward (protracted) for the whole set, the T included (D65)' },
+    { joint: 'clavicleProtraction', at: 'range', min: 0, max: 1, source: ['cues'], note: 'the gap between the shoulder blades does not change during the rep (D65)' },
   ],
   title: 'Cable reverse fly',
   durationSec: timing.durationSec,
@@ -124,7 +133,7 @@ export const cableReverseFly = defineClip({
   ],
   frame(t) {
     const p = timing.progress(t) // 0 = hands crossed in front, 1 = arms in a T
-    const base = body(p)
+    const base = body()
     const b = solvePose(base)
     const arms = { l: arm(p, 'l', b.joints.lShoulder), r: arm(p, 'r', b.joints.rShoulder) }
     const s = solvePose({ ...base, arms })

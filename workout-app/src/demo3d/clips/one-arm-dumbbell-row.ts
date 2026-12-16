@@ -38,10 +38,10 @@ const PAD = Bench.PAD_TOP
 
 const timing = rep({
   first: 'concentric',
-  concentric: 1.05,
-  bottomPause: 0.8,
-  eccentric: 2.0,
-  topPause: 0.75,
+  concentric: 1,
+  bottomPause: 1,
+  eccentric: 2,
+  topPause: 1,
   labels: { concentric: 'pull', eccentric: 'down', bottom: 'squeeze', top: 'stretch' },
 })
 

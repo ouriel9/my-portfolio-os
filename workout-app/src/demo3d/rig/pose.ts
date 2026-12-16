@@ -142,6 +142,8 @@ export interface ReachArmSpec extends LimbPole {
   /** Desired palm-normal direction (world). Default: neutral (palm faces the body midline). */
   palm?: V3
   wristFlex?: number
+  /** + ulnar deviation (fingers turn toward the little-finger side), − radial, degrees. */
+  wristDev?: number
   hand?: HandShape
 }
 /** Forward kinematics relative to the thorax. */
@@ -504,9 +506,13 @@ function solveArm(side: Side, spec: ArmSpec | undefined, thorax: Frame, shoulder
       palm = normalize(rejectFrom(medial, D), normalize(cross(ik.hinge, D)))
     }
     // thumb from palm & fingers (chirality): left T = N × F, right T = F × N
-    const T = side === 'l' ? cross(palm, D) : cross(D, palm)
+    const T0 = side === 'l' ? cross(palm, D) : cross(D, palm)
+    // ulnar deviation turns the fingers away from the thumb, in the plane of the palm
+    const dev = (isReachArm(a) ? (a.wristDev ?? 0) : 0) * DEG
+    const Fd = add(scale(D, Math.cos(dev)), scale(T0, -Math.sin(dev)))
+    const T = add(scale(T0, Math.cos(dev)), scale(D, Math.sin(dev)))
     const Xh = side === 'l' ? scale(T, -1) : T
-    hand = handFrame(ik.end, rotateAxis(D, Xh, wristFlex * DEG), T, side)
+    hand = handFrame(ik.end, rotateAxis(Fd, Xh, wristFlex * DEG), T, side)
     reachError = dist(ik.end, wristTarget)
   }
 
@@ -852,6 +858,7 @@ function lerpArm(a: ArmSpec | undefined, b: ArmSpec | undefined, t: number): Arm
       wrist: lerp(a.wrist, b.wrist, t),
       palm: lerpDir(a.palm, b.palm, t),
       wristFlex: lerpNum(a.wristFlex, b.wristFlex, t),
+      wristDev: lerpNum(a.wristDev, b.wristDev, t),
       hand: t < 0.5 ? a.hand : b.hand,
     }
   }

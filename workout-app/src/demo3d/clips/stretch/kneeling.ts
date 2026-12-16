@@ -44,7 +44,7 @@ export const halfKneelingHipFlexor: StretchStillDef = {
  * The no-bench version (V3-SPEC decision 40): kneeling, the hips sat back toward the heels, the
  * arms straight ahead with the palms on the floor and the chest sinking between them.
  */
-function latBuild(kneeY: number, ankleY = kneeY, hipRise = 48, pitch = -16): PoseSpec {
+function latBuild(kneeY: number, ankleY = kneeY, hipRise = 37, pitch = -14): PoseSpec {
   const th = (hipRise * Math.PI) / 180
   const leg = (sx: 1 | -1) => {
     const knee: V3 = [sx * 0.1, kneeY, 0]

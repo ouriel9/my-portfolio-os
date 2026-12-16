@@ -183,7 +183,9 @@ export function makeDumbbellPress(setup: SupineSetup, o: DbPressOpts) {
       const gr: V3 = [-q[0], q[1], q[2]]
       const mk = (side: 'l' | 'r', g: V3) => {
         const sx = side === 'l' ? 1 : -1
-        return { grip: g, thumb: side === 'l' ? thumbL : thumbR, wristFlex: -8, poleTarget: add(g, [sx * poleOut, -0.55, 0]) as V3 }
+        // near lockout the arms are vertical: tip the pole outward there so it never lies along the arm
+        const out = poleOut + 0.12 * (1 - p) * (1 - p)
+        return { grip: g, thumb: side === 'l' ? thumbL : thumbR, wristFlex: -8, poleTarget: add(g, [sx * out, -0.55, 0]) as V3 }
       }
       return {
         arms: { l: mk('l', gl), r: mk('r', gr) },

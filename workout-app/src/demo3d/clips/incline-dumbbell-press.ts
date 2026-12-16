@@ -6,8 +6,9 @@
  *   - handles turned ~20° in from pronated,
  *   - bottom: dumbbells beside the UPPER chest, forearms vertical, elbows
  *     ~55° from the torso and a little below the bench plane,
- *   - press up and slightly in to straight (soft) arms over the upper chest /
- *     collarbones, dumbbells a few cm apart.
+ *   - press up and slightly in to straight (soft) arms vertical to the floor
+ *     over the shoulder joints (over the collarbones), dumbbells a few cm
+ *     apart.
  */
 import { Bench, Dumbbell } from '../props'
 import { makeDumbbellPress, settleSupine } from './b1-bench-body'
@@ -22,9 +23,9 @@ const dbR = new Dumbbell()
 const setup = settleSupine(bench, { tilt: 7, seat: true })
 const press = makeDumbbellPress(setup, {
   touchR: 0.44, // upper chest
-  topToward: 0.5, // over the upper chest / collarbones
+  topToward: 1, // arms vertical to the floor over the shoulder joints (over the collarbones)
   handleTurn: 20,
-  bottomDrop: 0.04, // handles level with the upper chest, not below it
+  bottomDrop: 0, // handles level with the upper chest (spec: level to ~5 cm below)
   bow: 0.08,
 })
 
@@ -34,12 +35,12 @@ const FEET = {
   r: { plant: [-0.21, 0, hip[2] + 0.4] as V3, toe: [-0.3, 0, 1] as V3 },
 }
 
-const timing = rep({ first: 'eccentric', eccentric: 2.4, bottomPause: 0.35, concentric: 1.1, topPause: 0.5 })
+const timing = rep({ first: 'eccentric', eccentric: 3, bottomPause: 1, concentric: 1, topPause: 0 })
 
 export const inclineDumbbellPress = defineClip({
   id: 'incline-dumbbell-press',
   expect: [
-    { joint: 'trunkIncline', at: 'all', min: 60, max: 75, source: ['cues'], note: 'backrest about 30° above flat (15–30°)' },
+    { joint: 'trunkIncline', at: 'all', min: 45, max: 65, source: ['cues'], note: 'backrest 30° above flat (30–45° acceptable, never steeper)' },
     { joint: 'elbowFlex', at: 'start', min: 0, max: 15, source: ['cues'], note: 'lockout: arms straight' },
     { joint: 'shoulderAbduct', at: 'end', min: 45, max: 60, source: ['cues'], note: 'elbows about 45–60° from the ribs' },
     { joint: 'forearmFrontal', at: 'end', min: 0, max: 10, source: ['cues'], note: 'each dumbbell stacked over its elbow at the bottom' },

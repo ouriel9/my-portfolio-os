@@ -69,7 +69,7 @@ describe('`chest` is the muscle, `sternum` the point (V2-CONTRACTS §3)', () => 
 
   it('the pose still tints `chest` and rings `sternum`', () => {
     expect(splitHighlight(['chest', 'sternum'])).toEqual({ muscles: ['chest'], targets: ['sternum'] })
-    const rings = stillShapes({ clipId: 'push-up', phase: 0.58, view: 'side', highlight: ['chest', 'sternum'] })
+    const rings = stillShapes({ clipId: 'push-up', phase: 0.62, view: 'side', highlight: ['chest', 'sternum'] })
       .filter((s) => s.kind === 'ring')
       .map((s) => (s.kind === 'ring' ? s.name : ''))
     expect(rings).toEqual(['sternum'])

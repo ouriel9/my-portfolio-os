@@ -83,7 +83,6 @@ export const ROM_SOURCES = {
     checked: 'recalled',
     supports:
       'Upper arm 0.186 H and forearm 0.146 H (33 and 26 cm at 1.78 m; the rig has 33 and 26 cm), acromion 0.818 H and hip 0.530 H. With the bar on the upper belly and the torso 45–60° from vertical, the point a forearm length straight above the bar lies only about 15–20 cm from the shoulder joint, so no upper arm of 33 cm can put the elbow there: at the touch point the forearm tilts. It is vertical only with the torso near horizontal.',
-    waiverOnly: true,
   },
   glassbrook2017: {
     cite: 'Glassbrook DJ et al. A review of the biomechanical differences between the high-bar and low-bar back-squat. J Strength Cond Res 2017;31(9):2618-2634',
@@ -103,7 +102,7 @@ export const ROM_SOURCES = {
   },
   escamilla2001: {
     cite: 'Escamilla RF. Knee biomechanics of the dynamic squat exercise. Med Sci Sports Exerc 2001;33(1):127-141',
-    url: 'https://pubmed.ncbi.nlm.nih.gov/11528346/',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/11194098/',
     kind: 'kinematics',
     checked: 'reported',
     supports:

@@ -201,15 +201,15 @@ const ELBOW = 6 // straight arms, just short of locked (margin for the table int
  * thorax's). The back still reads as flat and braced.
  */
 const LUMBAR_START = 10
+const DL_SCAPULA = { elevation: -0.15, protraction: 0 }
 function body(pitch: number, k: number, y: number, z: number): PoseSpec {
   return {
     root: { pos: [0, y, z], pitch: pitch - LUMBAR_START * (1 - k) },
     spine: { flex: mix(-3, -2, k), lumbar: { flex: LUMBAR_START * (1 - k) } }, // braced, flat back, same shape top to bottom
     neck: { flex: mix(-10, 0, k) }, // in line with the spine, eyes a couple of metres ahead
-    scapula: {
-      l: { elevation: mix(-0.05, -0.2, k), protraction: mix(0.15, -0.1, k) },
-      r: { elevation: mix(-0.05, -0.2, k), protraction: mix(0.15, -0.1, k) },
-    },
+    // lats set: shoulder blades down and neutral (not pinched back, not rounded forward), the same
+    // from the floor to lockout (no shrug, no squeeze at the top)
+    scapula: { l: DL_SCAPULA, r: DL_SCAPULA },
     legs: LEGS,
   }
 }
@@ -312,10 +312,10 @@ const pull = () => (PULL ??= solvePull())
 
 const timing = rep({
   first: 'concentric',
-  concentric: 1.25,
-  bottomPause: 0.5,
-  eccentric: 2.0,
-  topPause: 0.55,
+  concentric: 1,
+  bottomPause: 0,
+  eccentric: 2,
+  topPause: 1,
   labels: { concentric: 'pull', eccentric: 'down', bottom: 'hold', top: 'hold' },
 })
 
