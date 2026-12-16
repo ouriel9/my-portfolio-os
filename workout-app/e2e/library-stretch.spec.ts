@@ -9,8 +9,8 @@ import { BENCH, onboard } from './support'
 const CROSS = 'מתיחת כתף אחורית, יד חוצה'
 const POGO = 'ניתורי פוגו'
 
-const openLibrary = async (page: Page, name = 'תרגילים') => {
-  await page.getByRole('navigation', { name: name === 'תרגילים' ? 'ניווט ראשי' : 'Main' }).getByRole('link', { name }).click()
+const openLibrary = async (page: Page, name = 'ספרייה') => {
+  await page.getByRole('navigation', { name: name === 'ספרייה' ? 'ניווט ראשי' : 'Main' }).getByRole('link', { name }).click()
 }
 const noHScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
 
@@ -113,7 +113,7 @@ test.describe('Library › Stretching', () => {
 
 test('English: the chip, the list and an item page', async ({ page }) => {
   await onboard(page, { locale: 'en' })
-  await openLibrary(page, 'Exercises')
+  await openLibrary(page, 'Library')
   await page.getByRole('button', { name: 'Stretching', exact: true }).click()
   const list = page.getByTestId('stretch-list')
   await expect(list.getByRole('heading', { name: 'Stretches', exact: true })).toBeVisible()

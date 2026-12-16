@@ -6,7 +6,7 @@
  * Hebrew, the default locale; one English check.
  */
 import { expect, test, type Page } from '@playwright/test'
-import { onboard, settingsGroup } from './support'
+import { onboard, planRoutineToday, settingsGroup } from './support'
 
 const stretchSessions = (page: Page) =>
   page.evaluate(
@@ -24,7 +24,6 @@ const stretchSessions = (page: Page) =>
 
 /** Today's weekday as the app sees it: the browser runs in the config's time zone, not Node's (UTC). */
 const todayName = (page: Page) => page.evaluate(() => new Intl.DateTimeFormat('he-IL', { weekday: 'short' }).format(new Date()))
-const todayChip = async (page: Page) => page.getByTestId('stretch-days').getByRole('checkbox', { name: await todayName(page) })
 
 test.describe('Stretching screens', () => {
   test.beforeEach(async ({ page }) => {
@@ -57,19 +56,19 @@ test.describe('Stretching screens', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
   })
 
-  test('weekday slots: the Train card and the strip mark appear for today, nothing says missed', async ({ page }) => {
-    await page.goto('./#/stretching/routine-t3-mobility')
-    const chip = await todayChip(page)
-    await chip.click()
-    await expect(chip).toBeChecked()
+  test('a routine in the weekly plan: Today lists it with Start, the strip marks it, its page names the day, nothing says missed', async ({ page }) => {
+    await planRoutineToday(page, 'ניידות')
     await page.goto('./#/')
-    // Planned and not done: one compact row right under Start; the lower card keeps the way in.
-    const today = page.getByTestId('train-stretch-today')
-    await expect(today).toBeVisible()
-    await expect(today.getByRole('button', { name: /^התחלה: ניידות/ })).toBeVisible()
-    await expect(page.getByTestId('train-stretch').getByRole('link', { name: /מתיחות וניידות/ })).toBeVisible()
+    // Planned and not done: a row of "Also today" under Start, with its own Start.
+    const today = page.getByRole('region', { name: 'עוד היום' })
+    await expect(today.getByRole('button', { name: 'התחלת ניידות' })).toBeVisible()
     await expect(page.locator('[data-stretch="planned"]').first()).toBeVisible()
     await expect(page.getByText(/הוחמץ|missed/i)).toHaveCount(0)
+    // The routine's page says which days the plan holds it, and leads into the plan.
+    await page.goto('./#/stretching/routine-t3-mobility')
+    await expect(page.getByTestId('stretch-days')).toContainText(await todayName(page))
+    await page.getByTestId('stretch-days').getByRole('link').click()
+    await expect(page).toHaveURL(/#\/schedule$/)
   })
 
   test('start asks the hand once, creates a stretch session and saves the answer', async ({ page }) => {

@@ -108,7 +108,7 @@ test.describe('activities', () => {
     await expect(activityRows(page).filter({ hasText: 'טניס' })).toContainText('ניצחון')
     await expect(activityRows(page).filter({ hasText: 'ריצה' })).toContainText('5.0')
     // "Other" is offered again as a recent label.
-    await nav(page).getByRole('link', { name: 'אימון' }).click()
+    await nav(page).getByRole('link', { name: 'היום' }).click()
     await expect((await activitySheet(page, 'log')).getByRole('button', { name: 'פאדל', exact: true })).toBeVisible()
   })
 
@@ -294,9 +294,9 @@ test.describe('activities', () => {
     await expect(activityRows(page)).toHaveCount(2)
   })
 
-  test('a mode picked in the "Log activity" sheet is the one "+" opens on', async ({ page }) => {
-    // Train mounts two sheets; both read the remembered mode when they open.
-    await page.getByRole('main').getByRole('button', { name: 'רישום פעילות', exact: true }).first().click()
+  test('the mode picked in "+" is the one it opens on next time', async ({ page }) => {
+    // 3.2: "+" is the one way to log or start something not planned (the body button is gone).
+    await page.getByRole('button', { name: 'הוספת פעילות', exact: true }).click()
     const sheet = page.getByRole('dialog', { name: 'הוספת פעילות' })
     const start = sheet.getByRole('button', { name: 'התחלה עכשיו', exact: true })
     await expect(start).toHaveAttribute('aria-pressed', 'false')
@@ -396,7 +396,7 @@ test.describe('activities', () => {
     await expect(page.getByText('חסר דירוג מאמץ לחלק מהשבוע')).toBeVisible()
 
     // Rate a second session 7 → it shows on the session; the week is still partly unrated.
-    await nav(page).getByRole('link', { name: 'אימון' }).click()
+    await nav(page).getByRole('link', { name: 'היום' }).click()
     await startWorkout(page, 'B')
     await page.getByRole('button', { name: 'סימון סט 1 כבוצע', exact: true }).first().click()
     // One sheet, two taps: the finish sheet asks the effort; a chip saves it and finishes.
@@ -472,7 +472,7 @@ test.describe('activities', () => {
     }
     const editedFile = testInfo.outputPath('edited-backup.json')
     await writeFile(editedFile, JSON.stringify(edited))
-    await nav(page).getByRole('link', { name: 'אימון' }).click()
+    await nav(page).getByRole('link', { name: 'היום' }).click()
     await page.getByRole('link', { name: 'הגדרות' }).click()
     await settingsGroup(page, 'נתונים')
     await page.getByTestId('backup-file').setInputFiles(editedFile)

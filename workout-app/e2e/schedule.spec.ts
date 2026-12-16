@@ -1,6 +1,7 @@
 /**
- * Fixed training days (spec §4): the program editor's "Training days" section → the Train tab's
- * week strip, today's workout, a rest day with the next workout, the missed-workout prompt.
+ * Fixed training days (spec §4): the weekly plan (3.2: Library › Weekly plan, where the active
+ * program's days live) → Today's week strip, today's workout, a rest day with the next workout,
+ * the missed-workout prompt. Another program keeps its own days section in its editor.
  * The clock is fixed (page.clock) so weekdays are deterministic: Tuesday 8 December 2026 is a
  * rest day of the default A/B preset (Sun A · Mon B · Wed A · Thu B).
  */
@@ -12,11 +13,33 @@ const TUE = new Date('2026-12-08T10:00:00+02:00')
 const THU = new Date('2026-12-10T10:00:00+02:00')
 const FRI = new Date('2026-12-11T10:00:00+02:00')
 
-async function openEditor(page: Page, name: RegExp) {
-  await page.getByRole('link', { name }).click()
-  await expect(page).toHaveURL(/#\/programs$/)
-  await page.getByRole('link', { name }).first().click()
+/** Library › Weekly plan: the active program's days, rotation or fixed, the reminder. */
+async function openPlan(page: Page) {
+  await page.getByRole('navigation').getByRole('link', { name: /^(ספרייה|Library)$/ }).click()
+  await page.getByRole('link', { name: /^(לוח שבועי|Weekly plan)/ }).click()
+  await expect(page).toHaveURL(/#\/schedule$/)
+}
+
+/** Library › My program: the active program's editor. */
+async function openActiveProgram(page: Page) {
+  await page.getByRole('navigation').getByRole('link', { name: /^(ספרייה|Library)$/ }).click()
+  await page.getByRole('link', { name: /^(התוכנית שלי|My program)/ }).click()
   await expect(page).toHaveURL(/#\/programs\/[^/]+$/)
+}
+
+/** The plan's day rows, in the week's order ("יום ראשון, 6 בדצמ׳: אימון A"). */
+const dayRows = (page: Page) => page.getByTestId('week-plan').getByRole('button')
+const dayRow = (page: Page, day: string, what: string) => page.getByTestId('week-plan').getByRole('button', { name: new RegExp(`^${day}.*: ${what}$`) })
+
+/** The weekly plan of a day gets a strength workout (the day sheet, "Every <day>"). */
+async function planWorkout(page: Page, day: string, workout: string) {
+  await page.getByTestId('week-plan').getByRole('button', { name: new RegExp(`^${day}`) }).click()
+  const sheet = page.getByRole('dialog').first()
+  await sheet.getByRole('button', { name: /^(הוספה|Add)$/ }).click()
+  await sheet.getByRole('button', { name: new RegExp(workout) }).click()
+  await expect(sheet.getByRole('button', { name: /^(הוספה|Add)$/ })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(sheet).toBeHidden()
 }
 
 async function backToTrain(page: Page) {
@@ -25,21 +48,24 @@ async function backToTrain(page: Page) {
 }
 
 const chips = (page: Page) => page.getByRole('main').getByRole('button', { name: /^(יום \S+|\w+day): / })
+const SUN_FIRST = ['יום ראשון', 'יום שני', 'יום שלישי', 'יום רביעי', 'יום חמישי', 'יום שישי', 'יום שבת']
 
 test.describe('fixed training days', () => {
-  test('set days in the editor → week strip, rest day with the next workout, training day, missed prompt @small', async ({ page }) => {
+  test('set days in the weekly plan → week strip, rest day with the next workout, training day, missed prompt @small', async ({ page }) => {
     await page.clock.setFixedTime(TUE)
     await onboard(page)
     // Rotation (the default) is unchanged: workout A first.
     await expect(page.getByRole('heading', { level: 1, name: 'אימון A' })).toBeVisible()
 
-    await openEditor(page, /התוכנית שלי/)
+    await openPlan(page)
     await expect(page.getByRole('button', { name: 'סבב', exact: true })).toHaveAttribute('aria-pressed', 'true')
     await page.getByRole('button', { name: 'ימים קבועים', exact: true }).click()
     // Sunday first in Hebrew; the A/B default is 4 days.
-    await expect(chips(page)).toHaveText(['א׳A', 'ב׳B', 'ג׳', 'ד׳A', 'ה׳B', 'ו׳', 'ש׳'].map((x) => new RegExp(x)))
-    await expect(chips(page).first()).toHaveAccessibleName('יום ראשון: אימון A')
-    await expect(page.getByRole('button', { name: 'יום שלישי: מנוחה' })).toBeVisible()
+    await expect(dayRows(page)).toHaveCount(7)
+    for (const [i, day] of SUN_FIRST.entries()) await expect(dayRows(page).nth(i)).toHaveAccessibleName(new RegExp(`^${day}`))
+    await expect(dayRow(page, 'יום ראשון', 'אימון A')).toBeVisible()
+    await expect(dayRow(page, 'יום שני', 'אימון B')).toBeVisible()
+    await expect(dayRow(page, 'יום שלישי', 'מנוחה')).toBeVisible()
     await expectNoHorizontalScroll(page)
 
     // Train on a rest day: what is next, and the week as planned.
@@ -58,12 +84,9 @@ test.describe('fixed training days', () => {
     await expectNoHorizontalScroll(page)
 
     // Tuesday = B: today's workout becomes the hero.
-    await openEditor(page, /התוכנית שלי/)
-    await page.getByRole('button', { name: 'יום שלישי: מנוחה' }).click()
-    const sheet = page.getByRole('dialog', { name: 'יום שלישי' })
-    await sheet.getByRole('button', { name: /אימון B/ }).click()
-    await expect(sheet).toBeHidden()
-    await expect(page.getByRole('button', { name: 'יום שלישי: אימון B' })).toBeVisible()
+    await openPlan(page)
+    await planWorkout(page, 'יום שלישי', 'אימון B')
+    await expect(dayRow(page, 'יום שלישי', 'אימון B')).toBeVisible()
     await backToTrain(page)
     await expect(page.getByRole('heading', { level: 1, name: 'אימון B' })).toBeVisible()
     await expect(page.getByRole('button', { name: 'התחלת אימון B', exact: true })).toBeVisible()
@@ -100,21 +123,21 @@ test.describe('fixed training days', () => {
   test('English: Monday-first chips, quick fill with undo, reminder time, back to rotation', async ({ page }) => {
     await page.clock.setFixedTime(TUE)
     await onboard(page, { locale: 'en' })
-    await openEditor(page, /My program/)
+    await openPlan(page)
     await page.getByRole('button', { name: 'Fixed days', exact: true }).click()
     // Monday first in English (the week starts by language until a day is picked): Mon A · Tue B · Thu A · Fri B.
-    await expect(chips(page).first()).toHaveAccessibleName('Monday: Workout A')
-    await expect(chips(page).last()).toHaveAccessibleName('Sunday: Rest')
-    await expect(page.getByRole('button', { name: 'Tuesday: Workout B' })).toBeVisible()
+    await expect(dayRows(page).first()).toHaveAccessibleName(/^Monday.*: Workout A$/)
+    await expect(dayRows(page).last()).toHaveAccessibleName(/^Sunday.*: Rest$/)
+    await expect(dayRow(page, 'Tuesday', 'Workout B')).toBeVisible()
 
     // Quick fill: 3 days → Mon A · Wed B · Fri A; Undo brings the 4 days back.
     await page.getByRole('button', { name: 'Quick fill' }).click()
     const fill = page.getByRole('dialog', { name: 'Quick fill' })
     await fill.getByRole('button', { name: /^3 days a week/ }).click()
-    await expect(page.getByRole('button', { name: 'Wednesday: Workout B' })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Tuesday: Rest' })).toBeVisible()
+    await expect(dayRow(page, 'Wednesday', 'Workout B')).toBeVisible()
+    await expect(dayRow(page, 'Tuesday', 'Rest')).toBeVisible()
     await page.getByRole('button', { name: 'Undo' }).click()
-    await expect(page.getByRole('button', { name: 'Tuesday: Workout B' })).toBeVisible()
+    await expect(dayRow(page, 'Tuesday', 'Workout B')).toBeVisible()
 
     // Reminder: a time per program (it fires in the Android app only).
     await page.getByText('Reminder on training days').click()
@@ -122,9 +145,9 @@ test.describe('fixed training days', () => {
     const time = page.getByLabel('Reminder time')
     await expect(time).toHaveValue('18:00')
     await time.fill('07:30')
-    // Saved: the editor opened again reads it back from the program (no reload while it saves).
+    // Saved: the plan opened again reads it back from the program (no reload while it saves).
     await backToTrain(page)
-    await openEditor(page, /My program/)
+    await openPlan(page)
     await expect(page.getByLabel('Reminder time')).toHaveValue('07:30')
     await expectNoHorizontalScroll(page)
 
@@ -134,10 +157,10 @@ test.describe('fixed training days', () => {
     await expect(page.getByRole('button', { name: 'Start workout B', exact: true })).toBeVisible()
     await expect(page.getByRole('group', { name: /^Today, Tuesday.*: Workout B$/ })).toBeVisible()
 
-    // Back to the rotation: Train is the v1 screen again (next in rotation: A).
-    await openEditor(page, /My program/)
+    // Back to the rotation: Today is the v1 screen again (next in rotation: A).
+    await openPlan(page)
     await page.getByRole('button', { name: 'Rotation', exact: true }).click()
-    await expect(chips(page)).toHaveCount(0)
+    await expect(dayRow(page, 'Monday', 'Rest')).toBeVisible()
     await backToTrain(page)
     await expect(page.getByRole('heading', { level: 1, name: 'Workout A' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'This week' })).toBeVisible()
@@ -147,9 +170,9 @@ test.describe('fixed training days', () => {
     await page.clock.setFixedTime(TUE)
     await onboard(page)
     // Stored Sunday-first: Sun A · Mon B · Wed A · Thu B. Hebrew shows Sunday first.
-    await openEditor(page, /התוכנית שלי/)
+    await openPlan(page)
     await page.getByRole('button', { name: 'ימים קבועים', exact: true }).click()
-    await expect(chips(page).first()).toHaveAccessibleName('יום ראשון: אימון A')
+    await expect(dayRows(page).first()).toHaveAccessibleName(/^יום ראשון.*: אימון A$/)
     const stripFirst = () => page.getByRole('main').locator('li[data-state]').first().getByRole('group')
 
     // Settings: "by language" (Sunday in Hebrew, Monday in English) until a day is picked.
@@ -165,11 +188,11 @@ test.describe('fixed training days', () => {
     await expect(sheet).toBeHidden()
     await expect(row).toContainText('שני')
 
-    // Monday picked: the Train strip and the editor chips start on Monday, in Hebrew too.
+    // Monday picked: Today's strip and the plan start on Monday, in Hebrew too.
     await backToTrain(page)
     await expect(stripFirst()).toHaveAccessibleName(/^יום שני/)
-    await openEditor(page, /התוכנית שלי/)
-    await expect(chips(page).first()).toHaveAccessibleName('יום שני: אימון B')
+    await openPlan(page)
+    await expect(dayRows(page).first()).toHaveAccessibleName(/^יום שני.*: אימון B$/)
 
     // English keeps the picked day; Sunday picked there wins over the English default.
     await page.goto('./#/settings')
@@ -187,8 +210,8 @@ test.describe('fixed training days', () => {
     await expect(enRow).toContainText('Sunday')
     await backToTrain(page)
     await expect(stripFirst()).toHaveAccessibleName(/^Sunday/)
-    await openEditor(page, /My program|התוכנית שלי/)
-    await expect(chips(page).first()).toHaveAccessibleName('Sunday: Workout A')
+    await openPlan(page)
+    await expect(dayRows(page).first()).toHaveAccessibleName(/^Sunday.*: Workout A$/)
 
     // Back to "By language": Monday first in English.
     await page.goto('./#/settings')
@@ -197,17 +220,17 @@ test.describe('fixed training days', () => {
     await expect(enRow).toContainText('By language')
     await backToTrain(page)
     await expect(stripFirst()).toHaveAccessibleName(/^Monday/)
-    await openEditor(page, /My program|התוכנית שלי/)
-    await expect(chips(page).first()).toHaveAccessibleName('Monday: Workout B')
+    await openPlan(page)
+    await expect(dayRows(page).first()).toHaveAccessibleName(/^Monday.*: Workout B$/)
   })
 
   test('the Train tab moves on to the new day while the app stays open', async ({ page }) => {
     // Tuesday 21:00 (rest) → the app stays open overnight → Wednesday 07:30 (A).
     await page.clock.install({ time: new Date('2026-12-08T21:00:00+02:00') })
     await onboard(page)
-    await openEditor(page, /התוכנית שלי/)
+    await openPlan(page)
     await page.getByRole('button', { name: 'ימים קבועים', exact: true }).click()
-    await expect(chips(page)).toHaveCount(7)
+    await expect(dayRow(page, 'יום ראשון', 'אימון A')).toBeVisible()
     await backToTrain(page)
     await expect(page.getByRole('heading', { level: 1, name: 'יום מנוחה' })).toBeVisible()
     await expect(page.getByText('הבא: A מחר')).toBeVisible()
@@ -232,18 +255,20 @@ test.describe('fixed training days', () => {
     // original goes back to the rotation and stays the active program.
     await page.clock.setFixedTime(new Date('2026-11-22T10:00:00+02:00'))
     await onboard(page)
-    await openEditor(page, /התוכנית שלי/)
+    await openPlan(page)
     await page.getByRole('button', { name: 'ימים קבועים', exact: true }).click()
-    await expect(chips(page)).toHaveCount(7)
+    await expect(dayRow(page, 'יום ראשון', 'אימון A')).toBeVisible()
+    await backToTrain(page)
+    await openActiveProgram(page)
     await page.getByRole('button', { name: 'פעולות לתוכנית התוכנית שלי' }).click()
     await page.getByRole('dialog').getByRole('button', { name: 'שכפול התוכנית' }).click()
+    // The copy is not active: its own days section, with the days it kept.
     await expect(page.getByRole('heading', { level: 1, name: /\(עותק\)/ })).toBeVisible()
     await expect(page.getByRole('button', { name: 'יום שני: אימון B' })).toBeVisible()
     await backToTrain(page)
-    await openEditor(page, /התוכנית שלי/)
-    await expect(page.getByRole('heading', { level: 1, name: 'התוכנית שלי' })).toBeVisible()
+    await openPlan(page)
     await page.getByRole('button', { name: 'סבב', exact: true }).click()
-    await expect(chips(page)).toHaveCount(0)
+    await expect(dayRow(page, 'יום שני', 'מנוחה')).toBeVisible()
 
     // Tuesday 8 Dec: the copy becomes the active program. Monday's B was its plan, but the copy
     // was not the plan on Monday: no "still waiting", and Monday is not marked missed.
@@ -251,7 +276,8 @@ test.describe('fixed training days', () => {
     await backToTrain(page)
     await page.reload()
     await expect(page.getByRole('heading', { level: 1, name: 'אימון A' })).toBeVisible()
-    await page.getByRole('link', { name: /התוכנית שלי/ }).click()
+    await openActiveProgram(page)
+    await page.getByRole('link', { name: 'כל התוכניות' }).click()
     await expect(page).toHaveURL(/#\/programs$/)
     await page.getByRole('link', { name: /\(עותק\)/ }).click()
     await expect(page).toHaveURL(/#\/programs\/[^/]+$/)
@@ -273,9 +299,11 @@ test.describe('fixed training days', () => {
   test('a duplicated program keeps its fixed days', async ({ page }) => {
     await page.clock.setFixedTime(TUE)
     await onboard(page)
-    await openEditor(page, /התוכנית שלי/)
+    await openPlan(page)
     await page.getByRole('button', { name: 'ימים קבועים', exact: true }).click()
-    await expect(page.getByRole('button', { name: 'יום ראשון: אימון A' })).toBeVisible()
+    await expect(dayRow(page, 'יום ראשון', 'אימון A')).toBeVisible()
+    await backToTrain(page)
+    await openActiveProgram(page)
     await page.getByRole('button', { name: 'פעולות לתוכנית התוכנית שלי' }).click()
     await page.getByRole('dialog').getByRole('button', { name: 'שכפול התוכנית' }).click()
     await expect(page.getByRole('heading', { level: 1, name: /\(עותק\)/ })).toBeVisible()
@@ -287,7 +315,7 @@ test.describe('fixed training days', () => {
     // At 360 px the two labels no longer fit side by side, but each word fits half the row.
     await page.setViewportSize({ width: 360, height: 780 })
     await onboard(page)
-    await openEditor(page, /התוכנית שלי/)
+    await openPlan(page)
     await page.addStyleTag({ content: 'html{font-size:200% !important}' })
     const rotation = page.getByRole('button', { name: 'סבב', exact: true })
     const fixed = page.getByRole('button', { name: 'ימים קבועים', exact: true })

@@ -49,7 +49,7 @@ test.describe('backup', () => {
     await expect(page.getByRole('main').locator('a[href^="#/history/"]')).toHaveCount(0)
 
     // Import the file: confirm summarises it, then everything is back.
-    await page.getByRole('navigation', { name: 'ניווט ראשי' }).getByRole('link', { name: 'אימון' }).click()
+    await page.getByRole('navigation', { name: 'ניווט ראשי' }).getByRole('link', { name: 'היום' }).click()
     await page.getByRole('link', { name: 'הגדרות' }).click()
     await settingsGroup(page, 'נתונים')
     await page.getByTestId('backup-file').setInputFiles(file)

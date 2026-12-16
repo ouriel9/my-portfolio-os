@@ -53,7 +53,7 @@ test.describe('settings', () => {
 
     // Logging in lb: a new A session offers last time's 60 kg (132.3 lb) as a load that exists
     // in lb, rounded down so "same weight" is never heavier (130 lb), and the keypad steps in 5 lb.
-    await page.getByRole('navigation').getByRole('link', { name: 'Train' }).click()
+    await page.getByRole('navigation').getByRole('link', { name: 'Today' }).click()
     await page.getByRole('button', { name: 'Pick another workout' }).click()
     await page.getByRole('dialog', { name: 'Pick a workout' }).getByRole('button', { name: /Workout A\b/ }).first().click()
     await page.getByRole('button', { name: 'Start workout A', exact: true }).click()
