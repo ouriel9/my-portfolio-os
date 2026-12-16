@@ -4,7 +4,7 @@
  * strip and the workout bar. The bar and the colours keep the time left; past the end the count
  * reads "+0:26" in both directions.
  *
- * REST_SHOTS=<dir> also writes the screens (he, the page's colour scheme) there.
+ * REST_SHOTS=<dir> also writes the screens (he) there; REST_SCHEME=light|dark picks the theme.
  */
 import { expect, test, type Page } from '@playwright/test'
 import { clockToSec, enterSet, onboard, setStartMode, tickSet } from './support'
@@ -13,6 +13,8 @@ const SHOTS = process.env.REST_SHOTS
 
 // No slide-in: the dock is drawn in place under the fake clock.
 test.use({ reducedMotion: 'reduce' })
+const SCHEME = process.env.REST_SCHEME
+if (SCHEME === 'light' || SCHEME === 'dark') test.use({ colorScheme: SCHEME })
 const BENCH = 'לחיצת חזה במוט על ספסל שטוח'
 
 async function setRestDisplay(page: Page, restCountUp: boolean, restShowTotal: boolean) {
@@ -45,7 +47,7 @@ const shot = async (page: Page, name: string) => {
   // The fake clock holds the dock's fade-in: draw it as it ends.
   await page.addStyleTag({ content: '[data-sonner-toaster]{display:none!important} [data-rest-dock]{opacity:1!important}' })
   await page.waitForTimeout(300)
-  await page.screenshot({ path: `${SHOTS}/${test.info().project.name}-${name}.png` })
+  await page.screenshot({ path: `${SHOTS}/${test.info().project.name}-${SCHEME ?? 'default'}-${name}.png` })
 }
 
 const root = (page: Page) => page.locator('[data-focus-state]')

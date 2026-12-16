@@ -13,7 +13,9 @@
  * name gets a line of its own (truncated) above the set line, which wraps but is never cut, so an
  * ellipsis can never land inside a number.
  * v3 (V3-WORKOUT-UX §3.11): at 0 the dock does not leave. It turns green with "▶ עכשיו · סט 3 · …"
- * and the late line "0:42 מאז סוף המנוחה" (count-up), with "עוד 30 שנ׳" (a fresh 30 s rest) and ×.
+ * and the late line "+0:42 מאז סוף המנוחה" (count-up), with "עוד 30 שנ׳" (a fresh 30 s rest) and ×.
+ * With `log` (the workout screen's log bar sits right above and names the set) it is that one
+ * line, the late count, "עוד 30 שנ׳" and × (3.2.0, D61).
  * It leaves when the next set is ticked (`dismissRestOver`), on ×, or 30 min after the end.
  * Tap anywhere outside the buttons to open the full-height scoreboard (pause/resume there, behind ⋯).
  * Large text (useLargeText): one compact row, digits + status + skip; the words live in the scoreboard.
@@ -216,23 +218,27 @@ export function RestDock({
                 )}
               </div>
             ) : green ? (
-              <div className="mx-auto max-w-xl px-4 pt-1 pb-3">
-                <div className="flex items-center gap-2">
-                  <p className="flex min-w-0 flex-1 items-center gap-1.5 text-[18px] leading-tight font-bold">
-                    <PlayIcon aria-hidden size={18} weight="fill" className="shrink-0" />
-                    <bdi className="min-w-0">{[t.now, next || meta?.label].filter(Boolean).join(' · ')}</bdi>
-                  </p>
-                  <IconButton
-                    label={t.dismiss}
-                    icon={<XIcon weight="bold" />}
-                    className="-me-2 shrink-0 text-go-ink"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      tap()
-                      skipRest()
-                    }}
-                  />
-                </div>
+              <div className={cn('mx-auto max-w-xl px-4', log ? 'py-2' : 'pt-1 pb-3')}>
+                {/* With the log bar right above ("✓ סט 3 · …", green too) the set is said once: the
+                    dock keeps the late count, "עוד 30 שנ׳" and ×. */}
+                {!log && (
+                  <div className="flex items-center gap-2">
+                    <p className="flex min-w-0 flex-1 items-center gap-1.5 text-[18px] leading-tight font-bold">
+                      <PlayIcon aria-hidden size={18} weight="fill" className="shrink-0" />
+                      <bdi className="min-w-0">{[t.now, next || meta?.label].filter(Boolean).join(' · ')}</bdi>
+                    </p>
+                    <IconButton
+                      label={t.dismiss}
+                      icon={<XIcon weight="bold" />}
+                      className="-me-2 shrink-0 text-go-ink"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        tap()
+                        skipRest()
+                      }}
+                    />
+                  </div>
+                )}
                 <div className="flex items-center gap-3">
                   <p className="flex min-w-0 flex-1 items-baseline gap-2 whitespace-nowrap" data-rest-late="">
                     <span role="timer" className="text-[26px] leading-none font-extrabold">
@@ -246,6 +252,18 @@ export function RestDock({
                       label={t.more}
                       className="border-go-ink/40 bg-transparent text-go-ink active:bg-go-ink/10"
                       onPress={() => startRest(30, meta)}
+                    />
+                  )}
+                  {log && (
+                    <IconButton
+                      label={t.dismiss}
+                      icon={<XIcon weight="bold" />}
+                      className="-me-2 shrink-0 text-go-ink"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        tap()
+                        skipRest()
+                      }}
                     />
                   )}
                 </div>

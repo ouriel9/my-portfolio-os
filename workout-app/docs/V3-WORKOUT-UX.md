@@ -1283,7 +1283,9 @@ Classic mode is the list view (`WorkoutPage`).
    The keypad's "✓ רישום" logs a typed set in one tap (§3.15).
 2. **RestDock and RestScoreboard:**
    - they use the same `פחות 15 שנ׳` / `עוד 30 שנ׳` words;
-   - at 0 they turn green with "עכשיו · סט 3" and the late line, instead of disappearing;
+   - at 0 they turn green with "עכשיו · סט 3" and the late line, instead of disappearing. Under the
+     log bar, which names the set, the dock is the late line alone: "+0:26 מאז סוף המנוחה", "עוד 30
+     שנ׳" and × (3.2.0, D61);
    - the scoreboard's centre button becomes `✓ סט 3 בוצע`, and pause moves into its `⋯`.
 3. **The same plausibility sheet, record rules and strings** as focus mode (shared module).
 4. **The shade in classic mode is not one tap per set.** Classic mode has no native session mirror; its shade
