@@ -201,7 +201,7 @@ export const stretchStrings = defineStrings({
     open: 'פתיחה',
     metaDays: 'ימים: {days}',
     week: 'השבוע',
-    weekFooter: 'יעד גמיש של כ-5 דקות לכל אזור בכל צד. אין מה להשלים.',
+    weekFooter: 'יעד גמיש של כ‑5 דקות לכל אזור בכל צד. אין מה להשלים.',
     weekEmpty: 'עדיין לא נמתח כלום השבוע.',
     targetOf: '{sec} מתוך {goal}',
     side: {
