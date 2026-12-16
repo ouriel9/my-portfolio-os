@@ -2606,3 +2606,52 @@ The footer recommends a chest strap for tennis [hr §4].
 | T7 | CR-10 anchors, every whole %HRR inside its ACSM band's words, monotonic mapping, Karvonen and %HRmax paths, gaps up to 60 s filled, gates (10 min, 50 %, 80 %), notes, age maximum, zones, Garmin Strength left out | `hrEffort.test.ts` |
 | T9 | The rating by feel shows its word only on an anchor; the footer says the effort is an average and when readings were filled | `HrEffort.test.tsx` |
 | T8 | he / en × dark / light at 360 × 640 and 412 × 915: no clipping, ranges read low–high, product names unbroken | gallery `TENNIS_SHOTS=<dir>` |
+
+## 19. Version 3.2: three languages (D74–D76)
+
+### 19.1 The choice
+
+- Settings › General › Language and the first onboarding screen list עברית, English and Français, each
+  in its own name. The onboarding title is followed by the same title in the two other languages.
+- A fresh install opens in Hebrew, whatever the phone's language. An install from before 3.2 keeps the
+  language it had; at start-up the database's `settings.locale` wins over the first paint's guess.
+- The direction follows the language: Hebrew right to left, English and French left to right. Sheets,
+  charts, the keypad, the calendar and every number isolate follow it.
+
+### 19.2 French
+
+- Every strings dict has `fr` with the shape of `en`: a missing key fails tsc.
+  `src/i18n/locales.test.ts` checks the keys, arities, placeholders, French left as a copy of the
+  English, and French typography.
+- Typography: a no-break space before ":", a narrow no-break space before ";", "?", "!" and inside « »,
+  the ’ apostrophe, "55 %", "1 h 30", 24 h times, n < 2 singular, month headings with a capital.
+- Numbers on screen: a decimal comma and a narrow no-break space between thousands ("82,5", "51 408").
+  The value inside an input and every file keep "82.5"; a typed comma still parses. The keypad's
+  decimal key shows "," in French.
+- Exercise text: `docs/research/fr/<id>.json` maps each localized path to its French;
+  `scripts/build-exercises.mjs` merges it and `scripts/fr-content.mjs check` checks completeness,
+  numbers, list lengths, typography and the 64-character cue line. `scripts/cue-lines.mjs` measures the
+  French cue lines (two lines at most at 360 px).
+- Stretches, routines, activities, the Garmin import labels, programs and anatomy carry `fr` in their
+  data. Android has `values-fr`.
+
+### 19.3 Exercise names (D75)
+
+- One name, in the app's language, by its professional name (D66). In Hebrew the English name stays
+  under it; English and French show no second name.
+- Search matches the name and aliases in every language.
+
+### 19.4 The watch (D76)
+
+- The phone sends the exercise name and the weight label in the watch's language, and `lg` in every
+  non-idle state.
+- The watch's language is the app's. Settings › Watch and controls › "Watch in English" (off by
+  default, shown when the app is not in English) puts the whole watch in English.
+- The watch picks its own words from one table per language by `lg` (Connect IQ chooses resource
+  languages by the watch's system language only). Before the first `lg` it uses its system language.
+
+### 19.5 Acceptance
+
+- The UX tour runs in he, en and fr (`UX_TOUR_LANG`) at 390 and 360 px; a native reader of each
+  language finds no leftover, truncation, broken line or wrong direction.
+- `watch-render.mjs --lang he,en,fr` renders every watch screen on the three sizes.

@@ -83,6 +83,8 @@ const TX: Record<string, { en: string; fr: string }> = {
   היום: { en: 'Today', fr: 'Aujourd’hui' },
   'עוד היום': { en: 'Also today', fr: 'Également aujourd’hui' },
   '^התחלת ': { en: '^Start ', fr: '^Commencer ' },
+  '^ספירת חזרות': { en: '^Count reps', fr: '^Comptage des répétitions' },
+  '^שעון באנגלית': { en: '^Watch in English', fr: '^Montre en anglais' },
   'התחלה עכשיו': { en: 'Start now', fr: 'Démarrer' },
   סיום: { en: 'End', fr: 'Terminer' },
 }
@@ -1141,9 +1143,9 @@ test.describe('UX tour', () => {
     })
 
     /*
-     * 3.2.0 (D71, D73): with a Garmin companion (a stand-in bridge, so this step runs last), a
+     * 3.2.0 (D71, D73, D76): with a Garmin companion (a stand-in bridge, so this step runs last), a
      * phone-only activity says Garmin counts only what starts on the watch; the watch page's rep
-     * counting row. Hebrew, then English.
+     * counting row and, outside English, the "watch in English" switch. In the tour's language.
      */
     await step('garmin note', async () => {
       await page.addInitScript(() => {
@@ -1157,57 +1159,41 @@ test.describe('UX tour', () => {
           addListener: async () => ({ remove: async () => undefined }),
         }
       })
-      const setLocale = async (locale: 'he' | 'en') => {
-        await go('/settings/general')
-        await page.getByRole('button', { name: locale === 'en' ? /^שפה/ : /^Language/ }).click()
-        await page.getByRole('dialog').getByRole('button', { name: locale === 'en' ? 'English' : 'עברית' }).click()
-        await expect(page.locator('html')).toHaveAttribute('lang', locale)
-        if (await page.getByRole('dialog').isVisible()) await page.keyboard.press('Escape')
-      }
-      const logRun = async (he: boolean) => {
+      const logRun = async () => {
         await go('/')
-        await page.getByRole('button', { name: he ? 'הוספת פעילות' : 'Add activity', exact: true }).click()
-        await dialog(he ? 'הוספת פעילות' : 'Add activity').getByRole('button', { name: he ? 'ריצה' : 'Run', exact: true }).click()
+        await page.getByRole('button', { name: x('הוספת פעילות'), exact: true }).click()
+        await dialog(x('הוספת פעילות')).getByRole('button', { name: x('ריצה'), exact: true }).click()
         await expect(page).toHaveURL(/#\/activity\/new\/run/)
         await expect(page.locator('[data-garmin-note]')).toBeVisible()
       }
+      const repRow = async () => {
+        await go('/settings/watch')
+        await page.getByRole('switch', { name: rx(/^ספירת חזרות/) }).evaluate((el) => el.scrollIntoView({ block: 'center' }))
+      }
       await page.reload()
-      await logRun(true)
+      await logRun()
       await shot('activity-form-garmin-note')
-      await small('activity-form-garmin-note', () => logRun(true))
+      await small('activity-form-garmin-note', logRun)
       // The stopwatch: an earlier step may have left one running; else start a run.
       await go('/activity/live')
       if (!(await page.locator('[data-garmin-note]').isVisible())) {
         await go('/')
-        await page.getByRole('button', { name: 'הוספת פעילות', exact: true }).click()
-        await dialog('הוספת פעילות').getByRole('button', { name: 'התחלה עכשיו', exact: true }).click()
-        await page.getByRole('dialog').getByRole('button', { name: 'ריצה', exact: true }).click()
+        await page.getByRole('button', { name: x('הוספת פעילות'), exact: true }).click()
+        await dialog(x('הוספת פעילות')).getByRole('button', { name: x('התחלה עכשיו'), exact: true }).click()
+        await page.getByRole('dialog').getByRole('button', { name: x('ריצה'), exact: true }).click()
         await expect(page).toHaveURL(/#\/activity\/live/)
       }
       await expect(page.locator('[data-garmin-note]')).toBeVisible()
       await page.waitForTimeout(1500)
       await shot('activity-live-garmin-note')
       await small('activity-live-garmin-note', () => go('/activity/live'))
-      await go('/settings/watch')
-      await page.getByRole('switch', { name: /^ספירת חזרות/ }).evaluate((el) => el.scrollIntoView({ block: 'center' }))
+      await repRow()
       await shot('settings-watch-rep-count')
-      await small('settings-watch-rep-count', async () => {
-        await go('/settings/watch')
-        await page.getByRole('switch', { name: /^ספירת חזרות/ }).evaluate((el) => el.scrollIntoView({ block: 'center' }))
-      })
-      await setLocale('en')
-      await go('/activity/live')
-      await shot('en-activity-live-garmin-note')
-      await go('/settings/watch')
-      await page.getByRole('switch', { name: /^Count reps/ }).evaluate((el) => el.scrollIntoView({ block: 'center' }))
-      await shot('en-settings-watch-rep-count')
-      await small('en-settings-watch-rep-count', async () => {
-        await go('/settings/watch')
-        await page.getByRole('switch', { name: /^Count reps/ }).evaluate((el) => el.scrollIntoView({ block: 'center' }))
-      })
-      await logRun(false)
-      await shot('en-activity-form-garmin-note')
-      await setLocale('he')
+      await small('settings-watch-rep-count', repRow)
+      // The watch in English (D76): a switch outside English only.
+      const english = page.getByRole('switch', { name: rx(/^שעון באנגלית/) })
+      if (LANG === 'en') await expect(english).toHaveCount(0)
+      else await expect(english).toBeVisible()
     })
 
     /* The dev gallery is a route too. */
