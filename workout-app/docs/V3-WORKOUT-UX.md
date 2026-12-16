@@ -1483,10 +1483,12 @@ The owner's rules: the frequent actions take the fewest taps, and a long list be
    calendar week has no lifting yet and those days do (`lib/weeks.muscleWindow`). The chart's axis
    footnote is read to screen readers only. The range control sits under the metric control, above
    the chart.
-8. **Settings** is ten closed groups, each with its icon and what it holds: כללי (open, its values as
-   the summary), רישום, טיימר מנוחה, שעון ושליטה, מוט ופלטות, אימונים, מתיחות, פרופיל, נתונים, אודות.
-   A section's own heading is dropped inside its group (`ListGroupTitleScope`). "הגנה על הנתונים" sits
-   under the storage line, aligned with it.
+8. **Settings** (3.2.0, D59) is a home and a page per group, `#/settings/<group>`. The home lists nine
+   groups in four clusters, each a row with its icon, its name and what it holds (כללי shows its
+   values): כללי, פרופיל · אימון, טיימר מנוחה, מוט ופלטות, מתיחות · שעון ושליטה · נתונים, אודות.
+   "אימון" holds the old "רישום" and "אימונים" rows. A group's page has back to Settings, rows without
+   icons, ListGroup titles for its parts and footers for its explanations. "הגנה על הנתונים" is its
+   own row under the storage line.
 9. **Onboarding step 3** shows each workout's focus and "8 תרגילים", with "הצגת התרגילים" to list them.
 10. **Copy.** With an average or maximum but no heart-rate series, the effort card says "יש כאן רק ממוצע
     ומרבי, בלי דופק לאורך הזמן, ולכן אין ממה לחשב מאמץ." instead of "no heart rate". A Hebrew prefix
@@ -2759,17 +2761,17 @@ still comes first. Where a memo exists, `ws_text_rest_new`, `ws_text_intro` and 
 
 ### 4.21 Settings rows
 
-These go in the Settings page (owner: Settings / APP). The keys are in `core/types` (§6.2).
+These go in Settings (owner: Settings / APP), on the group page named in Notes (3.2.0, D59). The keys are in `core/types` (§6.2).
 
 | Row he / en | Values he / en | Notes |
 |---|---|---|
-| סגנון ההתראה / Notification style | אוטומטי / Automatic · כרטיס צבעוני / Colour card · עדכון חי / Live Update | `notificationStyle: 'auto' \| 'card' \| 'live'`. The subtitle says what auto chose: "כרטיס צבעוני" / "Colour card" or "עדכון חי". "עדכון חי" shows only on Android 16+, with the badge "ניסיוני" / "Experimental" while `AUTO_LIVE_VERIFIED` is false |
-| עדכונים חיים / Live Updates | פועל / On · כבוי · הקשה להפעלה / Off · Tap to turn on · לא זמין בטלפון הזה / Not available on this phone | Android 16+, shown when the style is `live` or auto has chosen LIVE. "On" when `liveCard === 'promoted'`; "Off" when `promoted === 'denied'` (deep link, §4.2); "Not available" when `promoted === 'unsupported'` or the flag check failed, with the subtitle "הטלפון מציג כרטיס צבעוני במקום" / "This phone shows the colour card instead" |
-| מסך דולק בזמן אימון / Screen on during a workout | חכם / Smart ("דולק בזמן החזקות ועריכה" / "On during holds and edits") · תמיד / Always · כבוי / Off | `screenAwake` |
-| צליל בסוף מנוחה באוזניות / Rest-end chime in earbuds | פועל / On · כבוי / Off | `earbudChime`, default on. Subtitle: "כשהשעון פתוח והטלפון שקט" / "When the watch app is open and the phone is silent" |
-| ספירת מנוחה עולה / Count the rest up | פועל / On · כבוי / Off | 3.2.0 (D57), group "טיימר מנוחה". `restCountUp`, default off. Subtitle: "מאפס ומעלה, במקום הזמן שנשאר. הטבעת עדיין מראה את הזמן שנשאר." The watch follows it now (`rd`); the phone's screens use `restClock` (`features/timer/restDisplay.ts`) in a later lane |
-| הצגת אורך המנוחה / Show the rest's length | פועל / On · כבוי / Off | 3.2.0 (D57), group "טיימר מנוחה". `restShowTotal`, default off. Subtitle: "מוצג כך: 1:22 / 2:00" |
-| שדות בשעון / Watch fields | the fields that are on, joined " · " | 3.2.0 (D56), group "שעון ושליטה". `watchFields`, default השעה · מספר הסט · דופק · נקודת סנכרון. Opens a sheet: a small preview of the watch during a set, "השורה העליונה, לפי הסדר" (a switch and up / down for each field that is on), "במקום קבוע" (השעה, אזור דופק, נקודת סנכרון), "חזרה לברירת המחדל" |
+| סגנון ההתראה / Notification style | אוטומטי / Automatic · כרטיס צבעוני / Colour card · עדכון חי / Live Update | "טיימר מנוחה" › "התראות". `notificationStyle: 'auto' \| 'card' \| 'live'`. The subtitle says what auto chose: "כרטיס צבעוני" / "Colour card" or "עדכון חי". "עדכון חי" shows only on Android 16+, with the badge "ניסיוני" / "Experimental" while `AUTO_LIVE_VERIFIED` is false |
+| עדכונים חיים / Live Updates | פועל / On · כבוי · הקשה להפעלה / Off · Tap to turn on · לא זמין בטלפון הזה / Not available on this phone | "טיימר מנוחה" › "התראות". Android 16+, shown when the style is `live` or auto has chosen LIVE. "On" when `liveCard === 'promoted'`; "Off" when `promoted === 'denied'` (deep link, §4.2); "Not available" when `promoted === 'unsupported'` or the flag check failed, with the subtitle "הטלפון מציג כרטיס צבעוני במקום" / "This phone shows the colour card instead" |
+| מסך דולק בזמן אימון / Screen on during a workout | חכם / Smart ("דולק בזמן החזקות ועריכה" / "On during holds and edits") · תמיד / Always · כבוי / Off | "אימון" (3.2.0; it was in the rest-timer group). `screenAwake` |
+| צליל בסוף מנוחה באוזניות / Rest-end chime in earbuds | פועל / On · כבוי / Off | "טיימר מנוחה" › "סוף המנוחה". `earbudChime`, default on. Subtitle: "כשהשעון פתוח והטלפון שקט" / "When the watch app is open and the phone is silent" |
+| ספירת מנוחה עולה / Count the rest up | פועל / On · כבוי / Off | 3.2.0 (D57), group "טיימר מנוחה" › "תצוגת הספירה". `restCountUp`, default off. Subtitle: "מ‑0:00 ומעלה, במקום הזמן שנשאר"; the group's footer says the ring always shows the time left The watch follows it now (`rd`); the phone's screens use `restClock` (`features/timer/restDisplay.ts`) in a later lane |
+| הצגת אורך המנוחה / Show the rest's length | פועל / On · כבוי / Off | 3.2.0 (D57), group "טיימר מנוחה" › "תצוגת הספירה". `restShowTotal`, default off. Subtitle: "בקטן, ליד הספירה או מתחתיה". The group's title line shows "לדוגמה" and the count as both switches make it (1:22, 0:38, 1:22 / 2:00) |
+| שדות בשעון / Watch fields | the fields that are on, joined " · " | 3.2.0 (D56), group "שעון ושליטה" › "בשעון". `watchFields`, default השעה · מספר הסט · דופק · נקודת סנכרון. Opens a sheet: a small preview of the watch during a set, "השורה העליונה, לפי הסדר" (a switch and up / down for each field that is on), "במקום קבוע" (השעה, אזור דופק, נקודת סנכרון), "חזרה לברירת המחדל" |
 
 ---
 
