@@ -149,12 +149,10 @@ export function ExerciseBlock({
     )
   if (narrow)
     return (
-      <div data-exercise-block="" className="flex min-h-[46px] shrink-0 items-center gap-2">
+      // The set sits at the row's far end: a name on two lines never leaves a "·" hanging between them.
+      <div data-exercise-block="" className="flex min-h-[46px] shrink-0 items-center gap-3">
         <h1 className="line-clamp-2 min-w-0 text-[19px] leading-[1.2] font-semibold text-ink [overflow-wrap:anywhere]">{name}</h1>
-        <span aria-hidden className="shrink-0 text-ink-3">
-          ·
-        </span>
-        <span className="shrink-0 text-[18px] leading-tight text-ink-2">{setText}</span>
+        <span className="ms-auto shrink-0 text-[18px] leading-tight text-ink-2">{setText}</span>
         {pill}
       </div>
     )

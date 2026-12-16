@@ -24,6 +24,8 @@ export const timerStrings = defineStrings({
     more: '+30 s',
     now: 'Now',
     sinceEnd: 'since the rest ended',
+    /* 3.2 (requests §9): the rest's length on a line under the digits. */
+    ofTotal: 'of {total}',
     dismiss: 'Close',
     moreActions: 'More rest actions',
     pauseShort: 'Pause',
@@ -154,6 +156,7 @@ export const timerStrings = defineStrings({
     more: 'עוד 30 שנ׳',
     now: 'עכשיו',
     sinceEnd: 'מאז סוף המנוחה',
+    ofTotal: 'מתוך {total}',
     dismiss: 'סגירה',
     moreActions: 'עוד פעולות למנוחה',
     pauseShort: 'השהיה',

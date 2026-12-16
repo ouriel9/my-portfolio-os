@@ -29,7 +29,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useStrings } from '@/i18n'
 import { tap } from '@/native/haptics'
-import { Duration, IconButton } from '@/ui'
+import { IconButton } from '@/ui'
 import { cn } from '@/ui/cn'
 import { CaretUpIcon, PlayIcon, SkipForwardIcon, XIcon } from '@/ui/icons'
 import { AnimatePresence, exit, m, spring } from '@/ui/motion'
@@ -44,6 +44,7 @@ import { useFinishFlash } from './useFinishFlash'
 import { useKeepAwake } from './useKeepAwake'
 import { useLargeText } from './useLargeText'
 import { useRestClock } from './useRestClock'
+import { Overtime, RestCount } from './RestCount'
 
 /** The green "rest is over" state stays at most this long after the end. */
 export const REST_OVER_MAX_MS = 30 * 60_000
@@ -161,7 +162,7 @@ export function RestDock({
     >
       <span className="sr-only">{`${t.expand}, ${t.timeLeft} `}</span>
       <span role="timer" className="font-extrabold">
-        <Duration seconds={clock.remainingSec} size={compact ? 'num' : 'num-lg'} condensed="compressed" />
+        <RestCount leftSec={clock.remainingSec} totalSec={clock.totalSec} size={compact ? 'num' : 'num-lg'} />
       </span>
     </button>
   )
@@ -180,6 +181,7 @@ export function RestDock({
             exit={{ y: '100%', opacity: 0, transition: exit.moderate }}
             transition={spring.moderate}
             onClick={clock.active ? open : undefined}
+            data-rest-dock=""
             data-rest-over={green || undefined}
             className={cn(
               'fixed inset-x-0 bottom-0 z-timer border-t pb-safe',
@@ -197,7 +199,7 @@ export function RestDock({
                   <bdi>{green ? [t.now, next || meta?.label].filter(Boolean).join(' · ') : [head, next || meta?.label].filter(Boolean).join(' · ')}</bdi>
                 </p>
                 <span role="timer" className={cn('shrink-0 text-[24px] leading-none font-extrabold', !green && (clock.paused || finished ? 'text-ink-2' : 'text-ink'))}>
-                  <Duration seconds={green ? (over ?? 0) : clock.remainingSec} condensed="compressed" />
+                  {green ? <Overtime sec={over ?? 0} condensed="compressed" /> : <RestCount leftSec={clock.remainingSec} totalSec={clock.totalSec} />}
                 </span>
                 {(clock.active || green) && (
                   <IconButton
@@ -234,7 +236,7 @@ export function RestDock({
                 <div className="flex items-center gap-3">
                   <p className="flex min-w-0 flex-1 items-baseline gap-2 whitespace-nowrap" data-rest-late="">
                     <span role="timer" className="text-[26px] leading-none font-extrabold">
-                      <Duration seconds={over ?? 0} condensed="compressed" />
+                      <Overtime sec={over ?? 0} condensed="compressed" />
                     </span>
                     <span className="text-[16px] font-medium">{t.sinceEnd}</span>
                   </p>

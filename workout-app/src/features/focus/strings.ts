@@ -37,6 +37,7 @@ export const focusStrings = defineStrings({
     setTimer: 'Set time',
     holdTimer: 'Hold time',
     restLeft: 'Rest left',
+    restSince: 'Rest so far',
     overtimeLabel: 'Over the rest by',
 
     // Targets
@@ -329,6 +330,7 @@ export const focusStrings = defineStrings({
     setTimer: 'זמן הסט',
     holdTimer: 'זמן ההחזקה',
     restLeft: 'זמן מנוחה שנותר',
+    restSince: 'זמן מנוחה שעבר',
     overtimeLabel: 'חריגה מהמנוחה',
 
     target: 'יעד',

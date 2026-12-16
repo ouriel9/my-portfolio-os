@@ -26,7 +26,7 @@ import type { ExerciseDef, Units, WorkoutSet } from '@/core/types'
 import { formatWeight, fromDisplay, fromDisplayClean, parseDecimal, stepFor } from '@/core/units'
 import { useLargeText, useRestClock } from '@/features/timer/api'
 import { useStrings } from '@/i18n'
-import { formatClock } from '@/ui/Duration'
+import { RestCount, restCountText, useRestDisplay } from '@/features/timer/RestCount'
 import { CalculatorIcon, CheckIcon, TimerIcon, XIcon } from '@/ui/icons'
 import { IconButton } from '@/ui/IconButton'
 import { m, spring } from '@/ui/motion'
@@ -345,15 +345,16 @@ function tabbables(scope: Element): HTMLElement[] {
 function MiniRest() {
   const clock = useRestClock()
   const t = useStrings(workoutStrings)
+  const d = useRestDisplay()
   if (!clock.active) return null
   return (
     <span
       role="timer"
-      aria-label={`${t.restLabel} ${formatClock(clock.remainingSec)}`}
+      aria-label={`${t.restLabel} ${restCountText(clock.remainingSec, clock.totalSec, d)}`}
       className="inline-flex shrink-0 items-center gap-1"
     >
       <TimerIcon size={16} aria-hidden />
-      <Num value={formatClock(clock.remainingSec)} />
+      <RestCount leftSec={clock.remainingSec} totalSec={clock.totalSec} condensed={false} />
     </span>
   )
 }
