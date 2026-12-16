@@ -63,7 +63,8 @@ import org.junit.runners.MethodSorters;
  * RestTimerNotifications for the classic rest timer), then UiAutomator photographs the status
  * bar, the shade (collapsed and expanded), the lock screen and the heads-up "rest over" alert.
  *
- * <p>v3 (V3-WORKOUT-UX §5.2): states s01–s26, and s27–s29 for the stretch auto pace (V3-CONTRACTS §14.4). Each state also checks what it promises (channel,
+ * <p>v3 (V3-WORKOUT-UX §5.2): states s01–s26, s27–s29 for the stretch auto pace (V3-CONTRACTS §14.4), and s30 for the
+ * owner's rest display (requests §9). Each state also checks what it promises (channel,
  * icon, actions, the queue after a press through the real shade, the s21 sizes of the owner
  * directive) and fails when a check fails; nothing is asserted about the pixels. Run by
  * .github/workflows/notification-shots.yml on an emulator, once per (system language, plan
@@ -456,7 +457,10 @@ public class NotificationShotsTest {
         verdict();
     }
 
-    /** GO · late: the rest ended 2 min ago; the text line's chronometer counts up; no second alert. */
+    /**
+     * GO · late: the rest ended 2 min ago; the hero counts the overtime up from the rest's end
+     * ("+02:00", the system chronometer with the format "+%s", requests §16, D63); no second alert.
+     */
     @Test
     public void s10_goLate() throws Exception {
         begin("10-go-late");
@@ -469,6 +473,25 @@ public class NotificationShotsTest {
         check(cardShows(string("ws_action_start_set", 3)), "GO offers " + printable(string("ws_action_start_set", 3)));
         check(cardShows(string("ws_action_more")), "GO · late keeps " + printable(string("ws_action_more")));
         check(!cardShows(string("ws_action_log", 3)), "GO offers no ✓ before the set starts");
+        check(cardShowsPrefix("+0"), "the hero counts the overtime with a \"+\"");
+        captureAll(ongoingTitle(), true);
+        verdict();
+    }
+
+    /**
+     * 3.2.0 (requests §9, D57, D63): REST with the owner's rest display (rd 3): the count goes up
+     * from the rest's start and the expanded card shows the length under it, "/ 03:00".
+     */
+    @Test
+    public void s30_restCountUpTotal() throws Exception {
+        begin("30-rest-count-up-total");
+        long now = System.currentTimeMillis();
+        JSONObject p = Workout.plan(plan, now, Workout.BENCH, 3);
+        Workout.put(p, "restDisplay", WorkoutCopy.RD_UP | WorkoutCopy.RD_TOTAL);
+        startSession(p, Workout.rest(now - 40_000L, 180, Workout.BENCH, 2, 8, now));
+        expectIcon(WorkoutNotifications.ID_ONGOING, "ic_stat_rest");
+        check(cardShows("/ 03:00"), "the expanded card shows the length \"/ 03:00\"");
+        check(cardShowsPrefix("00:4"), "the count goes up from the rest's start (about 00:40)");
         captureAll(ongoingTitle(), true);
         verdict();
     }
@@ -1141,6 +1164,15 @@ public class NotificationShotsTest {
         if (!device.openNotification()) sh("cmd statusbar expand-notifications");
         SystemClock.sleep(900);
         boolean found = device.hasObject(By.text(text));
+        closeShade();
+        return found;
+    }
+
+    /** A text that starts so (a ticking chronometer: its digits change while the shade opens). */
+    private boolean cardShowsPrefix(String prefix) {
+        if (!device.openNotification()) sh("cmd statusbar expand-notifications");
+        SystemClock.sleep(900);
+        boolean found = device.hasObject(By.textStartsWith(prefix));
         closeShade();
         return found;
     }
