@@ -9,6 +9,7 @@ test.describe('settings', () => {
     await page.getByRole('link', { name: 'הגדרות' }).click()
     await expect(page).toHaveURL(/#\/settings$/)
     await expect(page.getByRole('heading', { level: 1, name: 'הגדרות' })).toBeVisible()
+    await settingsGroup(page, 'כללי')
 
     // Language → English: document direction and language flip at once.
     await page.getByRole('button', { name: /^שפה/ }).click()
@@ -17,24 +18,24 @@ test.describe('settings', () => {
     await langSheet.getByRole('button', { name: 'English' }).click()
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
-    await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'General' })).toBeVisible()
     if (await langSheet.isVisible()) await page.keyboard.press('Escape')
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await expect(page.getByRole('button', { name: /^Language/ })).toContainText('English')
 
-    // Units → lb.
-    await page.getByRole('button', { name: /^Weight units/ }).click()
+    // Units → lb (the row reads "Weight" under "Units"; its sheet is "Weight units").
+    await page.getByRole('button', { name: /^Weight/ }).click()
     const unitSheet = page.getByRole('dialog', { name: 'Weight units' })
     await expect(unitSheet).toBeVisible()
     await unitSheet.getByRole('button', { name: 'Pounds (lb)' }).click()
     if (await unitSheet.isVisible()) await page.keyboard.press('Escape')
-    await expect(page.getByRole('button', { name: /^Weight units/ })).toContainText('lb')
+    await expect(page.getByRole('button', { name: /^Weight/ })).toContainText('lb')
     await expectNoHorizontalScroll(page)
 
     // The language survives a reload (settings mirror → no Hebrew flash).
     await page.reload()
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
-    await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'General' })).toBeVisible()
 
     // History: volume 1,920 kg → 4,233 lb.
     await page.getByRole('button', { name: 'Back', exact: true }).click()

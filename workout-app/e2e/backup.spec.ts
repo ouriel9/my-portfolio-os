@@ -60,6 +60,9 @@ test.describe('backup', () => {
     await importDialog.getByRole('button', { name: 'החלפת כל הנתונים', exact: true }).click()
     await expect(page.getByText('הגיבוי שוחזר')).toBeVisible()
 
+    // Back to the Settings home, then to Today (3.2.0: each group is its own page).
+    await page.getByRole('button', { name: 'חזרה', exact: true }).click()
+    await expect(page).toHaveURL(/#\/settings$/)
     await page.getByRole('button', { name: 'חזרה', exact: true }).click()
     await expect(page).toHaveURL(/#\/$/)
     // Rotation state came back too: B is next again.

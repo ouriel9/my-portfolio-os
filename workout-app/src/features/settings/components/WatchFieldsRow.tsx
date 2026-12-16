@@ -12,7 +12,7 @@ import type { WatchFieldId } from '@/core/types'
 import { DEFAULT_WATCH_FIELDS, moveWatchField, PLACED_FIELDS, toggleWatchField, WATCH_FIELDS } from '@/core/watchFields'
 import { useStrings } from '@/i18n'
 import { IconButton, Sheet, Switch } from '@/ui'
-import { ArrowCounterClockwiseIcon, CaretDownIcon, CaretUpIcon, HeartIcon, SlidersHorizontalIcon, TimerIcon } from '@/ui/icons'
+import { CaretDownIcon, CaretUpIcon, HeartIcon, TimerIcon } from '@/ui/icons'
 import { ListGroup, ListRow } from '@/ui/List'
 import { watchStrings } from '../watchStrings'
 
@@ -32,7 +32,7 @@ export function WatchFieldsRow() {
   const summary = shown.length ? shown.map((f) => t.fieldNames[f]).join(' · ') : t.fieldsNone
   return (
     <>
-      <ListRow icon={<SlidersHorizontalIcon />} label={t.fields} description={summary} chevron onClick={() => setOpen(true)} />
+      <ListRow label={t.fields} description={summary} chevron onClick={() => setOpen(true)} />
       <Sheet open={open} onOpenChange={setOpen} title={t.fields} description={t.fieldsHelp}>
         <WatchFieldsEditor t={t} fields={fields} />
       </Sheet>
@@ -97,7 +97,7 @@ function WatchFieldsEditor({ t, fields }: { t: T; fields: readonly WatchFieldId[
       </ListGroup>
       {!isDefault && (
         <ListGroup>
-          <ListRow icon={<ArrowCounterClockwiseIcon />} label={t.fieldsReset} onClick={() => save([...DEFAULT_WATCH_FIELDS])} />
+          <ListRow label={t.fieldsReset} onClick={() => save([...DEFAULT_WATCH_FIELDS])} />
         </ListGroup>
       )}
     </div>

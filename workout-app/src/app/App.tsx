@@ -99,6 +99,7 @@ function Routes() {
       <Route path="/programs/:pid/:wid" component={WorkoutEditorPage} />
       <Route path="/settings" component={SettingsPage} />
       <Route path="/settings/imports" component={ImportsPage} />
+      <Route path="/settings/:group" component={SettingsPage} />
       <Route path="/stretching" component={StretchingPage} />
       <Route path="/stretching/all" component={StretchCatalogPage} />
       <Route path="/stretching/:id/:mode?" component={RoutinePage} />

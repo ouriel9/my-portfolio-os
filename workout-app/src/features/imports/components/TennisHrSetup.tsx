@@ -16,7 +16,7 @@ import { fmtDate, useLocale, useStrings } from '@/i18n'
 import { hrEffortStrings } from '@/features/activities/hrEffortStrings'
 import { Interp } from '@/features/programs/components/Interp'
 import { ProfileNumberSheet, type ProfileNumberField } from '@/features/settings/components/ProfileSection'
-import { CheckCircleIcon, InfoIcon, TennisBallIcon, WarningCircleIcon } from '@/ui/icons'
+import { CheckCircleIcon, InfoIcon, WarningCircleIcon } from '@/ui/icons'
 import { ListGroup, ListRow } from '@/ui/List'
 import { Num } from '@/ui/Num'
 import { Sheet } from '@/ui/Sheet'
@@ -73,7 +73,7 @@ export function TennisHrSetupRow() {
   const [open, setOpen] = useState(false)
   return (
     <>
-      <ListRow icon={<TennisBallIcon />} label={t.setupRow} description={line} chevron onClick={() => setOpen(true)} />
+      <ListRow label={t.setupRow} description={line} chevron onClick={() => setOpen(true)} />
       <TennisHrSetupSheet open={open} onOpenChange={setOpen} checks={checks} />
     </>
   )

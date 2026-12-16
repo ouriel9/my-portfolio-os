@@ -60,7 +60,10 @@ test('finishing onboarding leaves no sheet entry in history', async ({ page }) =
 
 test('a control brought into view by focus or scrollIntoView lands clear of the tab bar', async ({ page }) => {
   await onboard(page)
-  await page.goto('./#/settings')
+  // A long settings page on a short screen (3.2.0, D59: each group is its own page, none longer than
+  // a 390 × 844 screen on the web, where the native rows are hidden).
+  await page.setViewportSize({ width: 390, height: 600 })
+  await page.goto('./#/settings/watch')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   const tabs = page.getByRole('navigation', { name: 'ניווט ראשי' })
   const barTop = (await tabs.boundingBox())!.y

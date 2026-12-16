@@ -380,20 +380,21 @@ test.describe('activities', () => {
     // A year has no thousands separator.
     await expect(page.getByRole('button', { name: /^שנת לידה/ })).toContainText('1990')
 
-    // Distance in miles: the run form follows.
+    // Distance in miles (General): the run form follows.
+    await settingsGroup(page, 'כללי')
     await page.getByRole('button', { name: /^מרחק/ }).click()
     await page.getByRole('dialog', { name: 'מרחק' }).getByRole('button', { name: /^מיילים/ }).click()
     await expect(page.getByRole('dialog', { name: 'מרחק' })).toBeHidden()
     await expect(page.getByRole('button', { name: /^מרחק/ })).toContainText('מייל')
 
-    // The effort question can be turned off.
-    await settingsGroup(page, 'רישום')
+    // The effort question can be turned off (Workout).
+    await settingsGroup(page, 'אימון')
     const ask = page.getByRole('switch', { name: /שאלה על קושי האימון/ })
     await expect(ask).toBeChecked()
     await ask.click()
     await expect(ask).not.toBeChecked()
 
-    await page.getByRole('button', { name: 'חזרה', exact: true }).click()
+    await nav(page).getByRole('link', { name: 'היום' }).click()
     await openLogForm(page, 'ריצה')
     await expect(page.getByRole('main')).toContainText('מייל')
   })
@@ -420,9 +421,9 @@ test.describe('activities', () => {
 
     // Turned off in Settings: Finish goes straight to the summary.
     await page.getByRole('link', { name: 'הגדרות' }).click()
-    await settingsGroup(page, 'רישום')
+    await settingsGroup(page, 'אימון')
     await page.getByRole('switch', { name: /שאלה על קושי האימון/ }).click()
-    await page.getByRole('button', { name: 'חזרה', exact: true }).click()
+    await nav(page).getByRole('link', { name: 'היום' }).click()
     await startWorkout(page, 'A')
     await tickSet(page, BENCH, 1)
     await page.getByRole('button', { name: 'סיום אימון', exact: true }).click()
@@ -448,7 +449,7 @@ test.describe('activities', () => {
     await page.keyboard.press('Escape')
 
     // A second run after the backup: the restore will remove it, and says so.
-    await page.getByRole('button', { name: 'חזרה', exact: true }).click()
+    await nav(page).getByRole('link', { name: 'היום' }).click()
     await logRun(page, '3', '20')
     await page.getByRole('link', { name: 'הגדרות' }).click()
     await settingsGroup(page, 'נתונים')

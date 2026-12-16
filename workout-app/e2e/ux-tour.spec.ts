@@ -873,15 +873,50 @@ test.describe('UX tour', () => {
       await page.reload()
     })
 
-    /* Settings. */
+    /* Settings (3.2.0, D59): the home, each group's page, the sheets that matter, imports. */
     await step('settings', async () => {
       await go('/settings')
       await shot('settings', { bottom: true })
       await small('settings', () => go('/settings'))
-      await go('/settings')
-      await page.getByRole('button', { name: 'נתונים', exact: true }).click()
-      await page.getByRole('button', { name: 'נתונים', exact: true }).scrollIntoViewIfNeeded()
-      await shot('settings-data-open')
+      for (const g of ['general', 'profile', 'workout', 'timer', 'plates', 'stretching', 'watch', 'data', 'about']) {
+        await go(`/settings/${g}`)
+        await shot(`settings-${g}`, { bottom: true })
+      }
+      await small('settings-timer', () => go('/settings/timer'))
+      await small('settings-watch', () => go('/settings/watch'))
+      // §9: both rest-display switches on (the preview on the group's title reads "0:38 / 2:00"), then off again.
+      await go('/settings/timer')
+      const flip = async () => {
+        await page.getByRole('switch', { name: /ספירת מנוחה עולה/ }).click({ force: true })
+        await page.getByRole('switch', { name: /הצגת אורך המנוחה/ }).click({ force: true })
+      }
+      await flip()
+      await page.getByTestId('rest-count-preview').scrollIntoViewIfNeeded()
+      await shot('settings-timer-display-on')
+      await flip()
+      // §15: the watch fields sheet with its preview.
+      await go('/settings/watch')
+      await page.getByRole('button', { name: /^שדות בשעון/ }).click()
+      await expect(dialog('שדות בשעון')).toBeVisible()
+      await shot('settings-watch-fields', { bottom: true })
+      await small('settings-watch-fields', async () => {
+        await go('/settings/watch')
+        await page.getByRole('button', { name: /^שדות בשעון/ }).click()
+        await expect(dialog('שדות בשעון')).toBeVisible()
+      })
+      // Backup: export, import from text, delete everything.
+      await go('/settings/data')
+      await page.getByRole('button', { name: /^ייצוא גיבוי/ }).click()
+      await expect(dialog('ייצוא גיבוי')).toBeVisible()
+      await shot('settings-export-sheet')
+      await go('/settings/data')
+      await page.getByRole('button', { name: /^ייבוא מטקסט/ }).click()
+      await expect(dialog('ייבוא גיבוי מטקסט')).toBeVisible()
+      await shot('settings-import-text-sheet')
+      await go('/settings/data')
+      await page.getByRole('button', { name: 'מחיקת כל הנתונים', exact: true }).click()
+      await shot('settings-delete-confirm')
+      await page.keyboard.press('Escape')
       await go('/settings/imports')
       await shot('imports', { bottom: true })
     })

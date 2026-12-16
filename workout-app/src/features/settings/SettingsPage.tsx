@@ -1,48 +1,49 @@
 /**
- * /settings — ten closed groups (V3-WORKOUT-UX §3.16): each a Collapsible row with its icon, its
- * name and what it holds (General shows its values), opening to the grouped rows (no cards).
- * General starts open. Every picker is a Sheet;
- * changes apply at once (language flips the document direction immediately, and
- * template programs the user never edited follow the new language).
- * The rest-timer group is the timer module's own TimerSettingsSection; the workout-screen row
- * and the watch group (v2) live in components/WatchSection.
+ * /settings and /settings/:group (3.2.0, DECISIONS D59). The home lists the groups, one row each
+ * (icon, name, what it holds; General shows its values), in four clusters: about me, the workout,
+ * the watch, the app. Each group is a page of its own with grouped rows and no row icons; a group
+ * with parts titles them (ListGroup titles) and explains in footers and row descriptions.
+ *
+ *   general    language, appearance, week start · units (weight, distance, treadmill speed)
+ *   profile    sex, birth year, heart rate
+ *   workout    workout screen, screen on, RPE, session effort · muscle maps
+ *   timer      default rest, auto start · the count (§9) · when the rest ends · notifications
+ *   plates     the bar and the plates
+ *   stretching dominant hand, backhand, modified sleeper, 3-2-1 ticks
+ *   watch      Garmin · on the watch (language, fields §15) · music buttons · import from Garmin
+ *   data       backup, restore, export, storage · delete everything
+ *   about      version, licences
+ *
+ * Every picker is a Sheet; changes apply at once (language flips the document direction
+ * immediately, and template programs the user never edited follow the new language). The tab bar
+ * keeps Today lit on every settings page: Settings opens from Today's gear.
  */
-import { useState } from 'react'
-import { resolveTheme, setSettings, useSettings } from '@/app/settings'
+import { useState, type ReactNode } from 'react'
+import { Redirect, useParams } from 'wouter'
+import { routes } from '@/app/routes'
+import { setSettings, useSettings } from '@/app/settings'
 import { WEEK_START, type DistanceUnit, type Locale, type SpeedUnit, type ThemePref, type Units, type WeekStartPref } from '@/core/types'
 import { BarAndPlatesGroup } from '@/features/tools/components/PlateSettings'
 import { defaultSetupKg } from '@/features/tools/plates'
 import { plateSettingsStrings } from '@/features/tools/strings'
 import { StretchingSettings } from '@/features/stretching/StretchingSettings'
-import { TimerSettingsSection } from '@/features/timer/TimerSettingsSection'
-import { useStrings } from '@/i18n'
-import type { ReactNode } from 'react'
-import { timerStrings } from '@/features/timer/strings'
 import { stretchStrings } from '@/features/stretching/strings'
+import { TimerSettingsSection } from '@/features/timer/TimerSettingsSection'
+import { ScreenAwakeRow } from '@/features/timer/WorkoutCardSettings'
+import { timerStrings } from '@/features/timer/strings'
+import { useStrings } from '@/i18n'
 import {
-  BarbellIcon,
-  CalendarBlankIcon,
-  ChartBarIcon,
   ArchiveIcon,
-  GaugeIcon,
+  BarbellIcon,
   GearIcon,
   InfoIcon,
-  MoonIcon,
-  PencilSimpleIcon,
   PersonSimpleTaiChiIcon,
-  RulerIcon,
-  SneakerMoveIcon,
-  NoteIcon,
-  ScalesIcon,
-  SunIcon,
+  StackIcon,
   TimerIcon,
-  TranslateIcon,
   UserCircleIcon,
   WatchIcon,
 } from '@/ui/icons'
-import { ListGroup, ListGroupTitleScope, ListRow } from '@/ui/List'
-import { Collapsible, CollapsibleGroup } from '@/ui/Collapsible'
-import { watchStrings } from './watchStrings'
+import { ListGroup, ListRow } from '@/ui/List'
 import { PageHeader } from '@/ui/PageHeader'
 import { AboutSection } from './components/AboutSection'
 import { AnatomySettings } from './components/AnatomySettings'
@@ -52,6 +53,136 @@ import { ProfileSection } from './components/ProfileSection'
 import { WatchSection, WorkoutScreenRow } from './components/WatchSection'
 import { relocalizePrograms } from './relocalize'
 import { LANGUAGE_NAMES, settingsStrings } from './strings'
+import { watchStrings } from './watchStrings'
+
+export const SETTINGS_GROUPS = ['general', 'profile', 'workout', 'timer', 'plates', 'stretching', 'watch', 'data', 'about'] as const
+export type SettingsGroup = (typeof SETTINGS_GROUPS)[number]
+const isGroup = (g: string | undefined): g is SettingsGroup => SETTINGS_GROUPS.includes(g as SettingsGroup)
+
+/** The home's clusters: about me, the workout, the watch, the app. */
+const CLUSTERS: SettingsGroup[][] = [['general', 'profile'], ['workout', 'timer', 'plates', 'stretching'], ['watch'], ['data', 'about']]
+
+const ICONS: Record<SettingsGroup, ReactNode> = {
+  general: <GearIcon />,
+  profile: <UserCircleIcon />,
+  workout: <BarbellIcon />,
+  timer: <TimerIcon />,
+  plates: <StackIcon />,
+  stretching: <PersonSimpleTaiChiIcon />,
+  watch: <WatchIcon />,
+  data: <ArchiveIcon />,
+  about: <InfoIcon />,
+}
+
+/** Each group's name and its line on the home. */
+function useGroupText(): Record<SettingsGroup, { title: string; summary: string }> {
+  const t = useStrings(settingsStrings)
+  const ps = useStrings(plateSettingsStrings)
+  const ts = useStrings(timerStrings).settings
+  const ws = useStrings(watchStrings)
+  const ss = useStrings(stretchStrings)
+  const s = useSettings()
+  return {
+    general: { title: t.general, summary: [LANGUAGE_NAMES[s.locale], t.unitShort[s.units], t.themeNames[s.theme]].join(' · ') },
+    profile: { title: t.profile, summary: t.profileSummary },
+    workout: { title: t.workout, summary: t.workoutSummary },
+    timer: { title: ts.title, summary: t.timerSummary },
+    plates: { title: ps.title, summary: t.platesSummary },
+    stretching: { title: ss.settingsGroup, summary: t.stretchSummary },
+    watch: { title: ws.watch, summary: t.watchSummary },
+    data: { title: t.data, summary: t.dataSummary },
+    about: { title: t.about, summary: t.aboutSummary },
+  }
+}
+
+export default function SettingsPage() {
+  const { group } = useParams<{ group?: string }>()
+  if (group == null) return <SettingsHome />
+  if (!isGroup(group)) return <Redirect to={routes.settings} replace />
+  return <GroupPage id={group} />
+}
+
+function SettingsHome() {
+  const t = useStrings(settingsStrings)
+  const text = useGroupText()
+  return (
+    <>
+      <PageHeader title={t.title} back="/" />
+      <div className="mt-2 flex flex-col gap-6">
+        {CLUSTERS.map((ids) => (
+          <ListGroup key={ids[0]}>
+            {ids.map((id) => (
+              <ListRow key={id} icon={ICONS[id]} label={text[id].title} description={text[id].summary} href={routes.settingsGroup(id)} />
+            ))}
+          </ListGroup>
+        ))}
+      </div>
+    </>
+  )
+}
+
+function GroupPage({ id }: { id: SettingsGroup }) {
+  const text = useGroupText()
+  return (
+    <>
+      <PageHeader title={text[id].title} back={routes.settings} />
+      <div className="mt-2 flex flex-col gap-6" data-settings-group={id}>
+        <GroupContent id={id} />
+      </div>
+    </>
+  )
+}
+
+function GroupContent({ id }: { id: SettingsGroup }) {
+  switch (id) {
+    case 'general':
+      return <GeneralSettings />
+    case 'profile':
+      return <ProfileSection />
+    case 'workout':
+      return <WorkoutSettings />
+    case 'timer':
+      return <TimerSettingsSection />
+    case 'plates':
+      return <BarAndPlatesGroup />
+    case 'stretching':
+      return <StretchingSettings />
+    case 'watch':
+      return <WatchSection />
+    case 'data':
+      return <DataSection />
+    case 'about':
+      return <AboutSection />
+  }
+}
+
+/* ───────────────────────── Workout ───────────────────────── */
+
+function WorkoutSettings() {
+  const t = useStrings(settingsStrings)
+  const s = useSettings()
+  return (
+    <>
+      <ListGroup>
+        <WorkoutScreenRow />
+        {/* v3 (§4.21): smart / always / off; it belongs to the workout, not to the rest timer. */}
+        <ScreenAwakeRow />
+        <ListRow label={t.rpe} description={t.rpeHelp} switch={{ checked: s.showRpe, onCheckedChange: (v) => void setSettings({ showRpe: v }) }} />
+        {/* v3 (§10.1 row 10): the 0–10 session effort after "Finish workout". */}
+        <ListRow
+          label={t.sessionEffort}
+          description={t.sessionEffortHelp}
+          switch={{ checked: s.askSessionEffort, onCheckedChange: (v) => void setSettings({ askSessionEffort: v }) }}
+        />
+      </ListGroup>
+      <ListGroup title={t.muscleMaps}>
+        <AnatomySettings />
+      </ListGroup>
+    </>
+  )
+}
+
+/* ───────────────────────── General ───────────────────────── */
 
 type Picker = 'language' | 'units' | 'theme' | 'week' | 'distance' | 'speed' | null
 
@@ -65,101 +196,27 @@ async function changeLanguage(from: Locale, to: Locale) {
   await relocalizePrograms(from, to)
 }
 
-export default function SettingsPage() {
+function GeneralSettings() {
   const t = useStrings(settingsStrings)
-  const ps = useStrings(plateSettingsStrings)
   const s = useSettings()
   const [picker, setPicker] = useState<Picker>(null)
   const close = (open: boolean) => !open && setPicker(null)
-  const dark = resolveTheme(s.theme) === 'dark'
   const week = weekPref(s.weekStartsOn)
   const weekNames: Record<WeekStartPref, string> = { 0: t.weekAuto, 1: t.weekDays.mon, 7: t.weekDays.sun }
-  const ts = useStrings(timerStrings).settings
-  const ws = useStrings(watchStrings)
-  const ss = useStrings(stretchStrings)
 
   return (
     <>
-      <PageHeader title={t.title} back="/" />
-      <CollapsibleGroup className="mt-2">
-        <Group icon={<GearIcon />} title={t.general} summary={[LANGUAGE_NAMES[s.locale], t.unitShort[s.units], t.themeNames[s.theme]].join(' · ')} defaultOpen>
-          <ListGroup bare>
-            <ListRow icon={<TranslateIcon />} label={t.language} detail={LANGUAGE_NAMES[s.locale]} chevron onClick={() => setPicker('language')} />
-            <ListRow icon={<ScalesIcon />} label={t.units} detail={t.unitShort[s.units]} chevron onClick={() => setPicker('units')} />
-            {/* v3 (§10.1 row 15): distance and treadmill speed units. */}
-            <ListRow icon={<RulerIcon />} label={t.distance} detail={t.distanceShort[s.distanceUnit]} chevron onClick={() => setPicker('distance')} />
-            <ListRow icon={<SneakerMoveIcon />} label={t.treadmillSpeed} detail={t.speedNames[s.treadmillSpeedUnit]} chevron onClick={() => setPicker('speed')} />
-            <ListRow
-              icon={dark ? <MoonIcon /> : <SunIcon />}
-              label={t.theme}
-              detail={t.themeNames[s.theme]}
-              chevron
-              onClick={() => setPicker('theme')}
-            />
-            <ListRow
-              icon={<CalendarBlankIcon />}
-              label={t.weekStart}
-              detail={weekNames[week]}
-              chevron
-              onClick={() => setPicker('week')}
-            />
-          </ListGroup>
-        </Group>
-
-        <Group icon={<PencilSimpleIcon />} title={t.logging} summary={t.loggingSummary}>
-          <ListGroup bare>
-            <WorkoutScreenRow />
-            <ListRow
-              icon={<ChartBarIcon />}
-              label={t.rpe}
-              description={t.rpeHelp}
-              switch={{ checked: s.showRpe, onCheckedChange: (v) => void setSettings({ showRpe: v }) }}
-            />
-            {/* v3 (§10.1 row 10): the 0–10 session effort after "Finish workout". */}
-            <ListRow
-              icon={<GaugeIcon />}
-              label={t.sessionEffort}
-              description={t.sessionEffortHelp}
-              switch={{ checked: s.askSessionEffort, onCheckedChange: (v) => void setSettings({ askSessionEffort: v }) }}
-            />
-          </ListGroup>
-        </Group>
-
-        <Group icon={<TimerIcon />} title={ts.title} summary={t.timerSummary}>
-          <TimerSettingsSection />
-        </Group>
-
-        <Group icon={<WatchIcon />} title={ws.watch} summary={t.watchSummary}>
-          <WatchSection />
-        </Group>
-
-        <Group icon={<BarbellIcon />} title={ps.title} summary={t.platesSummary}>
-          <BarAndPlatesGroup title={ps.title} />
-        </Group>
-
-        <Group icon={<NoteIcon />} title={t.training} summary={t.trainingSummary}>
-          <ListGroup bare>
-            {/* 3.2 (requests §0): programs and tools have their one home in the Library. */}
-            <AnatomySettings />
-          </ListGroup>
-        </Group>
-
-        <Group icon={<PersonSimpleTaiChiIcon />} title={ss.settingsGroup} summary={t.stretchSummary}>
-          <StretchingSettings />
-        </Group>
-
-        <Group icon={<UserCircleIcon />} title={t.profile} summary={t.profileSummary}>
-          <ProfileSection />
-        </Group>
-
-        <Group icon={<ArchiveIcon />} title={t.data} summary={t.dataSummary}>
-          <DataSection />
-        </Group>
-
-        <Group icon={<InfoIcon />} title={t.about} summary={t.aboutSummary}>
-          <AboutSection />
-        </Group>
-      </CollapsibleGroup>
+      <ListGroup>
+        <ListRow label={t.language} detail={LANGUAGE_NAMES[s.locale]} chevron onClick={() => setPicker('language')} />
+        <ListRow label={t.theme} detail={t.themeNames[s.theme]} chevron onClick={() => setPicker('theme')} />
+        <ListRow label={t.weekStart} detail={weekNames[week]} chevron onClick={() => setPicker('week')} />
+      </ListGroup>
+      {/* v3 (§10.1 row 15): distance and treadmill speed units beside the weight unit. */}
+      <ListGroup title={t.unitsGroup}>
+        <ListRow label={t.weight} detail={t.unitShort[s.units]} chevron onClick={() => setPicker('units')} />
+        <ListRow label={t.distance} detail={t.distanceShort[s.distanceUnit]} chevron onClick={() => setPicker('distance')} />
+        <ListRow label={t.treadmillSpeed} detail={t.speedNames[s.treadmillSpeedUnit]} chevron onClick={() => setPicker('speed')} />
+      </ListGroup>
 
       <ChoiceSheet<Locale>
         open={picker === 'language'}
@@ -222,24 +279,5 @@ export default function SettingsPage() {
         onChoose={(treadmillSpeedUnit) => void setSettings({ treadmillSpeedUnit })}
       />
     </>
-  )
-}
-
-/** One closed settings group: its icon, name and summary; the panel's own heading is dropped. */
-function Group({ icon, title, summary, defaultOpen, children }: { icon: ReactNode; title: string; summary: string; defaultOpen?: boolean; children: ReactNode }) {
-  return (
-    <Collapsible
-      title={title}
-      summary={summary}
-      defaultOpen={defaultOpen}
-      leading={
-        <span aria-hidden className="grid size-6 shrink-0 place-items-center text-ink-2 [&_svg]:size-6">
-          {icon}
-        </span>
-      }
-      panelClassName="flex flex-col gap-6 pb-4"
-    >
-      <ListGroupTitleScope title={title}>{children}</ListGroupTitleScope>
-    </Collapsible>
   )
 }

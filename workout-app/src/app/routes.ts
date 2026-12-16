@@ -34,6 +34,8 @@ export const routes = {
   program: (pid: string) => `/programs/${pid}`,
   programWorkout: (pid: string, wid: string) => `/programs/${pid}/${wid}`,
   settings: '/settings',
+  /** 3.2.0 (D59): one settings group's page (SettingsPage's SETTINGS_GROUPS). */
+  settingsGroup: (group: string) => `/settings/${group}`,
   /** v3 (phase 2a): Import from Garmin (Health Connect, FIT / ZIP files). */
   imports: '/settings/imports',
   /** v3 (d): the Stretching screen and a routine's preview / editor. */

@@ -8,13 +8,11 @@ import { defineStrings } from '@/i18n'
 export const anatomyStrings = defineStrings({
   en: {
     volume: 'Count volume from the work map',
-    volumeHelp:
-      'Weekly sets count the muscles each exercise works most, by the work map: level 3 is a full set, level 2 half a set. Off keeps the lists used until now.',
+    volumeHelp: 'Sets per muscle by the work map: level 3 a full set, level 2 half a set',
     changes: 'What changes',
     changesCount: (changes: string, exercises: string) => `${changes} changes in ${exercises} exercises`,
     splits: 'Show reasoning-only splits',
-    splitsHelp:
-      'Differences inside a muscle that only reasoning supports, with no measurement yet, are drawn hatched. Off draws those muscles evenly.',
+    splitsHelp: 'Differences inside a muscle not measured yet, drawn hatched',
 
     sheetTitle: 'Counting volume from the work map',
     sheetHelp:
@@ -28,13 +26,11 @@ export const anatomyStrings = defineStrings({
   },
   he: {
     volume: 'ספירת נפח לפי מפת העבודה',
-    volumeHelp:
-      'הסטים השבועיים נספרים לפי השרירים שכל תרגיל מפעיל יותר מכול במפת העבודה: רמה 3 נספרת כסט מלא, רמה 2 כחצי סט. כבוי: הרשימות שהיו עד היום.',
+    volumeHelp: 'הסטים לשריר לפי מפת העבודה: רמה 3 כסט מלא, רמה 2 כחצי סט',
     changes: 'מה משתנה',
     changesCount: (changes: string, exercises: string) => `${changes} שינויים ב-${exercises} תרגילים`,
     splits: 'הצגת פיצולים משוערים',
-    splitsHelp:
-      'הבדלים בתוך שריר שנשענים על היגיון בלבד, בלי מדידה עדיין, מוצגים בקווקו. כבוי: השרירים האלה מוצגים אחידים.',
+    splitsHelp: 'הבדלים בתוך שריר שעוד לא נמדדו, בקווקו',
 
     sheetTitle: 'ספירת נפח לפי מפת העבודה',
     sheetHelp:

@@ -14,7 +14,6 @@ import { fmtDate, getLocale, useLocale, useStrings } from '@/i18n'
 import { success, warning } from '@/native/haptics'
 import { Button } from '@/ui/Button'
 import { ConfirmDialog } from '@/ui/ConfirmDialog'
-import { ArchiveIcon, ArrowCounterClockwiseIcon, DownloadSimpleIcon, ExportIcon, NoteIcon, TrashIcon } from '@/ui/icons'
 import { ListGroup, ListRow } from '@/ui/List'
 import { formatNum, Num } from '@/ui/Num'
 import { Skeleton } from '@/ui/Skeleton'
@@ -155,7 +154,6 @@ export function DataSection() {
   return (
     <>
       <ListGroup
-        title={t.data}
         footer={
           error ? (
             <span role="alert" className="text-danger">
@@ -169,9 +167,8 @@ export function DataSection() {
           )
         }
       >
-        <ListRow icon={<ExportIcon />} label={t.exportBackup} description={t.exportBackupHelp} onClick={() => setExportKind('backup')} />
+        <ListRow label={t.exportBackup} description={t.exportBackupHelp} onClick={() => setExportKind('backup')} />
         <ListRow
-          icon={<ArrowCounterClockwiseIcon />}
           label={t.importBackup}
           description={t.importBackupHelp}
           onClick={() => {
@@ -180,7 +177,6 @@ export function DataSection() {
           }}
         />
         <ListRow
-          icon={<NoteIcon />}
           label={t.importText}
           description={t.importTextHelp}
           onClick={() => {
@@ -188,9 +184,8 @@ export function DataSection() {
             setTextOpen(true)
           }}
         />
-        <ListRow icon={<DownloadSimpleIcon />} label={t.exportCsv} description={t.exportCsvHelp} onClick={() => setExportKind('csv')} />
+        <ListRow label={t.exportCsv} description={t.exportCsvHelp} onClick={() => setExportKind('csv')} />
         <ListRow
-          icon={<ArchiveIcon />}
           label={t.storage}
           description={
             storage === null ? (
@@ -222,7 +217,7 @@ export function DataSection() {
       </ListGroup>
 
       <ListGroup>
-        <ListRow icon={<TrashIcon />} label={t.deleteAll} destructive onClick={() => setDeleteOpen(true)} />
+        <ListRow label={t.deleteAll} destructive onClick={() => setDeleteOpen(true)} />
       </ListGroup>
 
       <input
