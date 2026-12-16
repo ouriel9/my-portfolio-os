@@ -21,19 +21,20 @@ export function etaSets(session: Pick<Session, 'exercises'>, sets: readonly SetL
   const out: EtaSet[] = []
   for (const ex of session.exercises) {
     const own = sets.filter((s) => s.sessionExerciseId === ex.id).sort((a, b) => a.index - b.index)
-    for (const s of own) {
+    own.forEach((s, i) => {
       const current = live.current?.setId === s.id
+      // A drop set follows its set straight away: no rest after the set before it.
+      const next = own.slice(i + 1).find((n) => !skipped.has(n.id))
       out.push({
         done: s.done,
         skipped: skipped.has(s.id),
-        // A drop set follows its set straight away.
-        restSec: s.kind === 'drop' ? 0 : Math.max(0, ex.restSec || 0),
+        restSec: next?.kind === 'drop' ? 0 : Math.max(0, ex.restSec || 0),
         startedAt: current ? live.current!.startedAt : s.done ? (s.startedAt ?? null) : null,
         completedAt: s.done ? s.completedAt : null,
         // A planned hold (a plank, a stretch) lasts what it says.
         targetSec: ex.holdSec ?? null,
       })
-    }
+    })
   }
   return out
 }

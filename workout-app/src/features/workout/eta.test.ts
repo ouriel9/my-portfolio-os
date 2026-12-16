@@ -33,8 +33,9 @@ describe('the live workout for the end-time estimate', () => {
     const out = etaSets(session, sets)
     expect(out.map((s) => [s.done, s.restSec, s.targetSec])).toEqual([
       [true, 120, null],
-      [false, 120, null],
+      // b3 is a drop set: it follows b2 with no rest.
       [false, 0, null],
+      [false, 120, null],
       [false, 60, 45],
     ])
     expect(out[0]).toMatchObject({ startedAt: 1_000, completedAt: 41_000 })
@@ -44,6 +45,8 @@ describe('the live workout for the end-time estimate', () => {
     const out = etaSets(session, sets, { skipped: ['b3'], current: { setId: 'b2', startedAt: 100_000 } })
     expect(out[2].skipped).toBe(true)
     expect(out[1].startedAt).toBe(100_000)
+    // The skipped drop set no longer cuts b2's rest.
+    expect(out[1].restSec).toBe(120)
     // Now 20 s into b2 (typical 40 s from b1): 20 s left of it, its 120 s rest, then the plank's 45 s hold.
     const end = estimateEnd({ now: 120_000, sets: out })
     expect(end).toBe(120_000 + (20 + 120 + 45) * 1000)
