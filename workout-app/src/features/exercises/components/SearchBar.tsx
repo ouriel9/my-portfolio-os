@@ -18,11 +18,14 @@ export interface SearchBarProps {
   onFiltersChange: (f: Filters) => void
   onOpenFilters: () => void
   autoFocus?: boolean
+  /** The field's placeholder and accessible name (default: the exercise search's). */
+  placeholder?: string
+  label?: string
   className?: string
 }
 
 export const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(function SearchBar(
-  { query, onQueryChange, filters, onFiltersChange, onOpenFilters, autoFocus, className },
+  { query, onQueryChange, filters, onFiltersChange, onOpenFilters, autoFocus, placeholder, label, className },
   ref,
 ) {
   const t = useStrings(exStrings)
@@ -54,8 +57,8 @@ export const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(function S
             autoCorrect="off"
             spellCheck={false}
             autoFocus={autoFocus}
-            aria-label={t.searchLabel}
-            placeholder={t.searchPlaceholder}
+            aria-label={label ?? t.searchLabel}
+            placeholder={placeholder ?? t.searchPlaceholder}
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
             onKeyDown={(e) => {

@@ -33,7 +33,7 @@ export default function StretchItemPage() {
   if (!item) {
     return (
       <>
-        <PageHeader title={t.stretchItemNotFound} back={routes.exercises} compact />
+        <PageHeader title={t.stretchItemNotFound} back={routes.stretchCatalog} compact />
         <EmptyState fill title={t.stretchItemNotFound} description={t.notFoundBody} />
       </>
     )
@@ -64,7 +64,7 @@ function StretchItemView({ id }: { id: string }) {
 
   return (
     <>
-      <PageHeader title={name} compactTitle={name} back={routes.exercises} subtitle={t.stretchKinds[item.kind === 'mobility' || item.kind === 'drill' ? item.kind : 'stretch']} />
+      <PageHeader title={name} compactTitle={name} back={routes.stretchCatalog} subtitle={t.stretchKinds[item.kind === 'mobility' || item.kind === 'drill' ? item.kind : 'stretch']} />
 
       <div className="flex flex-col gap-6 pb-8" data-testid="stretch-item-page">
         <div className="flex flex-col items-center gap-3 px-4">

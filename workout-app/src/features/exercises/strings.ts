@@ -217,14 +217,17 @@ export const exStrings = defineStrings({
     suggested: 'Alternatives',
     recent: 'Recent',
 
-    // v3 (row 45): the Stretching chip and the stretch item page
-    stretchChip: 'Stretching',
-    stretchChipHint: 'Stretches, mobility and warm-up drills',
+    // v3 (row 45), 3.2: the stretch catalog (Stretching › All stretches) and the stretch item page
+    stretchCatalog: 'All stretches',
+    stretchCatalogHelp: (n: number) => `${n} stretches, mobility and warm-up drills`,
+    stretchSearch: 'Search stretches',
+    stretchInSearch: 'Stretching',
     stretchKinds: { stretch: 'Stretches', mobility: 'Mobility', drill: 'Warm-up and court drills' },
     stretchResults: (n: number) => (n === 1 ? '1 item' : `${n} items`),
     stretchFilterTitle: 'Filter stretching',
     stretchArea: 'Area stretched',
     stretchShow: (n: number) => (n === 1 ? 'Show 1 item' : `Show ${n} items`),
+    stretchNoResultsTitle: 'No stretches match',
     stretchNoResultsBody: 'Try another name or an area of the body, in English or Hebrew.',
     stretchItemNotFound: 'Stretch not found',
     stretchBothSides: 'Both sides',
@@ -440,14 +443,17 @@ export const exStrings = defineStrings({
     suggested: 'חלופות',
     recent: 'אחרונים',
 
-    // v3 (row 45): the Stretching chip and the stretch item page
-    stretchChip: 'מתיחות',
-    stretchChipHint: 'מתיחות, ניידות ותרגילי חימום',
+    // v3 (row 45), 3.2: the stretch catalog (מתיחות וניידות › כל המתיחות) and the stretch item page
+    stretchCatalog: 'כל המתיחות',
+    stretchCatalogHelp: (n: number) => `${n} מתיחות, תרגילי ניידות וחימום`,
+    stretchSearch: 'חיפוש מתיחה',
+    stretchInSearch: 'מתיחות וניידות',
     stretchKinds: { stretch: 'מתיחות', mobility: 'ניידות', drill: 'חימום ותרגילי מגרש' },
     stretchResults: (n: number) => (n === 1 ? 'פריט אחד' : `${n} פריטים`),
     stretchFilterTitle: 'סינון מתיחות',
     stretchArea: 'אזור שנמתח',
     stretchShow: (n: number) => (n === 1 ? 'הצגת פריט אחד' : `הצגת ${n} פריטים`),
+    stretchNoResultsTitle: 'לא נמצאו מתיחות',
     stretchNoResultsBody: 'אפשר לנסות שם אחר או אזור בגוף, בעברית או באנגלית.',
     stretchItemNotFound: 'המתיחה לא נמצאה',
     stretchBothSides: 'שני הצדדים',
