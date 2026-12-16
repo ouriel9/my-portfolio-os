@@ -7,7 +7,7 @@ import { useState } from 'react'
 import { parseDayKey } from '@/core/dates'
 import { deleteBodyweight, logBodyweight } from '@/core/repo'
 import type { BodyweightEntry } from '@/core/types'
-import { formatNumber, fromDisplay, toDisplay } from '@/core/units'
+import { formatNumber, formatPlain, fromDisplay, toDisplay } from '@/core/units'
 import { fmtDate, fmtRelativeDays, useLocale, useStrings } from '@/i18n'
 import { useSettings } from '@/app/settings'
 import { Button } from '@/ui/Button'
@@ -78,7 +78,7 @@ export function BodyweightSection({ entries }: { entries: BodyweightEntry[] }) {
       title={s.editEntry(entryDate(edit.entry))}
       label={s.bwTitle}
       unit={unit}
-      initial={formatNumber(toDisplay(edit.entry.kg, units), 1)}
+      initial={formatPlain(toDisplay(edit.entry.kg, units), 1)}
       step={units === 'kg' ? 0.1 : 0.2}
       maxDecimals={1}
       maxIntegerDigits={3}

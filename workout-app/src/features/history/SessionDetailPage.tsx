@@ -32,7 +32,7 @@ import { isWorkingSet } from '@/core/stats'
 import type { PRKind } from '@/core/stats'
 import { traitsOf } from '@/core/stats'
 import type { SessionExercise, WorkoutSet } from '@/core/types'
-import { formatNumber, fromDisplay, toDisplay } from '@/core/units'
+import { formatPlain, fromDisplay, toDisplay } from '@/core/units'
 import { useExerciseLookup } from '@/data/library'
 import { fmtDate, useL, useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
@@ -521,8 +521,8 @@ export default function SessionDetailPage() {
         description={s.bwHint}
         label={s.bodyweight}
         unit={unit}
-        initial={session.bodyweightKg != null ? formatNumber(toDisplay(session.bodyweightKg, units), 1) : ''}
-        placeholder={bwGhost != null ? formatNumber(toDisplay(bwGhost, units), 1) : undefined}
+        initial={session.bodyweightKg != null ? formatPlain(toDisplay(session.bodyweightKg, units), 1) : ''}
+        placeholder={bwGhost != null ? formatPlain(toDisplay(bwGhost, units), 1) : undefined}
         step={units === 'kg' ? 0.1 : 0.2}
         maxDecimals={1}
         maxIntegerDigits={3}
