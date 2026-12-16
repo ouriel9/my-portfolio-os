@@ -1,6 +1,6 @@
 /**
  * The History calendar (V3-WORKOUT-UX §3.16): one week by default (the week strip, ~130 px), the
- * month grid one tap away ("Month" / "Week", remembered on this phone). Weeks follow the locale
+ * month grid one tap away (the heading is the disclosure, remembered on this phone). Weeks follow the locale
  * (Sunday-first in Hebrew),
  * the grid follows the reading direction (Hebrew calendars run right to left).
  * Workout days carry one dot per session in its plate colour (A blue, B yellow, C green).
@@ -19,8 +19,7 @@ import { select } from '@/native/haptics'
 import { cn } from '@/ui/cn'
 import { dayTone } from '@/ui/DayTag'
 import { IconButton } from '@/ui/IconButton'
-import { BackIcon, ForwardIcon, PersonSimpleTaiChiIcon } from '@/ui/icons'
-import { Button } from '@/ui/Button'
+import { BackIcon, CaretDownIcon, ForwardIcon, PersonSimpleTaiChiIcon } from '@/ui/icons'
 import { addWeeks, monthGrid, weekdayOrder, weekRow, weekStartOf, type CalendarView } from '../lib/calendar'
 import { historyStrings } from '../strings'
 
@@ -91,19 +90,29 @@ export function MonthCalendar({
     <section aria-label={heading} className="px-4" data-calendar-view={view}>
       <div className="flex items-center gap-1">
         <div className="min-w-0 flex-1">
+          {/* The heading opens the month and folds it back to the week (a disclosure, as in the
+              system calendars): the arrows beside it only page, so nothing reads as their label. */}
           <h2 className="text-title text-ink">
-            <bdi>{heading}</bdi>
+            <button
+              type="button"
+              aria-expanded={!isWeek}
+              onClick={() => onViewChange(isWeek ? 'month' : 'week')}
+              className="press -ms-1 inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-md px-1 active:bg-press"
+            >
+              <bdi className="truncate">{heading}</bdi>
+              <CaretDownIcon
+                size={18}
+                weight="bold"
+                aria-hidden
+                className={cn('shrink-0 text-ink-2 transition-transform duration-moderate motion-reduce:transition-none', !isWeek && 'rotate-180')}
+              />
+            </button>
           </h2>
-          <p className="text-caption text-ink-2">
+          <p className="-mt-1.5 text-caption text-ink-2">
             {s.monthSummary(count)}
             {activityCount > 0 && ` · ${s.monthActivities(activityCount)}`}
           </p>
         </div>
-        {/* The label names the view it switches to, so it is no toggle (aria-pressed would read
-            "Week, pressed" while the month shows). */}
-        <Button variant="ghost" size="md" onClick={() => onViewChange(isWeek ? 'month' : 'week')}>
-          {isWeek ? s.viewMonth : s.viewWeek}
-        </Button>
         {isWeek ? (
           <>
             <IconButton label={s.prevWeek} icon={<BackIcon />} onClick={() => onWeekChange(-1)} />

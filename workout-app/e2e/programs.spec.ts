@@ -84,11 +84,11 @@ test.describe('program editor', () => {
     await expect(rows.nth(1)).toContainText(DECLINE)
     await expect(rows.nth(2)).toContainText(BENCH)
 
-    // Train preview reflects it: squat first, 5 sets, 9 exercises.
+    // Train preview reflects it: squat first, 5 sets, 9 exercises (five shown, four more folded).
     await page.getByRole('navigation', { name: 'ניווט ראשי' }).getByRole('link', { name: 'היום' }).click()
     await expect(page).toHaveURL(/#\/$/)
     await expect(page.getByRole('heading', { level: 1, name: 'אימון A' })).toBeVisible()
-    await expect(page.getByText('9 תרגילים')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'ועוד 4 תרגילים' })).toBeVisible()
     const preview = page.getByRole('main').getByRole('list').first().getByRole('listitem')
     await expect(preview.first()).toContainText(SQUAT)
     await expect(preview.first()).toContainText(/ × 5(?!\d)/)

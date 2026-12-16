@@ -585,9 +585,9 @@ test.describe('UX tour', () => {
       await shot('history', { bottom: true })
       await small('history', () => go('/history'))
       await go('/history')
-      await page.getByRole('button', { name: 'חודש', exact: true }).click()
+      await page.locator('[data-calendar-view] button[aria-expanded="false"]').click()
       await shot('history-month')
-      await page.getByRole('button', { name: 'שבוע', exact: true }).click()
+      await page.locator('[data-calendar-view] button[aria-expanded="true"]').click()
     })
     await step('session detail', async () => {
       await go('/history')
