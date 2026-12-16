@@ -127,14 +127,19 @@ arch is root tilted up + `spine: { flex: -18 }`.
 (−1 = depressed / fully retracted, +1 = shrugged / fully protracted). Rows end at
 `protraction: −0.9`, the stretch is `+0.7`; bench press keeps `{ elevation: −0.45,
 protraction: −0.75 }`; a dead hang is `elevation: +0.85`. Overhead arm elevation
-adds a little upward rotation automatically.
+adds a little upward rotation automatically. Rear-delt work (face pull, cable
+reverse fly) holds the blades forward for the whole set (`protraction` +0.35…+0.5,
+D65): only the arms move. The crossover holds them back (`−0.45`) through the
+squeeze; the seated dumbbell press lets them rise to `elevation +0.3` at lockout.
+Write the scapula as one constant when the cue says it does not move, and pin it
+with a `clavicleProtraction` expectation.
 
 ### Arms — three modes
 ```ts
 // 1) Grip (hand closes around a handle) — the normal mode for equipment
 { grip: V3, thumb: V3, pole?, poleSpace?, poleTarget?, wristFlex?, hand? }
 // 2) Reach (free hand)
-{ wrist: V3, palm?: V3, pole?, wristFlex?, hand?: 'relaxed' | 'flat' | 'grip' }
+{ wrist: V3, palm?: V3, pole?, wristFlex?, wristDev?, hand?: 'relaxed' | 'flat' | 'grip' }
 // 3) FK relative to the thorax
 { fk: { flex, abduct, rotate, elbow }, pronation?, wristFlex?, hand? }
 ```
@@ -154,6 +159,8 @@ adds a little upward rotation automatically.
   rotation (forearm swings in), `elbow` 0–150. `pronation` + turns the palm
   back/down. FK is ideal when the *body* drives the hand (pushdowns, curls).
 * `wristFlex` + flexes the palm toward the forearm, − extends (bench ≈ −14).
+  `wristDev` (reach arms) + turns the fingers toward the little finger (ulnar
+  deviation), − toward the thumb.
 * `hand`: `'grip'` (default for grip mode), `'relaxed'`, `'flat'` (palms on a
   pad/floor).
 
@@ -261,6 +268,17 @@ pulls, curls, extensions, pushdowns (start stretched). `bottomPause` = pause at
 p = 1, `topPause` = pause at p = 0. `labels` renames phase keys
 (`{ concentric: 'pull', eccentric: 'forward', bottom: 'squeeze' }`).
 
+The four numbers come from the exercise's tempo code in
+`docs/EXERCISE-TECHNIQUE.md` (lowering-pause-lifting-hold, decision D68):
+with `first: 'eccentric'` they are `eccentric` T1, `bottomPause` T2,
+`concentric` T3, `topPause` T4; with `first: 'concentric'` they are
+`concentric` T3, `bottomPause` T4, `eccentric` T1, `topPause` T2. A 0 is a
+smooth turnaround with no segment. A retime moves the phase table: regenerate
+`docs/research/cues/_clip-phases.json` (`WRITE_CLIP_PHASES=1 npx vitest run
+src/demo3d/clip-phases.test.ts`), move every cue pose diagram's `phase` to the
+same place in the same segment, and rebuild `src/data/exercises.generated.ts`
+(`node scripts/build-exercises.mjs`).
+
 Paths: interpolate positions with `lerp`/`mix`, curve them with
 `bezier2(a, ctrl, b, p)` (bench J-curve) or `arc(center, axis, from, deg)`.
 `lerpPose(a, b, t)` blends two PoseSpecs of the same shape (positions lerp,
@@ -296,10 +314,16 @@ directions nlerp, root slerp) when a clip is easier to write as start/end poses.
    * `/dev-demo.html?sheet=<id>` — contact sheet: t ∈ {0, .25, .5, .75} ×
      the clip's front / side / back presets and 45° off its front (the
      captions give the azimuths). `window.__demoReady` turns true when done.
+     `&ts=0,mid1,end,mid2,0.8` picks the times (`end` = the turnaround,
+     `mid1` / `mid2` = the middle of each moving half); `&views=front,side,back,
+     top,3/4,hero,200:30` the views (an azimuth with an optional `:elevation`);
+     `&el=15` the default elevation.
 3. **Screenshots**: `node scripts/shoot-clips.mjs --url http://localhost:5199
    --out ./.shots [--cell 300] [clip-id …]` saves `<out>/<id>.png` sheets and
    prints the validator report (exit 1 on failure);
-   `--frame <id>:<t>:<az>:<el>` saves single frames.
+   `--frame <id>:<t>:<az>:<el>` saves single frames; `--query "ts=…&views=…"`
+   passes sheet parameters. `scripts/exercise-loops.mjs` and
+   `scripts/stretch-stills.mjs` take `--url` to render from a running dev server.
    * `--timeout <sec>` (default 180) bounds the wait for each page; a timed-out
      page is reloaded once.
    * **Other people editing files?** Vite's HMR reloads `dev-demo.html`
