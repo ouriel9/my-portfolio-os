@@ -1489,6 +1489,168 @@ Acceptance: `e2e/activities.spec.ts` (the sheet, "פרטים נוספים", sett
 `anatomy.spec.ts`, `backup.spec.ts`, `tennis-hr.spec.ts`, `garmin-live.spec.ts`; unit:
 `activities/lib/repeatLast.test.ts`, `history/lib/calendar.test.ts`, `progress/lib/muscleWindow.test.ts`.
 
+### 3.17 The app's structure, the weekly plan and Today (3.2)
+
+Requests §0, §2, §6 and §17. These override the older text where they differ (D47–D52).
+
+**The map before (3.1).** Every feature and each path to it:
+
+| Feature | Paths in 3.1 |
+|---|---|
+| Start the next workout | אימון: the hero's Start |
+| Log an activity | אימון: "+" › רישום; אימון: "רישום פעילות" |
+| Start an activity now | אימון: "+" › התחלה עכשיו |
+| Stretching screen | אימון: "+" › מתיחות וניידות; אימון: the Stretching section; הגדרות › מתיחות › "מסך המתיחות" |
+| Start a routine | אימון: today's routine row; the Stretching screen's ▶; the routine page |
+| Lifting days | the program editor's days section (from אימון's program row or הגדרות › אימונים › תוכניות) |
+| Stretch days | each routine's own day toggles |
+| Activity days | nowhere |
+| Programs | אימון: the program row; הגדרות › אימונים › תוכניות |
+| Tools (plates, 1RM, warm-up) | הגדרות › אימונים › כלים |
+| Exercises | the תרגילים tab |
+| Settings | אימון: the gear |
+
+Problems:
+
+1. Stretching had three homes, programs two and logging an activity two on one screen. The tools
+   were two levels down in Settings.
+2. The week was in three places: lifting days in the program editor, each routine's days on its own
+   page, activities nowhere. No screen showed the week as a whole.
+3. The first tab was named for one kind of training. On a tennis day it showed a rest day.
+4. Settings mixed preferences with content (programs, tools, the stretching screen).
+5. The תרגילים tab held one list, while the content the lifter owns had no tab.
+
+**The structure (D47).** One role and one question per tab:
+
+| Tab | Question | Holds |
+|---|---|---|
+| היום | מה עושים היום? | what is planned today, in order, the lead item first; the week strip; "+" and the gear |
+| היסטוריה | מה עשיתי? | unchanged |
+| התקדמות | איך אני מתקדם? | unchanged |
+| ספרייה | מה יש לי? | התוכנית שלי, לוח שבועי, מתיחות וניידות, כלים, then the exercises |
+
+- Each feature has one home. Programs, stretching and tools live in the Library; their back arrow
+  returns there and the Library tab stays lit on them. The weekly plan lives in the Library too.
+- Settings holds preferences only and opens from Today's gear.
+- Removed:
+  - from Today: "רישום פעילות", the Stretching section and the program row;
+  - from Settings: the Programs and Tools rows and "מסך המתיחות".
+- Shortcuts stay only where they save taps:
+  - the "+" sheet's "מתיחות וניידות" row;
+  - Today's "לוח שבועי" link beside the week strip;
+  - the active program's "לוח שבועי" row in its editor.
+- An inactive program keeps its own days section.
+
+**The weekly plan (D48, D49).** `#/schedule`, "לוח שבועי".
+
+- The screen shows one row per day of a calendar week: "השבוע", then the arrows up to 8 weeks
+  ahead. Each row lists what is planned on that day, in order. A done item is grey with a check.
+  Anything done without a plan follows it in the same style, so a workout on a rest day never reads
+  "מנוחה". A date with its own list says "רק בתאריך הזה". Below the week are the strength section
+  (rotation or fixed days, the quick fill) and the reminder.
+- A day opens the day sheet:
+  - "כל יום רביעי" changes the weekly plan;
+  - "רק ב‑16 בדצמ׳" changes that date only, for today or later;
+  - each item has ↑ ↓ and ✕;
+  - "הוספה" picks a strength workout, an activity type or a routine.
+- In the date scope, a removed weekly item is listed as "דילוג בתאריך הזה" with "החזרה", and
+  "חזרה ללוח הקבוע" drops the date's own list.
+- Any activity type can be planned on a weekday, several on a day, in any order.
+- Lifting days stay in each program (`Program.schedule`). The weekly plan keeps only where the
+  lifting workout sits among the day's items.
+- A rotation program plans no lifting on a day: its next workout waits on Today every day.
+- A day holds one strength workout; picking another replaces it.
+- Storage is Dexie v4, `weekPlan` (key `weekday`) and `dayPlans` (key `day`).
+  - The upgrade moves each routine's `days` into the plan: a warm-up goes before the lifting slot,
+    the others after it.
+  - A backup from before 3.2 is converted the same way when it is restored.
+  - Reminders stay weekly.
+- What was done closes the planned item of its day (`closeItems`), one item per thing done, in
+  plan order:
+  - a finished lifting session closes the lifting item;
+  - a stretch session closes its routine's item, else the first open routine;
+  - a stand-alone activity closes the first open item of its type, so a match from the watch closes
+    today's planned tennis.
+
+  What closes nothing is extra.
+
+**Today (D50).** The header is "היום" with "+" and the gear.
+
+- **The hero leads with the most important open item** (`leadItem`): the day's lifting workout,
+  else a planned activity, else a routine. In rotation, the next workout is always the hero.
+  - **A lifting hero** shows the workout, its focus and "סיום בערך ב‑19:45" (§17), then Start,
+    "בחירת אימון אחר" and "עוד היום".
+  - **An activity or routine hero** shows its icon and name, "מתוכנן להיום", the minutes and what
+    comes next.
+    - The primary action is fixed at the bottom: "רישום טניס" or "התחלת ניידות".
+    - An activity also has "התחלה עכשיו" (the phone's stopwatch).
+    - "בחירת אימון אחר" is always there.
+- **"עוד היום"** lists the rest of today in plan order, each item with its own action:
+  - a routine: "התחלה";
+  - an activity: "רישום". The watch records most activities; the stopwatch is in "+" and in the
+    activity's own hero.
+  - a live item: "המשך";
+  - a done item: a check and "בוצע", and it opens what closed it.
+
+  Its title line has "עריכת היום": the day sheet on today's date. While a lifting session runs,
+  nothing starts from here.
+- **When nothing is left:** "הכול בוצע להיום" when everything is done; the rest-day title when
+  nothing was planned.
+
+**The end time (D51).** On the phone only; the watch is unchanged.
+
+- **Before the start,** the hero's meta line reads "סיום בערך ב‑19:45": now plus the workout's
+  typical length, to the minute, read again every minute.
+- **During the workout,** the focus top line reads "סיום משוער 19:52" after the set count, in small
+  grey type. Under 380 px it reads "סיום 19:52". The classic screen shows it in the subtitle.
+- **The estimate** (`core/endEstimate`, pure) adds:
+  - what is left of the rest running now;
+  - what is left of the set in progress;
+  - each set not started × the typical set length;
+  - the planned rest between them.
+
+  A hold counts its own seconds. A drop set follows its set with no rest. A rest counts at most
+  10 min.
+- **The typical set length** is the median of this workout's timed sets (2 or more), else of the
+  last 3 workouts' sets, else 40 s.
+- The shown minute moves only when the estimate is a full minute away from it (`stableEnd`). The
+  estimate applies to lifting only and is hidden when nothing is left.
+
+**The launch (D52).**
+
+- The splash hides when Today has its content, or after 500 ms at most. The native auto-hide stays
+  at 600 ms.
+- `index.html` paints the theme's background before the app loads.
+- Today's skeleton appears only after 250 ms, so a fast start never flashes it.
+
+**Task test (taps, from the app's first screen; a scroll is not counted):**
+
+| Task | 3.1 | 3.2 |
+|---|---|---|
+| Log today's planned tennis | 4 ("+" › טניס › a chip › שמירה) | 3 ("רישום" › a chip › שמירה) |
+| Log tennis that was not planned | 4 (3 with "חזרה על האחרון") | the same |
+| Plan tennis every Thursday | not possible | 4 (לוח שבועי › יום ה׳ › הוספה › טניס) |
+| Move a stretch routine to another day | 4 ("+" › מתיחות וניידות › the routine › a day) | 4 (לוח שבועי › the day › הוספה › the routine), each day in one list |
+| Skip today's stretch once | not possible | 2 (עריכת היום › ✕; the sheet opens on this date only) |
+| Start the routine planned today | 1 | 1 ("התחלה", or the primary action when it leads) |
+| Start a routine not planned | 3 | 3 |
+| Plate calculator | 4 (gear › אימונים › כלים › פלטות) | 3 (ספרייה › כלים › פלטות) |
+| Edit workout A | 2 (the program row › אימון A) | 3 (ספרייה › התוכנית שלי › אימון A) |
+| Switch the program | 3 | 5 (ספרייה › התוכנית שלי › כל התוכניות › the program › activate). This is rare, and it is the cost of one home. |
+| This week's sets per muscle, a squat PR, a backup | 1, 2, 3–4 | the same |
+
+Acceptance:
+
+- e2e:
+  - `e2e/schedule.spec.ts`: the plan screen, the day sheet, both scopes and the program editor's
+    rows;
+  - `stretch-screens.spec.ts`: "עוד היום" and the routine's days;
+  - `stretch-full40.spec.ts`, `activities.spec.ts`, `onboarding.spec.ts`, `programs.spec.ts`;
+  - the tab names in every spec.
+- unit:
+  - `schedule/plan.test.ts`, `scheduleStretch.test.ts` (`dayPlanStates`);
+  - `core/schemaV4.test.ts`, `core/endEstimate.test.ts`, `workout/eta.test.ts`.
+
 ## 4. The notification system
 
 ### 4.1 Inventory

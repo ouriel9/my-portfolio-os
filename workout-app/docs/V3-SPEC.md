@@ -293,7 +293,7 @@ interface StretchRoutine {
   name?: string                           // set only when the owner renames the routine
   role: 'warm-up' | 'cool-down' | 'mobility' | 'quick'
   exercises: ProgramExercise[]            // same slot shape as a lifting workout (pace, holdSec, sidePolicy…)
-  days?: WeekdayIndex[]                   // its own weekday slot; independent of the lifting WeekdayPlan
+  days?: WeekdayIndex[]                   // before 3.2 its own weekday slot; Dexie v4 moves it into weekPlan (§4.3)
   offerAfter?: ID[]                       // lifting ProgramWorkout ids whose done view offers this cool-down
   record?: boolean                        // false = guide only, no Garmin recording (T1)
   hidden?: boolean                        // a bundled routine is hidden, never deleted (seeding rule, §4.2)
@@ -415,6 +415,21 @@ this.version(3).stores({
   `WorkoutSet.side` / `startedAt` are filtered in JS.
 - **"Delete all data"** clears `d.tables`, so it covers the new tables automatically [verified in code,
   act §1.5].
+
+**3.2: Dexie v4 (D48, V3-WORKOUT-UX §3.17).**
+
+```ts
+this.version(4)
+  .stores({ weekPlan: 'weekday', dayPlans: 'day' })
+  .upgrade((tx) => migrateRoutineDaysToPlan({ routines: tx.table('routines'), weekPlan: tx.table('weekPlan'), meta: tx.table('meta') }, uid))
+```
+
+- `weekPlan` holds one `WeekPlanDay` per weekday: its items in order (`PlanItem`: a routine, an
+  activity type with an optional label, and the position of the lifting workout).
+- `dayPlans` holds one `DayPlan` per date with its own list (additions, swaps, skips).
+- Lifting days stay in `Program.schedule`.
+- The upgrade writes each routine's `days` into `weekPlan` and removes the field. It runs once,
+  guarded by a `meta` flag.
 
 ### 4.4 Backup (`repo.ts`, `backupShape.ts`)
 
@@ -1445,7 +1460,9 @@ T2 and T3. Items are ordered by body position.
   overlap most with the session's primary muscles; with no overlap, nothing is offered [design].
 - **Stretch days.** Each routine's `days` is its own weekday slot (§6.3), set in the Stretching screen,
   not in the program editor. Train shows a planned routine as a small card under the lifting hero, and
-  its day mark in the strip.
+  its day mark in the strip. **3.2:** routines are planned in the weekly plan with every other activity
+  (V3-WORKOUT-UX §3.17). The routine page shows its days with a link there. Today lists a planned
+  routine under "עוד היום", or leads with it.
 - **Progression** [str §5.5]: weeks 3–6 offer +15 s, or a 3rd PNF cycle, on the targets marked "felt
   tight".
 - **A soft weekly target** of about 5 min per priority target per side is shown, never nagged.
