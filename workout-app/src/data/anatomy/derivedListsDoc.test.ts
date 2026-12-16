@@ -22,7 +22,7 @@ function render(): string {
   const p = tpl.build('en')
   return renderDerivedListsDoc({
     exercises: LIBRARY.map((e) => ({ id: e.id, name: e.name, primary: [...e.primary], secondary: [...e.secondary] })),
-    muscleName: (m: MuscleId) => ({ he: common.he.muscles[m], en: common.en.muscles[m] }),
+    muscleName: (m: MuscleId) => ({ he: common.he.muscles[m], en: common.en.muscles[m], fr: common.fr.muscles[m] }),
     program: {
       name: p.name,
       workouts: p.workouts.map((w) => ({ name: w.name, exercises: w.exercises.map((x) => ({ exerciseId: x.exerciseId, sets: x.sets })) })),

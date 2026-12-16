@@ -89,7 +89,7 @@ export interface ActivityTypeDef {
   healthConnect: readonly number[]
 }
 
-const t = (he: string, en: string): LocalizedText => ({ he, en })
+const t = (he: string, en: string, fr: string): LocalizedText => ({ he, en, fr })
 
 export const TENNIS_VARIANTS = ['singles', 'doubles'] as const
 export type TennisVariant = (typeof TENNIS_VARIANTS)[number]
@@ -102,22 +102,22 @@ export const INTENSITIES: readonly ActivityIntensity[] = ['light', 'moderate', '
 export const TREADMILL_VARIANTS = ['run', 'walk'] as const
 
 export const TENNIS_RESULT_NAMES: Record<TennisResult, LocalizedText> = {
-  won: t('ניצחון', 'Won'),
-  lost: t('הפסד', 'Lost'),
-  unfinished: t('לא הסתיים', 'Unfinished'),
+  won: t('ניצחון', 'Won', 'Gagné'),
+  lost: t('הפסד', 'Lost', 'Perdu'),
+  unfinished: t('לא הסתיים', 'Unfinished', 'Non terminé'),
 }
 
 export const INTENSITY_NAMES: Record<ActivityIntensity, LocalizedText> = {
-  light: t('קלה', 'Light'),
-  moderate: t('בינונית', 'Moderate'),
-  vigorous: t('גבוהה', 'Vigorous'),
+  light: t('קלה', 'Light', 'Légère'),
+  moderate: t('בינונית', 'Moderate', 'Modérée'),
+  vigorous: t('גבוהה', 'Vigorous', 'Élevée'),
 }
 
 export const FAMILY_NAMES: Record<ActivityFamily, LocalizedText> = {
-  running: t('ריצה', 'Running'),
-  racket: t('טניס', 'Tennis'),
-  conditioning: t('קפיצה בחבל', 'Jump rope'),
-  other: t('אחר', 'Other'),
+  running: t('ריצה', 'Running', 'Course à pied'),
+  racket: t('טניס', 'Tennis', 'Tennis'),
+  conditioning: t('קפיצה בחבל', 'Jump rope', 'Corde à sauter'),
+  other: t('אחר', 'Other', 'Autre'),
 }
 
 /* FIT sport / sub-sport numbers (Garmin FIT profile 21.223.0, via docs/v3-research/garmin-recording.md §2.4). */
@@ -139,7 +139,7 @@ export const ACTIVITY_CATALOG: Readonly<Record<ActivityTypeId, ActivityTypeDef>>
   run: {
     id: 'run',
     family: 'running',
-    name: t('ריצה', 'Run'),
+    name: t('ריצה', 'Run', 'Course à pied'),
     icon: 'PersonSimpleRun',
     variants: [],
     variantRequired: false,
@@ -156,7 +156,7 @@ export const ACTIVITY_CATALOG: Readonly<Record<ActivityTypeId, ActivityTypeDef>>
   treadmill: {
     id: 'treadmill',
     family: 'running',
-    name: t('הליכון', 'Treadmill'),
+    name: t('הליכון', 'Treadmill', 'Tapis de course'),
     icon: 'SneakerMove',
     variants: [],
     variantRequired: false,
@@ -173,16 +173,16 @@ export const ACTIVITY_CATALOG: Readonly<Record<ActivityTypeId, ActivityTypeDef>>
   tennis: {
     id: 'tennis',
     family: 'racket',
-    name: t('טניס', 'Tennis'),
+    name: t('טניס', 'Tennis', 'Tennis'),
     icon: 'TennisBall',
     variants: [
-      { id: 'singles', name: t('יחידים', 'Singles') },
-      { id: 'doubles', name: t('זוגות', 'Doubles') },
+      { id: 'singles', name: t('יחידים', 'Singles', 'Simple') },
+      { id: 'doubles', name: t('זוגות', 'Doubles', 'Double') },
     ],
     variantRequired: true,
     modes: [
-      { id: 'match', name: t('משחק', 'Match') },
-      { id: 'practice', name: t('אימון', 'Practice') },
+      { id: 'match', name: t('משחק', 'Match', 'Match') },
+      { id: 'practice', name: t('אימון', 'Practice', 'Entraînement') },
     ],
     labelRequired: false,
     fields: ['variant', 'mode', 'result', 'score'],
@@ -196,7 +196,7 @@ export const ACTIVITY_CATALOG: Readonly<Record<ActivityTypeId, ActivityTypeDef>>
   'jump-rope': {
     id: 'jump-rope',
     family: 'conditioning',
-    name: t('קפיצה בחבל', 'Jump rope'),
+    name: t('קפיצה בחבל', 'Jump rope', 'Corde à sauter'),
     icon: 'PersonArmsSpread',
     variants: [],
     variantRequired: false,
@@ -213,7 +213,7 @@ export const ACTIVITY_CATALOG: Readonly<Record<ActivityTypeId, ActivityTypeDef>>
   other: {
     id: 'other',
     family: 'other',
-    name: t('אחר', 'Other'),
+    name: t('אחר', 'Other', 'Autre'),
     icon: 'PersonSimple',
     variants: [],
     variantRequired: false,
@@ -241,8 +241,8 @@ export const HC_SKIPPED: readonly number[] = [HC_EXERCISE.STRENGTH_TRAINING, HC_
 
 /** Health Connect types offered as "other" with a label (X2: imported stretching / yoga). */
 export const HC_OFFERED_AS_OTHER: Readonly<Record<number, LocalizedText>> = {
-  [HC_EXERCISE.STRETCHING]: t('מתיחות', 'Stretching'),
-  [HC_EXERCISE.YOGA]: t('יוגה', 'Yoga'),
+  [HC_EXERCISE.STRETCHING]: t('מתיחות', 'Stretching', 'Étirements'),
+  [HC_EXERCISE.YOGA]: t('יוגה', 'Yoga', 'Yoga'),
 }
 
 /** The catalog id of a watch `ak` (X9). Absent or 'strength' / 'stretch' → null (a session, not an activity). */
@@ -268,10 +268,10 @@ export function activityTypeForHealthConnect(exerciseType: number): ActivityType
  * never the 6–10 set RPE (X11).
  */
 export const EFFORT_ANCHORS: ReadonlyArray<{ value: number; name: LocalizedText }> = [
-  { value: 0, name: t('מנוחה', 'rest') },
-  { value: 2, name: t('קל', 'easy') },
-  { value: 3, name: t('בינוני', 'moderate') },
-  { value: 5, name: t('קשה', 'hard') },
-  { value: 7, name: t('קשה מאוד', 'very hard') },
-  { value: 10, name: t('מרבי', 'maximal') },
+  { value: 0, name: t('מנוחה', 'rest', 'repos') },
+  { value: 2, name: t('קל', 'easy', 'facile') },
+  { value: 3, name: t('בינוני', 'moderate', 'modéré') },
+  { value: 5, name: t('קשה', 'hard', 'difficile') },
+  { value: 7, name: t('קשה מאוד', 'very hard', 'très difficile') },
+  { value: 10, name: t('מרבי', 'maximal', 'maximal') },
 ]

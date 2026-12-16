@@ -62,7 +62,7 @@ export interface ImportCandidate {
   title?: string
 }
 
-const t = (he: string, en: string): LocalizedText => ({ he, en })
+const t = (he: string, en: string, fr: string): LocalizedText => ({ he, en, fr })
 
 /* ───────────────────────── Health Connect ───────────────────────── */
 
@@ -109,43 +109,43 @@ export const HC_TYPE = {
 export const HC_SEGMENT_PAUSE = 39
 
 /** The label of a Garmin Strength record that became an activity ("כוח (Garmin)" / "Strength (Garmin)"). */
-export const isGarminStrengthLabel = (label: string | null | undefined): boolean => !!label && (label === LABELS.strength.he || label === LABELS.strength.en)
+export const isGarminStrengthLabel = (label: string | null | undefined): boolean => !!label && (label === LABELS.strength.he || label === LABELS.strength.en || label === LABELS.strength.fr)
 
 const LABELS = {
-  workout: t('אימון', 'Workout'),
-  hiit: t('אימון HIIT', 'HIIT'),
-  cardio: t('אימון קרדיו', 'Cardio'),
-  strength: t('כוח (Garmin)', 'Strength (Garmin)'),
-  stretching: t('מתיחות', 'Stretching'),
-  yoga: t('יוגה', 'Yoga'),
-  mobility: t('מוביליטי', 'Mobility'),
-  pilates: t('פילאטיס', 'Pilates'),
-  walk: t('הליכה', 'Walk'),
-  cycling: t('רכיבה על אופניים', 'Cycling'),
-  indoorCycling: t('אופני כושר', 'Indoor cycling'),
-  elliptical: t('אליפטיקל', 'Elliptical'),
-  hiking: t('טיול רגלי', 'Hiking'),
-  rowing: t('חתירה', 'Rowing'),
-  rowingMachine: t('מכונת חתירה', 'Rowing machine'),
-  pool: t('שחייה בבריכה', 'Pool swim'),
-  openWater: t('שחייה במים פתוחים', 'Open-water swim'),
-  stairs: t('מדרגות', 'Stairs'),
-  padel: t('פאדל', 'Padel'),
-  pickleball: t('פיקלבול', 'Pickleball'),
-  squash: t('סקווש', 'Squash'),
-  badminton: t('בדמינטון', 'Badminton'),
-  tableTennis: t('טניס שולחן', 'Table tennis'),
-  racquetball: t('רקטבול', 'Racquetball'),
-  soccer: t('כדורגל', 'Soccer'),
-  basketball: t('כדורסל', 'Basketball'),
-  volleyball: t('כדורעף', 'Volleyball'),
-  boxing: t('אגרוף', 'Boxing'),
-  martialArts: t('אומנויות לחימה', 'Martial arts'),
-  dance: t('ריקוד', 'Dance'),
-  calisthenics: t('קליסתניקס', 'Calisthenics'),
-  bootCamp: t('בוטקמפ', 'Boot camp'),
-  exerciseClass: t('שיעור כושר', 'Exercise class'),
-  golf: t('גולף', 'Golf'),
+  workout: t('אימון', 'Workout', 'Entraînement'),
+  hiit: t('אימון HIIT', 'HIIT', 'HIIT'),
+  cardio: t('אימון קרדיו', 'Cardio', 'Cardio'),
+  strength: t('כוח (Garmin)', 'Strength (Garmin)', 'Musculation (Garmin)'),
+  stretching: t('מתיחות', 'Stretching', 'Étirements'),
+  yoga: t('יוגה', 'Yoga', 'Yoga'),
+  mobility: t('מוביליטי', 'Mobility', 'Mobilité'),
+  pilates: t('פילאטיס', 'Pilates', 'Pilates'),
+  walk: t('הליכה', 'Walk', 'Marche'),
+  cycling: t('רכיבה על אופניים', 'Cycling', 'Vélo'),
+  indoorCycling: t('אופני כושר', 'Indoor cycling', 'Vélo d’intérieur'),
+  elliptical: t('אליפטיקל', 'Elliptical', 'Elliptique'),
+  hiking: t('טיול רגלי', 'Hiking', 'Randonnée'),
+  rowing: t('חתירה', 'Rowing', 'Aviron'),
+  rowingMachine: t('מכונת חתירה', 'Rowing machine', 'Rameur'),
+  pool: t('שחייה בבריכה', 'Pool swim', 'Natation en piscine'),
+  openWater: t('שחייה במים פתוחים', 'Open-water swim', 'Natation en eau libre'),
+  stairs: t('מדרגות', 'Stairs', 'Escaliers'),
+  padel: t('פאדל', 'Padel', 'Padel'),
+  pickleball: t('פיקלבול', 'Pickleball', 'Pickleball'),
+  squash: t('סקווש', 'Squash', 'Squash'),
+  badminton: t('בדמינטון', 'Badminton', 'Badminton'),
+  tableTennis: t('טניס שולחן', 'Table tennis', 'Tennis de table'),
+  racquetball: t('רקטבול', 'Racquetball', 'Racquetball'),
+  soccer: t('כדורגל', 'Soccer', 'Football'),
+  basketball: t('כדורסל', 'Basketball', 'Basket-ball'),
+  volleyball: t('כדורעף', 'Volleyball', 'Volley-ball'),
+  boxing: t('אגרוף', 'Boxing', 'Boxe'),
+  martialArts: t('אומנויות לחימה', 'Martial arts', 'Arts martiaux'),
+  dance: t('ריקוד', 'Dance', 'Danse'),
+  calisthenics: t('קליסתניקס', 'Calisthenics', 'Callisthénie'),
+  bootCamp: t('בוטקמפ', 'Boot camp', 'Bootcamp'),
+  exerciseClass: t('שיעור כושר', 'Exercise class', 'Cours collectif'),
+  golf: t('גולף', 'Golf', 'Golf'),
 } as const
 
 /** Labels the review card and an "other" import use. */

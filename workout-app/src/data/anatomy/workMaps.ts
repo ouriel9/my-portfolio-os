@@ -112,130 +112,162 @@ const N = {
   legExtRF: {
     he: 'התרגיל הנפוץ היחיד שהוכח שמגדיל את הישר הירכי. מושב נוטה לאחור מגדיל אותו עוד יותר.',
     en: 'The only common exercise shown to grow the rectus femoris. A reclined seat grows it even more.',
+    fr: 'Seul exercice courant dont l’effet sur le volume du droit fémoral soit démontré. Avec le dossier incliné vers l’arrière, le gain est encore plus grand.',
   },
   squatRF: {
     he: 'בסקוואט גדלו הרחבים, העכוז הגדול והמקרבים; הישר הירכי וההמסטרינג גדלו מעט או בכלל לא. במחקר קצר אחד נראתה עלייה קטנה גם בישר הירכי.',
     en: 'Squats grew the vasti, glutes and adductors; the rectus femoris and the hamstrings little or not at all. One short trial saw a small rectus femoris gain.',
+    fr: 'Le squat a développé les vastes, le grand fessier et les adducteurs ; le droit fémoral et les ischio-jambiers, peu ou pas du tout. Un essai court a relevé un léger gain du droit fémoral.',
   },
   legPressRF: {
     he: 'לחיצת רגליים הגדילה את הרחבים כמו פשיטת ברכיים, אבל כמעט לא הגדילה את הישר הירכי.',
     en: 'The leg press grew the vasti like the leg extension but barely grew the rectus femoris.',
+    fr: 'La presse à cuisses a développé les vastes comme l’extension des jambes, mais à peine le droit fémoral.',
   },
   legPressHip: {
     he: 'הגדילה של העכוז והמקרבים בלחיצת רגליים נראתה רק בסיכום משני של המחקר.',
     en: 'Glute and adductor growth from the leg press was seen only in a summary of the trial.',
+    fr: 'Le développement des fessiers et des adducteurs à la presse à cuisses n’a été observé que dans un résumé de l’essai.',
   },
   inclinePecC: {
-    he: 'לחיצה בשיפוע חיובי מעבירה עבודה לחלק הבריחי. הזווית הטובה ביותר לא הוכרעה: כ-30° במחקר אחד וכ-43° באחר.',
+    he: 'לחיצה בשיפוע חיובי מעבירה עבודה לחלק הבריחי. הזווית הטובה ביותר לא הוכרעה: כ‑30° במחקר אחד וכ‑43° באחר.',
     en: 'Incline pressing shifts work to the clavicular part. The best angle is unsettled: about 30° in one study, about 43° in another.',
+    fr: 'Le développé incliné reporte le travail sur le faisceau claviculaire. Le meilleur angle reste débattu : environ 30° dans une étude, environ 43° dans une autre.',
   },
   flatPecS: {
     he: 'לחיצה על ספסל שטוח מעדיפה את חלק עצם החזה והצלעות; החלק הבריחי עובד פחות מאשר בשיפוע חיובי.',
     en: 'Flat pressing favours the sternocostal part; the clavicular part works less than on an incline.',
+    fr: 'Le développé couché sollicite surtout le faisceau sterno-costal ; le faisceau claviculaire y travaille moins qu’au développé incliné.',
   },
   decline: {
     he: '"חזה תחתון" נשען על כיוון הסיבים; מחקרי הלחיצה בשיפוע שלילי חלוקים, ואין מחקר גדילה.',
     en: '"Lower chest" rests on fibre direction; studies of the decline press disagree, and no growth study exists.',
+    fr: 'Le « bas des pectoraux » repose sur l’orientation des fibres ; les études du développé décliné divergent, et il n’existe aucune étude d’hypertrophie.',
   },
   fibreOnly: {
     he: '"חזה תחתון" כאן נשען על כיוון הסיבים בלבד.',
     en: '"Lower chest" here rests on fibre direction only.',
+    fr: 'Ici, le « bas des pectoraux » repose uniquement sur l’orientation des fibres.',
   },
   pecDeck: {
     he: 'במחקר של 12 שבועות שני החלקים גדלו בערך באותה מידה; הרמה הנמוכה של החלק הבריחי היא הסקה בלבד.',
     en: 'In a 12-week trial both parts grew about equally; the lower clavicular level is reasoning only.',
+    fr: 'Dans un essai de 12 semaines, les deux faisceaux se sont développés à peu près autant ; le niveau plus faible du faisceau claviculaire n’est qu’une déduction.',
   },
   overheadTri: {
     he: 'עבודה מעל הראש הגדילה את שלושת הראשים יותר מפשיטה כלפי מטה, ואת הראש הארוך יותר מכולם.',
     en: 'Overhead work grew all three heads more than pushdowns, the long head most.',
+    fr: 'Le travail au-dessus de la tête a davantage développé les trois chefs que l’extension à la poulie haute, et le chef long plus que les deux autres.',
   },
   pushdownLong: {
     he: 'באותו מחקר הראש הארוך גדל היטב גם כשהזרועות לצד הגוף; הרמה הנמוכה שלו כאן היא הסקה מאורך השריר.',
     en: 'In the same study the long head still grew well with the arms at the sides; its lower level here is muscle-length reasoning.',
+    fr: 'Dans la même étude, le chef long s’est tout de même bien développé bras le long du corps ; son niveau plus faible ici découle d’un raisonnement sur la longueur du muscle.',
   },
   skull: {
     he: 'הסקה מהמחקר על עבודה מעל הראש: הראש הארוך נמצא כאן במתיחה בינונית.',
     en: 'Extrapolated from the overhead study: the long head is moderately stretched here.',
+    fr: 'Extrapolation de l’étude sur le travail au-dessus de la tête : le chef long est ici modérément étiré.',
   },
   inclineCurl: {
     he: 'כפיפה בשיפוע הגדילה את כופפי המרפק בחלק העליון (הקרוב לכתף) יותר מכפיפה בספסל כומר.',
     en: 'Incline curls grew the upper (proximal) elbow flexors more than preacher curls.',
+    fr: 'Le curl incliné a davantage développé la partie haute (proximale) des fléchisseurs du coude que le curl au pupitre.',
   },
   preacher: {
     he: 'כפיפה בספסל כומר הגדילה את כופפי המרפק בחלק התחתון (הקרוב למרפק) יותר מכפיפה בשיפוע.',
     en: 'Preacher curls grew the lower (distal) elbow flexors more than incline curls.',
+    fr: 'Le curl au pupitre a davantage développé la partie basse (distale) des fléchisseurs du coude que le curl incliné.',
   },
   bicHeads: {
     he: 'החלוקה בין שני הראשים היא הסקה בלבד; המחקרים מדדו את כל כופפי המרפק יחד.',
     en: 'The split between the two heads is reasoning only; the studies measured all elbow flexors together.',
+    fr: 'La répartition entre les deux chefs n’est qu’une déduction ; les études ont mesuré l’ensemble des fléchisseurs du coude.',
   },
   hammer: {
     he: 'החלק של הזרועי-חישורי השתנה רק באחיזה שכף היד פונה בה למטה, ולא בין אחיזה ניטרלית לאחיזה שכף היד פונה בה למעלה.',
     en: 'The brachioradialis share changed only with a palms-down grip, not between neutral and palms-up.',
+    fr: 'La part du brachio-radial n’a varié qu’en pronation, pas entre la prise neutre et la supination.',
   },
   seatedCurl: {
     he: 'כפיפה בישיבה הגדילה את שרירי ההמסטרינג הדו-מפרקיים יותר מכפיפה בשכיבה.',
     en: 'Seated curls grew the two-joint hamstrings more than lying curls.',
+    fr: 'Le leg curl assis a davantage développé les ischio-jambiers bi-articulaires que le leg curl allongé.',
   },
   lyingCurl: {
     he: 'כשהירך ישרה, שרירי ההמסטרינג הדו-מפרקיים קצרים יותר וגדלו פחות מאשר בכפיפה בישיבה.',
     en: 'With the hip straight the two-joint hamstrings are shorter and grew less than in the seated curl.',
+    fr: 'Hanche en extension, les ischio-jambiers bi-articulaires sont plus courts et se sont moins développés qu’au leg curl assis.',
   },
   stAlong: {
     he: 'פחות פעילות בחלק התחתון של החצי-גידי בכפיפות ברכיים (מחקר EMG אחד).',
     en: 'Less activity in the lower semitendinosus in leg curls (one EMG study).',
+    fr: 'Activité moindre dans la partie basse du semi-tendineux au leg curl (une étude EMG).',
   },
   calf: {
     he: 'עם ברכיים ישרות התאומים גדלו הרבה יותר מאשר בהרמות עקבים בישיבה; הסוליאוס גדל בערך באותה מידה.',
     en: 'With straight knees the gastrocnemius grew far more than in seated calf raises; the soleus grew about the same.',
+    fr: 'Genoux tendus, les gastrocnémiens se sont bien plus développés qu’aux extensions des mollets assis ; le soléaire, à peu près autant.',
   },
   abduction: {
     he: 'הרחקת ירך הגדילה בעיקר את החלק העליון של העכוז הגדול, ופשיטת ירך את החלק התחתון. המחקר השתמש בכבל בעמידה, לא במכונה בישיבה.',
     en: 'Hip abduction grew the upper gluteus maximus most, hip extension the lower part. The study used a standing cable, not a seated machine.',
+    fr: 'L’abduction de hanche a surtout développé la partie supérieure du grand fessier, l’extension de hanche sa partie inférieure. L’étude portait sur un exercice à la poulie debout, pas sur une machine assise.',
   },
   backExtBF: {
-    he: 'פשיטת ירך ב-45° עם משקל הגדילה את הראש הארוך של הדו-ראשי של הירך יותר מכפיפה נורדית.',
+    he: 'פשיטת ירך ב‑45° עם משקל הגדילה את הראש הארוך של הדו-ראשי של הירך יותר מכפיפה נורדית.',
     en: 'Loaded 45° hip extension grew the long head of the biceps femoris more than the Nordic curl.',
+    fr: 'L’extension de hanche lestée à 45° a davantage développé le chef long du biceps fémoral que le curl nordique.',
   },
   rdlSM: {
     he: 'בדדליפט ברגליים ישרות החצי-קרומי גדל יותר, במחקר אחד.',
     en: 'Stiff-leg deadlifts favoured the semimembranosus in one trial.',
+    fr: 'Dans un essai, le soulevé de terre jambes tendues a surtout développé le semi-membraneux.',
   },
   deadlift: {
     he: 'מחקרי EMG חלוקים אם זוקפי הגו או ההמסטרינג מובילים.',
     en: 'EMG studies disagree on whether the erectors or the hamstrings lead.',
+    fr: 'Les études EMG ne s’accordent pas sur le moteur principal : érecteurs du rachis ou ischio-jambiers.',
   },
   lats: {
     he: 'אין מחקר שמפריד בין החלק העליון לחלק התחתון של הרחב הגבי; החלוקה נשענת על כיוון הסיבים.',
     en: 'No study separates the upper and lower lats; the split follows fibre direction.',
+    fr: 'Aucune étude ne distingue les parties haute et basse du grand dorsal ; la répartition suit l’orientation des fibres.',
   },
   abs: {
     he: 'בטן עליונה מול תחתונה: מחקר אימון אחד לא מצא הבדל אזורי.',
     en: 'Upper versus lower abs: one training study found no regional difference.',
+    fr: 'Haut ou bas des abdominaux : une étude d’entraînement n’a trouvé aucune différence entre les régions.',
   },
   lateralFront: {
     he: 'הפעילות של הכתף הקדמית בהרחקה לצדדים אינה גבוהה מזו שבלחיצת חזה.',
     en: 'Front delt activity in lateral raises is no higher than in the bench press.',
+    fr: 'Aux élévations latérales, l’activité du deltoïde antérieur n’est pas plus élevée qu’au développé couché.',
   },
   facePull: {
     he: 'אין מחקר על פייס פול עצמו; הרמות נלקחו מתרגילים דומים. השכמות נשארות קדימה, ולכן שרירי השכמה רק מחזיקים אותה.',
     en: 'No study of the face pull itself; the levels come from similar exercises. The shoulder blades stay forward, so the muscles between them only hold.',
+    fr: 'Aucune étude ne porte sur le face pull lui-même ; les niveaux viennent d’exercices proches. Les omoplates restent en avant, si bien que les muscles situés entre elles ne font que les maintenir.',
   },
   rearDelt: {
     he: 'השכמות נשארות קדימה לכל הסט: הכתף האחורית עושה את התנועה, ושרירי השכמה רק מחזיקים אותה.',
     en: 'The shoulder blades stay forward all set: the rear delt does the movement, the muscles between the blades only hold.',
+    fr: 'Les omoplates restent en avant pendant toute la série : le deltoïde postérieur produit le mouvement, les muscles situés entre les omoplates ne font que les maintenir.',
   },
   hlrRF: {
     he: 'עובד כאן ככופף ירך, לא כפושט ברך.',
     en: 'Works here as a hip flexor, not as a knee extender.',
+    fr: 'Travaille ici comme fléchisseur de hanche, pas comme extenseur du genou.',
   },
   bssRF: {
     he: 'ברגל האחורית הוא נמתח, ולא עובד תחת עומס.',
     en: 'In the rear leg it is stretched, not loaded.',
+    fr: 'Sur la jambe arrière, il est étiré sans être mis en charge.',
   },
   hipThrust: {
     he: 'היפ תראסט וסקוואט הגדילו את העכוז באותה מידה; סקוואט הגדיל יותר את הארבע ראשי ואת המקרבים.',
     en: 'Hip thrusts and squats grew the glutes alike; squats grew the quads and adductors more.',
+    fr: 'Le hip thrust et le squat ont développé les fessiers autant l’un que l’autre ; le squat a davantage développé les quadriceps et les adducteurs.',
   },
 } satisfies Record<string, LocalizedText>
 

@@ -54,16 +54,17 @@ export interface StretchTemplate {
   slots: TemplateSlot[]
 }
 
-const t = (he: string, en: string): LocalizedText => ({ he, en })
+const t = (he: string, en: string, fr: string): LocalizedText => ({ he, en, fr })
 
 export const STRETCH_TEMPLATES: readonly StretchTemplate[] = [
   {
     id: 't1-pre-tennis',
     role: 'warm-up',
-    name: t('חימום לפני טניס', 'Pre-tennis warm-up'),
+    name: t('חימום לפני טניס', 'Pre-tennis warm-up', 'Échauffement avant le tennis'),
     blurb: t(
       'חימום דינמי בלי החזקות סטטיות, בזמנים קבועים. השעון מוביל והטלפון נשאר בתיק.',
       'A dynamic warm-up with no static holds, every item on a timer. The watch leads and the phone stays in the bag.',
+      'Un échauffement dynamique sans maintien statique, chaque exercice minuté. La montre guide, le téléphone reste dans le sac.',
     ),
     prepSec: 5,
     gapSec: 3,
@@ -87,10 +88,11 @@ export const STRETCH_TEMPLATES: readonly StretchTemplate[] = [
   {
     id: 't2-a-cooldown',
     role: 'cool-down',
-    name: t('שחרור אחרי A', 'Cool-down after A'),
+    name: t('שחרור אחרי A', 'Cool-down after A', 'Retour au calme après A'),
     blurb: t(
       'כתף אחורית, חזה ושורש כף היד אחרי אימון A. טווח תנועה והרגשה בגוף.',
       'Back of the shoulder, chest and wrists after workout A. Range of motion and how the body feels.',
+      'Arrière de l’épaule, pectoraux et poignets après la séance A. Amplitude et ressenti.',
     ),
     prepSec: 10,
     gapSec: 5,
@@ -108,10 +110,11 @@ export const STRETCH_TEMPLATES: readonly StretchTemplate[] = [
   {
     id: 't2-b-cooldown',
     role: 'cool-down',
-    name: t('שחרור אחרי B', 'Cool-down after B'),
+    name: t('שחרור אחרי B', 'Cool-down after B', 'Retour au calme après B'),
     blurb: t(
       'שוקיים, מכופפי ירך, ירך אחורית וישבן אחרי אימון B. טווח תנועה והרגשה בגוף.',
       'Calves, hip flexors, hamstrings and glutes after workout B. Range of motion and how the body feels.',
+      'Mollets, fléchisseurs de hanche, ischio-jambiers et fessiers après la séance B. Amplitude et ressenti.',
     ),
     prepSec: 10,
     gapSec: 5,
@@ -130,10 +133,11 @@ export const STRETCH_TEMPLATES: readonly StretchTemplate[] = [
   {
     id: 't3-mobility',
     role: 'mobility',
-    name: t('ניידות', 'Mobility'),
+    name: t('ניידות', 'Mobility', 'Mobilité'),
     blurb: t(
-      'סשן של כ-19 דקות, פעם או פעמיים בשבוע: כתף, ירכיים, שוקיים, שורש כף היד וגב עליון.',
+      'סשן של כ‑19 דקות, פעם או פעמיים בשבוע: כתף, ירכיים, שוקיים, שורש כף היד וגב עליון.',
       'About 19 minutes, once or twice a week: shoulder, hips, calves, wrists and upper back.',
+      'Environ 19 minutes, une ou deux fois par semaine : épaule, hanches, mollets, poignets et haut du dos.',
     ),
     prepSec: 10,
     gapSec: 5,
@@ -157,10 +161,11 @@ export const STRETCH_TEMPLATES: readonly StretchTemplate[] = [
   {
     id: 'quick-5',
     role: 'quick',
-    name: t('5 דקות', 'Quick 5'),
+    name: t('5 דקות', 'Quick 5', 'Express 5 min'),
     blurb: t(
-      'ארבעת היעדים העיקריים ב-5 דקות, ביום בלי אימון. בלי תזכורות.',
+      'ארבעת היעדים העיקריים ב‑5 דקות, ביום בלי אימון. בלי תזכורות.',
       'The four main targets in 5 minutes, on a day without a workout. No reminders.',
+      'Les quatre zones prioritaires en 5 minutes, un jour sans séance. Sans rappels.',
     ),
     prepSec: 10,
     gapSec: 5,
@@ -180,14 +185,16 @@ export const STRETCH_TEMPLATES: readonly StretchTemplate[] = [
     // kneeling, then the floor; no raise (a warm-up adds nothing to the gain, §2.7).
     id: 't4-full-40',
     role: 'mobility',
-    name: t('מתיחות לכל הגוף', 'Full-body stretch'),
+    name: t('מתיחות לכל הגוף', 'Full-body stretch', 'Étirements corps entier'),
     blurb: t(
       'כל הגוף בסשן אחד בשבוע: צוואר, כתפיים, ידיים, גב, ירכיים ושוקיים. החזקות ארוכות, ויותר זמן לכתף הדומיננטית, לירכיים, לשוקיים ולאמות.',
       'The whole body in one weekly session: neck, shoulders, arms, back, hips and calves. Long holds, with more time for the dominant shoulder, the hips, the calves and the forearms.',
+      'Tout le corps en une séance par semaine : cou, épaules, bras, dos, hanches et mollets. Maintiens longs, avec plus de temps pour l’épaule dominante, les hanches, les mollets et les avant-bras.',
     ),
     expect: t(
       'פעם בשבוע עדיף על כלום, אבל כנראה משפר את טווח התנועה פחות מאותו זמן שמחולק על כמה ימים.',
       'Once a week beats nothing, but probably gains less range than the same time spread over several days.',
+      'Une fois par semaine vaut mieux que rien, mais fait probablement gagner moins d’amplitude que le même temps réparti sur plusieurs jours.',
     ),
     prepSec: 10,
     gapSec: 5,
