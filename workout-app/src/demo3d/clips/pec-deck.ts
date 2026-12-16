@@ -23,10 +23,10 @@ const machine = new PecFly({ position: [0, 0, 0], seatHeight: 0.48, recline: 6, 
 
 const timing = rep({
   first: 'concentric',
-  concentric: 1.2,
-  bottomPause: 1.0,
-  eccentric: 2.4,
-  topPause: 0.35,
+  concentric: 1,
+  bottomPause: 1,
+  eccentric: 3,
+  topPause: 1,
   labels: { concentric: 'in', eccentric: 'out', bottom: 'squeeze', top: 'stretch' },
 })
 

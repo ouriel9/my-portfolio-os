@@ -13,7 +13,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.95,
+        "phase": 0.0,
         "view": "side",
         "highlight": [
           "pelvis",
@@ -34,7 +34,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.95,
+        "phase": 0.0,
         "view": "front",
         "highlight": [
           "lHeel",
@@ -104,7 +104,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.6,
+        "phase": 0.7,
         "view": "front",
         "highlight": [
           "lKnee",
@@ -136,7 +136,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.6,
+        "phase": 0.7,
         "view": "side",
         "highlight": [
           "pelvis",
@@ -174,7 +174,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.95,
+        "phase": 0.0,
         "view": "side",
         "highlight": [
           "lKnee"

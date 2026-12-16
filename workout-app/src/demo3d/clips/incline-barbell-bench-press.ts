@@ -60,7 +60,7 @@ const FEET = {
   r: { plant: [-0.21, 0, hip[2] + 0.4] as V3, toe: [-0.3, 0, 1] as V3 },
 }
 
-const timing = rep({ first: 'eccentric', eccentric: 2.1, bottomPause: 0.3, concentric: 1.1, topPause: 0.6 })
+const timing = rep({ first: 'eccentric', eccentric: 2, bottomPause: 1, concentric: 1, topPause: 0 })
 
 export const inclineBarbellBenchPress = defineClip({
   id: 'incline-barbell-bench-press',

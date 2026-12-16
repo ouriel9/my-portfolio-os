@@ -179,7 +179,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.53,
+            "phase": 0.6,
             "view": "front",
             "highlight": [
               "lElbow",
@@ -244,7 +244,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.53,
+            "phase": 0.6,
             "view": "top",
             "highlight": [
               "lElbow",
@@ -541,7 +541,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.9,
+            "phase": 0,
             "view": "three-quarter",
             "highlight": [
               "lKnee",
@@ -563,7 +563,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.55,
+            "phase": 0.63,
             "view": "front",
             "highlight": [
               "lElbow",
@@ -604,7 +604,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.55,
+            "phase": 0.63,
             "view": "top",
             "highlight": [
               "lElbow",
@@ -917,7 +917,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.93,
+            "phase": 0,
             "view": "side",
             "highlight": [
               "sitBones",
@@ -949,7 +949,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.55,
+            "phase": 0.63,
             "view": "front",
             "highlight": [
               "lWrist",
@@ -982,7 +982,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.55,
+            "phase": 0.63,
             "view": "side",
             "highlight": [
               "upper-chest",
@@ -1003,7 +1003,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.55,
+            "phase": 0.63,
             "view": "top",
             "highlight": [
               "lElbow",
@@ -1276,7 +1276,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.96,
+            "phase": 0.91,
             "view": "front",
             "highlight": [
               "lElbow",
@@ -1304,7 +1304,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.96,
+            "phase": 0.91,
             "view": "top",
             "highlight": [
               "lShoulder",
@@ -1337,7 +1337,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.34,
+            "phase": 0.25,
             "view": "top",
             "highlight": [
               "lElbow"
@@ -1652,7 +1652,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.34,
+            "phase": 0.37,
             "view": "side",
             "highlight": [
               "lShoulder",
@@ -1673,7 +1673,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.96,
+            "phase": 0,
             "view": "side",
             "highlight": [
               "lElbow"
@@ -1709,7 +1709,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.34,
+            "phase": 0.37,
             "view": "front",
             "highlight": [
               "lWrist",
@@ -1984,7 +1984,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.31,
+            "phase": 0.23,
             "view": "front",
             "highlight": [
               "lElbow",
@@ -2006,7 +2006,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.95,
+            "phase": 0.92,
             "view": "side",
             "highlight": [
               "lElbow",
@@ -2309,7 +2309,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.32,
+            "phase": 0.25,
             "view": "top",
             "highlight": [
               "lElbow",
@@ -2330,7 +2330,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.32,
+            "phase": 0.25,
             "view": "front",
             "highlight": [
               "lElbow",
@@ -2583,7 +2583,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.96,
+            "phase": 0,
             "view": "side",
             "highlight": [
               "pelvis",
@@ -2609,7 +2609,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.34,
+            "phase": 0.37,
             "view": "back",
             "highlight": [
               "rear-delts"
@@ -2628,7 +2628,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.34,
+            "phase": 0.37,
             "view": "front",
             "highlight": [
               "lElbow",
@@ -2654,7 +2654,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.34,
+            "phase": 0.37,
             "view": "top",
             "highlight": [
               "lGrip",
@@ -2686,7 +2686,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.34,
+            "phase": 0.37,
             "view": "top",
             "highlight": [
               "lElbow",
@@ -2706,7 +2706,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.34,
+            "phase": 0.37,
             "view": "front",
             "highlight": [
               "lWrist",
@@ -2972,7 +2972,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.1,
+            "phase": 0.09,
             "view": "front",
             "highlight": [
               "lGrip",
@@ -3075,7 +3075,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.33,
+            "phase": 0.36,
             "view": "back",
             "highlight": [
               "rear-delts"
@@ -3310,7 +3310,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.95,
+            "phase": 0,
             "view": "side",
             "highlight": [
               "lShinFront",
@@ -3342,7 +3342,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.35,
+            "phase": 0.29,
             "view": "side",
             "highlight": [
               "thorax",
@@ -3381,7 +3381,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.35,
+            "phase": 0.29,
             "view": "side",
             "highlight": [
               "neckBase",
@@ -3642,7 +3642,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.33,
+            "phase": 0.3,
             "view": "front",
             "highlight": [
               "lElbow",
@@ -3664,7 +3664,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.92,
+            "phase": 0.9,
             "view": "side",
             "highlight": [
               "lElbow",
@@ -3690,7 +3690,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.07,
+            "phase": 0.05,
             "view": "back",
             "highlight": [
               "lShoulder",
@@ -3733,7 +3733,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.13,
+            "phase": 0.1,
             "view": "front",
             "highlight": [
               "lElbow",
@@ -3765,7 +3765,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.33,
+            "phase": 0.3,
             "view": "side",
             "highlight": [
               "thorax",
@@ -4025,7 +4025,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.92,
+            "phase": 0.9,
             "view": "side",
             "highlight": [
               "lKnee"
@@ -4061,7 +4061,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.92,
+            "phase": 0.9,
             "view": "side",
             "highlight": [
               "lShoulder",
@@ -4130,7 +4130,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.13,
+            "phase": 0.11,
             "view": "side",
             "highlight": [
               "lElbow"
@@ -4156,7 +4156,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.32,
+            "phase": 0.3,
             "view": "side",
             "highlight": [
               "lElbow",
@@ -4176,7 +4176,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.32,
+            "phase": 0.3,
             "view": "back",
             "highlight": [
               "lShoulder",
@@ -4524,7 +4524,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.33,
+            "phase": 0.29,
             "view": "front",
             "highlight": [
               "lWrist",
@@ -4861,7 +4861,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.33,
+            "phase": 0.29,
             "view": "front",
             "highlight": [
               "lWrist",
@@ -4894,7 +4894,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.33,
+            "phase": 0.29,
             "view": "side",
             "highlight": [
               "lWrist",
@@ -5113,7 +5113,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.94,
+            "phase": 0.91,
             "view": "three-quarter",
             "highlight": [
               "lShoulder",
@@ -5135,7 +5135,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.29,
+            "phase": 0.25,
             "view": "side",
             "highlight": [
               "lElbow",
@@ -5177,7 +5177,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.94,
+            "phase": 0.91,
             "view": "side",
             "highlight": [
               "lElbow",
@@ -5444,7 +5444,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.95,
+            "phase": 0,
             "view": "side",
             "highlight": [
               "pelvis",
@@ -5465,7 +5465,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.95,
+            "phase": 0,
             "view": "front",
             "highlight": [
               "lHeel",
@@ -5535,7 +5535,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.6,
+            "phase": 0.7,
             "view": "front",
             "highlight": [
               "lKnee",
@@ -5567,7 +5567,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.6,
+            "phase": 0.7,
             "view": "side",
             "highlight": [
               "pelvis",
@@ -5605,7 +5605,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.95,
+            "phase": 0,
             "view": "side",
             "highlight": [
               "lKnee"
@@ -5804,7 +5804,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.86,
+            "phase": 0.83,
             "view": "side",
             "highlight": [
               "lToe",
@@ -5836,7 +5836,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.27,
+            "phase": 0.25,
             "view": "side",
             "highlight": [
               "lKnee"
@@ -5872,7 +5872,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.86,
+            "phase": 0.83,
             "view": "side",
             "highlight": [
               "lAnkle",
@@ -5909,7 +5909,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.27,
+            "phase": 0.25,
             "view": "side",
             "highlight": [
               "lAnkle",
@@ -6140,7 +6140,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.965,
+            "phase": 0,
             "view": "side",
             "highlight": [
               "lKnee"
@@ -6159,7 +6159,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.965,
+            "phase": 0,
             "view": "side",
             "highlight": [
               "lAnkle",
@@ -6222,7 +6222,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.32,
+            "phase": 0.3,
             "view": "side",
             "highlight": [
               "lKnee"
@@ -6478,7 +6478,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.965,
+            "phase": 0,
             "view": "side",
             "highlight": [
               "lKnee"
@@ -6497,7 +6497,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.965,
+            "phase": 0,
             "view": "side",
             "highlight": [
               "lAnkle",
@@ -6517,7 +6517,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.31,
+            "phase": 0.3,
             "view": "side",
             "highlight": [
               "lKnee",
@@ -6544,7 +6544,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.965,
+            "phase": 0,
             "view": "side",
             "highlight": [
               "pelvis",
@@ -6581,7 +6581,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.31,
+            "phase": 0.3,
             "view": "side",
             "highlight": [
               "lKnee",
@@ -6834,7 +6834,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.97,
+            "phase": 0,
             "view": "side",
             "highlight": [
               "lKnee"
@@ -6853,7 +6853,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.97,
+            "phase": 0,
             "view": "side",
             "highlight": [
               "lCalfBack"
@@ -6872,7 +6872,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.3,
+            "phase": 0.28,
             "view": "side",
             "highlight": [
               "hipFront",
@@ -6892,7 +6892,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.3,
+            "phase": 0.28,
             "view": "side",
             "highlight": [
               "lAnkle",
@@ -6912,7 +6912,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.3,
+            "phase": 0.28,
             "view": "side",
             "highlight": [
               "lKnee"
@@ -7189,7 +7189,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.965,
+            "phase": 0,
             "view": "front",
             "highlight": [
               "lKnee",
@@ -7252,7 +7252,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.33,
+            "phase": 0.37,
             "view": "front",
             "highlight": [
               "lKnee",
@@ -7284,7 +7284,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.33,
+            "phase": 0.37,
             "view": "top",
             "highlight": [
               "lKnee",
@@ -7511,7 +7511,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.93,
+            "phase": 0.92,
             "view": "front",
             "highlight": [
               "adductors",
@@ -7554,7 +7554,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.28,
+            "phase": 0.25,
             "view": "front",
             "highlight": [
               "adductors"
@@ -7585,7 +7585,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.28,
+            "phase": 0.25,
             "view": "top",
             "highlight": [
               "lKnee",
@@ -7837,7 +7837,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.91,
+            "phase": 0.9,
             "view": "side",
             "highlight": [
               "lUpperThigh",
@@ -7946,7 +7946,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.91,
+            "phase": 0.9,
             "view": "side",
             "highlight": [
               "lumbar",
@@ -8191,7 +8191,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.91,
+            "phase": 0.9,
             "view": "front",
             "highlight": [
               "pelvis",
@@ -8211,7 +8211,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.91,
+            "phase": 0.9,
             "view": "three-quarter",
             "highlight": [
               "lAnkle",
@@ -8554,7 +8554,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.92,
+            "phase": 0.9,
             "view": "back",
             "highlight": [
               "traps",
@@ -8585,7 +8585,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.92,
+            "phase": 0.9,
             "view": "front",
             "highlight": [
               "lAnkle",
@@ -8618,7 +8618,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.3,
+            "phase": 0.33,
             "view": "side",
             "highlight": [
               "lHip",
@@ -8638,7 +8638,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.56,
+            "phase": 0.6,
             "view": "front",
             "highlight": [
               "lKnee",
@@ -8670,7 +8670,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.56,
+            "phase": 0.6,
             "view": "side",
             "highlight": [
               "lHip",
@@ -8715,7 +8715,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.7,
+            "phase": 0.69,
             "view": "side",
             "highlight": [
               "pelvis",
@@ -8919,7 +8919,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.94,
+            "phase": 0.88,
             "view": "side",
             "highlight": [
               "lHeel",
@@ -8939,7 +8939,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.94,
+            "phase": 0.88,
             "view": "front",
             "highlight": [
               "lGrip",
@@ -8961,7 +8961,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.94,
+            "phase": 0.88,
             "view": "three-quarter",
             "highlight": [
               "lKnee",
@@ -9015,7 +9015,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.13,
+            "phase": 0.11,
             "view": "side",
             "highlight": [
               "lKnee",
@@ -9054,7 +9054,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.35,
+            "phase": 0.25,
             "view": "side",
             "highlight": [
               "pelvis",
@@ -9307,7 +9307,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.3,
+            "phase": 0.31,
             "view": "side",
             "highlight": [
               "pelvis"
@@ -9352,7 +9352,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.6,
+            "phase": 0.7,
             "view": "side",
             "highlight": [
               "lumbar",
@@ -9373,7 +9373,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.6,
+            "phase": 0.7,
             "view": "three-quarter",
             "highlight": [
               "hamstrings"
@@ -9429,7 +9429,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.75,
+            "phase": 0.9,
             "view": "side",
             "highlight": [
               "glutes",
@@ -9617,7 +9617,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.95,
+            "phase": 0,
             "view": "front",
             "highlight": [
               "lWrist",
@@ -9639,7 +9639,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.95,
+            "phase": 0,
             "view": "side",
             "highlight": [
               "lElbow",
@@ -9681,7 +9681,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.08,
+            "phase": 0.07,
             "view": "side",
             "highlight": [
               "headPivot",
@@ -9720,7 +9720,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.34,
+            "phase": 0.37,
             "view": "side",
             "highlight": [
               "headPivot",
@@ -9741,7 +9741,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.34,
+            "phase": 0.37,
             "view": "front",
             "highlight": [
               "lElbow",
@@ -10029,7 +10029,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.3,
+            "phase": 0.25,
             "view": "side",
             "highlight": [
               "sitBones",
@@ -10061,7 +10061,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.96,
+            "phase": 0,
             "view": "front",
             "highlight": [
               "lWrist",
@@ -10083,7 +10083,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.96,
+            "phase": 0,
             "view": "top",
             "highlight": [
               "lElbow",
@@ -10105,7 +10105,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.96,
+            "phase": 0,
             "view": "three-quarter",
             "highlight": [
               "lElbow",
@@ -10460,7 +10460,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.59,
+            "phase": 0.69,
             "view": "front",
             "highlight": [
               "lWrist",
@@ -10482,7 +10482,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.59,
+            "phase": 0.69,
             "view": "top",
             "highlight": [
               "lElbow",
@@ -10504,7 +10504,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.59,
+            "phase": 0.69,
             "view": "side",
             "highlight": [
               "upper-chest",
@@ -10790,7 +10790,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.59,
+            "phase": 0.69,
             "view": "front",
             "highlight": [
               "lWrist",
@@ -10854,7 +10854,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.59,
+            "phase": 0.69,
             "view": "side",
             "highlight": [
               "lWrist",
@@ -11173,7 +11173,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.08,
+            "phase": 0.07,
             "view": "side",
             "highlight": [
               "lShoulder",
@@ -11519,7 +11519,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.95,
+            "phase": 0,
             "view": "side",
             "highlight": [
               "lumbar",
@@ -11551,7 +11551,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.32,
+            "phase": 0.37,
             "view": "top",
             "highlight": [
               "upper-back"
@@ -11570,7 +11570,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.32,
+            "phase": 0.37,
             "view": "three-quarter",
             "highlight": [
               "lElbow",
@@ -11590,7 +11590,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.32,
+            "phase": 0.37,
             "view": "side",
             "highlight": [
               "belly",
@@ -11828,7 +11828,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.92,
+            "phase": 0.9,
             "view": "three-quarter",
             "highlight": [
               "lShoulder",
@@ -11849,7 +11849,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.32,
+            "phase": 0.31,
             "view": "back",
             "highlight": [
               "lShoulder",
@@ -11881,7 +11881,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.92,
+            "phase": 0.9,
             "view": "side",
             "highlight": [
               "rShoulder"
@@ -11926,7 +11926,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.32,
+            "phase": 0.31,
             "view": "side",
             "highlight": [
               "rElbow",
@@ -12174,7 +12174,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.96,
+            "phase": 0,
             "view": "front",
             "highlight": [
               "lShoulder",
@@ -12227,7 +12227,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.57,
+            "phase": 0.63,
             "view": "back",
             "highlight": [
               "lElbow",
@@ -12247,7 +12247,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.57,
+            "phase": 0.63,
             "view": "side",
             "highlight": [
               "lShoulder",
@@ -12512,7 +12512,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.58,
+            "phase": 0.62,
             "view": "side",
             "highlight": [
               "lWrist",
@@ -12544,7 +12544,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.96,
+            "phase": 0,
             "view": "side",
             "highlight": [
               "headPivot",
@@ -12629,7 +12629,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.58,
+            "phase": 0.62,
             "view": "side",
             "highlight": [
               "chest",
@@ -12834,7 +12834,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.6,
+            "phase": 0.69,
             "view": "side",
             "highlight": [
               "lKnee",
@@ -12912,7 +12912,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.6,
+            "phase": 0.69,
             "view": "front",
             "highlight": [
               "lKnee",
@@ -13152,7 +13152,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.97,
+            "phase": 0,
             "view": "side",
             "highlight": [
               "upperBack"
@@ -13182,7 +13182,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.37,
+            "phase": 0.4,
             "view": "side",
             "highlight": [
               "lKnee",
@@ -13208,7 +13208,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.37,
+            "phase": 0.4,
             "view": "side",
             "highlight": [
               "headPivot",
@@ -13239,7 +13239,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.37,
+            "phase": 0.4,
             "view": "side",
             "highlight": [
               "lHip"
@@ -13790,7 +13790,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.97,
+            "phase": 0,
             "view": "front",
             "highlight": [
               "lElbow",
@@ -13816,7 +13816,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.97,
+            "phase": 0,
             "view": "top",
             "highlight": [
               "lGrip",
@@ -13857,7 +13857,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.31,
+            "phase": 0.3,
             "view": "front",
             "highlight": [
               "lGrip",
@@ -14108,7 +14108,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.37,
+            "phase": 0.38,
             "view": "top",
             "highlight": [
               "lElbow",
@@ -14139,7 +14139,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.37,
+            "phase": 0.38,
             "view": "front",
             "highlight": [
               "lElbow",
@@ -14334,7 +14334,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.98,
+            "phase": 0,
             "view": "front",
             "highlight": [
               "lWrist",
@@ -14376,7 +14376,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.32,
+            "phase": 0.3,
             "view": "side",
             "highlight": [
               "lElbow",
@@ -14426,7 +14426,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.98,
+            "phase": 0,
             "view": "side",
             "highlight": [
               "lElbow"
@@ -14641,7 +14641,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.95,
+            "phase": 0.91,
             "view": "front",
             "highlight": [
               "lShoulder",
@@ -14706,7 +14706,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.31,
+            "phase": 0.25,
             "view": "side",
             "highlight": [
               "pelvis",
@@ -14983,7 +14983,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.94,
+            "phase": 0,
             "view": "side",
             "highlight": [
               "lShoulder",
@@ -15014,7 +15014,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.59,
+            "phase": 0.75,
             "view": "top",
             "highlight": [
               "lElbow",
@@ -15083,7 +15083,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.59,
+            "phase": 0.75,
             "view": "side",
             "highlight": [
               "lElbow"

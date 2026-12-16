@@ -312,10 +312,10 @@ const pull = () => (PULL ??= solvePull())
 
 const timing = rep({
   first: 'concentric',
-  concentric: 1.25,
-  bottomPause: 0.5,
-  eccentric: 2.0,
-  topPause: 0.55,
+  concentric: 1,
+  bottomPause: 0,
+  eccentric: 2,
+  topPause: 1,
   labels: { concentric: 'pull', eccentric: 'down', bottom: 'hold', top: 'hold' },
 })
 

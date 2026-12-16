@@ -47,10 +47,10 @@ const tower = new BentRopeTower({ position: [0, 0, 1.5], yaw: 180, pulleyHeight:
 
 const timing = rep({
   first: 'concentric',
-  concentric: 1.15,
-  bottomPause: 0.7,
-  eccentric: 2.2,
-  topPause: 0.35,
+  concentric: 1,
+  bottomPause: 1,
+  eccentric: 2,
+  topPause: 0,
   labels: { concentric: 'pull', bottom: 'squeeze', eccentric: 'forward', top: 'stretch' },
 })
 

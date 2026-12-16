@@ -29,10 +29,10 @@ const HW = 0.35 // grip half-width (~70 cm between the hands)
 
 const timing = rep({
   first: 'concentric',
-  concentric: 1.15,
-  bottomPause: 0.5,
-  eccentric: 2.6,
-  topPause: 0.45,
+  concentric: 1,
+  bottomPause: 1,
+  eccentric: 3,
+  topPause: 0,
   labels: { concentric: 'pull', bottom: 'squeeze', eccentric: 'up', top: 'stretch' },
 })
 

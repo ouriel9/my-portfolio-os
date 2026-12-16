@@ -29,9 +29,9 @@ const dbR = new Dumbbell()
 
 const timing = rep({
   first: 'concentric',
-  concentric: 1.05,
-  bottomPause: 0.9,
-  eccentric: 2.1,
+  concentric: 1,
+  bottomPause: 1,
+  eccentric: 2,
   labels: { concentric: 'up', eccentric: 'down', bottom: 'hold' },
 })
 

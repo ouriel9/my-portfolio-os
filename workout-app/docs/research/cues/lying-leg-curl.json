@@ -11,7 +11,7 @@
         "he": "המנוף מסתובב סביב ציר בקצה הספסל, שלרוב מסומן בנקודה צבעונית. לשכב כך שמפרקי הברכיים נמצאים מולו, ופיקות הברך ממש מעבר לקצה הכרית. כשהברך והציר מיושרים, הרולר נשאר באותה נקודה על הרגל וההתנגדות עוקבת אחרי כיפוף הברך; כשלא, הרולר גולש לאורך השוק ופיקות הברך נלחצות לכרית. בדיקה: בחזרה קלה הרולר לא זז לאורך הרגל.",
         "en": "The lever swings around an axle at the end of the bench, often marked with a coloured dot. Lie so your knee joints sit opposite it, with the kneecaps just past the end of the pad. With knee and axle in line, the roller stays on one spot and the resistance follows the knee's bend; out of line, the roller slides along your shins and the kneecaps press into the pad. Self-check: during a light rep the roller doesn't travel along your leg."
       },
-      "diagram": { "kind": "pose", "phase": 0.97, "view": "side", "highlight": ["lKnee"] }
+      "diagram": { "kind": "pose", "phase": 0.0, "view": "side", "highlight": ["lKnee"] }
     },
     {
       "id": "roller-above-heels",
@@ -23,7 +23,7 @@
         "he": "לכוון את הרולר לחלק התחתון של השוקיים, על גיד אכילס, כמה סנטימטרים מעל הנעליים. שם הוא יושב על גיד ולא על שריר, ולא זז לאורך הכיפוף. גבוה יותר, על בטן שריר התאומים, הוא נלחץ לתוך השריר וגולש; על העקב או על הנעל הוא מחליק בסוף הכיפוף. הטעות הנפוצה: להשאיר את הרולר איפה שהמתאמן הקודם כיוון אותו.",
         "en": "Adjust the roller to the lower calves, on the Achilles tendon a few centimetres above your shoes. There it sits on tendon, not muscle, and stays put as you curl. Higher up, on the bulk of the calf, it digs into the muscle and slides; on the heel or the shoe it slips off at the top of the curl. The usual mistake: leaving the roller wherever the last person set it."
       },
-      "diagram": { "kind": "pose", "phase": 0.97, "view": "side", "highlight": ["lCalfBack"] }
+      "diagram": { "kind": "pose", "phase": 0.0, "view": "side", "highlight": ["lCalfBack"] }
     },
     {
       "id": "hips-down",
@@ -37,7 +37,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.3,
+        "phase": 0.28,
         "view": "side",
         "highlight": ["hipFront", "pelvis"]
       }
@@ -52,7 +52,7 @@
         "he": "גם שריר התאומים חוצה את הברך ועוזר לכופף אותה, בעיקר כשהברך כמעט ישרה. כשהאצבעות משוכות לכיוון השוק הוא מוארך ומוסיף כוח, ולכן מרימים יותר; כשכף הרגל מתוחה (כמו באנימציה) הוא עוזר פחות. במחקר שהשווה בין השניים בכפיפה בשכיבה, הפעילות של הירך האחורית והגדילה של הראש הארוך של הדו־ראשי היו זהות. הטעות הנפוצה: להחליף מנח באמצע הסט, ואז אי אפשר להשוות בין המספרים.",
         "en": "The calf muscle (gastrocnemius) also crosses the knee and helps bend it, mostly when the knee is nearly straight. With the toes pulled toward the shins it is longer and adds force, so you lift more; with the foot pointed (as in the animation) it helps less. A study comparing the two in the lying curl found the same hamstring activity and the same growth of the biceps femoris long head. The usual mistake: switching position mid-set, which makes your numbers impossible to compare."
       },
-      "diagram": { "kind": "pose", "phase": 0.3, "view": "side", "highlight": ["lAnkle", "lToe"] }
+      "diagram": { "kind": "pose", "phase": 0.28, "view": "side", "highlight": ["lAnkle", "lToe"] }
     },
     {
       "id": "full-curl",
@@ -66,7 +66,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.3,
+        "phase": 0.28,
         "view": "side",
         "highlight": ["lKnee"],
         "overlays": [{ "type": "angle", "joint": "lKnee" }]

@@ -109,7 +109,7 @@ function solveHinge() {
 let HINGE: ReturnType<typeof solveHinge> | undefined
 const hinge = () => (HINGE ??= solveHinge())
 
-const timing = rep({ first: 'eccentric', eccentric: 2.7, bottomPause: 0.25, concentric: 1.15, topPause: 0.6 })
+const timing = rep({ first: 'eccentric', eccentric: 3, bottomPause: 1, concentric: 1, topPause: 0 })
 
 export const romanianDeadlift = defineClip({
   id: 'romanian-deadlift',

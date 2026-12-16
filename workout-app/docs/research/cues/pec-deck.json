@@ -13,7 +13,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.96,
+        "phase": 0.91,
         "view": "front",
         "highlight": ["lElbow", "rElbow", "lShoulder", "rShoulder"],
         "overlays": [{ "type": "level", "at": "shoulder" }]
@@ -31,7 +31,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.96,
+        "phase": 0.91,
         "view": "top",
         "highlight": ["lShoulder", "rShoulder", "chest", "sternum"]
       }
@@ -59,7 +59,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.34,
+        "phase": 0.25,
         "view": "top",
         "highlight": ["lElbow"],
         "overlays": [{ "type": "angle", "joint": "lElbow" }]

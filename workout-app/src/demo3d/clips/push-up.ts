@@ -43,10 +43,10 @@ const ELBOW_POLE: V3 = [0.62, -0.8, -1] // elbows out ~40° from the torso, back
 
 const timing = rep({
   first: 'eccentric',
-  eccentric: 2.0,
-  bottomPause: 0.6,
-  concentric: 1.05,
-  topPause: 0.3,
+  eccentric: 2,
+  bottomPause: 1,
+  concentric: 1,
+  topPause: 0,
   labels: { eccentric: 'down', concentric: 'push', bottom: 'hold', top: 'hold' },
 })
 

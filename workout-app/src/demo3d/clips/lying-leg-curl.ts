@@ -9,7 +9,7 @@
  * the lower legs just above the heels; hands on the front handles. Only the
  * knees move: from nearly straight (~6° flexion) the heels arc up toward the
  * glutes to ~118° of flexion (shins past vertical), squeeze 1 s, then a slow
- * ~2.6 s lowering that stops short of full relaxation. The hips stay pressed
+ * ~3 s lowering that stops short of full relaxation. The hips stay pressed
  * into the pad (pelvis and trunk fixed); toes gently pointed.
  */
 import { AngledLyingLegCurl } from '../props/lying-leg-curl-angled'
@@ -22,10 +22,10 @@ const machine = new AngledLyingLegCurl({ position: [0, 0, 0], pivotHeight: 0.74,
 
 const timing = rep({
   first: 'concentric',
-  concentric: 1.1,
-  bottomPause: 0.9,
-  eccentric: 2.6,
-  topPause: 0.3,
+  concentric: 1,
+  bottomPause: 1,
+  eccentric: 3,
+  topPause: 0,
   labels: { concentric: 'curl', eccentric: 'down', bottom: 'squeeze', top: 'stretch' },
 })
 

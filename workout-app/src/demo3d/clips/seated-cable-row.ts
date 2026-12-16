@@ -31,10 +31,10 @@ const row = new SeatedRowStation({ attachment: 'v-handle' })
 
 const timing = rep({
   first: 'concentric',
-  concentric: 1.05,
-  bottomPause: 0.8,
-  eccentric: 2.0,
-  topPause: 0.7,
+  concentric: 1,
+  bottomPause: 1,
+  eccentric: 2,
+  topPause: 1,
   labels: { concentric: 'pull', bottom: 'squeeze', eccentric: 'forward', top: 'stretch' },
 })
 

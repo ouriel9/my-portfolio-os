@@ -21,7 +21,7 @@
  * ≤ 8° (world) at the top. Full extension at the bottom (elbow ≈ 6°); the top
  * stops with the forearms ~35–45° short of vertical (elbow ≈ 132–136°) —
  * with a vertical upper arm that is the end of the biceps' range, not a
- * shortened rep. 1 s squeeze, slow ~2.6 s lowering. Both arms together.
+ * shortened rep. 1 s squeeze, slow ~3 s lowering. Both arms together.
  *
  * The body drives the props: the FK fists give each dumbbell's centre and the
  * thumb direction gives its handle axis (supinated: handle left-right; hammer:
@@ -72,9 +72,9 @@ export function makeSeatedCurl(o: SeatedCurlOptions) {
 
   const timing = rep({
     first: 'concentric',
-    concentric: 1.1,
-    bottomPause: 0.85,
-    eccentric: 2.6,
+    concentric: 1,
+    bottomPause: 1,
+    eccentric: 3,
     labels: { concentric: 'curl', eccentric: 'down', bottom: 'squeeze' },
   })
 

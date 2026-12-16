@@ -22,10 +22,10 @@ const crossover = new OccludingCableCrossover({ position: [0, 0, -0.02], halfSpa
 
 const timing = rep({
   first: 'concentric',
-  concentric: 1.2,
-  bottomPause: 0.35,
-  eccentric: 2.4,
-  topPause: 0.3,
+  concentric: 1,
+  bottomPause: 0,
+  eccentric: 3,
+  topPause: 0,
   labels: { concentric: 'up', eccentric: 'down', bottom: 'hold', top: 'stretch' },
 })
 

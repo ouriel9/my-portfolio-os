@@ -13,7 +13,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.94,
+        "phase": 0.91,
         "view": "three-quarter",
         "highlight": ["lShoulder", "rShoulder", "lUpperArmBack", "rUpperArmBack"]
       }
@@ -30,7 +30,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.29,
+        "phase": 0.25,
         "view": "side",
         "highlight": ["lElbow", "lElbowBack"]
       }
@@ -69,7 +69,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.94,
+        "phase": 0.91,
         "view": "side",
         "highlight": ["lElbow", "biceps"],
         "overlays": [{ "type": "angle", "joint": "lElbow" }]

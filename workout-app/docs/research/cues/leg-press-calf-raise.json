@@ -13,7 +13,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.86,
+        "phase": 0.83,
         "view": "side",
         "highlight": [
           "lToe",
@@ -45,7 +45,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.27,
+        "phase": 0.25,
         "view": "side",
         "highlight": [
           "lKnee"
@@ -81,7 +81,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.86,
+        "phase": 0.83,
         "view": "side",
         "highlight": [
           "lAnkle",
@@ -118,7 +118,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.27,
+        "phase": 0.25,
         "view": "side",
         "highlight": [
           "lAnkle",

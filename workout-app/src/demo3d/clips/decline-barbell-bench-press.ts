@@ -82,7 +82,7 @@ const stepAt = (sx: number) => new PlateStack({ plates: STEP_PLATES, position: [
 const stepL = stepAt(1)
 const stepR = stepAt(-1)
 
-const timing = rep({ first: 'eccentric', eccentric: 2.1, bottomPause: 0.3, concentric: 1.1, topPause: 0.6 })
+const timing = rep({ first: 'eccentric', eccentric: 2, bottomPause: 1, concentric: 1, topPause: 0 })
 
 export const declineBarbellBenchPress = defineClip({
   id: 'decline-barbell-bench-press',

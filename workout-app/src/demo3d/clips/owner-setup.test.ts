@@ -197,11 +197,11 @@ describe('seated incline curls on a 65° bench (spec §0, §1.3)', () => {
       expect(Math.abs(Math.atan2(sub(s0.joints.lElbow, s0.joints.lShoulder)[2], -sub(s0.joints.lElbow, s0.joints.lShoulder)[1]) * RAD)).toBeLessThan(2)
       expect(s0.angles.lElbow).toBeLessThan(10) // arms straight at the bottom (phase 0)
     })
-    it(`${id}: phase 0.33 is inside the top squeeze (forearms short of vertical)`, () => {
+    it(`${id}: phase 0.29 is inside the top squeeze (forearms short of vertical)`, () => {
       const [, hold, back] = c.phases
-      expect(0.33).toBeGreaterThan(hold.at)
-      expect(0.33).toBeLessThan(back.at)
-      const j = evaluateClip(c, 0.33).solved
+      expect(0.29).toBeGreaterThan(hold.at)
+      expect(0.29).toBeLessThan(back.at)
+      const j = evaluateClip(c, 0.29).solved
       expect(j.angles.lElbow).toBeGreaterThan(128)
       const fore = angle(sub(j.joints.lWrist, j.joints.lElbow), [0, 1, 0])
       expect(fore).toBeGreaterThan(30)
@@ -236,13 +236,13 @@ describe('seated incline curls on a 65° bench (spec §0, §1.3)', () => {
 
 describe('content requests (docs/v2-requests/content-*.md)', () => {
   it('standing overhead press: wrists bent back only slightly in the rack (L1 #1)', () => {
-    const s = evaluateClip(clip('standing-overhead-press'), 0.95).solved
+    const s = evaluateClip(clip('standing-overhead-press'), 0).solved
     const ext = angle(sub(s.joints.lWrist, s.joints.lElbow), s.frames.lHand.y)
     expect(ext).toBeLessThan(35)
     expect(s.angles.lElbow).toBeLessThan(149)
   })
   it('dumbbell bench press: upper arms ~55–60° from the torso at the bottom, forearms vertical (L1 #2)', () => {
-    const s = evaluateClip(clip('dumbbell-bench-press'), 0.59).solved
+    const s = evaluateClip(clip('dumbbell-bench-press'), 0.69).solved
     const ua = sub(s.joints.lElbow, s.joints.lShoulder)
     const a = angle(ua, [-s.frames.thorax.y[0], -s.frames.thorax.y[1], -s.frames.thorax.y[2]])
     expect(a).toBeGreaterThan(54)
@@ -251,8 +251,8 @@ describe('content requests (docs/v2-requests/content-*.md)', () => {
   })
   it('push-up: arms straight at the top (L2 #1); at the bottom the hands are under the elbows with a ~40° flare (L2 #2)', () => {
     const c = clip('push-up')
-    for (const t of [0, 0.96]) expect(evaluateClip(c, t).solved.angles.lElbow).toBeLessThan(8)
-    const s = evaluateClip(c, 0.58).solved
+    expect(evaluateClip(c, 0).solved.angles.lElbow).toBeLessThan(8)
+    const s = evaluateClip(c, 0.62).solved
     const j = s.joints
     const fore = sub(j.lWrist, j.lElbow)
     expect(Math.abs(Math.atan2(fore[0], -fore[1]) * RAD)).toBeLessThan(11) // front view lean
@@ -271,7 +271,7 @@ describe('content requests (docs/v2-requests/content-*.md)', () => {
   it('face pull: the pulley level is between the eyes and the top of the head (P2 #1)', () => {
     const c = clip('face-pull')
     const [p] = pulleys(c)
-    const head = evaluateClip(c, 0.96).solved.joints.headPivot
+    const head = evaluateClip(c, 0).solved.joints.headPivot
     expect(p[1]).toBeGreaterThan(head[1] + 0.06)
     expect(p[1]).toBeLessThan(head[1] + 0.18)
   })

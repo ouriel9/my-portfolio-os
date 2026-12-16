@@ -123,7 +123,7 @@ function hangingArm(lean: number): ArmSpec {
   return { fk: { flex: lean, abduct: 9, rotate: 0, elbow: 6 }, pronation: 0, hand: 'grip' }
 }
 
-const timing = rep({ first: 'eccentric', eccentric: 2.5, bottomPause: 0.7, concentric: 1.1, topPause: 0.4 })
+const timing = rep({ first: 'eccentric', eccentric: 3, bottomPause: 1, concentric: 1, topPause: 0 })
 
 export const bulgarianSplitSquat = defineClip({
   id: 'bulgarian-split-squat',

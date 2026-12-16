@@ -11,7 +11,7 @@
         "he": "לאחוז באחיזה עליונה, רוחב אגודל־שניים מחוץ לכתפיים, כך שמלפנים האמות אנכיות. להניח את המוט נמוך בכף היד, ממש מעל עצמות האמה, עם אגודל סגור מסביב – שורש כף היד מתכופף לאחור רק מעט. כשהמוט גבוה באצבעות, שורש כף היד מתקפל לאחור והכוח 'בורח' במקום לעלות ישר דרך האמה. בדיקה: במראה, בשני הצדדים שורש כף היד נמצא בדיוק מעל המרפק. הטעות הנפוצה: אחיזה רחבה כמו בלחיצת חזה – האמות נוטות החוצה, חלק מהדחיפה הולך לצד והמרפקים נפתחים בתחתית.",
         "en": "Take an overhand grip a thumb's width or two outside your shoulders, so that from the front your forearms are vertical. Set the bar low in the palm, right over the forearm bones, with your thumbs wrapped around it – the wrist bends back only slightly. With the bar high in the fingers, the wrist folds back and the force leaks out instead of going straight up through the forearm. Self-check: in the mirror, each wrist sits directly above its elbow. The common mistake is a wide, bench-press-style grip: the forearms tilt out, part of the push goes sideways and the elbows flare at the bottom."
       },
-      "diagram": { "kind": "pose", "phase": 0.95, "view": "front", "highlight": ["lWrist", "lElbow", "rWrist", "rElbow"] }
+      "diagram": { "kind": "pose", "phase": 0.0, "view": "front", "highlight": ["lWrist", "lElbow", "rWrist", "rElbow"] }
     },
     {
       "id": "elbows-forward",
@@ -23,7 +23,7 @@
         "he": "מהצד, בתחילת החזרה המרפקים צריכים להיות מעט לפני המוט, כך שכל אמה מצביעה ישר למעלה, אל המוט. זה נותן קו ישר לדחוף דרכו ומעמיד את הכתף הקדמית והתלת־ראשי במנח חזק. כשהמרפקים מאחורי המוט, הלחיצה דוחפת את המוט קדימה, הרחק מהפנים; כשהם מורמים גבוה כמו בסקוואט קדמי, האמות נוטות לאחור והמוט גולש לאצבעות במקום לשבת מעל האמה. התחושה: המוט נח על הכתפיים הקדמיות ועל החזה העליון, והאמות מתחתיו. הטעות הנפוצה: לתת למרפקים לצנוח אל מאחורי המוט בתחילת כל חזרה.",
         "en": "From the side, your elbows should sit a little in front of the bar at the start, so each forearm points straight up into it. That gives you a straight line to push through and puts the front delts and triceps in a strong position. With the elbows behind the bar, the press drives the bar forward, away from your face; pushed up high as in a front squat, the forearms tilt back and the bar slides into your fingers instead of sitting over the forearms. The common mistake is letting the elbows drop back behind the bar at the start of each rep."
       },
-      "diagram": { "kind": "pose", "phase": 0.95, "view": "side", "highlight": ["lElbow", "lWrist"] }
+      "diagram": { "kind": "pose", "phase": 0.0, "view": "side", "highlight": ["lElbow", "lWrist"] }
     },
     {
       "id": "glutes-ribs",
@@ -57,7 +57,7 @@
         "he": "כשהמוט עוזב את הכתפיים, להכניס את הסנטר ולהזיז את הראש כמה סנטימטרים ישר לאחור, כמו כשעושים 'סנטר כפול'. זה מפנה למוט דרך אנכית ישרה מול הפנים, כך שהוא לא צריך לעקוף אותן. להזיז את הראש – לא את המוט, ובלי להישען הרבה לאחור כדי לפנות מקום. התחושה: המוט עובר ממש קרוב לאף ולסנטר. הטעות הנפוצה: לדחוף את המוט קדימה מסביב לפנים, ואז הוא נמצא לפני הגוף, שם הוא הרבה יותר כבד לכתפיים.",
         "en": "As the bar leaves your shoulders, tuck your chin and move your head straight back a few centimetres, as if making a double chin. That clears a straight vertical path past your face, so the bar doesn't have to go around it. Move the head – not the bar – and don't lean far back to make room. It should feel like the bar brushes just past your nose and chin. The common mistake is pushing the bar forward around the face, which leaves it out in front of you, where it's much heavier on the shoulders."
       },
-      "diagram": { "kind": "pose", "phase": 0.08, "view": "side", "highlight": ["headPivot", "neckBase"] }
+      "diagram": { "kind": "pose", "phase": 0.07, "view": "side", "highlight": ["headPivot", "neckBase"] }
     },
     {
       "id": "straight-up",
@@ -85,7 +85,7 @@
         "he": "ברגע שהמוט מעל המצח, להחזיר את הראש קדימה, דרך ה'חלון' שהזרועות יוצרות, כך שהמוט מסיים מעל העורף. בנעילה, המוט, הכתפיים, האגן ואמצע כף הרגל נמצאים בקו אנכי אחד – המנח שבו ידיים ישרות מחזיקות את המשקל הכי בקלות. בדיקה: בסרטון מהצד, קו אנכי שיורד מהמוט עובר ליד העורף, דרך הכתף, האגן ואמצע כף הרגל. הטעות הנפוצה: להשאיר את הראש מאחור, כך שהמוט מסיים לפני הגוף ומושך מהאיזון.",
         "en": "As soon as the bar is above your forehead, bring your head forward again, through the 'window' your arms make, so the bar finishes over the back of your head. At lockout the bar, your shoulders, hips and mid-foot are stacked in one vertical line – the position where straight arms hold the weight most easily. Self-check: in a side video, a vertical line down from the bar passes the back of your head, your shoulder, hip and the middle of your foot. The common mistake is leaving the head back, so the bar finishes in front of you and pulls you off balance."
       },
-      "diagram": { "kind": "pose", "phase": 0.34, "view": "side", "highlight": ["headPivot", "lShoulder", "lWrist"] }
+      "diagram": { "kind": "pose", "phase": 0.37, "view": "side", "highlight": ["headPivot", "lShoulder", "lWrist"] }
     },
     {
       "id": "lockout",
@@ -99,7 +99,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.34,
+        "phase": 0.37,
         "view": "front",
         "highlight": ["lElbow", "rElbow"],
         "overlays": [

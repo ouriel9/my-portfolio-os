@@ -33,10 +33,10 @@ import { defineClip } from './types'
 
 const timing = rep({
   first: 'concentric',
-  concentric: 1.2,
-  bottomPause: 0.45,
-  eccentric: 2.3,
-  topPause: 0.3,
+  concentric: 1,
+  bottomPause: 1,
+  eccentric: 2,
+  topPause: 0,
   labels: { concentric: 'out', eccentric: 'in', bottom: 'squeeze', top: 'stretch' },
 })
 

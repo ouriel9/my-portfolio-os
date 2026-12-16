@@ -13,7 +13,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.95,
+        "phase": 0.91,
         "view": "front",
         "highlight": [
           "lShoulder",
@@ -78,7 +78,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.31,
+        "phase": 0.25,
         "view": "side",
         "highlight": [
           "pelvis",

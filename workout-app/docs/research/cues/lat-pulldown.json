@@ -70,7 +70,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.08,
+        "phase": 0.07,
         "view": "side",
         "highlight": ["lShoulder", "upperBack"],
         "overlays": [{ "type": "arrow", "joint": "lShoulder", "dir": "down" }]

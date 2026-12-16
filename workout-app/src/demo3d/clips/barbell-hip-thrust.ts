@@ -101,10 +101,10 @@ function armSpec(side: Side, c: V3) {
 
 const timing = rep({
   first: 'concentric',
-  concentric: 1.0,
-  bottomPause: 1.8, // ~2 s squeeze at lockout
-  eccentric: 2.0,
-  topPause: 0.3,
+  concentric: 1,
+  bottomPause: 2, // ~2 s squeeze at lockout
+  eccentric: 2,
+  topPause: 0,
   labels: { concentric: 'up', eccentric: 'down', bottom: 'squeeze' },
 })
 

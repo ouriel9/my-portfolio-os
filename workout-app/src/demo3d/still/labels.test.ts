@@ -40,13 +40,13 @@ function contentCases(): Case[] {
 
 /** The cases the review named, plus the gallery's busiest ones. */
 const REFERENCE: Case[] = [
-  { id: 'cable-reverse-fly', phase: 0.33, view: 'front', highlight: ['lGrip', 'rGrip'], overlays: [{ type: 'level', at: 'shoulder' }, { type: 'level', at: 'pulley' }], note: 'T front' },
-  { id: 'cable-reverse-fly', phase: 0.33, view: 'side', highlight: ['lElbow', 'rElbow'], overlays: [{ type: 'angle', joint: 'lElbow' }], note: 'T side' },
-  { id: 'seated-hammer-curl', phase: 0.33, view: 'side', highlight: ['lWrist', 'lGrip'], overlays: [{ type: 'angle', joint: 'lWrist' }], note: 'hammer wrist' },
-  { id: 'face-pull', phase: 0.34, view: 'front', highlight: ['lWrist', 'rWrist', 'lElbow', 'rElbow'], overlays: [{ type: 'angle', joint: 'lElbow' }], note: 'face pull' },
+  { id: 'cable-reverse-fly', phase: 0.36, view: 'front', highlight: ['lGrip', 'rGrip'], overlays: [{ type: 'level', at: 'shoulder' }, { type: 'level', at: 'pulley' }], note: 'T front' },
+  { id: 'cable-reverse-fly', phase: 0.36, view: 'side', highlight: ['lElbow', 'rElbow'], overlays: [{ type: 'angle', joint: 'lElbow' }], note: 'T side' },
+  { id: 'seated-hammer-curl', phase: 0.29, view: 'side', highlight: ['lWrist', 'lGrip'], overlays: [{ type: 'angle', joint: 'lWrist' }], note: 'hammer wrist' },
+  { id: 'face-pull', phase: 0.37, view: 'front', highlight: ['lWrist', 'rWrist', 'lElbow', 'rElbow'], overlays: [{ type: 'angle', joint: 'lElbow' }], note: 'face pull' },
   { id: 'dumbbell-lateral-raise', phase: 0.33, view: 'front', highlight: ['lGrip', 'rGrip'], overlays: [{ type: 'level', at: 'shoulder' }], note: 'lateral raise' },
-  { id: 'barbell-back-squat', phase: 0.56, view: 'side', highlight: ['lHip', 'lKnee'], overlays: [{ type: 'level', at: 'hip' }, { type: 'angle', joint: 'lAnkle' }], note: 'squat' },
-  { id: 'one-arm-dumbbell-row', phase: 0.32, view: 'back', highlight: ['lShoulder', 'rShoulder', 'lHip', 'rHip'], overlays: [{ type: 'level', at: 'shoulder' }, { type: 'level', at: 'hip' }], note: 'row' },
+  { id: 'barbell-back-squat', phase: 0.6, view: 'side', highlight: ['lHip', 'lKnee'], overlays: [{ type: 'level', at: 'hip' }, { type: 'angle', joint: 'lAnkle' }], note: 'squat' },
+  { id: 'one-arm-dumbbell-row', phase: 0.31, view: 'back', highlight: ['lShoulder', 'rShoulder', 'lHip', 'rHip'], overlays: [{ type: 'level', at: 'shoulder' }, { type: 'level', at: 'hip' }], note: 'row' },
 ]
 
 const SIZES = [200, 240, 320]

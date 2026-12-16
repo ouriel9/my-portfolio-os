@@ -4,9 +4,9 @@
  * Seated upright against the backrest (12° recline), chest up, hips and knees
  * at ~90°, feet on the footrests that swing with the leg arms, hands on the
  * side handles. From a comfortable wide stretch (~40° per side, knees ~75 cm
- * apart, 0.8 s pause) both thighs swing inward together in the horizontal
+ * apart, 1 s pause) both thighs swing inward together in the horizontal
  * plane about the hip joints until the pads nearly meet, squeeze 1 s, then
- * open slowly (~2.6 s) back into the stretch. Pelvis, trunk, hip-flexion and
+ * open slowly (~3 s) back into the stretch. Pelvis, trunk, hip-flexion and
  * knee angles stay fixed; the shins and feet travel with the thighs.
  */
 import { HipMachine } from '../props'
@@ -20,10 +20,10 @@ const machine = new HipMachine({ position: [0, 0, 0], mode: 'adduction', seatHei
 
 const timing = rep({
   first: 'concentric',
-  concentric: 1.0,
-  bottomPause: 1.0,
-  eccentric: 2.6,
-  topPause: 0.8,
+  concentric: 1,
+  bottomPause: 1,
+  eccentric: 3,
+  topPause: 1,
   labels: { concentric: 'in', eccentric: 'out', bottom: 'squeeze', top: 'stretch' },
 })
 

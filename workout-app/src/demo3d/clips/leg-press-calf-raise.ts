@@ -28,10 +28,10 @@ const machine = new LongStrokeLegPress({ position: [0, 0, 0], railAngle: 45, rec
 
 const timing = rep({
   first: 'concentric',
-  concentric: 1.0,
-  bottomPause: 1.0,
-  eccentric: 2.0,
-  topPause: 1.5,
+  concentric: 1,
+  bottomPause: 1,
+  eccentric: 2,
+  topPause: 2,
   labels: { concentric: 'up', eccentric: 'down', bottom: 'squeeze', top: 'stretch' },
 })
 

@@ -40,7 +40,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.96,
+        "phase": 0.0,
         "view": "side",
         "highlight": [
           "pelvis",
@@ -66,7 +66,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.34,
+        "phase": 0.37,
         "view": "back",
         "highlight": [
           "rear-delts"
@@ -85,7 +85,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.34,
+        "phase": 0.37,
         "view": "front",
         "highlight": [
           "lElbow",
@@ -111,7 +111,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.34,
+        "phase": 0.37,
         "view": "top",
         "highlight": [
           "lGrip",
@@ -143,7 +143,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.34,
+        "phase": 0.37,
         "view": "top",
         "highlight": [
           "lElbow",
@@ -163,7 +163,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.34,
+        "phase": 0.37,
         "view": "front",
         "highlight": [
           "lWrist",

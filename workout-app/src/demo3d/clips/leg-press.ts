@@ -30,10 +30,10 @@ const machine = new LegPress({ position: [0, 0, 0], railAngle: 45, recline: 55 }
 
 const timing = rep({
   first: 'eccentric',
-  eccentric: 2.6,
-  bottomPause: 0.7,
-  concentric: 1.15,
-  topPause: 0.45,
+  eccentric: 3,
+  bottomPause: 1,
+  concentric: 1,
+  topPause: 0,
   labels: { eccentric: 'down', concentric: 'push', bottom: 'hold', top: 'hold' },
 })
 

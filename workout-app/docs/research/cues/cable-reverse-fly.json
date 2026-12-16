@@ -29,7 +29,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.1,
+        "phase": 0.09,
         "view": "front",
         "highlight": [
           "lGrip",
@@ -132,7 +132,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.33,
+        "phase": 0.36,
         "view": "back",
         "highlight": [
           "rear-delts"

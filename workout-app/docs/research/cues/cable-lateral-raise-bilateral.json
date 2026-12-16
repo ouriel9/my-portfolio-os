@@ -75,7 +75,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.32,
+        "phase": 0.25,
         "view": "top",
         "highlight": ["lElbow", "rElbow", "side-delts"]
       }
@@ -92,7 +92,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.32,
+        "phase": 0.25,
         "view": "front",
         "highlight": ["lElbow", "rElbow"],
         "overlays": [{ "type": "level", "at": "shoulder" }, { "type": "angle", "joint": "lShoulder" }]

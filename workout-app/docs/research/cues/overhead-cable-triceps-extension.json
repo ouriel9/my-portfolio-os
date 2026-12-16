@@ -54,7 +54,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.31,
+        "phase": 0.23,
         "view": "front",
         "highlight": ["lElbow", "rElbow", "lShoulder", "rShoulder"]
       }
@@ -71,7 +71,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.95,
+        "phase": 0.92,
         "view": "side",
         "highlight": ["lElbow", "triceps"],
         "overlays": [{ "type": "angle", "joint": "lElbow" }]

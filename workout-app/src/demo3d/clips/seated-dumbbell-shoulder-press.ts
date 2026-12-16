@@ -88,7 +88,7 @@ const FEET = {
   r: { plant: [-0.25, 0, hip[2] + 0.46] as V3, toe: [-0.4, 0, 1] as V3 },
 }
 
-const timing = rep({ first: 'concentric', concentric: 1.1, bottomPause: 0.35, eccentric: 2.4, topPause: 0.35, labels: { concentric: 'push', eccentric: 'down' } })
+const timing = rep({ first: 'concentric', concentric: 1, bottomPause: 0, eccentric: 3, topPause: 0, labels: { concentric: 'push', eccentric: 'down' } })
 
 export const seatedDumbbellShoulderPress = defineClip({
   id: 'seated-dumbbell-shoulder-press',

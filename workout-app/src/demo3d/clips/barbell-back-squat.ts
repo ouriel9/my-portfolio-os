@@ -100,7 +100,7 @@ const rack = new SquatRack({
   safetyHeight: BAR_BOTTOM[1] - 0.075,
 })
 
-const timing = rep({ first: 'eccentric', eccentric: 2.5, bottomPause: 0.15, concentric: 1.25, topPause: 0.7 })
+const timing = rep({ first: 'eccentric', eccentric: 3, bottomPause: 0, concentric: 1, topPause: 1 })
 
 function arm(side: Side, a: ReturnType<Barbell['anchors']>) {
   return hold(side === 'l' ? a.gripL : a.gripR, side, { thumb: 'in', pole: [0.3, -1, -0.45], poleSpace: 'body', wristFlex: -6 })

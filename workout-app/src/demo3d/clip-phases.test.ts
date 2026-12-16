@@ -37,7 +37,7 @@ describe('docs/research/cues/_clip-phases.json', () => {
     const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {}
     if (env.WRITE_CLIP_PHASES) {
       const fs = (await import(/* @vite-ignore */ 'node:fs' as string)) as { writeFileSync(path: string, data: string): void }
-      fs.writeFileSync(decodeURIComponent(FILE_URL.pathname), want)
+      fs.writeFileSync(decodeURIComponent(FILE_URL.pathname).replace(/^\/([A-Za-z]:)/, '$1'), want) // '/C:/…' on Windows
       return
     }
     const have = Object.values(FILES)[0]

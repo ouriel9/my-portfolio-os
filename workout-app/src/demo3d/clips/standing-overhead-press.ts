@@ -94,7 +94,7 @@ const TOP_Y = solve1d((y) => {
   return solvePose({ ...body(0, ROOT_Z_TOP, 0), arms: { l: armSpec('l', c, 0), r: armSpec('r', c, 0) } }).angles.lElbow - 7
 }, 1.8, 2.3)
 
-const timing = rep({ first: 'concentric', concentric: 1.15, bottomPause: 0.5, eccentric: 2.0, topPause: 0.45, labels: { concentric: 'push', eccentric: 'down' } })
+const timing = rep({ first: 'concentric', concentric: 1, bottomPause: 1, eccentric: 2, topPause: 0, labels: { concentric: 'push', eccentric: 'down' } })
 
 export const standingOverheadPress = defineClip({
   id: 'standing-overhead-press',

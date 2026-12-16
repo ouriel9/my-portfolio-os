@@ -29,7 +29,7 @@
         "he": "להחליק לאחור עד שהישבן נוגע בפינה שבין המושב למשענת, ולהצמיד את הגב העליון ואת העורף לריפוד. כפות הרגליים מלאות על הרצפה ורחבות מהאגן, כדי לקבל בסיס יציב. להשאיר רק את הקשת הטבעית הקטנה בגב התחתון ולהוריד מעט את הצלעות התחתונות, בלי לנפח את החזה קדימה. כשהגב מתקשת הרבה והחזה עולה מהריפוד, התרגיל הופך בלי לשים לב ללחיצת חזה בשיפוע, והגב התחתון סופג עומס מיותר. בדיקה: לאורך כל הסט הגב העליון והישבן לא מתנתקים מהספסל.",
         "en": "Slide back until your glutes touch the corner where the seat meets the backrest, and press your upper back and the back of your head into the pad. Feet flat on the floor and wider than your hips, for a stable base. Keep only the small natural arch in your lower back and draw your lower ribs down slightly, without puffing the chest forward. When the back arches hard and the chest lifts off the pad, the exercise quietly turns into an incline press and the lower back takes needless load. Self-check: your upper back and glutes stay on the bench for the whole set."
       },
-      "diagram": { "kind": "pose", "phase": 0.3, "view": "side", "highlight": ["sitBones", "upperBack", "headBack"] }
+      "diagram": { "kind": "pose", "phase": 0.25, "view": "side", "highlight": ["sitBones", "upperBack", "headBack"] }
     },
     {
       "id": "kick-up",
@@ -54,7 +54,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.96,
+        "phase": 0.0,
         "view": "front",
         "highlight": ["lWrist", "lElbow", "rWrist", "rElbow"]
       }
@@ -71,7 +71,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.96,
+        "phase": 0.0,
         "view": "top",
         "highlight": ["lElbow", "rElbow", "lShoulder", "rShoulder"]
       }
@@ -88,7 +88,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.96,
+        "phase": 0.0,
         "view": "three-quarter",
         "highlight": ["lElbow", "lShoulder", "lWrist"],
         "overlays": [{ "type": "level", "at": "shoulder" }]

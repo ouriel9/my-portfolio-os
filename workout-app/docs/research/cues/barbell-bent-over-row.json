@@ -42,7 +42,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.95,
+        "phase": 0.0,
         "view": "side",
         "highlight": ["lumbar", "thorax", "headPivot"]
       }
@@ -70,7 +70,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.32,
+        "phase": 0.37,
         "view": "top",
         "highlight": ["upper-back"]
       }
@@ -87,7 +87,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.32,
+        "phase": 0.37,
         "view": "three-quarter",
         "highlight": ["lElbow", "rElbow"]
       }
@@ -104,7 +104,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.32,
+        "phase": 0.37,
         "view": "side",
         "highlight": ["belly", "lGrip", "lElbow"]
       }

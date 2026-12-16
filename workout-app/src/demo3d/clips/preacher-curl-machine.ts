@@ -21,10 +21,10 @@ const machine = new PreacherCurlMachine({ position: [0, 0, 0], seatHeight: 0.58,
 
 const timing = rep({
   first: 'concentric',
-  concentric: 1.05,
-  bottomPause: 0.9,
-  eccentric: 2.6,
-  topPause: 0.6,
+  concentric: 1,
+  bottomPause: 1,
+  eccentric: 3,
+  topPause: 1,
   labels: { concentric: 'curl', eccentric: 'down', bottom: 'squeeze', top: 'stretch' },
 })
 

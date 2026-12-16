@@ -7,7 +7,7 @@
  * calf roller just above the heels; hands on the side handles. Only
  * the knees move: from nearly straight (~15° flexion) the heels sweep down
  * and back on the roller's arc to ~113° of flexion (heels under the front of
- * the seat), squeeze 1 s, then a slow ~2.6 s return. Thighs, pelvis and
+ * the seat), squeeze 1 s, then a slow ~3 s return. Thighs, pelvis and
  * trunk stay pinned. The roller and the ankles share one value (`lever`), so
  * the knee is always exactly on the pivot.
  */
@@ -23,10 +23,10 @@ const machine = new SeatedLegCurl({ position: [0, 0, 0], seatHeight: 0.5, reclin
 
 const timing = rep({
   first: 'concentric',
-  concentric: 1.1,
-  bottomPause: 0.9,
-  eccentric: 2.6,
-  topPause: 0.35,
+  concentric: 1,
+  bottomPause: 1,
+  eccentric: 3,
+  topPause: 0,
   labels: { concentric: 'curl', eccentric: 'extend', bottom: 'squeeze', top: 'stretch' },
 })
 

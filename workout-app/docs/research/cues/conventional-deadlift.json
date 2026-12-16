@@ -11,7 +11,7 @@
         "he": "להתקרב עד שהמוט חוצה את כף הרגל באמצע, כ־2–3 ס״מ מהשוקיים. זו נקודת האיזון של הגוף והמוט יחד, ומשם המוט יכול לעלות בקו ישר. מוט מעל האצבעות מתרחק מהגוף כשהוא עוזב את הרצפה, וכל סנטימטר מאריך את המנוף על האגן ועל הגב התחתון. בדיקה: לפני שמתכופפים, המוט לא נוגע בשוקיים ונמצא מעל השרוכים.",
         "en": "Walk in until the bar cuts your foot in half, about 2–3 cm from your shins. That is the balance point of you and the bar together, and from there the bar can rise in a straight line. A bar over the toes swings away from you as it leaves the floor, and every centimetre lengthens the lever on your hips and lower back. Self-check: before you bend down, the bar isn't touching your shins and sits over your laces."
       },
-      "diagram": { "kind": "pose", "phase": 0.94, "view": "side", "highlight": ["lHeel", "lToe"] }
+      "diagram": { "kind": "pose", "phase": 0.88, "view": "side", "highlight": ["lHeel", "lToe"] }
     },
     {
       "id": "grip-outside-legs",
@@ -23,7 +23,7 @@
         "he": "להתכופף מהאגן ולאחוז במוט ממש מחוץ לשוקיים, אחיזה עליונה, כך שבמבט מלפנים הזרועות אנכיות ולא מתחככות בברכיים. אחיזה צרה מקצרת את הדרך של המוט. הידיים הן ווים: המרפקים ישרים כל החזרה – כיפוף 'כדי לעזור' לא מוסיף כוח, ובאחיזה מעורבת הוא מסכן את הגיד של היד הקדמית. הטעות הנפוצה: אחיזה רחבה, שמאריכה את המשיכה.",
         "en": "Hinge down and take the bar just outside your shins, double overhand, so that from the front your arms hang vertically without rubbing your knees. A narrow grip shortens the bar's travel. The arms are hooks: the elbows stay straight the whole rep – bending them to 'help' adds no pull, and with a mixed grip it puts the biceps tendon at risk. The usual mistake: a wide grip, which makes the pull longer."
       },
-      "diagram": { "kind": "pose", "phase": 0.94, "view": "front", "highlight": ["lGrip", "rGrip", "lKnee", "rKnee"] }
+      "diagram": { "kind": "pose", "phase": 0.88, "view": "front", "highlight": ["lGrip", "rGrip", "lKnee", "rKnee"] }
     },
     {
       "id": "shins-to-bar",
@@ -35,7 +35,7 @@
         "he": "עם האחיזה מוכנה, לקרב את השוקיים קדימה עד שהן נוגעות במוט, בלי להזיז אותו; הברכיים מעט החוצה, בקו האצבעות. התוצאה: אגן מעל הברכיים ומתחת לכתפיים, השכמות מעל המוט והכתפיים מעט לפניו. את גובה האגן לא בוחרים – הוא נובע מהמוט, מהשוקיים ומהידיים הישרות. בדיקה: המוט עדיין מעל אמצע כף הרגל. הטעות הנפוצה: 'לשבת' נמוך – הברכיים דוחפות את המוט קדימה והאגן קופץ למעלה בתחילת המשיכה.",
         "en": "With the grip set, bring your shins forward until they touch the bar, without moving it; knees slightly out, over the toes. The result: hips above the knees and below the shoulders, shoulder blades over the bar and shoulders slightly in front of it. You don't choose the hip height – it follows from the bar, the shins and straight arms. Self-check: the bar is still over the mid-foot. The usual mistake: sitting the hips down low – the knees push the bar forward and the hips shoot up as the pull starts."
       },
-      "diagram": { "kind": "pose", "phase": 0.94, "view": "three-quarter", "highlight": ["lKnee", "lHip", "lShoulder"] }
+      "diagram": { "kind": "pose", "phase": 0.88, "view": "three-quarter", "highlight": ["lKnee", "lHip", "lShoulder"] }
     },
     {
       "id": "chest-up-lats",
@@ -80,7 +80,7 @@
         "he": "החלק הראשון של המשיכה הוא לחיצת רגליים: הברכיים מתיישרות, השוקיים חוזרות לאנך, והכתפיים והאגן עולים באותו קצב עד שהמוט עובר את הברכיים. בשלב הזה הארבע־ראשי עובד. אם האגן עולה מהר מהכתפיים, הברכיים ננעלות מוקדם והגב התחתון והירך האחורית מרימים לבד ברגליים כמעט ישרות. בדיקה: בצילום מהצד, זווית הגב כשהמוט בגובה הברכיים כמעט כמו בהתחלה.",
         "en": "The first part of the pull is a leg press: the knees straighten, the shins go back to vertical, and the shoulders and hips rise at the same rate until the bar passes the knees. This is where the quads work. If the hips rise faster than the shoulders, the knees lock early and the lower back and hamstrings lift alone with nearly straight legs. Self-check: in a side video, your back angle with the bar at knee height is almost the same as at the start."
       },
-      "diagram": { "kind": "pose", "phase": 0.13, "view": "side", "highlight": ["lKnee", "lHip"] }
+      "diagram": { "kind": "pose", "phase": 0.11, "view": "side", "highlight": ["lKnee", "lHip"] }
     },
     {
       "id": "bar-close",
@@ -108,7 +108,7 @@
         "he": "כשהמוט עובר את הברכיים, להביא את האגן קדימה אל המוט עד שהירכיים והברכיים ישרות והכתפיים מעל האגן. את הסוף עושה הישבן, שסוגר את מפרק הירך; הצלעות מעל האגן. הטיה לאחור אחרי זה היא פשיטה של הגב התחתון, לא של הירך – היא רק דוחסת את החוליות. אין צורך למשוך כתפיים או לכווץ שכמות. בדיקה: למעלה עומדים זקוף בדיוק כמו בלי מוט.",
         "en": "Once the bar passes the knees, bring your hips forward to the bar until hips and knees are straight and your shoulders are over your hips. The glutes finish the lift by closing the hip joint; ribs stacked over the pelvis. Leaning back past that is lower-back extension, not hip extension – it only compresses the vertebrae. No shrug and no pinching the shoulder blades either. Self-check: at the top you stand exactly as tall as you would without the bar."
       },
-      "diagram": { "kind": "pose", "phase": 0.35, "view": "side", "highlight": ["pelvis", "lHip"] }
+      "diagram": { "kind": "pose", "phase": 0.25, "view": "side", "highlight": ["pelvis", "lHip"] }
     },
     {
       "id": "lower-hips-first",

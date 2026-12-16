@@ -76,7 +76,7 @@ const HEAD_R = 0.1
 const START = 6
 const BOTTOM = solve1d((deg) => dist(barAt(deg), headC) - (HEAD_R + 0.014 + 0.04), 60, 140)
 
-const timing = rep({ first: 'eccentric', eccentric: 2.4, bottomPause: 0.3, concentric: 1.1, topPause: 0.5, labels: { eccentric: 'down', concentric: 'extend', bottom: 'stretch' } })
+const timing = rep({ first: 'eccentric', eccentric: 3, bottomPause: 0, concentric: 1, topPause: 0, labels: { eccentric: 'down', concentric: 'extend', bottom: 'stretch' } })
 
 const hip = solved.joints.pelvis
 const FEET = {

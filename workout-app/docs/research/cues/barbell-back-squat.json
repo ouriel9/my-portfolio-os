@@ -22,7 +22,7 @@
         "he": "לקרב את השכמות זו לזו: הטרפז העליון מתכווץ ויוצר 'מדף' ממש מתחת לבליטה הגרמית בבסיס הצוואר, והמוט יושב עליו, ממורכז לפי טבעות הסימון. השכמות נשארות מקורבות לכל הסט – גב עליון רפוי נותן למוט להתגלגל ולחזה לקרוס בתחתית. בדיקה: הגב העליון נושא את המוט, והידיים רק מחזיקות אותו במקום.",
         "en": "Squeeze your shoulder blades together: the upper traps bunch into a shelf just below the bony bump at the base of the neck, and the bar sits on it, centred by the knurl rings. The blades stay pinched for the whole set – a loose upper back lets the bar roll and the chest cave at the bottom. Self-check: your upper back carries the bar; your hands only keep it in place."
       },
-      "diagram": { "kind": "pose", "phase": 0.92, "view": "back", "highlight": ["traps", "neckBase"] }
+      "diagram": { "kind": "pose", "phase": 0.9, "view": "back", "highlight": ["traps", "neckBase"] }
     },
     {
       "id": "hands-elbows",
@@ -45,7 +45,7 @@
         "he": "הרוחב והזווית נותנים לאגן מקום לרדת בין הירכיים ולברכיים לנוע מעל האצבעות. למצוא אותם בכמה סקוואטים איטיים בלי משקל: הרוחב והזווית שבהם יורדים הכי עמוק עם עקבים על הרצפה וגב ניטרלי. המשקל על אמצע כף הרגל – עקב, בסיס הבוהן ובסיס הזרת לוחצים כולם. הטעות הנפוצה: עמידה צרה עם אצבעות ישר קדימה, שמרימה את העקבים או מקפלת את הגו.",
         "en": "Width and toe angle give your pelvis room to sink between your thighs and let the knees travel over the toes. Find yours with a few slow bodyweight squats: keep the width and angle at which you sink deepest with flat heels and a neutral back. The weight sits over the mid-foot – heel, big-toe base and little-toe base all pressing the floor. The usual mistake: a narrow stance with the toes straight ahead, which lifts the heels or folds the torso."
       },
-      "diagram": { "kind": "pose", "phase": 0.92, "view": "front", "highlight": ["lAnkle", "rAnkle", "lToe", "rToe"] }
+      "diagram": { "kind": "pose", "phase": 0.9, "view": "front", "highlight": ["lAnkle", "rAnkle", "lToe", "rToe"] }
     },
     {
       "id": "brace",
@@ -68,7 +68,7 @@
         "he": "להתחיל את הירידה בכיפוף של הירך ושל הברך באותו רגע: האגן יורד ומעט אחורה, והברכיים נעות קדימה והחוצה. הגו נוטה קדימה בהדרגה – בהיי־בר כ־35–45° בתחתית – והגב נשאר ניטרלי. דחיפה גדולה של האגן לאחור בהתחלה מטה את הגו יותר ומעבירה עבודה מהארבע ראשי לירך ולגב התחתון. בדיקה: המשקל נשאר על אמצע כף הרגל לכל אורך הירידה.",
         "en": "Start the descent by bending the hips and knees at the same moment: the pelvis goes down and slightly back while the knees travel forward and out. The torso leans forward gradually – about 35–45° at the bottom in a high-bar squat – with a neutral back. A big hip push back at the start tips the torso further and shifts work from the quads to the hips and lower back. Self-check: your weight stays over the mid-foot all the way down."
       },
-      "diagram": { "kind": "pose", "phase": 0.3, "view": "side", "highlight": ["lHip", "lKnee"] }
+      "diagram": { "kind": "pose", "phase": 0.33, "view": "side", "highlight": ["lHip", "lKnee"] }
     },
     {
       "id": "knees-out",
@@ -82,7 +82,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.56,
+        "phase": 0.6,
         "view": "front",
         "highlight": ["lKnee", "rKnee"],
         "overlays": [
@@ -103,7 +103,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.56,
+        "phase": 0.6,
         "view": "side",
         "highlight": ["lHip", "lKnee"],
         "overlays": [{ "type": "level", "at": "hip" }]
@@ -135,7 +135,7 @@
         "he": "מהתחתית, בלי הקפצה, לדחוף את הרצפה עם כל כף הרגל ולהעלות את האגן והכתפיים באותו קצב, כך שזווית הגו נשארת כמעט קבועה בחצי הראשון של העלייה. אם האגן עולה ראשון, הברכיים מתיישרות מוקדם, הגו נוטה קדימה והעבודה עוברת מהארבע ראשי לגב התחתון. בדיקה: באמצע העלייה זווית הגב כמו באמצע הירידה. הטעות הנפוצה: האגן עולה ראשון בחזרות האחרונות של הסט.",
         "en": "Out of the bottom, without a bounce, push the floor away with the whole foot and raise your hips and shoulders at the same speed, so the torso angle stays nearly constant through the first half of the ascent. If the hips rise first, the knees straighten early, the torso tips forward and the work moves from the quads to the lower back. Self-check: halfway up, your back angle matches halfway down. The usual mistake: the hips rising first on the last reps of a set."
       },
-      "diagram": { "kind": "pose", "phase": 0.7, "view": "side", "highlight": ["pelvis", "neckBase"] }
+      "diagram": { "kind": "pose", "phase": 0.69, "view": "side", "highlight": ["pelvis", "neckBase"] }
     }
   ],
   "setupCard": {

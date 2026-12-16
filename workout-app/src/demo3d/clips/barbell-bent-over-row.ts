@@ -74,10 +74,10 @@ function arm(side: Side, a: ReturnType<Barbell['anchors']>, p: number) {
 
 const timing = rep({
   first: 'concentric',
-  concentric: 1.0,
-  bottomPause: 0.45,
-  eccentric: 2.0,
-  topPause: 0.35,
+  concentric: 1,
+  bottomPause: 1,
+  eccentric: 2,
+  topPause: 0,
   labels: { concentric: 'pull', eccentric: 'down', bottom: 'squeeze', top: 'stretch' },
 })
 

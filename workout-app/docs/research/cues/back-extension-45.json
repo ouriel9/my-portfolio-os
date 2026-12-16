@@ -13,7 +13,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.91,
+        "phase": 0.9,
         "view": "side",
         "highlight": [
           "lUpperThigh",
@@ -122,7 +122,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.91,
+        "phase": 0.9,
         "view": "side",
         "highlight": [
           "lumbar",

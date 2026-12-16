@@ -53,7 +53,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.3,
+        "phase": 0.31,
         "view": "side",
         "highlight": ["pelvis"],
         "overlays": [{ "type": "arrow", "joint": "pelvis", "dir": "back" }]
@@ -85,7 +85,7 @@
         "he": "מעצם הזנב ועד העורף עמוד השדרה שומר על אותה צורה – הגו נוטה, אבל לא מתכופף. המבט יורד לרצפה מטר־שניים קדימה, במקום להרים את הראש למראה. אם הגב התחתון מתעגל, האגן מפסיק לנטות קדימה, הירך האחורית מפסיקה להימתח והעומס עובר לחוליות ולדיסקים. בדיקה: מקל לאורך הגב נוגע בראש, בין השכמות ובעצם הזנב לאורך כל הירידה.",
         "en": "From your tailbone to the back of your head, the spine keeps the same shape – the torso tilts, but it doesn't bend. Let your gaze drop to the floor a metre or two ahead instead of lifting your head to the mirror. If the lower back rounds, the pelvis stops tipping forward, the hamstrings stop stretching and the load moves to the vertebrae and discs. Self-check: a dowel along your back touches your head, between your shoulder blades and your tailbone all the way down."
       },
-      "diagram": { "kind": "pose", "phase": 0.6, "view": "side", "highlight": ["lumbar", "thorax", "headPivot"] }
+      "diagram": { "kind": "pose", "phase": 0.7, "view": "side", "highlight": ["lumbar", "thorax", "headPivot"] }
     },
     {
       "id": "stretch-depth",
@@ -97,7 +97,7 @@
         "he": "לרדת רק כל עוד האגן ממשיך לנוע אחורה ולנטות קדימה עם גב ניטרלי. הנקודה שבה האגן נעצר ומתחיל להתגלגל פנימה היא התחתית – אצל רוב האנשים כשהמוט באמצע השוק או מעט מתחת לברך. מעבר לה כל סנטימטר מגיע מעיגול הגב, לא ממתיחה של הירך האחורית. התחושה: מתיחה חזקה מאחורי הברכיים ועד עצמות הישיבה. הטעות הנפוצה: 'לרדוף' אחרי הרצפה.",
         "en": "Go down only as long as your pelvis keeps moving back and tipping forward with a neutral back. The point where the pelvis stops and starts to tuck under is the bottom – for most people with the bar at mid-shin or just below the knee. Past it, every centimetre comes from rounding the back, not from stretching the hamstrings. You should feel a strong pull from the back of the knees up to the sit bones. The usual mistake: chasing the floor."
       },
-      "diagram": { "kind": "pose", "phase": 0.6, "view": "three-quarter", "highlight": ["hamstrings"] }
+      "diagram": { "kind": "pose", "phase": 0.7, "view": "three-quarter", "highlight": ["hamstrings"] }
     },
     {
       "id": "slow-lower",
@@ -130,7 +130,7 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.75,
+        "phase": 0.9,
         "view": "side",
         "highlight": ["glutes", "pelvis"],
         "overlays": [{ "type": "arrow", "joint": "pelvis", "dir": "forward" }]

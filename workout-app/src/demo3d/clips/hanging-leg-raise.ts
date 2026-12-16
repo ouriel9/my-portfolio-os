@@ -14,7 +14,7 @@
  *                      as a counter-balance.
  * No swing: the body is placed so its centre of mass stays under the bar the
  * whole time (the hands are fixed, the shoulders drift back as the legs come
- * forward). Slow 2.6 s lowering that stops with the legs vertical.
+ * forward). Slow 3 s lowering that stops with the legs vertical (1 s dead stop).
  */
 import { PullUpBar } from '../props'
 import { type GripArmSpec, type PoseSpec, type Side, type SolvedPose, solvePose } from '../rig/pose'
@@ -35,10 +35,10 @@ const A = bar.anchors({})
 
 const timing = rep({
   first: 'concentric',
-  concentric: 1.1,
-  bottomPause: 0.9,
-  eccentric: 2.6,
-  topPause: 0.45,
+  concentric: 1,
+  bottomPause: 1,
+  eccentric: 3,
+  topPause: 1,
   labels: { concentric: 'up', eccentric: 'down', bottom: 'squeeze', top: 'hold' },
 })
 

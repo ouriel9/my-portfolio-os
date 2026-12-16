@@ -29,10 +29,10 @@ const HAND_Z = D.handleL.p[2]
 
 const timing = rep({
   first: 'eccentric',
-  eccentric: 2.0,
-  bottomPause: 0.6,
-  concentric: 1.1,
-  topPause: 0.35,
+  eccentric: 2,
+  bottomPause: 1,
+  concentric: 1,
+  topPause: 0,
   labels: { eccentric: 'down', concentric: 'push', bottom: 'hold', top: 'hold' },
 })
 
