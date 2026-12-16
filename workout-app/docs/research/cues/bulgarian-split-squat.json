@@ -4,12 +4,12 @@
     {
       "id": "find-distance",
       "text": {
-        "he": "למקם את הרגל הקדמית כך שבתחתית השוק כמעט אנכית",
-        "en": "Set the front foot so the shin is near vertical at the bottom"
+        "he": "כף הרגל הקדמית כאורך רגל אחד לפני הספסל",
+        "en": "Front foot about one leg length ahead of the bench"
       },
       "detail": {
-        "he": "לעמוד עם הגב לספסל, להניח עליו את הרגל האחורית ולעשות חזרת ניסיון איטית. בתחתית, השוק הקדמית צריכה להיות אנכית או נוטה מעט קדימה, והעקב עדיין על הרצפה. קרוב מדי — העקב מתרומם והברך נדחפת הרבה קדימה; רחוק מדי — הירך האחורית נמתחת יותר מדי ושיווי המשקל מתערער. אחרי שמוצאים את הנקודה, למדוד אותה באורכי כף רגל כדי שכל סט יתחיל אותו דבר.",
-        "en": "Stand with your back to the bench, put the rear foot on it and do one slow test rep. At the bottom, the front shin should be vertical or tilted slightly forward, with the heel still flat. Too close and the heel lifts and the knee is pushed far forward; too far and the rear hip is overstretched and your balance gets shaky. Once you find the spot, measure it in foot lengths so every set starts the same."
+        "he": "אורך רגל = מהבליטה הגרמית בצד הירך ועד עצם הקרסול, לרוב כ־75–90 ס״מ, נמדד מהאצבעות הקדמיות עד קצה הספסל. כך הברך הקדמית נעה קדימה ונשארת עבודה רבה לארבע ראשי; צעד של כ־1.3 אורכי רגל העלה את העומס על הירך בכרבע והוריד את העומס על הברך בכשליש – יותר ישבן. קרוב מדי – העקב הקדמי מתרומם. בדיקה: בתחתית העקב הקדמי על הרצפה; לרשום את המרחק באורכי כף רגל.",
+        "en": "Leg length = from the bony point on the side of the hip to the ankle bone, usually about 75–90 cm, measured from the front toes to the edge of the bench. At that distance the front knee travels forward and the quads keep a large share of the work; about 1.3 leg lengths raised the load on the hip by about a quarter and cut the load on the knee by about a third – more glute. Too close and the front heel lifts. Self-check: at the bottom the front heel stays flat; note the distance in foot lengths."
       },
       "diagram": {
         "kind": "pose",
@@ -30,34 +30,34 @@
     {
       "id": "hip-width-feet",
       "text": {
-        "he": "רוחב אגן בין הרגליים לצדדים — לא בקו אחד כמו על חבל",
-        "en": "Feet hip width apart side to side — not on a tightrope"
+        "he": "רוחב אגן בין הרגליים לצדדים – לא בקו אחד כמו על חבל",
+        "en": "Feet hip width apart side to side – not on a tightrope"
       },
       "detail": {
-        "he": "לדמיין שתי מסילות רכבת ולא חבל אחד: בין כף הרגל הקדמית לאחורית יש כ־15–20 ס״מ לצדדים. הבסיס הרחב משפר מאוד את שיווי המשקל, כך שהרגליים עובדות במקום להתנדנד. כשהרגליים בקו אחד, אחת מאחורי השנייה, נופלים הצידה בתחתית. אם שיווי המשקל עדיין בעייתי — להחזיק ביד אחת עמוד או מתקן, ומשקולת אחת ביד השנייה.",
-        "en": "Picture two railway tracks, not a single tightrope: the front and rear feet are about 15–20 cm apart sideways. This wider base makes balance much easier, so the legs can work instead of wobbling. With the feet lined up one behind the other, you'll tip sideways at the bottom. If balance is still an issue, hold a rack or a post with one hand and a single dumbbell in the other."
+        "he": "לדמיין שתי מסילות ולא חבל אחד: בין כף הרגל הקדמית לאחורית יש כ־15–20 ס״מ לצדדים. הבסיס הרחב מייצב את האגן, כך שהרגל הקדמית עובדת במקום להתנדנד; כשהרגליים בקו אחד, נופלים הצידה בתחתית. אם שיווי המשקל עדיין מגביל – להחזיק ביד אחת עמוד ומשקולת ביד השנייה. בדיקה: מלפנים, כף הרגל הקדמית לא נמצאת ישר מול הברך האחורית.",
+        "en": "Picture two railway tracks, not a single tightrope: the front and back feet are about 15–20 cm apart sideways. The wider base steadies your pelvis, so the front leg works instead of wobbling; with the feet in one line you tip sideways at the bottom. If balance still limits you, hold a post with one hand and a dumbbell in the other. Self-check: from the front, the front foot is not directly in line with the back knee."
       }
     },
     {
       "id": "laces-down",
       "text": {
-        "he": "כף הרגל האחורית על הספסל, השרוכים למטה, רפויה",
-        "en": "Rear foot laces-down on the bench, relaxed"
+        "he": "כף הרגל האחורית על הספסל, השרוכים למטה",
+        "en": "Back foot laces-down on the bench"
       },
       "detail": {
-        "he": "להניח על הספסל את גב כף הרגל האחורית — איפה שהשרוכים — במקום להישען על האצבעות. הרגל האחורית נמצאת שם בשביל שיווי משקל ולא אמורה לדחוף. כף רגל עם השרוכים למטה יציבה יותר ומונעת התכווצויות בשוק ובאצבעות של הרגל האחורית. אם קדמת הקרסול האחורי לא נוחה, לשים מתחתיה מגבת מקופלת.",
-        "en": "Rest the top of the rear foot — where the laces are — on the bench, instead of balancing on the toes. The rear leg is there for balance; it shouldn't push. Laces-down is more stable and stops the rear calf and toes from cramping. If the front of the rear ankle is uncomfortable, put a folded towel under it."
+        "he": "להניח על הספסל את גב כף הרגל האחורית – איפה שהשרוכים – ולא את האצבעות. כך הרגל האחורית יציבה, השוק והאצבעות לא מתכווצים, ואין ממה לדחוף. אם קדמת הקרסול האחורי לא נוחה – מגבת מקופלת מתחתיה. בדיקה: הרגל האחורית מונחת על הספסל ולא לוחצת אותו.",
+        "en": "Rest the top of the back foot – where the laces are – on the bench, not the toes. That keeps the back leg stable, stops the calf and toes from cramping, and leaves nothing to push off. If the front of the back ankle is uncomfortable, put a folded towel under it. Self-check: the back foot rests on the bench instead of pressing into it."
       }
     },
     {
       "id": "weight-on-front-leg",
       "text": {
-        "he": "רוב המשקל על הרגל הקדמית",
-        "en": "Keep most of your weight on the front leg"
+        "he": "הדחיפה מהרגל הקדמית; האחורית רק תומכת",
+        "en": "Drive with the front leg; the back leg only supports"
       },
       "detail": {
-        "he": "כ־80–90% מהמשקל נמצאים על הרגל הקדמית, מפוזרים על כל כף הרגל — מהעקב ועד הבוהן. הארבע ראשי והישבן של הרגל הקדמית הם השרירים שהתרגיל הזה מאמן; הרגל האחורית רק תומכת, כמו סטנד של אופנוע. בדיקה פשוטה: בכל רגע בחזרה אפשר להזיז את האצבעות של הרגל האחורית. אם הירך האחורית שורפת יותר מהקדמית — דוחפים עם הרגל האחורית.",
-        "en": "About 80–90% of your weight sits on the front foot, spread over the whole foot from heel to big toe. The front leg's quadriceps and glutes are the muscles this exercise trains; the rear leg is just a kickstand. A simple test: at any point in the rep you can wiggle the toes of the rear foot. If the rear thigh burns more than the front one, you're pushing with the back leg."
+        "he": "הארבע ראשי והישבן של הרגל הקדמית הם המטרה, והם צריכים לעשות את העלייה. הרגל האחורית לא פסיבית לגמרי – בתחתית היא נושאת כשליש מהכוח האנכי – אבל היא לא דוחפת: לא מיישרים את הברך האחורית ולא לוחצים את השרוכים לספסל כדי לעלות. בדיקה: השריפה בירך ובישבן של הרגל הקדמית, לא בקדמת הירך האחורית.",
+        "en": "The front leg's quads and glutes are the target, and they should do the lifting. The back leg isn't fully passive – at the bottom it carries about a third of the vertical force – but it doesn't push: don't straighten the back knee or press the laces into the bench to stand up. Self-check: the burn is in the front leg's thigh and glute, not in the front of the back thigh."
       }
     },
     {
@@ -67,8 +67,8 @@
         "en": "Drop the back knee straight down toward the floor"
       },
       "detail": {
-        "he": "לרדת כמו מעלית, לא קדימה כמו בלאנג׳: הברך האחורית יורדת ישר למטה והגוף שוקע בין הרגליים. ירידה ישרה משאירה את המשקל מעל אמצע כף הרגל הקדמית ואת העומס על הברך הקדמית סביר. לרדת עד שהירך הקדמית בערך מקבילה לרצפה והברך האחורית כמה סנטימטרים מעליה. אם נסחפים קדימה במקום למטה, העקב הקדמי מתרומם והברך סופגת את העומס.",
-        "en": "Go down like an elevator, not forward like a lunge: the rear knee travels straight down and the body sinks between the feet. Going straight down keeps the weight over the middle of the front foot and the load on the front knee reasonable. Descend until the front thigh is about parallel to the floor and the rear knee is a few centimeters above it. If you drift forward instead of down, the front heel lifts and the knee takes the strain."
+        "he": "לרדת כמו מעלית, לא קדימה כמו בלאנג׳: הברך האחורית יורדת ישר למטה והגוף שוקע בין הרגליים. לרדת עד שהירך הקדמית בערך מקבילה לרצפה והברך האחורית 3–5 ס״מ מעליה. כשנסחפים קדימה במקום למטה, המשקל עובר לאצבעות הקדמיות והעקב מתרומם. בדיקה: הראש יורד ועולה בקו אנכי.",
+        "en": "Go down like an elevator, not forward like a lunge: the back knee travels straight down and the body sinks between the feet. Descend until the front thigh is about parallel to the floor and the back knee is 3–5 cm above it. Drifting forward instead of down moves the weight onto the front toes and lifts the heel. Self-check: your head moves straight down and up."
       },
       "diagram": {
         "kind": "path",
@@ -86,8 +86,8 @@
         "en": "Front knee tracks over the toes; the heel stays down"
       },
       "detail": {
-        "he": "בירידה, הברך הקדמית עוקבת אחרי הקו של האצבע השנייה והשלישית, ויכולה לנוע מעט קדימה מעל כף הרגל — זה תקין ובטוח. מה שחשוב הוא שהיא לא קורסת פנימה ושהעקב לא מתרומם. ברך שקורסת פנימה מסובבת את מפרק הברך ומוציאה את הישבן מהעבודה. בדיקה מלפנים: הברך נשארת בקו אחד עם כף הרגל לאורך כל החזרה.",
-        "en": "As you lower, the front knee follows the line of the second and third toes and may move slightly forward over the foot — that's normal and safe. What matters is that it doesn't cave inward and the heel doesn't lift. A knee that collapses inward twists the knee joint and lets the glute switch off. Check from the front: the knee stays in line with the foot through the whole rep."
+        "he": "בירידה, הברך הקדמית עוקבת אחרי הקו של האצבע השנייה והשלישית ונעה קדימה מעל כף הרגל – בצעד קצר גם מעבר לאצבעות, וזה תקין. ברך שקורסת פנימה מקבלת עומס סיבובי, ובדרך כלל מעידה שהירך לא מחזיקה את הקו. העקב נשאר על הרצפה לכל אורך החזרה. בדיקה מלפנים: הברך בקו אחד עם כף הרגל מתחילת הירידה ועד סוף העלייה.",
+        "en": "On the way down, the front knee follows the line of the 2nd and 3rd toes and travels forward over the foot – in a short stance even past the toes, which is fine. A knee that caves in takes a twisting load, and it usually means the hip isn't holding the line. The heel stays down for the whole rep. Self-check from the front: the knee stays in line with the foot from the start of the descent to the top."
       },
       "diagram": {
         "kind": "pose",
@@ -102,12 +102,12 @@
     {
       "id": "lean-choice",
       "text": {
-        "he": "הטיה קלה קדימה לישבן, גו זקוף לארבע ראשי",
-        "en": "Lean slightly forward for glutes, stay upright for quads"
+        "he": "הטיה קדימה מהירך מוסיפה עבודה לישבן",
+        "en": "Lean forward from the hip to add glute work"
       },
       "detail": {
-        "he": "הגב ישר, ואת ההטיה בוחרים בכוונה. הטיה קדימה מהירכיים, בכ־20–30°, מותחת יותר את הישבן של הרגל הקדמית, ובתחתית מרגישים מתיחה עמוקה בישבן; גו זקוף יותר מעביר יותר עבודה לארבע ראשי, ומרגישים שריפה בקדמת הירך. שתי האפשרויות נכונות, כל עוד ההטיה מגיעה מהירכיים ולא מעיגול של הגב. באנימציה רואים דרך אמצע: הטיה קלה של כ־10° שגדלה לכ־20° בתחתית.",
-        "en": "Keep your back straight and choose the lean on purpose. Leaning forward from the hips, about 20–30°, stretches the front leg’s glute more, and you feel a deep stretch in the buttock at the bottom; a more upright torso puts more of the work on the quadriceps, and you feel it burn at the front of the thigh. Both are correct, as long as the lean comes from the hips and not from rounding the back. The animation shows the middle ground: a light lean of about 10° that grows to about 20° at the bottom."
+        "he": "הגב ניטרלי, וההטיה באה מכיפוף בירך – לא מעיגול הגב. בבולגרי, תוספת של כ־10° הטיה העלתה את העומס על הירך הקדמית בזמן שהעומס על הברך כמעט לא השתנה, וגו מוטה העלה את הפעילות בישבן ובירך האחורית. כלומר ההטיה מוסיפה ישבן ולא לוקחת מהארבע ראשי; את חלוקת העבודה מול הארבע ראשי קובע אורך הצעד. באנימציה: כ־10° למעלה, שגדלים לכ־20° בתחתית.",
+        "en": "Keep a neutral back; the lean comes from bending at the hip – not from rounding. In the Bulgarian split squat, about 10° more lean raised the load on the front hip while the load on the knee hardly changed, and a forward trunk raised glute and hamstring activity. So the lean adds glute work without taking any from the quads; the split with the quads is set by the stance length. The animation shows about 10° at the top, growing to about 20° at the bottom."
       },
       "diagram": {
         "kind": "angle",
@@ -115,20 +115,20 @@
         "to": 30,
         "subject": "torso",
         "label": {
-          "he": "כ־10° יותר ארבע ראשי · כ־30° יותר ישבן",
-          "en": "~10° more quads · ~30° more glutes"
+          "he": "כ־10° זקוף · כ־30° יותר ישבן",
+          "en": "~10° upright · ~30° more glute"
         }
       }
     },
     {
       "id": "control-and-drive",
       "text": {
-        "he": "שליטה בתחתית, ואז דחיפה עם כל כף הרגל הקדמית",
-        "en": "Control the bottom, then drive up through the whole front foot"
+        "he": "עצירה קצרה בתחתית, ואז דחיפה דרך כל כף הרגל הקדמית",
+        "en": "Pause at the bottom, then drive through the whole front foot"
       },
       "detail": {
-        "he": "לרדת בכ־2–3 שניות, לעצור לרגע ממש מעל הרצפה, ואז לדחוף למעלה עם כל כף הרגל הקדמית, בעיקר עם העקב ואמצע כף הרגל. בלי קפיצה מהתחתית — במצב המתוח הישבן והארבע ראשי עובדים הכי קשה, ושם גם הכי קל לאבד שיווי משקל. לשאוף ולנעול את הבטן למעלה, להחזיק את האוויר בירידה ולנשוף בעלייה. לסיים את כל החזרות ברגל אחת ורק אז להחליף — ולהתחיל ברגל החלשה.",
-        "en": "Lower in about 2–3 seconds, pause briefly just above the floor, then push up through the whole front foot, mainly the heel and midfoot. No bouncing out of the bottom — the stretched position is where the glute and quad work hardest and where balance is easiest to lose. Inhale and brace at the top, hold it on the way down, and exhale as you stand. Finish all reps on one leg before switching, and start with your weaker leg."
+        "he": "לרדת בכ־3 שניות, לעצור שנייה ממש מעל הרצפה, ואז לדחוף למעלה עם כל כף הרגל הקדמית – בעיקר העקב ואמצע כף הרגל. העצירה מבטלת את ההקפצה מהמצב המתוח, שבו גם הכי קל לאבד שיווי משקל. לשאוף ולנעול את הבטן למעלה, להחזיק בירידה ולנשוף בעלייה; לסיים את כל החזרות ברגל אחת ורק אז להחליף, ולהתחיל ברגל החלשה. בדיקה: לספור שלוש בירידה ואחת בתחתית.",
+        "en": "Lower in about 3 s, pause for a second just above the floor, then push up through the whole front foot – mainly the heel and mid-foot. The pause removes the rebound out of the stretched position, which is also where balance is easiest to lose. Breathe in and brace at the top, hold it on the way down and exhale as you rise; finish all reps on one leg before switching, starting with your weaker leg. Self-check: count three on the way down and one at the bottom."
       },
       "diagram": {
         "kind": "tempo",
@@ -160,12 +160,12 @@
   ],
   "setupCard": {
     "stance": {
-      "he": "כף הרגל הקדמית על הרצפה, כצעד ארוך לפני הספסל; רוחב אגן בין הרגליים לצדדים; כף הרגל האחורית על הספסל, השרוכים למטה. כ־80–90% מהמשקל על הרגל הקדמית.",
-      "en": "Front foot flat about one long stride ahead of the bench; feet hip width apart side to side; rear foot laces-down on the bench. About 80–90% of your weight on the front leg."
+      "he": "כף הרגל הקדמית כאורך רגל אחד לפני הספסל (כ־1.3 אורכי רגל לדגש על הישבן); כ־15–20 ס״מ בין הרגליים לצדדים; כף הרגל האחורית על הספסל, השרוכים למטה.",
+      "en": "Front foot about one leg length ahead of the bench (about 1.3 leg lengths for glute emphasis); feet 15–20 cm apart side to side; back foot laces-down on the bench."
     },
     "position": {
-      "he": "לעמוד עם הגב לספסל, כשני צעדים לפניו, משקולת יד בכל יד לצדי הגוף. למצוא את המרחק פעם אחת עם חזרת ניסיון ולרשום אותו באורכי כף רגל.",
-      "en": "Stand with your back to the bench, about two steps in front of it, a dumbbell in each hand at your sides. Find your distance once with a test rep and note it in foot lengths."
+      "he": "לעמוד עם הגב לספסל, משקולת יד בכל יד לצדי הגוף. למצוא את המרחק פעם אחת עם חזרת ניסיון ולרשום אותו באורכי כף רגל.",
+      "en": "Stand with your back to the bench, a dumbbell in each hand at your sides. Find your distance once with a test rep and note it in foot lengths."
     },
     "machine": [
       {
@@ -184,14 +184,14 @@
           "en": "Front foot"
         },
         "value": {
-          "he": "כ־60–90 ס״מ מקצה הספסל — בתחתית השוק הקדמית כמעט אנכית",
-          "en": "~60–90 cm from the bench edge — the front shin near vertical at the bottom"
+          "he": "האצבעות כ־75–90 ס״מ מקצה הספסל (אורך רגל אחד); רחוק יותר לדגש על הישבן",
+          "en": "Toes ~75–90 cm from the bench edge (one leg length); further out for glute emphasis"
         }
       },
       {
         "label": {
           "he": "רגל אחורית",
-          "en": "Rear foot"
+          "en": "Back foot"
         },
         "value": {
           "he": "השרוכים על הריפוד; מגבת מקופלת אם הקרסול לא נוח",
@@ -204,6 +204,9 @@
     "https://www.nasm.org/resource-center/exercise-library/bulgarian-split-squat",
     "https://powerliftingtechnique.com/bulgarian-split-squat/",
     "https://experiencelife.lifetime.life/article/check-your-bulgarian-split-squat-form-with-these-4-expert-cues/",
-    "https://link.springer.com/article/10.1186/s13102-025-01306-z"
+    "https://link.springer.com/article/10.1186/s13102-025-01306-z",
+    "https://pubmed.ncbi.nlm.nih.gov/40909869/",
+    "https://pubmed.ncbi.nlm.nih.gov/18591759/",
+    "https://pubmed.ncbi.nlm.nih.gov/38026855/"
   ]
 }

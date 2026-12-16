@@ -371,11 +371,11 @@ export const SOURCES = {
     kind: 'emg', peerReviewed: true, verified: 'abstract',
     supports: 'The brachioradialis share of elbow flexion changed only with a pronated grip, not between neutral and supinated grips.',
   },
-  marcolin2023: {
-    authors: 'Marcolin G, et al.', year: 2023,
-    title: 'Biceps activation with supinated, pronated and neutral grips in competitive bodybuilders',
-    venue: 'Sports 11(3):64',
-    kind: 'emg', peerReviewed: true, verified: 'recalled',
+  coratella2023bc: {
+    authors: 'Coratella G, Tornatore G, Longo S, et al.', year: 2023,
+    title: 'Biceps brachii and brachioradialis excitation in biceps curl exercise: different handgrips, different synergy',
+    venue: 'Sports 11(3):64', doi: '10.3390/sports11030064', pmid: '36976950', url: 'https://doi.org/10.3390/sports11030064',
+    kind: 'emg', peerReviewed: true, verified: 'abstract',
     supports: 'Biceps activity is lower with a neutral grip than with a supinated grip.',
   },
 

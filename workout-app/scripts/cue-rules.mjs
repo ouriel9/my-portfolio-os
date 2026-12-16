@@ -7,7 +7,8 @@
 export const RULES = {
   minCues: 6,
   maxCues: 10,
-  maxTextChars: 90,
+  /** A cue line fits two lines of the cue row at 360 px (scripts/cue-lines.mjs measures it in the app font, D65). */
+  maxTextChars: { he: 56, en: 60 },
   minDetailSentences: 2,
   maxTempoPhases: 6,
   maxTempoSec: 10,
@@ -85,7 +86,8 @@ function localized(v, where, out, opts = {}) {
     if (lang === 'he' && /\p{L}/u.test(s) && !HEBREW.test(s)) out.push(`${where}.he: has letters but no Hebrew ones`)
     if (lang === 'he' && masculineForm(s)) out.push(`${where}.he: "${masculineForm(s)}" is masculine / 2nd person: use the gender-neutral infinitive (D14)`)
     if (lang === 'en' && HEBREW.test(s)) out.push(`${where}.en: contains Hebrew letters`)
-    if (opts.maxChars && chars(s) > opts.maxChars) out.push(`${where}.${lang}: ${chars(s)} chars (max ${opts.maxChars})`)
+    const max = typeof opts.maxChars === 'object' ? opts.maxChars[lang] : opts.maxChars
+    if (max && chars(s) > max) out.push(`${where}.${lang}: ${chars(s)} chars (max ${max})`)
     if (opts.minSentences && countSentences(s) < opts.minSentences)
       out.push(`${where}.${lang}: ${countSentences(s)} sentence(s) (min ${opts.minSentences})`)
   }

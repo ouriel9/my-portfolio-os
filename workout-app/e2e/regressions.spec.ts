@@ -4,7 +4,7 @@ import { BENCH, exercise, onboard, pad, pickNextWorkout, startWorkout, tickSet, 
 /** QA rounds 3–4 regressions. */
 
 /** Workout B's supinated seated curl (spec §1.3: the 65° bench; src/data/exercises.generated.ts). */
-const CURL = 'כפיפת מרפקים בישיבה בשיפוע קל (65°)'
+const CURL = 'כפיפת מרפקים בשיפוע 65°'
 
 /** How the toast and the action sit vertically ("clear" when they do not overlap). */
 async function overlapOf(toast: Locator, action: Locator): Promise<string> {
@@ -36,7 +36,7 @@ test('editor: Undo toasts stay clear of Add exercise, removal after removal', as
   await onboard(page, { locale: 'en' })
   await openWorkoutAEditor(page)
   const add = page.getByRole('button', { name: 'Add exercise' })
-  for (const name of ['Decline Barbell Bench Press', 'Pec Deck (Machine Fly)', 'Cable Reverse Fly']) {
+  for (const name of ['Decline Barbell Bench Press', 'Pec Deck Fly', 'Cable Reverse Fly']) {
     const edit = page.getByRole('button', { name: `Edit ${name}` })
     await edit.click()
     const sheet = page.getByRole('dialog')

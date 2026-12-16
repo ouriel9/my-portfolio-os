@@ -8,8 +8,8 @@
         "en": "Line your knee joint up with the machine's pivot"
       },
       "detail": {
-        "he": "לכוונן את משענת הגב קדימה או אחורה עד שהצד של מפרק הברך נמצא מול הציר של זרוע המכונה (בדרך כלל נקודה מסומנת). כשהברך והציר בקו אחד, הרולר מסתובב יחד עם השוק וההתנגדות אחידה לכל אורך הטווח. אם הם לא מיושרים, הרולר גולש לאורך השוק, וחלק מהעומס הופך ללחץ על הברך במקום עבודה לירך האחורית. בדיקה: הרולר נשאר באותה נקודה מעל העקב מתחילת החזרה ועד סופה.",
-        "en": "Move the backrest forward or back until the side of your knee joint lines up with the machine arm's pivot (usually a marked dot). When knee and pivot are in line, the roller turns with your lower leg and the resistance stays even through the range. When they're not, the roller slides along your leg and part of the load becomes stress on the knee instead of work for the hamstrings. Self-check: the roller stays on the same spot above your heel from the start of the rep to the end."
+        "he": "לכוונן את משענת הגב קדימה או אחורה עד שהבליטה הגרמית בצד הברך נמצאת מול הציר של זרוע המכונה (לרוב מסומן בנקודה). כשהברך והציר בקו אחד, הרולר מסתובב יחד עם השוק וההתנגדות נשארת על הירך האחורית לכל אורך הטווח; כשהם לא מיושרים, הרולר גולש לאורך השוק וחלק מהעומס הופך ללחץ על הברך. בדיקה: הרולר נשאר באותה נקודה מעל העקב מתחילת החזרה ועד סופה.",
+        "en": "Move the backrest forward or back until the bony point on the side of your knee sits opposite the machine arm's pivot (usually a marked dot). With knee and pivot in line, the roller turns with your lower leg and the resistance stays on the hamstrings through the whole range; out of line, the roller slides along your shin and part of the load becomes stress on the knee. Self-check: the roller stays on the same spot above your heel from the start of the rep to the end."
       },
       "diagram": {
         "kind": "pose",
@@ -23,12 +23,12 @@
     {
       "id": "roller-above-heels",
       "text": {
-        "he": "הרולר התחתון ממש מעל העקבים, באזור גיד אכילס",
-        "en": "Lower roller just above your heels, at the Achilles"
+        "he": "הרולר התחתון ממש מעל העקבים, על גיד אכילס",
+        "en": "Lower roller just above your heels, on the Achilles"
       },
       "detail": {
-        "he": "להניח את השוקיים על הרולר כך שהוא נוגע ממש מעל העקב, באזור גיד אכילס. נמוך על השוק = מנוף ארוך, והירך האחורית עובדת לאורך כל הטווח. גבוה מדי (על השריר של השוק) מקצר את המנוף; נמוך מדי (על העקב) – הרולר מחליק מהרגל בסוף הכיפוף. בדיקה: בכיפוף מלא הרולר עדיין יושב יציב מעל העקב.",
-        "en": "Rest your lower legs on the roller so it touches just above the heel, at the Achilles tendon. Low on the leg means a long lever, and the hamstrings work through the whole range. Too high (on the calf muscle) shortens the lever; too low (on the heel) and the roller slips off at the end of the curl. Self-check: at full bend the roller still sits steadily above your heels."
+        "he": "להניח את השוקיים על הרולר כך שהוא נוגע ממש מעל העקב, על גיד אכילס. שם הוא יושב על גיד ולא על שריר, ולא זז לאורך הכיפוף. גבוה מדי, על בטן שריר התאומים, הוא נלחץ לתוך השריר וגולש בזמן התנועה; נמוך מדי, על העקב או על הנעל, הוא מחליק בסוף הכיפוף. בדיקה: בכיפוף מלא הרולר עדיין יושב יציב מעל העקבים.",
+        "en": "Rest your lower legs on the roller so it touches just above the heel, on the Achilles tendon. There it sits on tendon rather than muscle and stays put as you curl. Too high, on the bulk of the calf, it digs into the muscle and slides during the rep; too low, on the heel or the shoe, it slips off at the end of the curl. Self-check: at full bend the roller still sits steadily above your heels."
       },
       "diagram": {
         "kind": "pose",
@@ -47,8 +47,8 @@
         "en": "Clamp the thigh pad down firmly, just above your knees"
       },
       "detail": {
-        "he": "להוריד את כרית הירכיים עד שהיא לוחצת היטב על החלק התחתון של הירכיים, ממש מעל הברכיים – צמוד, אבל לא עד כאב. הכרית מקבעת את הירכיים, כך שרק הברך זזה. כרית רפויה מאפשרת לירכיים להתרומם בזמן הכיפוף, האגן זז, והטווח והעבודה של הירך האחורית הולכים לאיבוד. בדיקה: בזמן הכיפוף הירכיים לא זזות בכלל מתחת לכרית.",
-        "en": "Lower the thigh pad until it presses firmly on the lower thighs, just above the knees – snug, but not painful. The pad pins your thighs so only the knee moves. A loose pad lets the thighs lift as you curl, the pelvis shifts, and you lose range and hamstring work. Self-check: as you curl, your thighs don't move at all under the pad."
+        "he": "להוריד את כרית הירכיים עד שהיא לוחצת היטב על החלק התחתון של הירכיים, ממש מעל פיקות הברך – צמוד, אבל לא עד כאב. בזמן הכיפוף ההתנגדות של הרולר נוטה להרים את קצה הירך שליד הברך; הכרית מקבעת אותו כך שכל התנועה קורית בברך. כרית רפויה נותנת לירכיים להתרומם, והברך זזה מהציר. בדיקה: בזמן הכיפוף הירכיים לא זזות בכלל מתחת לכרית.",
+        "en": "Lower the thigh pad until it presses firmly on the lower thighs, just above the kneecaps – snug, but not painful. As you curl, the roller's resistance tends to lift the knee end of the thighs; the pad pins them so all the motion happens at the knee. A loose pad lets the thighs rise and the knee drift off the pivot. Self-check: as you curl, your thighs don't move at all under the pad."
       },
       "diagram": {
         "kind": "pose",
@@ -70,12 +70,12 @@
     {
       "id": "sit-tall-stretch",
       "text": {
-        "he": "לשבת זקוף, או להטות מעט קדימה, למתיחה גדולה יותר",
-        "en": "Sit tall – or lean slightly forward – for a bigger hamstring stretch"
+        "he": "לשבת זקוף, או להטות קדימה מהירכיים – לא מהגב",
+        "en": "Sit tall, or lean forward from the hips – not the back"
       },
       "detail": {
-        "he": "הירך האחורית חוצה גם את מפרק הירך וגם את הברך. בישיבה מפרק הירך כפוף, ולכן השריר עובד במצב מוארך יותר מאשר בשכיבה – ובמחקר שבו כל משתתף אימן רגל אחת בכל גרסה, הרגל שאומנה בישיבה גדלה יותר (כ־14% לעומת 9%). לכן המשענת זקופה, הגב צמוד אליה והאגן לא מחליק קדימה במושב. הטיה קלה של הגו קדימה מהירכיים, עם גב ישר, מוסיפה עוד מתיחה. התחושה: מתיחה ברורה מאחורי הירך כשהרגליים כמעט ישרות.",
-        "en": "The hamstrings cross both the hip and the knee. Seated, your hip is bent, so the muscle works at a longer length than when lying down – and in a study where each person trained one leg each way, the seated leg grew more (about 14% vs 9%). So keep the backrest upright, your back against it and your hips from sliding forward on the seat. Tipping your torso slightly forward from the hips, back straight, adds even more stretch. The feel: a clear stretch behind the thigh when your legs are nearly straight."
+        "he": "הירך האחורית חוצה גם את מפרק הירך וגם את הברך, ולכן כפיפת הירך בישיבה מאריכה אותה. במחקר שבו כל משתתף אימן רגל אחת בישיבה ורגל אחת בשכיבה, הרגל בישיבה גדלה יותר (14% לעומת 9%). הטיה קדימה מוסיפה כפיפה בירך רק כשהאגן נוטה יחד עם הגו והגב התחתון נשאר ישר; עיגול הגב מגלגל את האגן לאחור ומבטל את התוספת. בדיקה: למטה הברכיים עדיין מתיישרות; אם לא – להטות פחות.",
+        "en": "The hamstrings cross both the hip and the knee, so the bent hip of the seated position lengthens them. In a study where each person trained one leg seated and the other lying, the seated leg grew more (14% vs 9%). Leaning forward adds hip flexion only when the pelvis tips with the torso and the lower back stays neutral; rounding the back rolls the pelvis back and cancels the gain. Self-check: at the bottom your knees still straighten; if they don't, lean less."
       },
       "diagram": {
         "kind": "pose",
@@ -94,14 +94,25 @@
       }
     },
     {
+      "id": "hips-planted",
+      "text": {
+        "he": "הישבן בסוף המושב – בלי להחליק קדימה או להישען אחורה",
+        "en": "Buttocks stay back – no sliding forward or leaning back"
+      },
+      "detail": {
+        "he": "כשהמשקל כבד, הגוף מחליק קדימה במושב או נשען אחורה ומושך בידיות. שתי התנועות מיישרות את הירך, ולכן מקצרות את הירך האחורית ומוותרות על היתרון של הישיבה; ההחלקה גם מזיזה את הברך מהציר. הידיות רק מייצבות. בדיקה: זווית הגו והמקום של הישבן במושב זהים בחזרה הראשונה ובאחרונה.",
+        "en": "When the weight is heavy, the body slides forward on the seat or leans back and pulls on the handles. Both moves straighten the hip, so they shorten the hamstrings and give away the seated advantage; sliding also moves the knee off the pivot. The handles only steady you. Self-check: your torso angle and where you sit are the same on the first rep and the last."
+      }
+    },
+    {
       "id": "heels-under-seat",
       "text": {
         "he": "למשוך את העקבים למטה ואחורה, מתחת למושב",
         "en": "Pull your heels down and back, under the seat"
       },
       "detail": {
-        "he": "לכופף את הברכיים כמה שאפשר – רצוי מעבר ל־90 מעלות, עד שהעקבים מתחת לקצה המושב – ולהחזיק שנייה בכיווץ. החלק האחרון של הטווח הוא הקשה ביותר, ושם הירך האחורית עובדת בעוצמה הגבוהה ביותר. מרגישים את גב הירך מתקשה לכל אורכו. הטעות הנפוצה: לעצור באמצע הדרך כי המשקל כבד מדי.",
-        "en": "Bend your knees as far as you can – ideally past 90°, until your heels are under the front edge of the seat – and hold the squeeze for a second. The last part of the range is the hardest, and that's where the hamstrings work at their highest intensity. You should feel the back of the thigh harden along its whole length. The usual mistake is stopping halfway because the weight is too heavy."
+        "he": "לכופף את הברכיים עד שהעקבים מתחת לקצה המושב – כ־110–120° כיפוף, יותר מ־90° – ולהחזיק שם שנייה. כאן הירך האחורית במצב הכי מקוצר שלה, והחזקה בלי שהירכיים זזות מראה שהיא סיימה את התנועה ולא התנופה. בדיקה: אם אי אפשר להחזיק שנייה בכיפוף המלא, המשקל כבד מדי.",
+        "en": "Bend your knees until your heels are under the front edge of the seat – about 110–120° of knee bend, past 90° – and hold there for a second. This is where the hamstrings are at their shortest, and holding it with the thighs still shows they finished the rep, not momentum. Self-check: if you can't hold full bend for a second, the weight is too heavy."
       },
       "diagram": {
         "kind": "pose",
@@ -120,25 +131,14 @@
       }
     },
     {
-      "id": "hips-planted",
-      "text": {
-        "he": "האגן נטוע במושב – בלי להישען אחורה ולמשוך בידיות",
-        "en": "Hips stay planted – no leaning back and yanking the handles"
-      },
-      "detail": {
-        "he": "הידיים מחזיקות את הידיות רק כדי לייצב את הגוף. כשהמשקל כבד מדי, נוטים להישען אחורה בבת אחת ולמשוך בידיים – זה מקצר את המתיחה של הירך האחורית ומעביר את העבודה לתנופה. בדיקה: הגו נשאר באותה זווית לאורך כל הסט, והאגן לא מחליק במושב.",
-        "en": "Your hands hold the handles only to steady your body. When the weight is too heavy, people lean back sharply and pull with the arms – that shortens the hamstring stretch and hands the work over to momentum. Self-check: your torso keeps the same angle through the whole set, and your hips don't slide on the seat."
-      }
-    },
-    {
       "id": "slow-return",
       "text": {
-        "he": "לחזור לאט, 3 שניות, עד רגליים כמעט ישרות",
-        "en": "Return slowly, over 3 seconds, to almost-straight legs"
+        "he": "לחזור ב־3 שניות עד ברכיים ישרות",
+        "en": "Return over 3 seconds to straight knees"
       },
       "detail": {
-        "he": "אחרי ההחזקה להחזיר את הרגליים לאט ובשליטה עד שהן כמעט ישרות, ולהרגיש את המתיחה מאחורי הירך. כאן השריר עובד במצב מוארך – בדיוק היתרון של הגרסה בישיבה. חזרה מהירה מטיחה את המשקולות וזורקת את היתרון הזה. בדיקה: המשקולות לא נוגעות בערימה בין החזרות.",
-        "en": "After the hold, bring your legs back slowly and under control until they're almost straight, and feel the stretch behind the thigh. Here the muscle works at long length – exactly the advantage of the seated version. A fast return slams the plates and throws that advantage away. Self-check: the plates don't touch the stack between reps."
+        "he": "אחרי ההחזקה להחזיר את הרגליים לאט עד שהברכיים ישרות, או עד כ־10° מישר, ולהרגיש מתיחה מאחורי הירך. זה החלק המוארך של הטווח – בדיוק היתרון של הגרסה בישיבה; חזרה מהירה או עצירה באמצע הדרך זורקות אותו. בדיקה: המשקולות לא נחות על הערימה בין החזרות.",
+        "en": "After the hold, bring your legs back slowly until your knees are straight, or within about 10° of straight, and feel the stretch behind the thigh. This is the long-length part of the range – exactly the seated curl's advantage; a fast return or stopping halfway throws it away. Self-check: the plates don't rest on the stack between reps."
       },
       "diagram": {
         "kind": "tempo",
@@ -152,8 +152,8 @@
           },
           {
             "label": {
-              "he": "כיווץ",
-              "en": "Squeeze"
+              "he": "החזקה",
+              "en": "Hold"
             },
             "sec": 1
           },
@@ -170,12 +170,12 @@
     {
       "id": "ankles",
       "text": {
-        "he": "קרסול קבוע לכל הסט – כף רגל מעט מתוחה מעבירה יותר עבודה לירך האחורית",
-        "en": "Keep the ankle fixed all set – slightly pointed toes shift more work to the hamstrings"
+        "he": "קרסול במנח אחד לכל הסט",
+        "en": "Keep one ankle position for the whole set"
       },
       "detail": {
-        "he": "גם שריר התאומים חוצה את הברך ועוזר לכופף אותה, במיוחד כשהאצבעות משוכות לכיוון השוק. כשמותחים מעט את כפות הרגליים (אצבעות קדימה), התאומים כבר מקוצרים ועוזרים פחות – והירך האחורית עושה יותר מהעבודה. ההבדל לא גדול, ולכן העיקר הוא לבחור מצב ולשמור עליו לאורך כל הסט. הטעות הנפוצה: להחליף תנוחת קרסול באמצע הסט כדי 'לשרוד' עוד חזרה.",
-        "en": "The calf muscle also crosses the knee and helps bend it, especially when your toes are pulled toward your shins. When you point your feet slightly (toes away), the calves are already shortened and help less – so the hamstrings do more of the work. The difference isn't huge, so the main thing is to pick a position and keep it for the whole set. The usual mistake is changing ankle position mid-set to 'survive' one more rep."
+        "he": "גם שריר התאומים חוצה את הברך ועוזר לכופף אותה. כשהאצבעות משוכות לכיוון השוק הוא מוארך ומוסיף כוח, בעיקר כשהברך כמעט ישרה – ולכן מרימים כך יותר. במחקר על כפיפה בשכיבה, מנח הקרסול לא שינה את פעילות הירך האחורית ואת הגדילה של הראש הארוך של הדו־ראשי, אז אין מנח 'נכון' – רק מנח עקבי. הטעות הנפוצה: להחליף מנח באמצע הסט כדי להוציא עוד חזרה.",
+        "en": "The calf muscle (gastrocnemius) also crosses the knee and helps bend it. With the toes pulled toward the shins it is longer and adds force, mostly when the knee is nearly straight – so you lift more that way. In a lying-curl study, ankle position changed neither hamstring activity nor the growth of the biceps femoris long head, so there's no 'right' position – only a consistent one. The usual mistake: switching position mid-set to squeeze out another rep."
       }
     },
     {
@@ -185,19 +185,19 @@
         "en": "Exhale as you curl, inhale on the return"
       },
       "detail": {
-        "he": "לנשוף בזמן שמושכים את העקבים מתחת למושב ולשאוף בזמן שהרגליים חוזרות לאט קדימה. נשימה בקצב התנועה עוזרת לשמור על הקצב האיטי בחזרה ומונעת עצירת נשימה ארוכה. הגו נשאר רגוע ויציב – הבטן מעט דרוכה, הכתפיים למטה.",
-        "en": "Breathe out as you pull your heels under the seat and breathe in as your legs travel slowly back. Breathing with the movement helps you keep the slow return and avoids long breath-holds. Your torso stays calm and steady – belly lightly braced, shoulders down."
+        "he": "לשאוף כשהברכיים ישרות, לנשוף לאורך הכיפוף וההחזקה, ולשאוף שוב במהלך 3 שניות החזרה. כשהגב נתמך אין צורך בנשימה עצורה ארוכה, ונשימה בקצב התנועה עוזרת לשמור על חזרה איטית. בדיקה: הפנים והצוואר רגועים, והכתפיים לא עולות.",
+        "en": "Breathe in with the knees straight, breathe out through the curl and the hold, and breathe in again during the 3 s return. With your back supported there's no need for a long held breath, and breathing with the movement helps keep the return slow. Self-check: face and neck relaxed, shoulders not creeping up."
       }
     }
   ],
   "setupCard": {
     "stance": {
-      "he": "ישיבה זקופה, ירכיים במלואן על המושב ומקבילות זו לזו ברוחב האגן, ידיים על הידיות.",
-      "en": "Sit tall, thighs fully on the seat and parallel, hip-width apart, hands on the handles."
+      "he": "הישבן בסוף המושב, ירכיים מקבילות ברוחב האגן, גב על המשענת או בהטיה קדימה מהירכיים, ידיים על הידיות.",
+      "en": "Buttocks at the back of the seat, thighs parallel and hip-width apart, back on the pad or leaning forward from the hips, hands on the handles."
     },
     "position": {
-      "he": "מפרק הברך מול ציר המכונה, הרולר התחתון מעל העקבים, כרית הירכיים צמודה ממש מעל הברכיים.",
-      "en": "Knee joint in line with the machine's pivot, lower roller above the heels, thigh pad snug just above the knees."
+      "he": "מפרק הברך מול ציר המכונה, הרולר התחתון על גיד אכילס, כרית הירכיים צמודה ממש מעל פיקות הברך.",
+      "en": "Knee joint in line with the machine's pivot, lower roller on the Achilles tendon, thigh pad snug just above the kneecaps."
     },
     "machine": [
       {
@@ -206,8 +206,8 @@
           "en": "Backrest (fore/aft)"
         },
         "value": {
-          "he": "עד שהברך מול הציר; משענת זקופה – לא שכובה, כדי לשמור על מתיחה בירך האחורית",
-          "en": "Until the knee is on the pivot; keep it upright, not reclined, to keep the hamstring stretch"
+          "he": "עד שהברך מול הציר; אם יש שיפוע – זקופה, כי משענת שכובה מיישרת את הירך ומקצרת את הירך האחורית",
+          "en": "Until the knee is on the pivot; if it reclines, keep it upright, because reclining straightens the hip and shortens the hamstrings"
         }
       },
       {
@@ -216,8 +216,8 @@
           "en": "Lower roller"
         },
         "value": {
-          "he": "ממש מעל העקב, באזור גיד אכילס",
-          "en": "Just above the heel, at the Achilles"
+          "he": "ממש מעל העקב, על גיד אכילס",
+          "en": "Just above the heel, on the Achilles tendon"
         }
       },
       {
@@ -226,8 +226,8 @@
           "en": "Thigh pad"
         },
         "value": {
-          "he": "צמודה וחזקה, ממש מעל הברכיים",
-          "en": "Snug and firm, just above the knees"
+          "he": "צמודה וחזקה, ממש מעל פיקות הברך",
+          "en": "Snug and firm, just above the kneecaps"
         }
       },
       {
@@ -236,8 +236,8 @@
           "en": "Start position"
         },
         "value": {
-          "he": "רגליים כמעט ישרות, עם מתיחה ברורה והמשקל לא נח",
-          "en": "Legs almost straight, with a clear stretch and the stack off its rest"
+          "he": "ברכיים ישרות, המשקולות מורמות מעט מהערימה",
+          "en": "Knees straight, plates just lifted off the stack"
         }
       }
     ]
@@ -245,7 +245,7 @@
   "sources": [
     "https://pubmed.ncbi.nlm.nih.gov/33009197/",
     "https://exrx.net/WeightExercises/Hamstrings/LVSeatedLegCurl",
-    "https://blog.nasm.org/seated-vs-prone-leg-curl",
-    "https://www.strongerbyscience.com/stretch-mediated-hypertrophy/"
+    "https://pubmed.ncbi.nlm.nih.gov/37194431/",
+    "https://pubmed.ncbi.nlm.nih.gov/12223171/"
   ]
 }

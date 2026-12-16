@@ -4,12 +4,12 @@
     {
       "id": "grip-width",
       "text": {
-        "he": "אחיזה תחתונה, הידיים בערך ברוחב הכתפיים",
-        "en": "Underhand grip, hands about shoulder width"
+        "he": "אחיזה תחתונה ברוחב הכתפיים, אגודלים סגורים",
+        "en": "Underhand grip at shoulder width, thumbs wrapped"
       },
       "detail": {
-        "he": "לאחוז במוט כשכפות הידיים פונות קדימה והידיים בערך ברוחב הכתפיים, כך שהאמות תלויות ישר למטה בהמשך לזרועות. אחיזה צרה או רחבה בהרבה מכריחה את שורשי כף היד ואת המרפקים להתפתל. לסגור את האגודלים סביב המוט. אם המוט הישר מציק לשורשי כף היד או למרפקים — לעבור למוט EZ, שמאמן את אותם שרירים.",
-        "en": "Hold the bar with your palms facing forward and your hands about shoulder width apart, so the forearms hang straight down in line with the upper arms. Much narrower or wider grips force the wrists and elbows into twisted positions. Wrap your thumbs around the bar. If the straight bar bothers your wrists or elbows, switch to an EZ bar — it trains the same muscles."
+        "he": "לאחוז במוט כשכפות הידיים פונות קדימה, כ־40–45 ס״מ בין הידיים, כך שמלפנים האמות תלויות אנכית ומקבילות. המוט הישר נועל את האמות בסופינציה מלאה – אחד משני התפקידים של היד הקדמית – ולכן היא עובדת בו הכי חזק; אם זה מציק לשורשי כף היד או למרפקים, מוט EZ נותן פעילות דומה (Marcolin 2018). בדיקה: מלפנים, האמות אנכיות כשהידיים תלויות.",
+        "en": "Hold the bar palms forward, about 40–45 cm between the hands, so from the front the forearms hang vertical and parallel. The straight bar locks the forearms fully supinated – one of the biceps' two jobs – so the biceps works hardest here; if that bothers the wrists or elbows, an EZ bar gives similar activity (Marcolin 2018). Self-check: from the front, the forearms are vertical while the arms hang."
       },
       "diagram": {
         "kind": "pose",
@@ -24,23 +24,34 @@
     {
       "id": "stand-tall-brace",
       "text": {
-        "he": "לעמוד זקוף, לנעול את הבטן ולכווץ את הישבן",
-        "en": "Stand tall, brace the abs and squeeze the glutes"
+        "he": "לעמוד זקוף, בטן וישבן נעולים – בלי הטיה לאחור",
+        "en": "Stand tall, abs and glutes braced – no leaning back"
       },
       "detail": {
-        "he": "לפני החזרה הראשונה, לנעול את הבטן ולכווץ את הישבן כך שהגו הופך לעמוד קבוע. זה מונע תנופה מהאגן וקשת בגב התחתון כשהמוט מתחיל להרגיש כבד. כשהגוף נעול, כל סנטימטר שהמוט עובר מגיע מהיד הקדמית. אם צריך להישען לאחור כדי לסיים חזרות — המשקל כבד מדי.",
-        "en": "Before the first rep, tighten your stomach and buttocks so the torso becomes a fixed post. This stops the hips from swinging and the lower back from arching as the bar starts to feel heavy. With a braced body, every centimeter the bar travels comes from the biceps. If you have to lean back to finish reps, the weight is too heavy."
+        "he": "כפות רגליים ברוחב האגן, ברכיים רכות, הצלעות מעל האגן, ולנעול בטן וישבן לפני החזרה הראשונה. הטיה לאחור או דחיפה מהאגן מעבירות את המוט דרך הנקודה הקשה ביותר – כשהאמות אופקיות – בכוח הירכיים והגב התחתון ולא בכוח כופפי המרפק, ומקשתות את הגב התחתון תחת עומס. בדיקה: הכתפיים נשארות מעל האגן כל הסט; אם צריך להישען כדי לסיים חזרה, המשקל כבד מדי.",
+        "en": "Feet hip-width, knees soft, ribs stacked over the pelvis; brace the abs and glutes before the first rep. Leaning back or driving with the hips carries the bar through its hardest point – forearms horizontal – with the hips and lower back instead of the elbow flexors, and arches the lower back under load. Self-check: the shoulders stay over the hips for the whole set; if you have to lean to finish a rep, the weight is too heavy."
+      }
+    },
+    {
+      "id": "shoulders-back-down",
+      "text": {
+        "he": "שכמות קלות אחורה ולמטה – ולא זזות",
+        "en": "Shoulder blades lightly back and down – and still"
+      },
+      "detail": {
+        "he": "לפני החזרה, להוריד את השכמות מעט אחורה ולמטה – בלי לכווץ אותן חזק – ולהשאיר אותן כך עד סוף הסט. גלגול הכתפיים קדימה בסוף הכפיפה מקדם את המרפקים (כפיפת כתף), והכתף הקדמית עוזרת להרים; משיכת כתפיים למעלה מעבירה את הסיום לטרפז העליון. בדיקה: עצמות הבריח לא עולות והחזה לא שוקע כשהמוט למעלה.",
+        "en": "Before the rep, set the shoulder blades slightly back and down – without pinching them hard – and keep them there to the end of the set. Rolling the shoulders forward at the top carries the elbows forward (shoulder flexion), so the front delts help lift; shrugging hands the finish to the upper traps. Self-check: the collarbones don't rise and the chest doesn't sink with the bar at the top."
       }
     },
     {
       "id": "elbows-pinned",
       "text": {
-        "he": "מרפקים צמודים לגוף — רק האמות זזות",
-        "en": "Elbows at your sides — only the forearms move"
+        "he": "זרועות לצד הגו – רק המרפקים מתכופפים",
+        "en": "Upper arms beside the torso – only the elbows bend"
       },
       "detail": {
-        "he": "להשאיר את הזרועות קרובות לצדי הגוף ולתת למרפקים לעבוד כמו ציר של דלת: האמות עולות והזרועות כמעט לא זזות. כשהמרפקים נודדים הרבה קדימה, הכתף הקדמית נכנסת לעבודה והיד הקדמית עובדת פחות. תזוזה קטנה של המרפקים קדימה ממש בסוף התנועה היא טבעית — כמה סנטימטרים, לא תנופה גדולה. לדמיין שהמרפקים מודבקים קלות לצלעות.",
-        "en": "Keep the upper arms close to the sides of your body and let the elbows work like door hinges: the forearms swing up while the upper arms stay almost still. When the elbows drift far forward, the front of the shoulder joins in and the biceps work less. A small forward movement of the elbows at the very top is natural — a few centimeters, not a big swing. Imagine your elbows lightly glued to your ribs."
+        "he": "הזרועות תלויות כמעט אנכית לצד הגו לאורך כל החזרה, והמרפק עובד כמו ציר. מרפקים שנודדים קדימה הם כפיפת כתף: הכתף הקדמית נכנסת לעבודה, והאמות מגיעות לאנך מוקדם – שם משקל המוט נמצא מעל המרפק והיד הקדמית כמעט לא עובדת. תזוזה של כמה ס״מ ממש בסוף הכפיפה טבעית. בדיקה: מהצד, המרפק נשאר ליד המותן מתחילת החזרה ועד סופה.",
+        "en": "The upper arms hang almost vertical beside the torso for the whole rep, and the elbow works like a hinge. Elbows drifting forward are shoulder flexion: the front delts join in, and the forearms reach vertical early – where the bar's weight sits over the elbow and the biceps barely works. A few centimetres of drift at the very top is natural. Self-check: from the side, the elbow stays beside the waist from the start of the rep to the end."
       },
       "diagram": {
         "kind": "pose",
@@ -55,12 +66,12 @@
     {
       "id": "curl-arc",
       "text": {
-        "he": "להרים את המוט בקשת עד לגובה החזה העליון",
-        "en": "Curl the bar in an arc up to the upper chest"
+        "he": "המוט עולה בקשת עד מול החזה העליון",
+        "en": "Curl the bar in an arc to the upper chest"
       },
       "detail": {
-        "he": "המוט עובר בחצי עיגול סביב המרפקים — קדימה ולמעלה — ומסיים מול החזה העליון, ממש מתחת לסנטר. לא לגרור אותו צמוד לגוף ולא להרים אותו ישר למעלה עם המרפקים — כך הכפיפה הופכת לחתירה. לעצור כשהאמות כמעט אנכיות והיד הקדמית מכווצת לגמרי; עלייה גבוהה יותר, עם מרפקים שנשלחים קדימה, רק מורידה את העומס מהיד הקדמית. בדיקה מהצד: המרפקים נשארים בערך באותו מקום, והמוט מצייר קשת ולא קו ישר.",
-        "en": "The bar travels in a half-circle around the elbows — out and up — finishing in front of the upper chest, just below the chin. Don’t drag it up along your body or lift it straight up with the elbows — that turns the curl into a row. Stop when the forearms are nearly vertical and the biceps are fully squeezed; going higher by pushing the elbows forward only takes the load off the biceps. Check from the side: the elbows stay roughly in place and the bar draws an arc, not a straight line."
+        "he": "המוט עובר בחצי עיגול סביב המרפקים – קדימה ולמעלה – ומסיים מול החזה העליון, כשהמרפק כפוף עד הסוף (כ־135–145°). לעצור שם ולהחזיק שנייה: עלייה גבוהה יותר אפשרית רק בקידום המרפקים, והיא מורידה את העומס מהיד הקדמית. בדיקה: מהצד, המוט מצייר קשת והמרפקים נשארים במקום.",
+        "en": "The bar travels in a half-circle around the elbows – forward and up – and finishes in front of the upper chest with the elbow fully bent (about 135–145°). Stop there and hold one second: going higher is only possible by moving the elbows forward, and it takes the load off the biceps. Self-check: from the side, the bar draws an arc and the elbows stay put."
       },
       "diagram": {
         "kind": "path",
@@ -74,34 +85,23 @@
     {
       "id": "neutral-wrists",
       "text": {
-        "he": "שורשי כף היד ישרים, בהמשך לאמות",
-        "en": "Keep the wrists straight, in line with the forearms"
+        "he": "שורשי כף יד ישרים – בלי לגלגל אותם למעלה",
+        "en": "Wrists straight – don't curl them at the top"
       },
       "detail": {
-        "he": "להחזיק את שורשי כף היד ישרים, עם פרקי האצבעות בקו אחד עם האמות. שורש כף יד שמתכופף לאחור תחת העומס מעמיס על המפרק ומוריד מתח מהיד הקדמית; קיפול שלו פנימה מעביר את העבודה לאמות. שורש כף יד ניטרלי משאיר את העבודה ליד הקדמית ומגן על המפרק. לאחוז במוט חזק — אחיזה חזקה עוזרת לייצב את שורשי כף היד.",
-        "en": "Hold the wrists straight, with the knuckles in line with the forearms. Wrists bent back under the load strain the joint and take tension off the biceps; curling them toward you shifts the work to the forearms. A neutral wrist leaves the work with the biceps and protects the joint. Grip the bar firmly — a strong grip helps keep the wrists stable."
-      }
-    },
-    {
-      "id": "squeeze-top",
-      "text": {
-        "he": "לכווץ את היד הקדמית שנייה למעלה",
-        "en": "Squeeze the biceps for a second at the top"
-      },
-      "detail": {
-        "he": "למעלה, לעצור לשנייה ולכווץ את היד הקדמית כאילו מציגים אותה. העצירה מוכיחה שהמוט בשליטה ולא בתנופה, ומוסיפה זמן עבודה לכל חזרה. הכתפיים נשארות למטה והחזה לא זז בזמן הכיווץ — בלי למשוך כתפיים. מרגישים את קדמת הזרוע מכווצת לגמרי.",
-        "en": "At the top, pause for a second and squeeze the biceps as if you were showing them off. The pause proves you control the bar instead of swinging it, and it adds working time to every rep. Keep the shoulders down and the chest still during the squeeze — no shrugging. You should feel the front of the upper arm fully tight."
+        "he": "פרקי האצבעות בקו האמה מתחילת החזרה ועד סופה. גלגול שורש כף היד פנימה בסוף הכפיפה מקרב את המוט למרפק (מקצר את המנוף) ונותן לכופפי שורש כף היד לסיים את הסנטימטרים האחרונים; שבירה לאחור תחת העומס מעמיסה על המפרק. בדיקה: למעלה, גב כף היד ממשיך בקו ישר את גב האמה.",
+        "en": "Keep the knuckles in line with the forearms from the start of the rep to the end. Curling the wrists in at the top brings the bar closer to the elbow (a shorter lever) and lets the wrist flexors finish the last centimetres; bending them back under load strains the joint. Self-check: at the top, the back of the hand continues the line of the forearm."
       }
     },
     {
       "id": "full-extension-bottom",
       "text": {
-        "he": "להוריד עד ידיים ישרות לגמרי בכל חזרה",
-        "en": "Lower all the way to straight arms every rep"
+        "he": "לרדת עד מרפקים ישרים בכל חזרה",
+        "en": "Lower to straight elbows every rep"
       },
       "detail": {
-        "he": "לסיים כל חזרה עם מרפקים ישרים לגמרי והמוט שוב צמוד לירכיים, ולהתחיל את הבאה בלי מנוחה. בתחתית הכפיפה היד הקדמית במתיחה הגדולה ביותר, ומחקרים מראים שאימון בחלק הזה של הטווח בונה יותר שריר מאימון רק בחצי העליון. חצאי חזרות שנעצרים עם מרפקים כפופים מדלגים עליו. לא ״להשתחרר״ לגמרי בתחתית — לשמור על מתח קל בידיים.",
-        "en": "Finish each rep with the elbows fully straight and the bar back against your thighs, then start the next one without resting. The bottom of the curl is where the biceps are most stretched, and studies show that training this part of the range builds more muscle than training only the top half. Half reps that stop with bent elbows skip it. Don't go completely limp at the bottom — keep light tension in the arms."
+        "he": "כל חזרה מסתיימת כשהמרפקים ישרים (0–5°) והמוט שוב נוגע בירכיים, בלי שהכתפיים מתגלגלות קדימה. כאן היד הקדמית במצב הארוך ביותר; חצאי חזרות שנעצרים במרפק כפוף מדלגים על החלק המוארך של הטווח, שבמחקר על כפיפה בספסל כומר הגדיל יותר את החלק התחתון של היד הקדמית (Pedrosa 2023). בדיקה: בתחתית, הזרוע והאמה בקו ישר אחד.",
+        "en": "Every rep ends with the elbows straight (0–5°) and the bar back against the thighs, without the shoulders rolling forward. The biceps is at its longest here; half reps that stop with bent elbows skip the lengthened part of the range, which grew the lower biceps more in a preacher-curl study (Pedrosa 2023). Self-check: at the bottom, the upper arm and forearm form one straight line."
       },
       "diagram": {
         "kind": "pose",
@@ -121,12 +121,12 @@
     {
       "id": "slow-negative",
       "text": {
-        "he": "להוריד לאט — כשלוש שניות",
-        "en": "Lower slowly — about three seconds"
+        "he": "להוריד בכ־3 שניות, בלי להקפיץ מהירכיים",
+        "en": "Lower over about 3 s – no bounce off the thighs"
       },
       "detail": {
-        "he": "להרים תוך כשנייה, ואז להוריד את המוט במשך כשלוש שניות, תוך התנגדות לאורך כל הדרך למטה. ההורדה היא חצי מהחזרה: כשמתנגדים למשקל, היד הקדמית ממשיכה לעבוד גם בדרך למטה, ובמיוחד בחלק התחתון והמתוח של הטווח. כשמפילים את המוט, החצי הזה מתבזבז והמרפקים סופגים מכה בתחתית. לנשוף בהרמה ולשאוף בהורדה. אם המוט יורד מהר יותר ממה שאפשר לספור — להוריד משקל.",
-        "en": "Curl up in about a second, then lower the bar over about three seconds, resisting it all the way down. The lowering is half the rep: when you resist the weight, the biceps keep working on the way down, especially in the stretched bottom part of the range. Drop the bar and that half is wasted, and the elbows take a jolt at the bottom. Exhale as you curl and inhale as you lower. If the bar drops faster than you can count, reduce the weight."
+        "he": "להרים בכשנייה ולהוריד בכ־3 שניות באותה קשת, תוך שאיפה. בהורדה היד הקדמית עדיין מחזיקה את המשקל; הפלה של המוט מוותרת על חצי מהעבודה ונועלת את המרפקים במכה, והקפצה מהירכיים מתחילה את החזרה הבאה בתנופה. בדיקה: לספור שלוש עד שהמוט נוגע בירכיים, ולנשוף לאורך הכפיפה.",
+        "en": "Curl in about one second and lower over about 3 s along the same arc, breathing in. On the way down the biceps still holds the weight; dropping the bar gives up half the work and snaps the elbows straight, and a bounce off the thighs starts the next rep with momentum. Self-check: count three before the bar touches the thighs, and breathe out through the curl."
       },
       "diagram": {
         "kind": "tempo",
@@ -140,8 +140,8 @@
           },
           {
             "label": {
-              "he": "כיווץ",
-              "en": "Squeeze"
+              "he": "החזקה",
+              "en": "Hold"
             },
             "sec": 1
           },
@@ -158,12 +158,12 @@
   ],
   "setupCard": {
     "stance": {
-      "he": "לעמוד זקוף, רגליים ברוחב האגן, ברכיים רכות; בטן נעולה וישבן מכווץ.",
-      "en": "Stand tall, feet hip width, knees soft; abs and glutes braced."
+      "he": "לעמוד זקוף, רגליים ברוחב האגן, ברכיים רכות; בטן וישבן נעולים, הצלעות מעל האגן.",
+      "en": "Stand tall, feet hip width, knees soft; abs and glutes braced, ribs over the pelvis."
     },
     "position": {
-      "he": "אחיזה תחתונה בערך ברוחב הכתפיים; הידיים תלויות ישרות והמוט צמוד לקדמת הירכיים, המרפקים לצדי הגוף.",
-      "en": "Underhand grip about shoulder width; arms hanging straight with the bar against the front of the thighs, elbows at your sides."
+      "he": "אחיזה תחתונה ברוחב הכתפיים; ידיים תלויות ישרות, המוט על קדמת הירכיים והזרועות לצד הגו; שכמות קלות אחורה ולמטה.",
+      "en": "Underhand grip at shoulder width; arms hanging straight, the bar on the front of the thighs, upper arms beside the torso; shoulder blades lightly back and down."
     },
     "machine": [
       {
@@ -172,8 +172,8 @@
           "en": "Bar"
         },
         "value": {
-          "he": "מוט ישר (מוט כפיפה קבוע או מוט אולימפי); מוט EZ עדין יותר לשורשי כף היד",
-          "en": "Straight bar (fixed curl bar or Olympic bar); an EZ bar is easier on the wrists"
+          "he": "מוט ישר (מוט כפיפה קבוע או מוט אולימפי); מוט EZ אם שורשי כף היד או המרפקים מציקים",
+          "en": "Straight bar (fixed curl bar or Olympic bar); an EZ bar if the wrists or elbows complain"
         }
       },
       {
@@ -182,16 +182,18 @@
           "en": "Grip width"
         },
         "value": {
-          "he": "בערך ברוחב הכתפיים — כ־40–45 ס״מ בין הידיים",
-          "en": "About shoulder width — roughly 40–45 cm between the hands"
+          "he": "ברוחב הכתפיים – כ־40–45 ס״מ בין הידיים",
+          "en": "Shoulder width – about 40–45 cm between the hands"
         }
       }
     ]
   },
   "sources": [
+    "https://exrx.net/WeightExercises/Biceps/BBCurl",
     "https://www.nasm.org/resource-center/exercise-library/barbell-bicep-curl",
+    "https://doi.org/10.3390/sports11030064",
+    "https://doi.org/10.7717/peerj.5165",
     "https://pubmed.ncbi.nlm.nih.gov/36828324/",
-    "https://pubmed.ncbi.nlm.nih.gov/36662126/",
-    "https://builtwithscience.com/fitness-tips/fix-bicep-curls-mistakes"
+    "https://pubmed.ncbi.nlm.nih.gov/36662126/"
   ]
 }

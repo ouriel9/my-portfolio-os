@@ -218,8 +218,12 @@ const N = {
     en: 'Front delt activity in lateral raises is no higher than in the bench press.',
   },
   facePull: {
-    he: 'אין מחקר על פייס פול עצמו; הרמות נלקחו מתרגילים דומים.',
-    en: 'No study of the face pull itself; the levels come from similar exercises.',
+    he: 'אין מחקר על פייס פול עצמו; הרמות נלקחו מתרגילים דומים. השכמות נשארות קדימה, ולכן שרירי השכמה רק מחזיקים אותה.',
+    en: 'No study of the face pull itself; the levels come from similar exercises. The shoulder blades stay forward, so the muscles between them only hold.',
+  },
+  rearDelt: {
+    he: 'השכמות נשארות קדימה לכל הסט: הכתף האחורית עושה את התנועה, ושרירי השכמה רק מחזיקים אותה.',
+    en: 'The shoulder blades stay forward all set: the rear delt does the movement, the muscles between the blades only hold.',
   },
   hlrRF: {
     he: 'עובד כאן ככופף ירך, לא כפושט ברך.',
@@ -316,16 +320,19 @@ const FACE_PULL = map('face-pull', 'eye-level-external-rotation', 'C', [
   // evidence; the finish in external rotation makes the posterior cuff a prime mover, and this
   // keeps today's lists (upper back primary, traps secondary), as V3-SPEC §8.4 expects.
   r(['PostCuff'], 3, { ev: 'C', basis: ['emg', 'moment-arm'], src: ['reinold2004'] }),
-  r(['TrapM', 'TrapL'], 2, { ev: 'C', basis: ['emg'], src: ['ekstrom2003'] }),
-  c(['Rhom', 'TrapU'], 2),
+  // D65: the shoulder blades stay forward all set, so the retractors hold the blade (isometric).
+  r(['TrapM', 'TrapL'], 2, { ev: 'C', basis: ['emg'], src: ['ekstrom2003'], iso: true }),
+  iso(['Rhom'], 2),
+  c(['TrapU'], 2),
   iso(['DeltL'], 1),
   c(['LatU', 'Bic', 'Brach', 'BR'], 1),
 ], { note: N.facePull })
 
 const REVERSE_FLY = map('cable-reverse-fly', 'high-pulleys-crossed', 'C', [
-  r(['DeltP'], 3, { ev: 'C', basis: ['emg', 'length'], src: ['franke2015', 'schoenfeld2013rf'], peak: 'lengthened' }),
-  r(['TrapM'], 2, { ev: 'C', basis: ['emg'], src: ['ekstrom2003'] }),
-  r(['Rhom'], 2, { ev: 'C', basis: ['moment-arm'] }),
+  r(['DeltP'], 3, { ev: 'C', basis: ['emg', 'length'], src: ['franke2015', 'schoenfeld2013rf'], peak: 'lengthened', note: N.rearDelt }),
+  // D65: the shoulder blades stay forward all set, so the retractors hold the blade (isometric).
+  r(['TrapM'], 2, { ev: 'C', basis: ['emg'], src: ['ekstrom2003'], iso: true }),
+  r(['Rhom'], 2, { ev: 'C', basis: ['moment-arm'], iso: true }),
   r(['PostCuff'], 2, { ev: 'C', basis: ['emg'], src: ['schoenfeld2013rf'] }),
   c(['DeltL', 'TrapL', 'TrapU'], 1),
 ])
@@ -380,9 +387,9 @@ const INCLINE_CURL = map('seated-dumbbell-curl', 'backrest-65', 'B', [
 ])
 
 const HAMMER = map('seated-hammer-curl', 'backrest-65-neutral', 'C', [
-  r(['Brach'], 3, { ev: 'C', basis: ['moment-arm', 'emg'], src: ['kleiber2015', 'marcolin2023'] }),
+  r(['Brach'], 3, { ev: 'C', basis: ['moment-arm', 'emg'], src: ['kleiber2015', 'coratella2023bc'] }),
   r(['BR'], 3, { ev: 'C', contested: true, basis: ['emg', 'moment-arm'], src: ['kleiber2015'], note: N.hammer }),
-  r(['Bic'], 2, { ev: 'C', basis: ['emg'], src: ['marcolin2023', 'kleiber2015'] }),
+  r(['Bic'], 2, { ev: 'C', basis: ['emg'], src: ['coratella2023bc', 'kleiber2015'] }),
   iso(['FExt', 'FFlex'], 1),
 ], { contested: true })
 

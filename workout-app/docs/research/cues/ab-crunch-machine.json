@@ -4,12 +4,12 @@
     {
       "id": "pivot-at-lower-ribs",
       "text": {
-        "he": "לכוון את המושב כך שציר המכונה בגובה הצלעות התחתונות",
-        "en": "Set the seat so the machine's pivot is level with your lower ribs"
+        "he": "לכוון את המושב כך שהציר בין הצלעות התחתונות לטבור",
+        "en": "Set the seat so the pivot sits between lower ribs and navel"
       },
       "detail": {
-        "he": "למצוא את ציר המכונה – המפרק שסביבו הזרוע הנעה מסתובבת, לרוב מסומן במדבקה – ולכוון את המושב עד שהציר בערך בגובה הצלעות התחתונות או הטבור. עמוד השדרה מתכופף בעיקר סביב אמצע הגו, וכשהציר שם, המכונה נעה יחד עם הגוף. ציר נמוך מדי, ליד הירכיים, דוחף להתקפל מהירכיים במקום לגלגל את עמוד השדרה; ציר גבוה מדי גורם לכריות להילחץ לגוף ומקצר את הטווח. כשמוצאים את הגובה הנכון, לשמור את מספר המושב באפליקציה.",
-        "en": "Find the machine's pivot – the joint the moving arm rotates around, often marked with a sticker – and adjust the seat until it lines up roughly with your lower ribs or belly button. Your spine bends mostly around the middle of the trunk, so with the pivot there the machine moves together with you. With the pivot too low, near your hips, the machine pushes you to fold at the hips instead of curling your spine; too high, and the pads dig in and the range shrinks. Once it feels right, save the seat number in the app."
+        "he": "הציר הוא המפרק שסביבו הזרוע של המכונה מסתובבת, ולרוב הוא מסומן במדבקה. בכפיפת בטן עמוד השדרה מתכופף סביב אמצע הגו, וכשהציר בגובה הזה הזרוע נעה באותה קשת כמו הגו המתגלגל. ציר נמוך, בגובה הירכיים, מסובב את הגו סביב מפרק הירך – עבודה של מכופפי הירך; ציר גבוה מדי לוחץ את הכריות לגוף ומקצר את הטווח. בדיקה: בתחתית החזרה הידיות לא נלחצות לגוף ולא מתרחקות ממנו.",
+        "en": "The pivot is the joint the machine's arm rotates around, often marked with a sticker. In a crunch the spine bends around the middle of the trunk, so with the pivot there the arm travels on the same arc as your curling trunk. A low pivot, at hip level, rotates the trunk around the hip joint – hip-flexor work; one set too high presses the pads into you and shortens the range. Self-check: at the bottom of the rep the handles neither dig into you nor pull away from you."
       },
       "diagram": {
         "kind": "pose",
@@ -21,12 +21,12 @@
     {
       "id": "lock-legs-sit-tall",
       "text": {
-        "he": "להצמיד את השוקיים לגלילים ולשבת זקוף, צמוד למשענת",
-        "en": "Lock your legs against the rollers and sit tall against the back pad"
+        "he": "לשבת עד הסוף לאחור; הרגליים רק נשענות על הגלילים",
+        "en": "Sit all the way back; the legs only rest on the rollers"
       },
       "detail": {
-        "he": "לשבת עד הסוף לאחור, כך שהגב התחתון והאגן נוגעים בכרית, כפות הרגליים על הרצפה והברכיים בכ־90 מעלות, והגלילים צמודים לחלק התחתון של השוקיים מלפנים. קיבוע הרגליים משאיר את האגן יציב על המושב, ולכן הכפיפה חייבת לבוא מעמוד השדרה. כל חזרה מתחילה בישיבה זקופה עם גב ניטרלי – לא כשכבר שקועים קדימה. אם האגן מחליק קדימה על המושב במהלך הסט, להתארגן מחדש לפני שממשיכים.",
-        "en": "Sit all the way back so your lower back and pelvis touch the pad, feet flat on the floor, knees at about 90°, with the rollers against the lower front of your shins. Locking the legs keeps your pelvis still on the seat, so the bend has to come from your spine. Start every rep sitting tall with a neutral back – not already slumped forward. If your hips slide forward on the seat during the set, reset before you continue."
+        "he": "עצמות הישיבה על המושב, האגן והגב התחתון צמודים למשענת, ברכיים בכ־90°. הגלילים רק מונעים מהאגן להתרומם; משיכת הרגליים למעלה אל הגלילים היא כפיפה בירך, והיא נותנת למכופפי הירך עוגן למשוך ממנו את הגו קדימה. כל חזרה מתחילה בישיבה זקופה עם גב ניטרלי. בדיקה: השוקיים נחות על הגלילים בלי ללחוץ, והאגן לא מחליק קדימה במהלך הסט.",
+        "en": "Sit bones on the seat, pelvis and lower back against the pad, knees at about 90°. The rollers only stop the pelvis from lifting; pulling the legs up into them is hip flexion and gives the hip flexors an anchor to pull the trunk forward from. Start every rep sitting tall with a neutral back. Self-check: the shins rest on the rollers without pressing, and the pelvis doesn't slide forward during the set."
       },
       "diagram": {
         "kind": "pose",
@@ -39,22 +39,22 @@
       "id": "arms-just-hold",
       "text": {
         "he": "הידיים רק מחזיקות בידיות – לא מושכות",
-        "en": "Your hands just hold the handles – your arms don't pull"
+        "en": "Hands only hold the handles – the arms don't pull"
       },
       "detail": {
-        "he": "לאחוז בידיות בקלילות ליד הראש, מרפקים כפופים ומצביעים קדימה ולמטה, ולשמור על הזרועות קבועות ביחס לגו. הידיות צריכות לזוז רק כי הגו מתגלגל. משיכה עם הידיים מזיזה את המשקל, אבל דרך הכתפיים והגב הרחב במקום הבטן. בדיקה: לנסות חזרה אחת באחיזה רפויה – אם המשקל עדיין זז, הבטן עושה את העבודה.",
-        "en": "Hold the handles lightly beside your head, elbows bent and pointing forward and down, and keep your arms locked in that position relative to your torso. The handles should move only because your trunk curls. Pulling with the arms does move the weight, but through your shoulders and lats instead of your abs. Self-check: try one rep with a loose grip – if the weight still moves, your abs are doing the job."
+        "he": "לאחוז בידיות בקלילות ליד הראש, מרפקים כפופים ומכוונים קדימה ולמטה, ולנעול את הזרועות ביחס לגו: הידיות זזות רק כי הגו מתגלגל. משיכה של הידיות מטה היא יישור כתף – הגב הרחב והחזה מזיזים את המשקל במקום הבטן. בדיקה: חזרה אחת באחיזה רפויה; אם המשקל עדיין זז באותו טווח, הבטן עושה את העבודה.",
+        "en": "Hold the handles lightly beside your head, elbows bent and pointing forward and down, and keep the arms locked to the torso: the handles move only because the trunk curls. Pulling the handles down is shoulder extension – the lats and chest move the weight instead of the abs. Self-check: do one rep with a loose grip; if the weight still moves through the same range, the abs are doing the work."
       }
     },
     {
       "id": "ribs-to-pelvis",
       "text": {
-        "he": "לנשוף חזק ולגלגל את הצלעות מטה לכיוון האגן",
-        "en": "Breathe out hard and curl your ribs down toward your pelvis"
+        "he": "לנשוף ולגלגל את הצלעות מטה אל האגן",
+        "en": "Breathe out and curl your ribs down toward your pelvis"
       },
       "detail": {
-        "he": "להתחיל את החזרה בנשיפה חזקה ובמשיכה של תחתית בית החזה מטה לכיוון האגן: לעגל קודם את הגב העליון ואחר כך את הגב התחתון. שריר הבטן הישר (ה'קוביות') נמתח מהצלעות עד האגן, ולכן קירוב שתי הנקודות האלה הוא בדיוק התפקיד שלו. הנשיפה עוזרת לבית החזה לרדת ומאפשרת להתגלגל עמוק יותר. התחושה: הבטן נלחצת כמו אקורדיון.",
-        "en": "Start the rep by breathing out forcefully and pulling the bottom of your ribcage down toward your pelvis, rounding first your upper back and then your lower back. The rectus abdominis (the 'six-pack') runs from the ribs to the pelvis, so bringing those two points closer is exactly its job. Breathing out helps the ribcage drop and lets you curl further. It should feel like your stomach is being squeezed like an accordion."
+        "he": "לסגור את המרחק בין תחתית בית החזה לעצמות האגן: קודם הגב העליון מתעגל, ואחריו הגב התחתון. הישר הבטני נמתח מבית החזה התחתון ועד עצם החיק, ולכן קירוב שתי הנקודות האלה הוא בדיוק הפעולה שלו. הנשיפה מורידה את הצלעות ומאפשרת להתגלגל עמוק יותר. בדיקה: המרחק בין תחתית הצלעות לעצמות האגן מתקצר בבירור – לא רק החזה מתקרב לברכיים.",
+        "en": "Close the distance between the bottom of your ribcage and your pelvis: the upper back rounds first, then the lower back. The rectus abdominis runs from the lower ribcage to the pubic bone, so bringing those two points together is exactly its action. Breathing out lowers the ribs and lets you curl further. Self-check: the gap between the bottom of the ribs and the hip bones clearly shrinks – not just the chest moving toward the knees."
       },
       "diagram": {
         "kind": "pose",
@@ -67,23 +67,23 @@
     {
       "id": "curl-dont-hinge",
       "text": {
-        "he": "לעגל את עמוד השדרה – לא רק להתקפל קדימה מהירכיים",
-        "en": "Round your spine – don't just fold forward at the hips"
+        "he": "לעגל את הגב – האגן נשאר במקום, לא להתקפל מהירכיים",
+        "en": "Round the back – pelvis stays put, no folding at the hips"
       },
       "detail": {
-        "he": "כפיפת בטן היא גלגול של עמוד השדרה, לא קידה מהירכיים. כששומרים על גב ישר ומתקפלים קדימה מהירכיים, מכופפי הירך (השרירים בחזית הירך) עושים את רוב העבודה, והבטן בעיקר מחזיקה את הגוף קשיח. התנועה צריכה להיראות כמו התכדרות, עם גב מעוגל בבירור בנקודה התחתונה. בדיקה: האגן נשאר נטוע במושב, ורק הגו מתגלגל.",
-        "en": "A crunch is a curl of the spine, not a bow from the hips. If you keep your back flat and tip forward at the hips, the hip flexors (the muscles at the front of the hip) do most of the work and the abs mostly just hold you rigid. The movement should look like rolling up into a ball, with your back clearly rounded at the bottom. Self-check: your pelvis stays planted on the seat while only your trunk curls."
+        "he": "כפיפת בטן היא גלגול של עמוד השדרה, לא קידה מהירכיים. כשהגב נשאר ישר והגו נוטה קדימה מהירכיים, מכופפי הירך (איליופסואס והישר הירכי) מזיזים את הגו, והבטן רק מחזיקה אותו קשיח. האגן יכול להתגלגל מעט לאחור יחד עם הגב, אבל לא נוטה קדימה על הירכיים. בדיקה: עצמות הישיבה נטועות במושב, והגב בתחתית מעוגל בבירור.",
+        "en": "A crunch is a curl of the spine, not a bow from the hips. With a flat back tipping forward at the hips, the hip flexors (iliopsoas, rectus femoris) move the trunk and the abs only hold it stiff. The pelvis may roll back slightly with the curl, but it never tips forward over the thighs. Self-check: the sit bones stay planted on the seat and the back is clearly rounded at the bottom."
       }
     },
     {
       "id": "head-with-torso",
       "text": {
         "he": "הראש זז יחד עם הגו, סנטר מעט מכונס",
-        "en": "Your head moves with your torso, chin slightly tucked"
+        "en": "Head moves with the torso, chin slightly tucked"
       },
       "detail": {
-        "he": "לשמור על הראש בקו הגב העליון, כאילו מחזיקים תפוז בין הסנטר לחזה. הצוואר לא חלק מהתנועה: משיכת הראש קדימה או למטה מעמיסה על הצוואר ולא מוסיפה עבודה לבטן. אם הצוואר מתעייף לפני הבטן, הראש מוביל את התנועה. בזמן הכפיפה המבט יורד לרצפה, מעט קדימה.",
-        "en": "Keep your head in line with your upper back, as if holding an orange between your chin and chest. Your neck isn't part of the movement: pulling the head forward or down strains the neck and adds no ab work. If your neck tires before your abs, your head is leading the movement. As you curl, let your eyes drop to the floor a little ahead of you."
+        "he": "הראש בהמשך הגב העליון, כאילו מחזיקים תפוז בין הסנטר לחזה. הצוואר לא חלק מהתנועה: משיכת הראש קדימה או למטה מעמיסה על הצוואר ולא מוסיפה עבודה לבטן. בזמן הגלגול המבט יורד לרצפה, מעט קדימה. בדיקה: אם הצוואר מתעייף לפני הבטן, הראש מוביל את התנועה.",
+        "en": "Keep the head in line with the upper back, as if holding an orange between chin and chest. The neck isn't part of the movement: pulling the head forward or down strains it and adds no ab work. As you curl, the eyes drop to the floor a little ahead of you. Self-check: if your neck tires before your abs, your head is leading the movement."
       },
       "diagram": {
         "kind": "pose",
@@ -95,68 +95,67 @@
     {
       "id": "squeeze-at-bottom",
       "text": {
-        "he": "לכווץ את הבטן חזק לשנייה בנקודה התחתונה",
-        "en": "Squeeze your abs hard for a second at the bottom"
+        "he": "לעצור כשהגב מעוגל עד הסוף – שנייה, האוויר בחוץ",
+        "en": "Stop when the back is fully rounded – 1 s, air out"
       },
       "detail": {
-        "he": "כשאי אפשר להתגלגל יותר, להחזיק את המצב שנייה שלמה ולכווץ את הבטן חזק ככל האפשר, עדיין בנשיפה. הכיווץ מוודא שהבטן, ולא התנופה, סיימה את החזרה. מרגישים את הכיווץ הכי עמוק ממש מעל הטבור. אם אי אפשר להחזיק את הנקודה התחתונה שנייה, המשקל כבד מדי.",
-        "en": "When you can't curl any further, hold the position for a full second and squeeze your abs as hard as you can, still breathing out. The squeeze makes sure your abs, not momentum, finished the rep. You should feel the deepest contraction just above the belly button. If you can't hold the bottom for a second, the weight is too heavy."
+        "he": "הטווח של הבטן קצר: החזרה נגמרת כשהגב לא יכול להתעגל יותר, וכל תנועה קדימה אחרי הנקודה הזו היא רק הטיה מהירכיים. להחזיק שם שנייה עם הצלעות קרובות לאגן והריאות ריקות, כדי שהבטן, ולא התנופה, תסיים את החזרה. בדיקה: אם אי אפשר להחזיק את התחתית שנייה, המשקל כבד מדי.",
+        "en": "The abs' range is short: the rep ends when the back can't round any further, and any forward movement past that point is only the trunk tipping at the hips. Hold there for a second with the ribs pulled to the pelvis and the lungs empty, so the abs, not momentum, finish the rep. Self-check: if you can't hold the bottom for a second, the weight is too heavy."
       }
     },
     {
       "id": "slow-uncurl",
       "text": {
-        "he": "להתיישר לאט (2–3 שניות) עד שהבטן מתארכת – המשקל לא נוחת על הערימה",
-        "en": "Uncurl slowly (2–3 s) until your abs lengthen – keep the weight off the stack"
+        "he": "להתיישר לאט, 3 שניות – המשקל לא נוחת על הערימה",
+        "en": "Uncurl over 3 s – the weight doesn't land on the stack"
       },
       "detail": {
-        "he": "להתגלגל חזרה למעלה לאט, קודם הגב התחתון ובסוף הגב העליון, תוך שאיפה, עד ישיבה זקופה ותחושה שהבטן מתארכת. למעלה המשקל נשאר מורם מעט מהערימה, כדי שהמתח לא יירד בין חזרות. חזרות מבוקרות בטווח מלא בונות את הבטן; חזרות מהירות, קצרות וקופצניות בונות בעיקר תנופה. להתחיל את החזרה הבאה רק כשיושבים זקוף לגמרי.",
-        "en": "Roll back up slowly, lower back first and upper back last, breathing in, until you're sitting tall and feel your abs lengthen. At the top keep the weight just off the stack so the tension stays on between reps. Controlled, full-range reps build the abs; fast, short, bouncy reps mostly build momentum. Start the next rep only once you're fully upright."
+        "he": "לשאוף ולהתיישר לאט, קודם הגב התחתון ובסוף הגב העליון, עד ישיבה זקופה עם גב ניטרלי – שם הבטן הכי ארוכה. למעלה לעצור רגע לפני שהפלטות נוגעות, כדי שהמתח יישאר על הבטן בין החזרות. החזרה הבאה מתחילה רק מישיבה זקופה לגמרי. הטעות הנפוצה: לקפוץ מהערימה, כך שהתנופה מתחילה את החזרה הבאה.",
+        "en": "Breathe in and uncurl slowly, lower back first and upper back last, until you sit tall with a neutral back – that is where the abs are longest. At the top stop just before the plates touch, so the tension stays on the abs between reps. Start the next rep only from fully upright. The usual mistake: bouncing off the stack, so momentum starts the next rep."
       },
       "diagram": {
         "kind": "tempo",
         "phases": [
           { "label": { "he": "גלגול", "en": "Curl" }, "sec": 1 },
-          { "label": { "he": "כיווץ", "en": "Squeeze" }, "sec": 1 },
-          { "label": { "he": "התיישרות", "en": "Uncurl" }, "sec": 3 },
-          { "label": { "he": "מתיחה", "en": "Stretch" }, "sec": 0.5 }
+          { "label": { "he": "החזקה", "en": "Hold" }, "sec": 1 },
+          { "label": { "he": "התיישרות", "en": "Uncurl" }, "sec": 3 }
         ]
       }
     },
     {
       "id": "pick-a-controllable-load",
       "text": {
-        "he": "לבחור משקל שאפשר לגלגל איתו לאט, בטווח מלא, ל־10–15 חזרות",
-        "en": "Pick a weight you can curl slowly through the full range for 10–15 reps"
+        "he": "משקל שמאפשר 10–15 חזרות עם גלגול מלא ועצירה בתחתית",
+        "en": "A load for 10–15 reps with a full curl and a pause"
       },
       "detail": {
-        "he": "הבטן מגיבה לעומס כמו כל שריר אחר, אבל רק אם העומס עובר דרכה. משקל כבד מדי מכריח למשוך עם הידיים, להתקפל מהירכיים או להקפיץ – הטעויות הקלאסיות במכונה הזו. לבחור משקל שבו כל חזרה נראית אותו דבר: גלגול מלא, כיווץ של שנייה וחזרה איטית. כשמגיעים לקצה העליון של טווח החזרות בביצוע נקי, להוסיף את קפיצת המשקל הקטנה ביותר. אם מרגישים כאב בגב התחתון (ולא עייפות בבטן), להוריד משקל ולקצר את הטווח, ואם הכאב לא עובר – להפסיק את התרגיל.",
-        "en": "The abs respond to load like any other muscle, but only if the load actually goes through them. A weight that's too heavy forces you to yank with the arms, fold at the hips or bounce – the classic mistakes on this machine. Choose a weight that lets every rep look the same: full curl, one-second squeeze, slow return. When you reach the top of the rep range with clean form, add the smallest weight step. If you feel pain in your lower back (rather than ab fatigue), drop the weight and shorten the range, and stop the exercise if the pain doesn't go away."
+        "he": "משקל כבד מדי מכריח למשוך בידיות, להתקפל מהירכיים או לקפוץ מהערימה – שלוש הדרכים שבהן העבודה עוזבת את הבטן. לבחור משקל שבו כל חזרה נראית אותו דבר: גלגול מלא, שנייה בתחתית והתיישרות של 3 שניות. כשמגיעים ל־15 חזרות נקיות, להוסיף את קפיצת המשקל הקטנה ביותר. בדיקה: החזרה האחרונה בסט נראית כמו הראשונה, רק איטית יותר.",
+        "en": "A weight that's too heavy forces you to pull with the handles, fold at the hips or bounce off the stack – the three ways the work leaves the abs. Choose a weight where every rep looks the same: full curl, one second at the bottom, a 3 s uncurl. When you reach 15 clean reps, add the smallest weight step. Self-check: the last rep of the set looks like the first, only slower."
       }
     }
   ],
   "setupCard": {
     "stance": {
-      "he": "כפות רגליים על הרצפה, ברכיים בכ־90 מעלות, השוקיים נעולות מול הגלילים.",
-      "en": "Feet flat, knees about 90°, shins locked against the foot rollers."
+      "he": "השוקיים נשענות על הגלילים (או כפות הרגליים על המשענת), ברכיים בכ־90°, הרגליים רפויות.",
+      "en": "Shins resting against the rollers (or feet on the footrest), knees about 90°, legs relaxed."
     },
     "position": {
-      "he": "לשבת עד הסוף לאחור: אגן וגב תחתון צמודים למשענת, ישיבה זקופה.",
-      "en": "Sit all the way back: pelvis and lower back against the pad, sitting tall."
+      "he": "לשבת עד הסוף לאחור: עצמות הישיבה על המושב, האגן והגב התחתון צמודים למשענת, ישיבה זקופה.",
+      "en": "Sit all the way back: sit bones on the seat, pelvis and lower back against the pad, sitting tall."
     },
     "machine": [
       {
         "label": { "he": "גובה מושב", "en": "Seat height" },
         "value": {
-          "he": "ציר המכונה בגובה הצלעות התחתונות או הטבור (לרוב מסומן)",
-          "en": "Machine pivot level with your lower ribs or belly button (often marked)"
+          "he": "ציר המכונה בין הצלעות התחתונות לטבור (לרוב מסומן)",
+          "en": "Machine pivot between your lower ribs and navel (often marked)"
         }
       },
       {
         "label": { "he": "גלילי רגליים", "en": "Foot rollers" },
         "value": {
-          "he": "צמודים לחלק התחתון של השוקיים מלפנים, ברכיים בכ־90 מעלות",
-          "en": "Against the lower front of the shins, knees about 90°"
+          "he": "נשענים על החלק התחתון של השוקיים מלפנים; לא למשוך אליהם את הרגליים",
+          "en": "Against the lower front of the shins; don't pull the legs up into them"
         }
       },
       {
@@ -169,8 +168,8 @@
       {
         "label": { "he": "משקל", "en": "Weight" },
         "value": {
-          "he": "קל מספיק לגלגול איטי ומלא בכל חזרה, בטווח של 10–15 חזרות",
-          "en": "Light enough for a slow, full curl on every rep in the 10–15 rep range"
+          "he": "10–15 חזרות עם גלגול מלא ושנייה בתחתית",
+          "en": "10–15 reps with a full curl and a 1 s hold at the bottom"
         }
       }
     ]
@@ -178,6 +177,6 @@
   "sources": [
     "https://exrx.net/Lists/ExList/WaistWt",
     "https://doi.org/10.1093/ptj/86.5.656",
-    "https://doi.org/10.3390/sports9020032"
+    "https://doi.org/10.1007/s004210050135"
   ]
 }

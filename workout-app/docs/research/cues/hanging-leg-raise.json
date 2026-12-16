@@ -4,12 +4,12 @@
     {
       "id": "active-hang",
       "text": {
-        "he": "תלייה אקטיבית: ידיים ישרות, כתפיים משוכות מעט למטה",
-        "en": "Active hang: arms straight, shoulders pulled slightly down"
+        "he": "תלייה אקטיבית: ידיים ישרות, כתפיים הרחק מהאוזניים",
+        "en": "Active hang: arms straight, shoulders away from the ears"
       },
       "detail": {
-        "he": "להיתלות עם ידיים ישרות, ואז למשוך את הכתפיים מעט למטה, הרחק מהאוזניים, בלי לכופף מרפקים. בתלייה אקטיבית שרירי הכתף מחזיקים את המפרק, במקום שכל המשקל ייתלה על הרצועות. היא גם נותנת לבטן נקודת עיגון יציבה למשוך ממנה. מרגישים את השרירים מתחת לבתי השחי עובדים קלות, והצוואר נראה ארוך. הטעות הנפוצה היא תלייה ״מתה״ עם כתפיים צמודות לאוזניים.",
-        "en": "Hang with straight arms, then pull the shoulders a little down, away from the ears, without bending the elbows. In an active hang the shoulder muscles hold the joint instead of all your weight hanging on the ligaments. It also gives the abs a stable anchor to pull from. You should feel the muscles under the armpits lightly switched on, and the neck should look long. The common mistake is a dead hang with the shoulders up by the ears."
+        "he": "להיתלות עם ידיים ישרות ולמשוך את השכמות מטה, הרחק מהאוזניים, בלי לכופף מרפקים; השכמות נשארות מסובבות למעלה עם הידיים, רק לא מכווצות לאוזניים. כך הגב הרחב והטרפז התחתון מחזיקים את הכתף, במקום שהמשקל ייתלה על המפרק עצמו, והחלק העליון של הגוף נשאר עוגן יציב שלא מתנדנד. בדיקה: הצוואר נראה ארוך, והכתפיים לא מטפסות לאוזניים לאורך הסט.",
+        "en": "Hang with straight arms and pull the shoulder blades down, away from the ears, without bending the elbows; they stay rotated up with the arms, just not shrugged. The lats and lower traps then hold the shoulder instead of the weight hanging on the joint itself, and the upper body becomes a stable anchor that doesn't swing. Self-check: the neck looks long and the shoulders don't creep up toward the ears during the set."
       },
       "diagram": {
         "kind": "pose",
@@ -36,12 +36,23 @@
     {
       "id": "still-start",
       "text": {
-        "he": "להתחיל כל חזרה כשהגוף שקט — בלי נדנוד",
-        "en": "Start each rep with the body still — no swing"
+        "he": "עצירה מלאה למטה: הגוף שקט לפני כל חזרה",
+        "en": "Dead stop at the bottom: body still before every rep"
       },
       "detail": {
-        "he": "לפני כל חזרה הגוף חייב להיות תלוי בלי שום תנועה. אם מתחילים מנדנוד, התנופה מרימה את הרגליים והבטן כמעט לא עובדת. אם הגוף כבר מתנדנד — לגעת ברצפה עם האצבעות (אם מגיעים) או לבקש ממישהו לייצב את הגוף, ואז להתחיל מחדש. לאורך כל הסט הגוף נשאר מתחת למוט, כמו מטוטלת שאסור לה לזוז.",
-        "en": "Before each rep, the body must hang completely still. If you start from a swing, momentum lifts the legs and the abs barely work. If you've started swinging, touch the floor with your toes (if you can reach it) or let a partner steady you, then begin again. Throughout the set, the body stays under the bar like a pendulum that isn't allowed to move."
+        "he": "לפני כל חזרה הגוף תלוי שנייה שלמה בלי תנועה, מתחת למוט. חזרה שמתחילה מנדנוד מקבלת את ההרמה מהתנופה, והבטן ומכופפי הירך כמעט לא עובדים. אם הגוף כבר מתנדנד – לגעת ברצפה בקצות האצבעות או לתת למישהו לייצב, ואז להתחיל מחדש. בדיקה: בסוף הירידה הרגליים לא חולפות אל מאחורי קו הגוף.",
+        "en": "Before every rep the body hangs still for a full second, under the bar. A rep started from a swing gets its lift from momentum, and the abs and hip flexors barely work. If you're already swinging, touch the floor with your toes or let a partner steady you, then start again. Self-check: at the end of the lowering the legs don't pass behind the line of the body."
+      }
+    },
+    {
+      "id": "tilt-pelvis-first",
+      "text": {
+        "he": "להטות את האגן מעט לאחור לפני שהרגליים זזות",
+        "en": "Tilt the pelvis slightly back before the legs move"
+      },
+      "detail": {
+        "he": "צלעות למטה וגב תחתון שטוח – הטיית אגן קלה לאחור – עוד בתלייה. מכופפי הירך נאחזים בעמוד השדרה המותני ובאגן, וכשהם מרימים את הרגליים הם מושכים גם את האגן להטיה קדמית ואת הגב התחתון לקשת; ההטיה לאחור היא עבודה של הבטן שעוצרת את זה. בדיקה: כשהרגליים עוזבות את הקו האנכי, הגב התחתון נשאר שטוח ולא מתקשת.",
+        "en": "Ribs down and lower back flat – a slight backward pelvic tilt – while you are still hanging. The hip flexors attach to the lumbar spine and the pelvis, so as they lift the legs they also pull the pelvis into an anterior tilt and the lower back into an arch; the backward tilt is the abs' work that stops it. Self-check: as the legs leave vertical, the lower back stays flat and doesn't arch."
       }
     },
     {
@@ -51,19 +62,19 @@
         "en": "Legs straight and together, toes pointed"
       },
       "detail": {
-        "he": "להשאיר את הברכיים ישרות ואת הרגליים לחוצות זו לזו, כמו מנוף ארוך אחד. רגליים מתוחות נעות כיחידה אחת ולא מתנדנדות כל אחת לחוד. רגליים ישרות הן הגרסה הקשה: אם אי אפשר לעשות 8 חזרות מבוקרות, לכופף את הברכיים לכ־90° ולהתקדם משם. אצבעות מתוחות עוזרות לשמור על הרגליים דרוכות.",
-        "en": "Keep the knees straight and the legs pressed together, like one long lever. Tight legs move as a single unit and don't swing separately. Straight legs are the harder version: if you can't do 8 controlled reps, bend the knees to about 90° and progress from there. Pointed toes help keep the legs tight."
+        "he": "הברכיים ישרות והרגליים לחוצות זו לזו, כך שהן נעות כמנוף אחד ולא מתנדנדות כל אחת לחוד. רגליים ישרות הן מנוף ארוך, ולכן הגרסה הקשה: אם אין 8 חזרות עם גלגול אגן מלא, לכופף את הברכיים לכ־90° ולהביא אותן לחזה – המנוף הקצר מקל לגלגל את האגן עד הסוף. הטעות הנפוצה: לכופף את הברכיים באמצע החזרה כדי לסיים אותה.",
+        "en": "Knees straight and legs pressed together, so they move as one lever and don't swing separately. Straight legs are a long lever and so the harder version: if you can't do 8 reps with a full pelvic curl, bend the knees to about 90° and bring them to the chest – the short lever makes the full pelvic curl easier. The usual mistake: bending the knees mid-rep to finish it."
       }
     },
     {
       "id": "curl-pelvis",
       "text": {
-        "he": "לגלגל את האגן למעלה — לא רק להרים רגליים",
-        "en": "Curl the pelvis up — don't just lift the legs"
+        "he": "לגלגל את האגן למעלה – לא רק להרים רגליים",
+        "en": "Curl the pelvis up – don't just lift the legs"
       },
       "detail": {
-        "he": "הרמת הרגליים לבדה היא בעיקר עבודה של כופפי הירך — השרירים בקדמת מפרק הירך. שרירי הבטן מתקצרים ועובדים במלוא הכוח רק כשהאגן מתגלגל למעלה והגב התחתון מתעגל מעט, כך שעצם החיק מתקרבת לסנטר. לדמיין גלגול של שטיח מלמטה למעלה: קודם הרגליים, ואז האגן. מרגישים כיווץ חזק בבטן התחתונה, כמעט עד כדי עווית — לא רק בקדמת הירכיים. הטעות הנפוצה היא להרים רגליים עם גב מקושת, כך שהבטן כמעט לא משתתפת.",
-        "en": "Lifting the legs alone is mostly the job of the hip flexors, the muscles at the front of the hip. The abs only shorten and work at full strength when the pelvis curls up and the lower back rounds slightly, bringing the pubic bone toward your chin. Picture rolling up a carpet from the bottom: first the legs, then the pelvis. You should feel a strong, almost cramp-like tightening in the lower abs — not just at the front of the hips. The common mistake is lifting the legs with an arched back, so the abs barely take part."
+        "he": "עד המקביל, הרמת רגליים בלי תנועת אגן היא כפיפה בירך – איליופסואס והישר הירכי – והבטן רק מחזיקה את האגן. הישר הבטני מתקצר רק כשהאגן מתגלגל לאחור והגב התחתון מתעגל: עצם הזנב מתקפלת קדימה ולמעלה ועצם החיק מתקרבת לצלעות. לדמיין גלגול שטיח מלמטה: קודם הרגליים, ואז האגן. בדיקה: בצילום מהצד, למעלה הגב התחתון מעוגל – לא ישר עם רגליים מורמות.",
+        "en": "Up to parallel, lifting the legs without moving the pelvis is hip flexion – the iliopsoas and rectus femoris – and the abs only hold the pelvis. The rectus abdominis shortens only when the pelvis curls back and the lower back rounds: the tailbone tucks forward and up and the pubic bone moves toward the ribs. Picture rolling up a carpet from the bottom: first the legs, then the pelvis. Self-check: filmed from the side, the lower back is rounded at the top – not straight with the legs lifted."
       },
       "diagram": {
         "kind": "pose",
@@ -85,12 +96,12 @@
     {
       "id": "height-target",
       "text": {
-        "he": "להרים את הרגליים לפחות עד מקביל לרצפה",
-        "en": "Raise the legs at least to parallel with the floor"
+        "he": "רגליים לפחות עד מקביל, ומשם האגן ממשיך",
+        "en": "Legs at least to parallel, then the pelvis takes over"
       },
       "detail": {
-        "he": "להרים עד שהרגליים לפחות מקבילות לרצפה. החלק האחרון, בערך ממקביל ומעלה, הוא המקום שבו האגן מתגלגל והבטן עובדת הכי קשה; עצירה הרבה מתחת למקביל הופכת את התרגיל בעיקר לתרגיל של כופפי הירך. ככל שמתחזקים — לעלות גבוה יותר, לכיוון המוט. טווח קטן עם גלגול אגן מלא עדיף על טווח גדול ש״נזרק״ למעלה בתנופה.",
-        "en": "Lift until the legs are at least level with the floor. The last part, from about parallel upward, is where the pelvis curls and the abs work hardest; stopping well below parallel turns this into mostly a hip-flexor exercise. As you get stronger, go higher, toward the bar. A smaller range with a full pelvic curl beats a bigger range thrown up with a swing."
+        "he": "להרים עד שהרגליים לפחות מקבילות לרצפה (כ־90° בין הגו לירכיים). ברגליים ישרות הירך האחורית עוצרת אצל רוב האנשים את הכפיפה בירך בערך שם, ולכן כל גובה נוסף מגיע מגלגול האגן – החלק שבו הבטן מתקצרת. עצירה הרבה מתחת למקביל משאירה את התרגיל אצל מכופפי הירך. הטעות הנפוצה: לזרוק את הרגליים גבוה בתנופה – טווח קטן יותר עם גלגול אגן מלא עדיף.",
+        "en": "Lift until the legs are at least parallel to the floor (about 90° between trunk and thighs). With straight legs, the hamstrings stop hip flexion at about that point in most people, so any extra height comes from curling the pelvis – the part where the abs shorten. Stopping well below parallel leaves the exercise to the hip flexors. The usual mistake: throwing the legs high with a swing – a smaller range with a full pelvic curl is better."
       },
       "diagram": {
         "kind": "angle",
@@ -106,23 +117,23 @@
     {
       "id": "pause-and-exhale",
       "text": {
-        "he": "לעצור שנייה למעלה ולנשוף",
-        "en": "Pause a second at the top and exhale"
+        "he": "לנשוף עד הסוף ולהחזיק שנייה למעלה",
+        "en": "Breathe all the way out and hold the top for 1 s"
       },
       "detail": {
-        "he": "למעלה, להחזיק את הרגליים בלי תנועה לרגע ולכווץ את הבטן. אם הרגליים נופלות מיד בחזרה, החזרה הגיעה מתנופה ולא מהשרירים. לנשוף עד הסוף בזמן ההרמה ולמעלה — ריקון הריאות עוזר לבטן להתכווץ חזק יותר. העצירה גם מלמדת לשלוט באגן.",
-        "en": "At the top, hold the legs still for a moment while squeezing the abs. If the legs fall straight back down, the rep came from a swing, not from the muscles. Breathe out fully as you lift and at the top — emptying the lungs helps the abs contract harder. The pause also teaches you to control the pelvis."
+        "he": "לנשוף לאורך ההרמה ולסיים את הנשיפה כשהאגן מתגלגל: ריקון הריאות מוריד את הצלעות לכיוון האגן ומעמיק את הגלגול. למעלה להחזיק שנייה עם האגן מגולגל והרגליים בלי תנועה. בדיקה: אם הרגליים נופלות מיד, החזרה הגיעה מתנופה ולא מהשרירים.",
+        "en": "Breathe out through the raise and finish the exhale as the pelvis curls: emptying the lungs lowers the ribs toward the pelvis and deepens the curl. At the top, hold for a second with the pelvis curled and the legs still. Self-check: if the legs drop straight away, the rep came from a swing, not the muscles."
       }
     },
     {
       "id": "slow-lower",
       "text": {
-        "he": "להוריד לאט ולעצור כשהרגליים מתחת לגוף",
-        "en": "Lower slowly and stop with the legs under you"
+        "he": "להוריד ב־3 שניות ולעצור כשהרגליים אנכיות",
+        "en": "Lower over 3 s and stop with the legs vertical"
       },
       "detail": {
-        "he": "להוריד את הרגליים במשך כשלוש שניות ולעצור כשהן מכוונות ישר למטה — לא לתת להן להתנדנד אל מאחורי הגוף. ההורדה מפעילה את הבטן בזמן שהיא מתארכת, והעצירה מתחת למוט מונעת את הנדנוד שהורס את החזרה הבאה. לשאוף בדרך למטה. אם הרגליים עפות לאחור — להאט את ההורדה עוד יותר.",
-        "en": "Lower the legs over about three seconds and stop when they point straight down — don't let them swing back behind you. The lowering works the abs as they lengthen, and stopping under the bar prevents the swing that ruins the next rep. Inhale on the way down. If the legs fly backward, slow the lowering even more."
+        "he": "קודם האגן חוזר מהגלגול, ואחריו הרגליים יורדות במשך כשלוש שניות, תוך שאיפה, עד שהן מכוונות ישר למטה. הירידה האיטית מעבידה את הבטן ואת מכופפי הירך בזמן התארכות, והעצירה מתחת למוט מונעת את התנופה לחזרה הבאה. בדיקה: הרגליים לא עפות אל מאחורי הגוף; אם כן – להאט עוד את הירידה.",
+        "en": "The pelvis uncurls first, then the legs come down over about three seconds, breathing in, until they point straight down. The slow lowering works the abs and hip flexors as they lengthen, and the stop under the bar takes away the swing for the next rep. Self-check: the legs don't fly back behind the body; if they do, slow the lowering further."
       },
       "diagram": {
         "kind": "tempo",
@@ -147,6 +158,13 @@
               "en": "Lower"
             },
             "sec": 3
+          },
+          {
+            "label": {
+              "he": "עצירה",
+              "en": "Stop"
+            },
+            "sec": 1
           }
         ]
       }
@@ -154,12 +172,12 @@
     {
       "id": "grip-help",
       "text": {
-        "he": "אם האחיזה נגמרת לפני הבטן — רצועות או לולאות",
+        "he": "אם האחיזה נגמרת לפני הבטן – רצועות או לולאות",
         "en": "If your grip gives out first, use straps or ab slings"
       },
       "detail": {
-        "he": "זה תרגיל בטן, ולכן הבטן היא שצריכה לסיים את הסט — לא כפות הידיים. אם האצבעות נגמרות קודם, להשתמש ברצועות הרמה, או בלולאות תלייה לבטן שעוטפות את הזרועות. גם מגנזיום לידיים עוזר. לאמן אחיזה זה בסדר — רק לא על חשבון החזרות של הבטן.",
-        "en": "This is an ab exercise, so your abs should be what ends the set, not your hands. If your fingers give out first, use lifting straps, or hanging ab slings around the upper arms. Chalk also helps. Training your grip is fine — just not at the expense of your ab reps."
+        "he": "הבטן צריכה לסיים את הסט, לא האצבעות. אם האחיזה נגמרת קודם: רצועות הרמה, או לולאות תלייה לבטן שעוטפות את הזרועות העליונות (המרפקים בהן כפופים, והכתפיים עדיין נמשכות מטה). גם מגנזיום לידיים עוזר. בדיקה: בסוף הסט הבטן עייפה יותר מכפות הידיים.",
+        "en": "The abs should end the set, not your fingers. If your grip goes first, use lifting straps or hanging ab slings around the upper arms (the elbows bend in them, and the shoulders still pull down). Chalk helps too. Self-check: at the end of the set your abs are more tired than your hands."
       }
     }
   ],
@@ -169,8 +187,8 @@
       "en": "Legs straight and together, toes pointed; the body hangs still before every rep."
     },
     "position": {
-      "he": "תלייה ממוט מתח באחיזה עליונה בערך ברוחב הכתפיים, ידיים ישרות, הרגליים לא נוגעות ברצפה.",
-      "en": "Hang from a pull-up bar with an overhand grip about shoulder width, arms straight, feet clear of the floor."
+      "he": "תלייה ממוט מתח באחיזה עליונה ברוחב הכתפיים, ידיים ישרות, כתפיים משוכות מטה, הרגליים לא נוגעות ברצפה.",
+      "en": "Hang from a pull-up bar with an overhand grip about shoulder width, arms straight, shoulders pulled down, feet clear of the floor."
     },
     "machine": [
       {
@@ -196,9 +214,9 @@
     ]
   },
   "sources": [
-    "https://barbend.com/hanging-leg-raises/",
-    "https://catalystathletics.com/exercise/45/Hanging-Leg-Raise/",
-    "https://pubmed.ncbi.nlm.nih.gov/15085209/",
-    "https://www.coachweb.com/exercises/abs-workout/3657/3a-hanging-leg-raise"
+    "https://exrx.net/WeightExercises/HipFlexors/HangingLegHipRaise",
+    "https://doi.org/10.1093/ptj/86.5.656",
+    "https://doi.org/10.1007/s004210050135",
+    "https://pubmed.ncbi.nlm.nih.gov/15085209/"
   ]
 }

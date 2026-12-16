@@ -229,7 +229,7 @@ test('the done view: items done and skipped, the week against 5:00, felt tight; 
   // Skip the last item from the menu once it comes up; let the rest run.
   for (let i = 0; i < 60; i++) {
     if ((await root(page).getAttribute('data-stretch-state')) === 'done') break
-    if ((await itemName(page).innerText()).includes('שוק')) {
+    if (/תאומים|סולאוס/.test(await itemName(page).innerText())) {
       await page.clock.runFor(4_100)
       await page.locator('[data-utility="more"]').click()
       await page

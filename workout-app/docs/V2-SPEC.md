@@ -49,8 +49,8 @@ interface SetupCard {
   key/value memos (e.g. "גובה פולי: 14", "מושב: 3") stored in Dexie (new table, see contracts), shown on
   the exercise page, in focus mode on the exercise intro, and in the details screen. One tap to edit.
 - Cable exercises in the library and their expected heights (content agents confirm/refine):
-  rope-triceps-pushdown → top; overhead-cable-triceps-extension → ~forehead/head height, back to the tower
-  (owner: "pulley slightly lower"); cable-lateral-raise-bilateral → floor/lowest, 2 towers;
+  rope-triceps-pushdown → top; overhead-cable-triceps-extension → chest height since 3.2 (D65), back to the tower
+  (owner: "pulley slightly lower"; head height until 3.1); cable-lateral-raise-bilateral → floor/lowest, 2 towers;
   cable-reverse-fly → above-shoulder, 2 towers, crossed; face-pull → forehead; cable-crossover → top/above
   head, 2 towers; seated-cable-row / lat-pulldown → fixed stations (machine settings instead).
   The 3D clips must show the same heights.

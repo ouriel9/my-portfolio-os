@@ -98,7 +98,7 @@ path, tempo, angle diagrams + a setup card).
 
 ### Rules (enforced)
 - 6–10 cues; cue `id` kebab-case and unique in the file; no unknown keys anywhere.
-- `text.he` / `text.en`: non-empty, **≤ 90 characters**.
+- `text.he` / `text.en`: non-empty, **≤ 56 characters in Hebrew and ≤ 60 in English** since 3.2 (D65): two lines of the cue row at 360 px. `node scripts/cue-lines.mjs` renders every line in the app font and lists any that needs a third.
 - `detail.he` / `detail.en`: **≥ 2 sentences** each (aim for 3–6: what, why, how it feels, self-check / analogy, the common mistake).
 - Every LocalizedText has both languages; Hebrew text that has letters has Hebrew letters; English has none.
 - Hebrew is the gender-neutral infinitive (D14): no masculine imperative at a clause start ("סגור את…"), no "אל ת…" (except "אל תוך"), **no 2nd-person pronouns: אתה, שלך, לך, ממך, אליך, אותך, עצמך, עליך, מאחוריך**. Write "לשמור על הגב", "הכרית נוגעת בגב", not "הגב שלך".
