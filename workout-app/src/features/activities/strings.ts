@@ -48,6 +48,8 @@ export const activityStrings = defineStrings({
     /* Week strip (row 6): the "+ n" clause and the day's accessible name. */
     plusActivities: (n: number) => (n === 1 ? '+ 1 activity ({time})' : '+ {n} activities ({time})'),
     dayActivityLive: (name: string) => `${name}, in progress`,
+    /* 3.2: an activity planned that day and not done yet (the strip's dimmed icon). */
+    dayActivityPlanned: (name: string) => `${name}, planned`,
     /* Train: a rest day, a done day (row 8). */
     logAnActivity: 'Log an activity',
     /* Progress week card (row 13): "Activities: 2 tennis, 1 run · 3 h". */
@@ -319,6 +321,7 @@ export const activityStrings = defineStrings({
     watchScoreSteps: 'בשעון: START ← טניס, ואז UP אם ההגשה הראשונה שלי או DOWN אם היא של היריב.',
     plusActivities: (n: number) => (n === 1 ? 'ועוד פעילות אחת ({time})' : 'ועוד {n} פעילויות ({time})'),
     dayActivityLive: (name: string) => `${name}, בתהליך`,
+    dayActivityPlanned: (name: string) => `בתוכנית: ${name}`,
     logAnActivity: 'רישום פעילות',
     weekActivities: 'פעילויות: {list} · {time}',
     typeCount: (type: string, n: number): string =>

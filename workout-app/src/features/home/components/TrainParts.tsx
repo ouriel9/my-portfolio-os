@@ -4,7 +4,8 @@
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'wouter'
-import type { ExerciseDef, Program, ProgramExercise, ProgramWorkout } from '@/core/types'
+import type { ExerciseDef, Program, ProgramExercise, ProgramWorkout, StretchRoutine } from '@/core/types'
+import { getStretchItem } from '@/data/stretches'
 import { snapForeignLoadKg } from '@/core/units'
 import { useUnits } from '@/ui/units'
 import { routes } from '@/app/routes'
@@ -24,8 +25,10 @@ import { setNextOverride } from '../nextOverride'
 import { homeStrings } from '../strings'
 import type { WeekDay } from '../train'
 import type { LastLoad } from '../useTrain'
-import { ActivityMarks, useActivityDayLabel } from '@/features/activities/components/ActivityMarks'
+import { ActivityMarks, plannedActivities, useActivityDayLabel } from '@/features/activities/components/ActivityMarks'
 import { StretchMark, useStretchDayLabel } from '@/features/stretching/components/StretchMark'
+import { DoseText, Thumb } from '@/features/stretching/components/shared'
+import { slotDose, visibleSlots } from '@/features/stretching/lib/model'
 
 /* ───────────────────────── Plate ───────────────────────── */
 
@@ -176,6 +179,39 @@ export function ExercisePreview({
 }
 
 /**
+ * 3.2: a routine that leads Today, as the lifting hero shows its exercises: the first items with
+ * their dose and still, each opening the item's page.
+ */
+export function RoutinePreview({ routine, sleeper }: { routine: StretchRoutine; sleeper: boolean }) {
+  const { text } = useL()
+  const t = useStrings(homeStrings)
+  const slots = visibleSlots(routine, sleeper).filter((s) => getStretchItem(s.exerciseId))
+  return (
+    <CollapsibleList
+      items={slots}
+      more={t.moreItems}
+      href={(s) => routes.stretchItem(s.exerciseId)}
+      render={(s) => {
+        const item = getStretchItem(s.exerciseId)!
+        return (
+          <>
+            <div className={NAME_COLUMN}>
+              <span className="line-clamp-3 text-pretty text-body text-ink [overflow-wrap:anywhere]">
+                <BidiText text={text(item.name)} />
+              </span>
+              <span className="text-caption text-ink-2">
+                <DoseText dose={slotDose(s, item)} />
+              </span>
+            </div>
+            <Thumb item={s.exerciseId} label={text(item.name)} size={44} />
+          </>
+        )
+      }}
+    />
+  )
+}
+
+/**
  * Name column of a preview row: it keeps at least 10rem (rem grows with the text size),
  * so at large text the trailing value wraps under the name instead of squeezing it.
  */
@@ -192,10 +228,13 @@ function CollapsibleList<T extends { id: string }>({
   items,
   render,
   href,
+  more,
 }: {
   items: T[]
   render: (item: T) => ReactNode
   href?: (item: T) => string
+  /** "+N more …" (default: exercises). */
+  more?: (n: number) => string
 }) {
   const t = useStrings(homeStrings)
   const [expanded, setExpanded] = useState(false)
@@ -235,7 +274,7 @@ function CollapsibleList<T extends { id: string }>({
           onClick={() => setExpanded((e) => !e)}
           className="flex min-h-11 w-full select-none items-center px-4 text-start text-label text-ink-2 outline-offset-[-2px] transition-colors duration-fast active:bg-press"
         >
-          <span>{expanded ? t.showLess : <Interp text={t.moreExercises(hidden)} values={{ n: <Num value={hidden} /> }} />}</span>
+          <span>{expanded ? t.showLess : <Interp text={(more ?? t.moreExercises)(hidden)} values={{ n: <Num value={hidden} /> }} />}</span>
         </button>
       )}
     </div>
@@ -352,7 +391,8 @@ export function WeekStrip({ days, program }: { days: WeekDay[]; program: Program
   // v3: activity icons under the dots (one row for the whole week, so the cells stay aligned).
   const activityLabel = useActivityDayLabel()
   const stretchLabel = useStretchDayLabel()
-  const marks = days.some((d) => d.activities?.length || d.stretch)
+  // 3.2: today's and later days' planned activities too (dimmed), as a planned stretch.
+  const marks = days.some((d) => d.activities?.length || d.stretch || plannedActivities(d.items, !d.isToday && !d.isFuture).length)
 
   return (
     // No gaps: each full-width day cell is the tap target (47 px at 360), the today pill's inset separates them.
@@ -367,9 +407,11 @@ export function WeekStrip({ days, program }: { days: WeekDay[]; program: Program
           : d.isToday
             ? `${t.today}, ${long}`
             : long
+        const plannedActs = plannedActivities(d.items, !d.isToday && !d.isFuture)
         const mobility = stretchLabel(d.stretch, !d.isToday && !d.isFuture)
-        const withActs = acts.length ? (d.dots.length ? `${base}. ${activityLabel(acts)}` : `${base}: ${activityLabel(acts)}`) : base
-        const label = mobility ? `${withActs}${acts.length || d.dots.length ? '. ' : ': '}${mobility}` : withActs
+        const anyActs = acts.length + plannedActs.length > 0
+        const withActs = anyActs ? (d.dots.length ? `${base}. ${activityLabel(acts, plannedActs)}` : `${base}: ${activityLabel(acts, plannedActs)}`) : base
+        const label = mobility ? `${withActs}${anyActs || d.dots.length ? '. ' : ': '}${mobility}` : withActs
         const onlyActivity = !finished && acts.length === 1 && !acts[0].live ? acts[0] : null
         const body = (
           <>
@@ -387,9 +429,9 @@ export function WeekStrip({ days, program }: { days: WeekDay[]; program: Program
               ))}
             </span>
             {marks &&
-              (acts.length || mobility ? (
+              (anyActs || mobility ? (
                 <span aria-hidden className="flex items-center justify-center gap-1">
-                  <ActivityMarks items={acts} />
+                  <ActivityMarks items={acts} planned={plannedActs} />
                   <StretchMark stretch={d.stretch} isPast={!d.isToday && !d.isFuture} />
                 </span>
               ) : (

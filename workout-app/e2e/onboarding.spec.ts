@@ -56,7 +56,8 @@ test.describe('first run', () => {
     // The focus line (its parts wrap separately; the dots between them are drawn, not text).
     const focusLine = page.getByRole('main').getByRole('paragraph').filter({ hasText: 'כתפיים' }).first()
     for (const part of ['חזה', 'יד אחורית', 'כתפיים', 'בטן']) await expect(focusLine).toContainText(part)
-    await expect(page.getByText('8 תרגילים')).toBeVisible()
+    // 3.2: no count in the meta line; the preview's "+3 more" tells the rest of the 8.
+    await expect(page.getByRole('button', { name: 'ועוד 3 תרגילים' })).toBeVisible()
     const preview = page.getByRole('main').getByRole('list').first()
     await expect(preview.getByRole('listitem').first()).toContainText(BENCH)
     await expect(preview.getByRole('listitem').first()).toContainText('6–10 × 4')

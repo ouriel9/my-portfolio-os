@@ -20,7 +20,7 @@ import { cn } from '@/ui/cn'
 import { CheckIcon } from '@/ui/icons'
 import { plateLabel } from '@/features/programs/model'
 import { programStrings } from '@/features/programs/strings'
-import { ActivityMarks, useActivityDayLabel } from '@/features/activities/components/ActivityMarks'
+import { ActivityMarks, plannedActivities, useActivityDayLabel } from '@/features/activities/components/ActivityMarks'
 import { StretchMark, useStretchDayLabel } from '@/features/stretching/components/StretchMark'
 import { trainedWorkout, type ScheduleDay } from '../schedule'
 import { scheduleStrings } from '../strings'
@@ -35,7 +35,8 @@ export function ScheduleStrip({ days, program, className }: { days: ScheduleDay[
   // v3: activity icons under the plate (one row for the whole week, so the plates stay aligned).
   const activityLabel = useActivityDayLabel()
   const stretchLabel = useStretchDayLabel()
-  const marks = days.some((d) => d.activities?.length || d.stretch)
+  // 3.2: today's and later days' planned activities too (dimmed), as a planned stretch.
+  const marks = days.some((d) => d.activities?.length || d.stretch || plannedActivities(d.items, d.start < Date.now() && !d.isToday).length)
 
   return (
     // No gaps: each full-width cell is the target (47 px at 360); today's fill insets them.
@@ -55,8 +56,9 @@ export function ScheduleStrip({ days, program, className }: { days: ScheduleDay[
                 : `${heading(planned)}, ${t.state[d.state]}`
         const acts = d.activities ?? []
         const past = d.start < Date.now() && !d.isToday
+        const plannedActs = plannedActivities(d.items, past)
         const mobility = stretchLabel(d.stretch, past)
-        const label = `${d.isToday ? `${t.todayPrefix}, ` : ''}${long}: ${what}${acts.length ? `. ${activityLabel(acts)}` : ''}${mobility ? `. ${mobility}` : ''}`
+        const label = `${d.isToday ? `${t.todayPrefix}, ` : ''}${long}: ${what}${acts.length || plannedActs.length ? `. ${activityLabel(acts, plannedActs)}` : ''}${mobility ? `. ${mobility}` : ''}`
         // A day with only one finished activity opens it (a trained day opens its workout).
         const onlyActivity = !finished && acts.length === 1 && !acts[0].live ? acts[0] : null
         const body = (
@@ -74,9 +76,9 @@ export function ScheduleStrip({ days, program, className }: { days: ScheduleDay[
               <DayPlateMark state={d.state} planned={planned} trained={trained} program={program} />
             </span>
             {marks &&
-              (acts.length || mobility ? (
+              (acts.length || plannedActs.length || mobility ? (
                 <span aria-hidden className="flex items-center justify-center gap-1">
-                  <ActivityMarks items={acts} />
+                  <ActivityMarks items={acts} planned={plannedActs} />
                   <StretchMark stretch={d.stretch} isPast={past} />
                 </span>
               ) : (

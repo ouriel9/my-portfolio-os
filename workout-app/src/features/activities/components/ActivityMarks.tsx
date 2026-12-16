@@ -5,6 +5,7 @@
  * Activities never become workout dots and never change a day's state.
  */
 import type { ActivityRef } from '@/features/schedule/schedule'
+import type { DayItemState } from '@/features/schedule/plan'
 import { activityClause } from '@/features/schedule/schedule'
 import { useL, useStrings } from '@/i18n'
 import { Interp } from '@/features/programs/components/Interp'
@@ -18,16 +19,39 @@ import { activityStrings } from '../strings'
 /** At most this many icons per day; more read "+n". */
 const MAX_MARKS = 2
 
-/** The icons of a day (decorative: the cell's accessible name carries them). */
-export function ActivityMarks({ items, className }: { items: readonly ActivityRef[]; className?: string }) {
-  if (!items.length) return null
-  const shown = items.slice(0, MAX_MARKS)
-  const more = items.length - shown.length
+/**
+ * 3.2: the activities planned on a day and not done yet (open items of the weekly plan or the
+ * date's own list). A past day shows none: a planned activity is never "missed".
+ */
+export const plannedActivities = (items: readonly DayItemState[] | undefined, past: boolean): DayItemState[] =>
+  past ? [] : (items ?? []).filter((i) => i.kind === 'activity' && i.status === 'open')
+
+/**
+ * The icons of a day (decorative: the cell's accessible name carries them). Done and live
+ * activities first, in bold; then what is planned and not done yet, regular and dimmed (as a
+ * planned stretch). At most two icons, then "+n".
+ */
+export function ActivityMarks({
+  items,
+  planned = [],
+  className,
+}: {
+  items: readonly ActivityRef[]
+  planned?: readonly Pick<DayItemState, 'key' | 'type'>[]
+  className?: string
+}) {
+  if (!items.length && !planned.length) return null
+  const all = [
+    ...items.map((a) => ({ id: a.id, type: a.type, dim: !!a.live, weight: a.live ? ('regular' as const) : ('bold' as const) })),
+    ...planned.map((p) => ({ id: `plan:${p.key}`, type: p.type ?? 'other', dim: true, weight: 'regular' as const })),
+  ]
+  const shown = all.slice(0, MAX_MARKS)
+  const more = all.length - shown.length
   return (
     <span aria-hidden className={cn('flex h-3.5 items-center justify-center gap-0.5 text-ink-2', className)}>
       {shown.map((a) => {
         const Icon = activityIcon(a.type)
-        return <Icon key={a.id} size={14} weight={a.live ? 'regular' : 'bold'} className={a.live ? 'opacity-70' : undefined} />
+        return <Icon key={a.id} size={14} weight={a.weight} className={a.dim ? 'opacity-70' : undefined} data-planned={a.id.startsWith('plan:') || undefined} />
       })}
       {more > 0 && (
         <span className="num text-caption leading-none" dir="ltr">
@@ -42,13 +66,14 @@ export function ActivityMarks({ items, className }: { items: readonly ActivityRe
 export function useActivityDayLabel() {
   const t = useStrings(activityStrings)
   const { locale } = useL()
-  return (items: readonly ActivityRef[]) =>
-    items
-      .map((a) => {
+  return (items: readonly ActivityRef[], planned: readonly Pick<DayItemState, 'type' | 'label'>[] = []) =>
+    [
+      ...items.map((a) => {
         const name = activityTitle(a, locale).name
         return a.live ? t.dayActivityLive(name) : `${name}, ${spokenDuration(a.durationSec, locale)}`
-      })
-      .join('; ')
+      }),
+      ...planned.map((p) => t.dayActivityPlanned(activityTitle({ type: p.type ?? 'other', label: p.label }, locale).name)),
+    ].join('; ')
 }
 
 /** "ועוד 2 פעילויות (2 שע׳ 10 דק׳)"; null without finished activities. */
