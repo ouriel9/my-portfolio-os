@@ -125,6 +125,7 @@ class Session {
 
     private var _link as Link;
     private var _rec as Recorder;
+    private var _reps as RepSensor;
     private var _timer as Timer.Timer;
     private var _startedAt as Number = 0;
     private var _anyMsg as Boolean = false;
@@ -213,6 +214,7 @@ class Session {
         txt = new Txt(Words.atStart());
         _link = new Link();
         _rec = new Recorder(_link);
+        _reps = new RepSensor();
         _timer = new Timer.Timer();
         var now = System.getTimer();
         syncInit(now);
@@ -296,6 +298,7 @@ class Session {
     function stop() as Void {
         TennisRun.appStopping();
         _rec.appStopping();
+        _reps.end();
         syncSave();
         syncSaveTp();
         keepLast();
@@ -1085,7 +1088,7 @@ class Session {
     const FB_START = 1;
     const FB_DONE = 2;
     const FB_TAP = 3;
-    const NN_REC = ["sk", "ex", "sn", "sc", "en", "w", "nr", "nx", "mm", "nd", "rl", "ph"] as Array<String>;
+    const NN_REC = ["sk", "ex", "sn", "sc", "en", "w", "nr", "nx", "mm", "nd", "rl", "ph", "mv"] as Array<String>;
 
     private var _v4 as Boolean = false;      // the last state had `cy`
     private var _ws as Number = 0;           // this run of the app (restored with pending presses)
@@ -1268,11 +1271,14 @@ class Session {
     }
 
     // START in a set, or "Set N already done": the REST `nn` previews, DONE, or the degraded REST.
+    // A counted set logs its count (D71).
     private function doneV4(now as Number) as Void {
         var no = setNo;
         var sk = skShown();
-        if (entry(Sync.C_LOG, sk, 0, Sync.X_NONE, FB_DONE, now)) {
+        var counted = phase == Proto.PH_WORKING ? repSuggest() : 0;
+        if (entry(Sync.C_LOG, sk, counted, Sync.X_NONE, FB_DONE, now)) {
             _rec.boundary(sk >= 0 ? sk : null);
+            repTick(now); // the set ended: the sensor off now, not at the next tick
             if (phase != Proto.PH_WORKING) {
                 showToastFor(fillSetNo(txt.setDoneFmt, no), DONE_TOAST_MS, now); // "✓ Set N"
             }
@@ -1549,6 +1555,7 @@ class Session {
         }
 
         _rec.tick(now);
+        repTick(now);
         if (isActive() && phase == Proto.PH_REST) {
             if (overtime(now)) {
                 _rec.boundary(stepKey); // the rest reached 0: the GO moment opens the next lap
@@ -2775,6 +2782,59 @@ class Session {
         return at;
     }
 
+    // ---- Rep counting (requests §7, D71) -------------------------------------------
+    // With the setting on, the phone sends a lifting set's movement class (`mv`, RepCount's
+    // codes). While such a set runs (WORKING, not timed, from its start), RepSensor feeds the
+    // wrist's accelerometer to RepCount and the set screen shows the count; "done" logs it
+    // (repSuggest), and UP / DOWN in the rest after it fix it as any logged reps. A sync v4
+    // phone only: the count rides as the log entry's value.
+
+    const REP_LATE_MS = 3000;  // counting began this late into the set: only a part, not used
+    private var _repSk as Number = -1;     // the set being counted (-1: none)
+    private var _repOk as Boolean = false; // ... from its start, with the sensor on
+    private var _repShown as Number = 0;
+    private var _repForce as Number = -1;  // the gallery's count (-1: none)
+
+    // Every tick: the sensor on for a set to count, off otherwise; a new count redraws.
+    private function repTick(now as Number) as Void {
+        var mv = _v4 ? Proto.num(_disp["mv"], 0) : 0;
+        var sk = mv > 0 && isActive() && phase == Proto.PH_WORKING && !timed && !autoPace ? skShown() : -1;
+        if (sk != _repSk) {
+            _reps.end();
+            _repSk = sk;
+            _repOk = sk >= 0 && elapsedMs(now) <= REP_LATE_MS && _reps.begin(mv);
+            if (sk >= 0 && !_repOk) {
+                _reps.end(); // too late into the set to count it whole: no count at all
+            }
+        }
+        var n = repLive();
+        if (n != _repShown) {
+            _repShown = n;
+            _dirty = true;
+        }
+    }
+
+    // The reps counted so far in the set on screen (0: none yet, or the set is not counted).
+    function repLive() as Number {
+        if (_repForce >= 0) {
+            return _repForce;
+        }
+        return _repOk && _repSk == skShown() && phase == Proto.PH_WORKING ? _reps.count.live : 0;
+    }
+
+    // The reps a "done" logs: the count of the whole set when it is at least 1, at least a third
+    // of the target and at most three times it; else 0, and the target is logged as before.
+    private function repSuggest() as Number {
+        if (!_repOk || _repSk != skShown()) {
+            return 0;
+        }
+        var n = _reps.count.result();
+        if (n < 1 || n * 3 < reps || (reps > 0 && n > reps * 3)) {
+            return 0;
+        }
+        return n;
+    }
+
     // ---- The screenshot gallery (source/Gallery.mc) -------------------------------
     // In the gallery build only (shots.jungle): monkey.jungle excludes :gallery.
 
@@ -2797,6 +2857,13 @@ class Session {
     (:gallery)
     function galleryBpm(bpm as Number) as Void {
         _rec.galleryBpm(bpm, System.getTimer());
+        _dirty = true;
+    }
+
+    // The rep count the set screen shows (-1: the counter's own).
+    (:gallery)
+    function galleryReps(n as Number) as Void {
+        _repForce = n;
         _dirty = true;
     }
 }

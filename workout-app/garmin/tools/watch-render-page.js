@@ -322,6 +322,8 @@
       BehaviorDelegate: class { initialize() {} },
       // The heart-rate zones (the zone field, D56): Garmin's defaults for a 40-year-old.
       UserProfile: { HR_ZONE_SPORT_GENERIC: 0, getHeartRateZones: () => [90, 108, 126, 144, 162, 180] },
+      // No accelerometer: the rep count on the set screen comes from the gallery (galleryReps).
+      Sensor: {},
     }
     const K = window.__build(T)
 

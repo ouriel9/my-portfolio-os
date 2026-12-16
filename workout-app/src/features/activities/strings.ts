@@ -39,6 +39,8 @@ export const activityStrings = defineStrings({
     alsoPhone: 'Also on the phone',
     alsoPhoneHelp: 'A stopwatch on the phone, with pause and end on the notification.',
     watchOnlyDone: 'Recording in Garmin. The activity arrives after the sync.',
+    /* 3.2.0 (requests §12c, D73): nothing logged on the phone reaches Garmin (Health Connect writes are not read). */
+    garminWatchOnly: 'Garmin counts only activities started on the watch.',
     /* Tennis on the watch (design §1.1): Spotter's watch app keeps the score. */
     watchScore: 'On the watch with score · Spotter',
     watchScoreHelp: 'Spotter on the watch keeps the score. The match arrives here with its sets and points.',
@@ -328,6 +330,7 @@ export const activityStrings = defineStrings({
     alsoPhone: 'גם בטלפון',
     alsoPhoneHelp: 'סטופר בטלפון, עם השהיה וסיום מההתראה.',
     watchOnlyDone: 'ההקלטה ב‑Garmin. הפעילות תיכנס לכאן אחרי הסנכרון.',
+    garminWatchOnly: 'רק פעילות שמתחילים בשעון נספרת ב‑Garmin.',
     watchScore: 'בשעון עם ניקוד · ספוטר',
     watchScoreHelp: 'ספוטר בשעון סופר את הניקוד. המשחק נכנס לכאן עם המערכות והנקודות.',
     watchScoreTitle: 'טניס בשעון',
@@ -599,6 +602,7 @@ export const activityStrings = defineStrings({
     alsoPhone: 'Aussi sur le téléphone',
     alsoPhoneHelp: 'Un chronomètre sur le téléphone, avec pause et fin depuis la notification.',
     watchOnlyDone: 'Enregistrement sur la montre Garmin. L’activité arrivera après la synchronisation.',
+    garminWatchOnly: 'Garmin ne compte que les activités lancées sur la montre.',
     watchScore: 'Sur la montre avec le score · Spotter',
     watchScoreHelp: 'Spotter tient le score sur la montre. Le match arrive ici avec ses sets et ses points.',
     watchScoreTitle: 'Tennis sur la montre',

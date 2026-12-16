@@ -1055,6 +1055,9 @@ Results go into `docs/GARMIN.md`. If a sport pair is rejected, the §7.1 table c
   a v2 watch). §10.2 rows 17–18.
 - **Calorie sheet:** the raw Garmin total, Spotter's estimate and the method.
 - **Sums** (Progress week, history rows) always add active to active.
+- **Linked warm-ups (D73):** a warm-up linked to a workout and inside it counts once, as its own
+  activity. The estimate leaves out its minutes (§6.5); a watch-recorded workout's Garmin number loses
+  the same share of time in the week's sum.
 
 ### 7.9 Opening the watch app (phase 2b)
 
@@ -1170,6 +1173,54 @@ D44 (no live score). The key map, screens, summary layout, tests and the owner's
   | 36 | session | `format` | UINT32 | `sets + 10·ad + 100·tb + 1000·mtb + 10000·dbl + 100000·first` |
 - **Not in 3.1.0:** a live score on the phone (D44); a merge offer between a watch match and a
   hand-logged entry over it (a follow-up); a "waiting for the Garmin import" hint.
+
+### 7.11 Rep counting and what Garmin gets (3.2.0, D71–D73)
+
+**What Connect IQ allows** [verified in the SDK 9.2.0 docs unless marked]:
+- No rep count of Garmin's own. `Activity.Info`, `ActivityRecording`, `ActivityMonitor` and
+  `SensorHistory` have no reps or sets; Garmin's strength app keeps its counter to itself
+  [reported: forums 225471, 280011].
+- The raw accelerometer: `Sensor.registerSensorDataListener` (API 2.3.0) with `:accelerometer`
+  `{:enabled, :sampleRate}` and `:period` (at most 4 s); one request per app at a time;
+  `Sensor.getMaxSampleRate()`; samples in milli-g (25 Hz on recent watches [reported]).
+- A recording is `ActivityRecording.Session`: start, stop, save, discard, `addLap`,
+  `createField`. There is no call for a strength set, and `FitContributor` writes session, lap and
+  record fields only. So a Connect IQ app cannot write FIT `set` messages (exercise, reps, weight,
+  set timing), the data behind Garmin Connect's Sets tab, volume and muscle map [reported: forum
+  225471].
+
+**Rep counting (D71).** With **Count reps** on (Settings › Watch and controls › On the watch,
+`watchRepCount`, default off), each set of a built-in exercise whose hands move carries `mv`, its
+movement class (`src/data/repMotion.ts`: 1 press, 2 pull, 3 squat or hinge, 4 curl or extension, 5
+raise, 6 fly). Leg machines, the pull-up, the hanging leg raise, holds and the lifter's own exercises
+carry none and are not counted. In manual pace the phone sends the cursor set's `mv` (V3-CONTRACTS
+§15.3), and `nn` carries the next one. On the watch (`RepSensor.mc`, `RepCount.mc`):
+- the accelerometer runs only during a counted set: on when the set starts on the watch screen
+  (within 3 s of its start), off at done, cancel, a timed set, the end and leaving the app; 25 samples
+  a second (the watch's maximum if lower), delivered once a second;
+- the count shows small on the set screen in place of the target: "80 ק״ג × 5/8", "11/15 חזרות" (the
+  count alone without a target);
+- at done the count is the `log` entry's `v`, and the phone logs it as the set's reps; the rest's
+  UP / DOWN correct it as before. A count under a third of the target or over three times it is not
+  sent, and the target stays.
+
+The detector, its synthetic test sets and its accuracy are in D71 and GARMIN.md. Accuracy on real
+lifts needs the owner's sets (device checks R1–R7).
+
+**What Garmin gets (D72).** A Spotter recording is sport Training, sub-sport Strength training (10 /
+20) [verified in code, `Recorder.mc`; Generic fallbacks]. Garmin computes the calories, heart-rate
+zones, Training Effect, load and the Body Battery drain from the watch's heart rate as for any watch
+activity [reported: forum 163835; device check R8]. Each set is a lap; Spotter's lap and session
+fields (§7.2, ids unchanged) hold the per-set and total numbers, the lap's reps being the final logged
+number. Connect shows them only for a Connect IQ Store app (decision 20). No new FIT field for the
+automatic count.
+
+**Phone-only activities (D73).** No path to Garmin exists for an activity logged only on the phone:
+Garmin Connect does not read Health Connect, a hand-uploaded FIT from another app gets no training load
+[reported: forums 433344, 277301], and Garmin's Connect developer API has no upload for a consumer app
+[reported: DC Rainmaker, October 2026]. With the Garmin companion on, the live stopwatch and a new log
+show one quiet line: "רק פעילות שמתחילים בשעון נספרת ב‑Garmin." / "Garmin counts only activities
+started on the watch."
 
 ---
 

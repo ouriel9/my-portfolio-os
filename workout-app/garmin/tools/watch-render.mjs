@@ -178,7 +178,7 @@ function bundle() {
   const plain = (file, name, deps) => `(function (${deps.join(', ')}) {\n${moduleJs(file, name, deps, { fix: divisions })}\n})(${deps.join(', ')})`
   const toybox = ['Graphics', 'WatchUi', 'System', 'Time', 'Timer', 'Application', 'Communications', 'Feedback', 'Recorder',
     'Activity', 'Math', 'Lang', 'Rez', 'View', 'MenuDelegate', 'EndConfirmDelegate', 'ExitConfirmDelegate',
-    'Attention', 'BehaviorDelegate', 'UserProfile']
+    'Attention', 'BehaviorDelegate', 'UserProfile', 'Sensor']
   const app = `(${installLib})();
 window.__div = (a, b) => {
   if (!Number.isInteger(a) || !Number.isInteger(b)) return a / b;
@@ -205,6 +205,8 @@ ${translateClass('source/Txt.mc', 'Txt', div)}
 ${translateClass('source/Link.mc', 'Link', div)}
 ${translateClass('source/Link.mc', 'LinkListener', div)}
 ${translateClass('source/Link.mc', 'ByeListener', div)}
+${translateClass('source/RepCount.mc', 'RepCount', div)}
+${translateClass('source/RepSensor.mc', 'RepSensor', div)}
 ${translateClass('source/Session.mc', 'Session', div)}
 ${translateClass('source/MainView.mc', 'MainView', div)}
 ${translateClass('source/Gallery.mc', 'GalleryLink', { ...div, extendsJs: 'Link' })}

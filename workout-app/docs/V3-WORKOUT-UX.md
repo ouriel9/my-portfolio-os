@@ -724,6 +724,7 @@ load is the compact "80×8", the same as the card's collapsed hero.
 | REST, just done (D38) | the toast "סט 2 בוצע"; the next set and its countdown from `nn`; "--" and "הסט הבא" when the watch does not know the next set (a 3.0.x phone, or the link down beyond one cycle) | the toast "Set 2 done"; the same; "--" and "Next set" | the done haptic (§2.8) |
 | a press not acknowledged for 5 s | a small hollow grey circle at the top, beside the recording dot | same | none |
 | WORKING (a set, from START or LAP) | "0:23"; "סט 3/4 · 80×8"; the START label "בוצע", dimmed for the first 3 s | "0:23"; "Set 3/4 · 80x8"; "Done", dimmed for 3 s | the start haptic (§2.8) |
+| WORKING, reps counted (3.2.0, D71) | the count in place of the target, white: "80 ק״ג × 5/8"; "11/15 חזרות" with no load; the count alone with no target. At done the count is the logged reps ("סט 3 · נרשמו 5"); UP / DOWN in the rest correct it | "80 kg × 5/8"; "11/15 reps" | as WORKING |
 | WORKING (hold) | "0:23"; "החזקה 2/3" | "0:23"; "Hold 2/3" | per V3 §9.5 |
 | logged, record | "שיא" under the countdown for the whole rest | "PR" | none |
 | DONE | "הושלם · 32 סטים" | "Done · 32 sets" | as today |
@@ -2834,6 +2835,7 @@ These go in Settings (owner: Settings / APP), on the group page named in Notes (
 | צליל בסוף מנוחה באוזניות / Rest-end chime in earbuds | פועל / On · כבוי / Off | "טיימר מנוחה" › "סוף המנוחה". `earbudChime`, default on. Subtitle: "כשהשעון פתוח והטלפון שקט" / "When the watch app is open and the phone is silent" |
 | ספירת מנוחה עולה / Count the rest up | פועל / On · כבוי / Off | 3.2.0 (D57), group "טיימר מנוחה" › "תצוגת הספירה". `restCountUp`, default off. Subtitle: "מ‑0:00 ומעלה, במקום הזמן שנשאר"; the group's footer says the ring always shows the time left. The watch follows it (`rd`); the phone's screens draw it through `RestCount` (§3.18, D64) |
 | הצגת אורך המנוחה / Show the rest's length | פועל / On · כבוי / Off | 3.2.0 (D57), group "טיימר מנוחה" › "תצוגת הספירה". `restShowTotal`, default off. Subtitle: "בקטן, ליד הספירה או מתחתיה". The group's title line shows "לדוגמה" and the count as both switches make it (1:22, 0:38, 1:22 / 2:00) |
+| ספירת חזרות / Count reps | פועל / On · כבוי / Off | 3.2.0 (D71), group "שעון ושליטה" › "בשעון", after the watch fields. `watchRepCount`, default off. Subtitle: "השעון סופר את החזרות בכל סט לפי תנועת היד ורושם את המספר. במנוחה מתקנים אותו בכפתורי UP ו‑DOWN. סטים שבהם הידיים לא זזות, כמו מכונות רגליים ומתח, לא נספרים." |
 | שדות בשעון / Watch fields | the fields that are on, joined " · " | 3.2.0 (D56), group "שעון ושליטה" › "בשעון". `watchFields`, default השעה · מספר הסט · דופק · נקודת סנכרון. Opens a sheet: a small preview of the watch during a set, "השורה העליונה, לפי הסדר" (a switch and up / down for each field that is on), "במקום קבוע" (השעה, אזור דופק, נקודת סנכרון), "חזרה לברירת המחדל" |
 
 ---

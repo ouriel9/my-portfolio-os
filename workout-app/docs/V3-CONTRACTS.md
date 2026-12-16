@@ -444,6 +444,7 @@ Frozen by the FOCUS-APP lane. The TypeScript shapes are in `src/native/workoutSe
 | `step.memo` | the station memo "key value" items joined " · ", cut to 40 characters at a word boundary |
 | `step.superset` | the step after a 0 s transition inside a superset group (not a drop set) |
 | `step.targetReps` | the slot's `repMax`; null for a timed set |
+| `step.mv` | 3.2.0 (D71): with `watchRepCount`, the exercise's movement class (`repMotion`); absent for a timed set and an exercise without one. Native keeps 1–6, else 0 (`WorkoutSessionJson.step`) |
 | `step.incrementKg` | the exercise's weight step; null for bodyweight and timed sets |
 | `snapshot.lastLogAt`, `next`, `prCount`, `pausedAt`, `pace` | from the focus state |
 | `snapshot.logged.exerciseIndex`, `reps`, `weightKg`, `source`, `pr`, `moment`, `momentValue` | the logged set; `pr` / `moment*` / `prCount` come from the caller (the moments of §3.6) |
@@ -503,6 +504,7 @@ the JS test fails when the file and the generator differ.
   `['time', 'set', 'hr', 'sync']`, unknown and repeated entries dropped on read, D56). Phone screens that
   show a rest count read them through `restClock(leftSec, totalSec, settings)` → `{count, total}`
   (`features/timer/restDisplay.ts`); the phone draws it with `features/timer/RestCount` (D64).
+- 3.2.0: `watchRepCount` (false, D71): each counted step carries `mv` (`SessionPlanOptions.repCount`).
 - Migration (§6.4): a stored `screenAwake` wins; otherwise the old `keepScreenOn` true → `'always'`,
   false → `'off'`, absent → `'smart'`. `keepScreenOn` is always written back as `screenAwake !==
   'off'`, so an older build and an older backup keep working.
@@ -871,7 +873,7 @@ wave-1 build, it runs the legacy path (§15.9).
   keeps getting `cy` instead of dropping to legacy until its next message. A hello always decides. A
   message the SDK delivers without a device, with one watch known, counts as that watch's.
 - The phone sends the v4 keys (§15.3) only to devices at level ≥ 4. For an older device it strips
-  `WATCH_V4_KEYS` = `cy aw aq ad tp tw tr ps re pu nn`, and `nd` when the state has no `au` (auto pace
+  `WATCH_V4_KEYS` = `cy aw aq ad tp tw tr ps re pu nn mv`, and `nd` when the state has no `au` (auto pace
   already sends `nd` to every watch, §14.3), so a 3.0.x watch receives exactly what it did.
 - **The watch's mode follows the states it receives:** `cy` ≥ 1 → v4. A state without `cy` → legacy
   (§15.9) at once when no press is pending, with one hello to ask again. While presses are pending,
@@ -917,7 +919,7 @@ Entry `E = [q, c, sk, v, pt, x, pl]` (`WatchEntry`):
 | 0 | `q` | Number ≥ 1 | sequence within `ws`, +1 per entry |
 | 1 | `c` | String | `start`, `log`, `reps`, `nreps`, `skip`, `undo`, `pause`, `resume`, `hold`, `ae`, `as`, and `finish` (auto pace's skip in a hold only; manual pace never sends it) |
 | 2 | `sk` | Number | the stepKey of the cursor set **shown on the watch** at the press; −1 = "the cursor" (degraded) |
-| 3 | `v` | Number | the absolute value for `reps` / `nreps`, the new total seconds for `hold`; otherwise 0 |
+| 3 | `v` | Number | the absolute value for `reps` / `nreps`, the new total seconds for `hold`; for `log`, the reps the watch counted (3.2.0, D71), else 0; otherwise 0 |
 | 4 | `pt` | Number | press time in phone session ms (`pl + offD`, not clamped); **−1** when the watch's clock is not tight (`Clock.tight`: both bounds known and at most 2 s apart; a lower bound from a state that waited in the mailbox can be seconds low), so the phone dates the press by its age; any other negative value is a time (a slightly slow watch clock near the start) |
 | 5 | `x` | String | undo: `'l'` the logged set, `'s'` the started set; `hold`: the phase `'w'` / `'r'`; otherwise `''` |
 | 6 | `pl` | Number | press time on the watch (`System.getTimer()`) |
@@ -941,8 +943,9 @@ level ≥ 4 (`WatchStateV4`):
 | `pu` | auto pace, paused | the pause, session ms |
 | `nd` | manual READY, GO or REST on a timed cursor set | the cursor set's seconds |
 | `nn` | manual pace, READY, REST or WORKING | the preview of the state after the cursor set is done |
+| `mv` | manual pace, a reps cursor set the watch counts (3.2.0, D71) | the set's movement class 1–6 (`src/data/repMotion.ts`, `RepCount.mc`); absent = not counted |
 
-`nn` (`WatchNextPreview`) is `{sk, ex, sn, sc, en, w, nr, nx, mm, rl, nd}`, or `{ph: 'done'}` when the
+`nn` (`WatchNextPreview`) is `{sk, ex, sn, sc, en, w, nr, nx, mm, rl, nd, mv}`, or `{ph: 'done'}` when the
 cursor set is the last one. The phone builds it by running its own logic on a copy (JS: the reducer, TAP
 if not working, then TAP; Java: `WorkoutMirror.afterDone`, the same code as `finishLogged`), then the
 watch state of the copy; `rl` is the rest after the cursor set (0: GO at once). Nothing is

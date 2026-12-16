@@ -24,6 +24,7 @@ import type { Activity, Session } from '@/core/types'
 import { formatNumber, percentText } from '@/core/units'
 import { fmtDate, useL, useStrings } from '@/i18n'
 import { success, warning as warnHaptic } from '@/native/haptics'
+import { getWatchMetrics } from '@/native/watchMetrics'
 import { historyStrings } from '@/features/history/strings'
 import { DateTimeSheet } from '@/features/history/components/SessionSheets'
 import { StickyAction } from '@/features/home/components/TrainParts'
@@ -269,6 +270,13 @@ function ActivityForm({
           <p data-imported-note="" className="flex items-start gap-2 text-caption text-ink-2">
             <WatchIcon aria-hidden size={16} className="mt-0.5 shrink-0" />
             <span>{t.importedLocked}</span>
+          </p>
+        )}
+        {/* 3.2.0 (§12c, D73): an entry logged here never reaches Garmin. */}
+        {mode === 'new' && !locked && settings.garminEnabled && getWatchMetrics().available && (
+          <p data-garmin-note="" className="flex items-start gap-2 text-caption text-ink-2">
+            <WatchIcon aria-hidden size={16} className="mt-0.5 shrink-0" />
+            <span>{t.garminWatchOnly}</span>
           </p>
         )}
         <TypeFields

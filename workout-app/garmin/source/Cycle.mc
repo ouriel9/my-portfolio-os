@@ -4,19 +4,21 @@ import Toybox.Lang;
 // §15, D38), as pure functions, so tools/cycle.test.mjs runs every rule in Node.
 //
 // The display record `d` is a Dictionary with the state's keys:
-//   ph sk ex sn sc en ec w r nr nx gn sd st mm ps re nd k d pr nn pz pu rk
+//   ph sk ex sn sc en ec w r nr nx gn sd st mm ps re nd k d pr nn pz pu rk mv
 // ph is a Proto.PH_* code; k is 1 for a timed set (the set `r` is about), else 0; ex, w, nx and
 // mm are Strings, shown and never compared; ps, re and pu are phone session ms (the phase
 // start, the rest end, the pause); nn is the phone's preview of the state after the cursor set
 // is done ({ph: Proto.PH_DONE} when that ends the plan), with NN_KEYS and rl; rk is 0 for a
-// degraded rest whose length and next set are unknown, else 1. Every other key is a Number. A
-// key the phone did not send is absent, read as null.
+// degraded rest whose length and next set are unknown, else 1; mv is the cursor set's movement
+// class when the phone wants its reps counted (D71). Every other key is a Number. A key the phone
+// did not send is absent, read as null.
 //
 // A press is predicted from the record alone, the moment it is accepted:
 //   start (READY or REST, the set on screen): WORKING from the press, the GO target's reps.
 //   log from WORKING ("done"): the REST that `nn` previews, counting down from the press; the
 //     last set: DONE; no preview (offline beyond one cycle): a degraded REST, sk -1, rk 0. A
-//     timed set's rest shows the seconds held, as the phone logs them.
+//     timed set's rest shows the seconds held, as the phone logs them; a counted set (v > 0)
+//     its count as the reps logged.
 //   log from READY or REST ("already done"): start, then done, at the same time; a timed set
 //     only starts (the phone's LOG starts its hold).
 //   reps / nreps: the logged set's reps / the GO target's reps (READY or WORKING: the set's
@@ -42,9 +44,9 @@ module Cycle {
                                  // (the phone's START_GUARD_MS and LOG_GUARD_MS)
 
     const KEYS = ["ph", "sk", "ex", "sn", "sc", "en", "ec", "w", "r", "nr", "nx", "gn", "sd", "st",
-        "mm", "ps", "re", "nd", "k", "d", "pr", "nn", "pz", "pu", "rk"] as Array<String>;
+        "mm", "ps", "re", "nd", "k", "d", "pr", "nn", "pz", "pu", "rk", "mv"] as Array<String>;
     // What the REST after a done takes from `nn` (with `rl`, its rest seconds).
-    const NN_KEYS = ["sk", "ex", "sn", "sc", "en", "w", "nr", "nx", "mm", "nd"] as Array<String>;
+    const NN_KEYS = ["sk", "ex", "sn", "sc", "en", "w", "nr", "nx", "mm", "nd", "mv"] as Array<String>;
 
     // A copy of the record (its keys that have a value).
     function copy(d as Dictionary) as Dictionary {
@@ -147,10 +149,10 @@ module Cycle {
         }
         if (c == Sync.C_LOG) {
             if (d["ph"] == Proto.PH_WORKING) {
-                return done(d, pt);
+                return done(d, pt, v);
             }
             var s = started(d, pt);
-            return s["k"] == 1 ? s : done(s, pt); // a timed set only starts, as on the phone
+            return s["k"] == 1 ? s : done(s, pt, v); // a timed set only starts, as on the phone
         }
         var o = copy(d);
         if (c == Sync.C_REPS) {
@@ -235,8 +237,9 @@ module Cycle {
         return o;
     }
 
-    // WORKING -> the record after the set is done at `pt`, from the phone's preview `nn`.
-    function done(w as Dictionary, pt as Number) as Dictionary {
+    // WORKING -> the record after the set is done at `pt`, from the phone's preview `nn`; `v` > 0:
+    // the reps counted (the phone logs them, WatchSync / workoutSession.ts).
+    function done(w as Dictionary, pt as Number, v as Number) as Dictionary {
         var o = {};
         keep(o, w, "ec");
         keep(o, w, "st");
@@ -249,7 +252,10 @@ module Cycle {
             return o;
         }
         o["ph"] = Proto.PH_REST;
-        keep(o, w, "r"); // the reps logged: the set's own (target or edited)
+        keep(o, w, "r"); // the reps logged: the set's own (target or edited), or the count
+        if (v > 0 && w["k"] != 1) {
+            o["r"] = v;
+        }
         keep(o, w, "k");
         keep(o, w, "d");
         var ps = w["ps"];

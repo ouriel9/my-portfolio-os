@@ -2,21 +2,24 @@
  * The live phone-timer activity (V3-SPEC §6.5, §10.1 row 5), /activity/live: the stopwatch, Pause /
  * Resume, End (the log form, prefilled), "Still going?" past the type's maximum, and "Delete
  * activity" (with undo). No foreground service: the start and the pauses live in Dexie, so a
- * killed app opens here with the right time. /activity/live/end (the card's End button,
+ * killed app opens here with the right time. 3.2.0 (D73): with Garmin on, one quiet line says that
+ * Garmin counts only what starts on the watch. /activity/live/end (the card's End button,
  * V3-CONTRACTS §10.4; `?end=1` still works as a fallback) goes straight on to the End form.
  */
 import { useEffect } from 'react'
 import { useLocation, useRoute, useSearch } from 'wouter'
 import { routes } from '@/app/routes'
+import { useSettings } from '@/app/settings'
 import { deleteActivity, restoreActivity, type LiveActivityState } from '@/core/activities'
 import type { Activity } from '@/core/types'
 import { fmtDate, useL, useStrings } from '@/i18n'
 import { EmptyScreen } from '@/features/progress/components/EmptyScreen'
 import { MetaLine } from '@/features/progress/components/MetaLine'
 import { Interp } from '@/features/programs/components/Interp'
+import { getWatchMetrics } from '@/native/watchMetrics'
 import { Button } from '@/ui/Button'
 import { cn } from '@/ui/cn'
-import { TrashIcon } from '@/ui/icons'
+import { TrashIcon, WatchIcon } from '@/ui/icons'
 import { PageHeader } from '@/ui/PageHeader'
 import { SkeletonGroup, SkeletonText } from '@/ui/Skeleton'
 import { toastError, toastUndo } from '@/ui/Toaster'
@@ -68,6 +71,7 @@ function LiveScreen({ live }: { live: { activity: Activity; state: LiveActivityS
   const choices = activityChoiceNames(live.activity, locale)
   const Icon = activityIcon(live.activity)
   const started = fmtDate(live.activity.startedAt, locale, { hour: '2-digit', minute: '2-digit' })
+  const garmin = useSettings().garminEnabled && getWatchMetrics().available
 
   const discard = async () => {
     const snap = await deleteActivity(live.activity.id)
@@ -103,6 +107,13 @@ function LiveScreen({ live }: { live: { activity: Activity; state: LiveActivityS
       />
       {/* 3.2: the clock in the middle of the free space, the controls in the thumb zone. */}
       <div className="flex flex-1 flex-col gap-4 px-4 pt-4 pb-4">
+        {/* 3.2.0 (§12c, D73): a phone stopwatch never reaches Garmin; one quiet line for Garmin users. */}
+        {garmin && (
+          <p data-garmin-note="" className="flex items-start gap-2 text-caption text-ink-2">
+            <WatchIcon aria-hidden size={16} className="mt-0.5 shrink-0" />
+            <span>{t.garminWatchOnly}</span>
+          </p>
+        )}
         <div className="flex flex-1 flex-col items-center justify-center gap-2 py-6">
           <span className={cn('text-label', view.paused ? 'text-ink' : 'text-ink-2')} aria-live="polite">
             {view.paused ? t.paused : t.live}

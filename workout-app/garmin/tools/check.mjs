@@ -53,7 +53,9 @@
 //      tools/watch-cases.test.mjs replays the shared fixture's watch cases
 //      (src/features/focus/__fixtures__/liveView.json) through the real Session and Link;
 //      tools/lang.test.mjs runs the language of the watch's words (Txt.mc, Words: the
-//      phone's `lg`, kept for the next start, the fonts' fallback to English).
+//      phone's `lg`, kept for the next start, the fonts' fallback to English);
+//      tools/rep-count.test.mjs runs the rep counter source/RepCount.mc on synthetic and
+//      recorded sets (D71).
 //
 // Usage: node workout-app/garmin/tools/check.mjs   (exit code 1 on any error)
 // Its own regression test: node workout-app/garmin/tools/check-mutations.mjs
@@ -107,9 +109,12 @@ const VERIFIED_API = new Set([
   'Graphics.TEXT_JUSTIFY_CENTER', 'Graphics.TEXT_JUSTIFY_LEFT', 'Graphics.TEXT_JUSTIFY_RIGHT', 'Graphics.TEXT_JUSTIFY_VCENTER',
   'Graphics.getFontAscent',
   'Lang.Array', 'Lang.Dictionary', 'Lang.Double', 'Lang.Float', 'Lang.Long', 'Lang.Number', 'Lang.String',
-  'Math.sqrt',
+  'Math.PI', 'Math.sqrt',
   'Sensor.Info', 'Sensor.SENSOR_HEARTRATE', 'Sensor.SensorType', 'Sensor.getInfo',
   'Sensor.setEnabledSensors',
+  // The rep counter (RepSensor.mc, D71): API 2.3.0, guarded with `has`.
+  'Sensor.SensorData', 'Sensor.getMaxSampleRate', 'Sensor.registerSensorDataListener',
+  'Sensor.unregisterSensorDataListener',
   'System.exit', 'System.getClockTime', 'System.getDeviceSettings', 'System.getTimer',
   // The system languages whose fonts lack Hebrew or French (Words.fit; API 3.1.0).
   'System.LANGUAGE_CHS', 'System.LANGUAGE_CHT', 'System.LANGUAGE_JPN', 'System.LANGUAGE_KOR',
@@ -815,7 +820,8 @@ for (const [test, file] of [['tools/button-map.test.mjs', 'ButtonMap.mc'], ['too
   ['tools/clock.test.mjs', 'Clock.mc'], ['tools/sync.test.mjs', 'Sync.mc'], ['tools/cycle.test.mjs', 'Cycle.mc'],
   ['tools/link.test.mjs', 'Link.mc'], ['tools/session.test.mjs', 'Session.mc'], ['tools/watch-cases.test.mjs', 'Session.mc'],
   ['tools/main-delegate.test.mjs', 'MainDelegate.mc'], ['tools/lang.test.mjs', 'Txt.mc'],
-  ['tools/tennis.test.mjs', 'Tennis.mc'], ['tools/tennis-map.test.mjs', 'TennisMap.mc'], ['tools/tennis-run.test.mjs', 'TennisRun.mc']]) {
+  ['tools/tennis.test.mjs', 'Tennis.mc'], ['tools/tennis-map.test.mjs', 'TennisMap.mc'], ['tools/tennis-run.test.mjs', 'TennisRun.mc'],
+  ['tools/rep-count.test.mjs', 'RepCount.mc']]) {
   const r = spawnSync(process.execPath, [join(GARMIN, test)], { encoding: 'utf8' })
   if (r.status !== 0) {
     for (const line of `${r.stdout}${r.stderr}`.split('\n').filter((l) => l.includes('✗') || /Error/.test(l))) err(file, line.trim())

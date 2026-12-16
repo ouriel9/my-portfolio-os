@@ -246,6 +246,8 @@ final class WorkoutMirror {
         String pace;
         /** Stretch: sub-cue offsets inside the hold, seconds (PNF: [5]); null = none. */
         int[] cueAt;
+        /** 3.2.0 (D71): the movement class the watch counts this set's reps by (garmin RepCount.mc); 0 = not counted. */
+        int mv;
 
         boolean isWarmup() {
             return "warmup".equals(kind);

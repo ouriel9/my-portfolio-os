@@ -7,6 +7,7 @@
  */
 import { formatWeight } from '@/core/units'
 import type { ExerciseMemoItem, Locale, LocalizedText, LogType, NotificationStyle, Units } from '@/core/types'
+import { repMotion } from '@/data/repMotion'
 import { common } from '@/i18n/common'
 import { LOCALES } from '@/i18n'
 import {
@@ -47,6 +48,8 @@ export interface SessionPlanOptions {
   memos?: ReadonlyMap<string, readonly ExerciseMemoItem[]>
   /** The weight step of each exercise, kg, by exercise index (the steppers' `stepKg`). */
   incrementKg?: readonly (number | null | undefined)[]
+  /** 3.2.0 (D71, `watchRepCount`): each set the watch can count carries its movement class `mv`. */
+  repCount?: boolean
 }
 
 /** The step memo's length (V3-WORKOUT-UX §6.2) and the watch's `mm` (§2.8). */
@@ -103,6 +106,7 @@ function step(plan: FocusPlan, set: PlanSet, values: FocusValues, restAfterSec: 
   const ex = plan.exercises[set.exerciseIndex]
   const memo = memoText(opts.memos?.get(ex.exerciseId))
   const inc = opts.incrementKg?.[set.exerciseIndex]
+  const mv = opts.repCount && ex.logType !== 'duration' ? repMotion(ex.exerciseId) : 0
   return {
     setId: set.setId,
     exerciseIndex: set.exerciseIndex,
@@ -127,6 +131,7 @@ function step(plan: FocusPlan, set: PlanSet, values: FocusValues, restAfterSec: 
     ...(set.side === 'left' || set.side === 'right' ? { side: set.side } : {}),
     ...(ex.pace ? { pace: ex.pace } : {}),
     ...(set.cueAt?.length ? { cueAt: [...set.cueAt] } : {}),
+    ...(mv > 0 ? { mv } : {}),
   }
 }
 
@@ -381,9 +386,9 @@ export function toWatchState(plan: SessionPlan, snap: SessionSnapshot, now: numb
 }
 
 /** The keys of `nn` (WatchNextPreview), in this order. */
-const PREVIEW_KEYS = ['sk', 'ex', 'sn', 'sc', 'en', 'w', 'nr', 'nx', 'mm', 'rl', 'nd'] as const
+const PREVIEW_KEYS = ['sk', 'ex', 'sn', 'sc', 'en', 'w', 'nr', 'nx', 'mm', 'rl', 'nd', 'mv'] as const
 
-/** D38, sync v4 (design §5.3): cy, ps, re, pu, nd and nn. */
+/** D38, sync v4 (design §5.3): cy, ps, re, pu, nd, mv (D71) and nn. */
 function putSyncV4(m: WatchStateV4, plan: SessionPlan, snap: SessionSnapshot, cur: SessionPlanStep | undefined, auto: boolean, now: number, focus?: WatchFocusSource): void {
   m.cy = 1
   if (!cur || snap.phase === 'done') return
@@ -394,6 +399,8 @@ function putSyncV4(m: WatchStateV4, plan: SessionPlan, snap: SessionSnapshot, cu
     return
   }
   if ((snap.phase === 'ready' || snap.phase === 'rest') && cur.durationSec != null) m.nd = Math.max(0, cur.durationSec)
+  // 3.2.0 (D71): the cursor set's movement class: the watch counts its reps and logs the count.
+  if (cur.mv && cur.durationSec == null) m.mv = cur.mv
   if (focus) {
     const nn = nextPreview(focus, now)
     if (nn) m.nn = nn

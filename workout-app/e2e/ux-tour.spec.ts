@@ -1140,6 +1140,76 @@ test.describe('UX tour', () => {
       await shot('activity-live-end', { bottom: true })
     })
 
+    /*
+     * 3.2.0 (D71, D73): with a Garmin companion (a stand-in bridge, so this step runs last), a
+     * phone-only activity says Garmin counts only what starts on the watch; the watch page's rep
+     * counting row. Hebrew, then English.
+     */
+    await step('garmin note', async () => {
+      await page.addInitScript(() => {
+        ;(window as unknown as Record<string, unknown>).__spotterWatchMetrics = {
+          getWatchMetrics: async ({ sid }: { sid: string }) => ({ sid, lines: [], segments: [], latest: null, rec: null, upTo: 0 }),
+          ackWatchMetrics: async () => ({ left: 0 }),
+          dropWatchMetrics: async () => ({ dropped: 0 }),
+          setGarminRecording: async () => undefined,
+          openWatchApp: async () => ({ status: 'prompt-shown' }),
+          getGarminStatus: async () => ({ state: 'connected', device: 'Forerunner 965', appOpen: false, watchApp: 'v3' }),
+          addListener: async () => ({ remove: async () => undefined }),
+        }
+      })
+      const setLocale = async (locale: 'he' | 'en') => {
+        await go('/settings/general')
+        await page.getByRole('button', { name: locale === 'en' ? /^שפה/ : /^Language/ }).click()
+        await page.getByRole('dialog').getByRole('button', { name: locale === 'en' ? 'English' : 'עברית' }).click()
+        await expect(page.locator('html')).toHaveAttribute('lang', locale)
+        if (await page.getByRole('dialog').isVisible()) await page.keyboard.press('Escape')
+      }
+      const logRun = async (he: boolean) => {
+        await go('/')
+        await page.getByRole('button', { name: he ? 'הוספת פעילות' : 'Add activity', exact: true }).click()
+        await dialog(he ? 'הוספת פעילות' : 'Add activity').getByRole('button', { name: he ? 'ריצה' : 'Run', exact: true }).click()
+        await expect(page).toHaveURL(/#\/activity\/new\/run/)
+        await expect(page.locator('[data-garmin-note]')).toBeVisible()
+      }
+      await page.reload()
+      await logRun(true)
+      await shot('activity-form-garmin-note')
+      await small('activity-form-garmin-note', () => logRun(true))
+      // The stopwatch: an earlier step may have left one running; else start a run.
+      await go('/activity/live')
+      if (!(await page.locator('[data-garmin-note]').isVisible())) {
+        await go('/')
+        await page.getByRole('button', { name: 'הוספת פעילות', exact: true }).click()
+        await dialog('הוספת פעילות').getByRole('button', { name: 'התחלה עכשיו', exact: true }).click()
+        await page.getByRole('dialog').getByRole('button', { name: 'ריצה', exact: true }).click()
+        await expect(page).toHaveURL(/#\/activity\/live/)
+      }
+      await expect(page.locator('[data-garmin-note]')).toBeVisible()
+      await page.waitForTimeout(1500)
+      await shot('activity-live-garmin-note')
+      await small('activity-live-garmin-note', () => go('/activity/live'))
+      await go('/settings/watch')
+      await page.getByRole('switch', { name: /^ספירת חזרות/ }).evaluate((el) => el.scrollIntoView({ block: 'center' }))
+      await shot('settings-watch-rep-count')
+      await small('settings-watch-rep-count', async () => {
+        await go('/settings/watch')
+        await page.getByRole('switch', { name: /^ספירת חזרות/ }).evaluate((el) => el.scrollIntoView({ block: 'center' }))
+      })
+      await setLocale('en')
+      await go('/activity/live')
+      await shot('en-activity-live-garmin-note')
+      await go('/settings/watch')
+      await page.getByRole('switch', { name: /^Count reps/ }).evaluate((el) => el.scrollIntoView({ block: 'center' }))
+      await shot('en-settings-watch-rep-count')
+      await small('en-settings-watch-rep-count', async () => {
+        await go('/settings/watch')
+        await page.getByRole('switch', { name: /^Count reps/ }).evaluate((el) => el.scrollIntoView({ block: 'center' }))
+      })
+      await logRun(false)
+      await shot('en-activity-form-garmin-note')
+      await setLocale('he')
+    })
+
     /* The dev gallery is a route too. */
     await step('dev ui', async () => {
       await go('/dev/ui')

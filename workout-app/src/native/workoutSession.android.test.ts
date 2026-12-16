@@ -498,13 +498,13 @@ describe('watch protocol keys (contract §7)', () => {
    * side (Session.mc reading each key) joins this group with the watch lane.
    */
   const V4_GROUPS = {
-    state: ['cy', 'ps', 're', 'pu', 'nn'], // WorkoutWatch.state (toWatchState)
+    state: ['cy', 'ps', 're', 'pu', 'nn', 'mv'], // WorkoutWatch.state (toWatchState)
     send: ['tp', 'aw', 'aq', 'ad', 'tw', 'tr'], // WatchSync.put (withWatchSync)
   } as const
   type V4Unlisted = Exclude<keyof WatchStateV4, keyof WatchStateMessage | (typeof V4_GROUPS)[keyof typeof V4_GROUPS][number]>
   const v4Complete: [V4Unlisted] extends [never] ? true : false = true
   /** The keys of `nn` (PREVIEW_KEYS in sessionPlan.ts and WorkoutWatch.java). */
-  const PREVIEW = ['sk', 'ex', 'sn', 'sc', 'en', 'w', 'nr', 'nx', 'mm', 'rl', 'nd'] as const
+  const PREVIEW = ['sk', 'ex', 'sn', 'sc', 'en', 'w', 'nr', 'nx', 'mm', 'rl', 'nd', 'mv'] as const
   type PreviewUnlisted = Exclude<keyof Extract<WatchNextPreview, { sk: number }>, (typeof PREVIEW)[number]>
   const previewComplete: [PreviewUnlisted] extends [never] ? true : false = true
   /** A Java string list: `NAME = Collections.unmodifiableList(Arrays.asList("a", "b"))`. */

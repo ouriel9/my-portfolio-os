@@ -956,6 +956,7 @@ export function useFocusController(session: Session): FocusController {
       weekNo,
       memos,
       incrementKg: info.map((x) => x.stepKg),
+      repCount: settings.watchRepCount,
     })
     const snap = toSnapshot(plan, state, extras)
     const key = JSON.stringify(sp)
@@ -982,6 +983,7 @@ export function useFocusController(session: Session): FocusController {
     settings.restCountUp,
     settings.restShowTotal,
     settings.watchFields,
+    settings.watchRepCount,
     session.kind,
     routineRecord,
     weekNo,

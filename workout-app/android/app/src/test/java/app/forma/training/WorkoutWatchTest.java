@@ -846,6 +846,43 @@ public class WorkoutWatchTest {
         assertFalse(rest.containsKey("cy"));
     }
 
+    /** 3.2.0 (D71): mv names the cursor set's movement class; sessionPlan.test.ts "rep counting on the watch". */
+    @Test
+    public void mvRidesWithTheCountedCursorSetAndItsPreview() {
+        WorkoutMirror.Plan p = WorkoutMirrorTest.benchCurl();
+        for (int i = 0; i < 3; i++) p.steps.get(i).mv = 1; // the bench sets press; the curl is not counted here
+        WorkoutMirror m = WorkoutMirrorTest.started(p);
+        Map<String, Object> w = WorkoutWatch.state(p, m.state(), T0 + 1_000, 1);
+        assertEquals(1, w.get("mv")); // READY w1
+        assertEquals(1, nn(w).get("mv")); // the rest before b1
+        m.press(WorkoutMirror.C_START, null, T0 + 2_000, WorkoutMirror.SRC_WATCH);
+        assertEquals(1, WorkoutWatch.state(p, m.state(), T0 + 3_000, 2).get("mv")); // WORKING w1
+        m.press(WorkoutMirror.C_FINISH, null, T0 + 30_000, WorkoutMirror.SRC_WATCH);
+        m.press(WorkoutMirror.C_START, null, T0 + 160_000, WorkoutMirror.SRC_WATCH);
+        m.press(WorkoutMirror.C_FINISH, null, T0 + 190_000, WorkoutMirror.SRC_WATCH);
+        w = WorkoutWatch.state(p, m.state(), T0 + 191_000, 3); // REST before b2; after it, the curl
+        assertEquals(1, w.get("mv"));
+        assertFalse(nn(w).containsKey("mv"));
+        Map<String, Object> old = new HashMap<>(w);
+        WorkoutWatch.stripV4(old);
+        assertFalse(old.containsKey("mv"));
+    }
+
+    @Test
+    public void mvParsesOnlyAKnownClass() throws Exception {
+        org.json.JSONArray steps = new org.json.JSONArray();
+        for (Object v : new Object[] {3, 0, 7, -1, "x", 6}) steps.put(new org.json.JSONObject().put("setId", "s" + steps.length()).put("mv", v));
+        WorkoutMirror.Plan p = WorkoutSessionJson.plan(new org.json.JSONObject().put("sessionId", "s").put("steps", steps));
+        int[] got = new int[p.steps.size()];
+        for (int i = 0; i < got.length; i++) got[i] = p.steps.get(i).mv;
+        assertEquals(Arrays.toString(new int[] {3, 0, 0, 0, 0, 6}), Arrays.toString(got));
+        WorkoutMirror.Step timed = WorkoutMirrorTest.step("p1", 0, 0, "Plank", 1, 1, "normal", null, null, 0);
+        timed.durationSec = 30;
+        timed.mv = 1; // a hold is never counted, whatever JS sent
+        WorkoutMirror.Plan q = WorkoutMirrorTest.plan(1, timed);
+        assertFalse(WorkoutWatch.state(q, WorkoutMirrorTest.started(q).state(), T0 + 1_000, 1).containsKey("mv"));
+    }
+
     // ---- sync v4: parse ws, t0, sid, cs (D38, design §5.2) ---------------------------------------
 
     @Test

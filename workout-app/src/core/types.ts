@@ -848,6 +848,9 @@ export interface Settings {
   restShowTotal: boolean
   /** The fields the watch shows, first first (core/watchFields.ts). Sent to the watch as `wf`. */
   watchFields: WatchFieldId[]
+  /* ── 3.2.0 rep counting on the watch (requests §7; DECISIONS D71) ── */
+  /** The watch counts each set's reps from the wrist and logs the count (UP / DOWN in the rest correct it). Each counted set carries `mv`. */
+  watchRepCount: boolean
 }
 
 /** A field the Garmin watch can show (core/watchFields.ts, DECISIONS D56). */

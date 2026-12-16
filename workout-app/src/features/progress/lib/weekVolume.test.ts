@@ -60,6 +60,16 @@ describe('workoutKcal: a watch-recorded workout counts Garmin\'s number (decisio
     expect(row).toBeGreaterThan(0)
     expect(workoutKcal(s, sets, groupOf, bwAt)).toBe(row)
   })
+  it("a linked warm-up inside it counts once: Garmin's number loses its minutes (D73)", () => {
+    const s = session({ metrics: { source: 'watch', kcalTotal: 500, hrAvg: 120 } })
+    const whole = workoutKcal(s, sets, groupOf, bwAt)
+    // 15 minutes on the treadmill, linked to the workout and inside it: a quarter of the hour.
+    const warm = { sessionId: 'w', startedAt: 0, endedAt: 900_000, durationSec: 900 }
+    expect(workoutKcal(s, sets, groupOf, bwAt, [warm])).toBe(Math.round(whole * 0.75))
+    // Another workout's warm-up, or one before the start, changes nothing.
+    expect(workoutKcal(s, sets, groupOf, bwAt, [{ ...warm, sessionId: 'x' }])).toBe(whole)
+    expect(workoutKcal(s, sets, groupOf, bwAt, [{ ...warm, startedAt: -900_000, endedAt: 0 }])).toBe(whole)
+  })
   it('falls back to the estimate without device calories', () => {
     const s = session()
     expect(deviceEnergy(s, null)).toBeNull()
