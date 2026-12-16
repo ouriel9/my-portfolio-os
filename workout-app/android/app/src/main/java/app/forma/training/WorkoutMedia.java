@@ -43,9 +43,9 @@ final class WorkoutMedia {
         final String artist;
         if (f.step != null) {
             title = f.step.exercise.get(l);
-            artist = setLabel(f.step, l);
+            artist = WorkoutCopy.mediaSetLabel(f.step, l);
         } else {
-            title = "he".equals(l) ? "כל הסטים נרשמו" : "All sets logged";
+            title = WorkoutCopy.mediaAllLogged(l);
             artist = f.snap.setsDone + "/" + f.snap.setsTotal;
         }
         final String album = f.plan.title;
@@ -74,13 +74,6 @@ final class WorkoutMedia {
             }
             session = null;
         });
-    }
-
-    /** "Set 2/4" / "סט 2/4" (no bidi controls: watch fonts may not have them). */
-    private static String setLabel(WorkoutMirror.Step st, String l) {
-        String n = st.setNo + "/" + st.setCount;
-        if ("he".equals(l)) return (st.isWarmup() ? "חימום " : "סט ") + n;
-        return (st.isWarmup() ? "Warm-up " : "Set ") + n;
     }
 
     @SuppressWarnings("deprecation")

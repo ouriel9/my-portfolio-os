@@ -2710,7 +2710,7 @@ REST, GO and HOLD apart.
 
 ### 4.20 Notification strings
 
-`values/workout_session.xml` (en) and `values-iw/workout_session.xml` (he). Expanded strings first, then the
+`values/workout_session.xml` (en) and `values-iw/workout_session.xml` (he); 3.2.0 adds `values-fr/workout_session.xml` (fr, left to right, B1–B10 without the Hebrew-only B3 / B10). Expanded strings first, then the
 collapsed (`ws_c_*`) strings.
 
 | Key | he | en |

@@ -280,13 +280,15 @@ final class WorkoutSessionJson {
 
     // ---- field helpers -----------------------------------------------------------------------
 
+    /** 'he' | 'en' | 'fr'; anything else (or missing) is 'en'. */
     private static String locale(String l) {
-        return "he".equals(l) ? "he" : "en";
+        return WorkoutMirror.language(l, WorkoutMirror.LANG_EN);
     }
 
-    private static WorkoutMirror.Text text(JSONObject o) {
+    /** LocalizedText {he, en, fr}; a missing {@code fr} (an older JS build) falls back to {@code en} (WorkoutMirror.Text#get). */
+    static WorkoutMirror.Text text(JSONObject o) {
         if (o == null) return WorkoutMirror.EMPTY;
-        return new WorkoutMirror.Text(str(o, "he"), str(o, "en"));
+        return new WorkoutMirror.Text(str(o, "he"), str(o, "en"), str(o, "fr"));
     }
 
     static String str(JSONObject o, String key) {

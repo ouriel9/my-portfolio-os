@@ -24,7 +24,7 @@ public class WorkoutViewTextTest {
 
     /** The cards of WorkoutBidiTest's walk (every state of the card), CLASSIC wording. */
     static List<WorkoutCopy.Card> cards(String locale, String[] a, String[] b, String memo) {
-        WorkoutCopy copy = new WorkoutCopy("he".equals(locale) ? WorkoutBidiTest.HE : WorkoutBidiTest.EN, locale);
+        WorkoutCopy copy = new WorkoutCopy(WorkoutBidiTest.strings(locale), locale);
         WorkoutMirror m = WorkoutMirrorTest.started(WorkoutBidiTest.plan(locale, a, b, memo));
         List<WorkoutCopy.Card> out = new ArrayList<>();
         long t = T0;
@@ -78,7 +78,7 @@ public class WorkoutViewTextTest {
     public void everyExpandedTitleIsOneOrTwoCleanLines() throws Exception {
         List<String[]> names = WorkoutBidiTest.names();
         int checked = 0;
-        for (String locale : new String[] { "he", "en" }) {
+        for (String locale : WorkoutBidiTest.LOCALES) {
             for (int i = 0; i < names.size(); i++) {
                 String memo = WorkoutBidiTest.MEMOS[i % WorkoutBidiTest.MEMOS.length];
                 for (WorkoutCopy.Card c : cards(locale, names.get(i), names.get((i + 7) % names.size()), memo)) {
@@ -94,7 +94,7 @@ public class WorkoutViewTextTest {
                 }
             }
         }
-        assertTrue("every card of every name in both locales (" + checked + ")", checked >= 2 * 44 * 11);
+        assertTrue("every card of every name in every locale (" + checked + ")", checked >= 3 * 44 * 11);
     }
 
     // ---- the text line -------------------------------------------------------------------------
@@ -103,7 +103,7 @@ public class WorkoutViewTextTest {
     public void theTextLineKeepsTheFactAndDropsOnlyTheNameTheCardAlreadyIs() throws Exception {
         List<String[]> names = WorkoutBidiTest.names();
         int dropped = 0;
-        for (String locale : new String[] { "he", "en" }) {
+        for (String locale : WorkoutBidiTest.LOCALES) {
             for (int i = 0; i < names.size(); i++) {
                 String memo = WorkoutBidiTest.MEMOS[i % WorkoutBidiTest.MEMOS.length];
                 for (WorkoutCopy.Card c : cards(locale, names.get(i), names.get((i + 7) % names.size()), memo)) {
@@ -135,6 +135,15 @@ public class WorkoutViewTextTest {
         assertEquals(WorkoutCopy.OVER_FORMAT, he.get(3).heroFormat);
         List<WorkoutCopy.Card> en = cards("en", bench, fly, "");
         assertEquals("8 reps logged", WorkoutCopy.viewText(en.get(1).text, en.get(1).trailingName));
+        // 3.2.0: French (a name JS sent in French, or the English one from an older JS build)
+        String[] benchFr = { bench[0], bench[1], "Développé couché à la barre" };
+        List<WorkoutCopy.Card> fr = cards("fr", benchFr, fly, "");
+        assertEquals("8\u00A0rép. enregistrées · " + benchFr[2], fr.get(1).text);
+        assertEquals("8\u00A0rép. enregistrées", WorkoutCopy.viewText(fr.get(1).text, fr.get(1).trailingName));
+        assertEquals("Repos terminé", WorkoutCopy.viewText(line(fr.get(3)), fr.get(3).trailingName));
+        assertEquals("Suivant\u00A0: série 1/2\n82.5\u00A0kg × 8", WorkoutCopy.viewTitle(fr.get(1).title));
+        assertEquals(fr.get(6).text, WorkoutCopy.viewText(fr.get(6).text, fr.get(6).trailingName));
+        assertEquals("Suivant\u00A0: " + fly[1], fr.get(6).title);
         // REST · next exercise (6) and the next exercise's GO · intro (7) keep their text: the name there is news
         for (int k : new int[] { 6, 7 }) assertEquals(he.get(k).text, WorkoutCopy.viewText(he.get(k).text, he.get(k).trailingName));
         assertEquals("a superset's name stays (the exercise changes every set)", "x · " + bench[0], WorkoutCopy.viewText("x · " + bench[0], null));

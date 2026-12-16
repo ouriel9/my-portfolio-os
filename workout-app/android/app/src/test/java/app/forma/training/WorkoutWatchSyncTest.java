@@ -168,6 +168,8 @@ public class WorkoutWatchSyncTest {
             w.remove(k);
             g.remove(k);
         }
+        // 3.2.0 (lane L1): a fixture built before toWatchState sent lg has none; once it has, lg is compared
+        if (!w.containsKey("lg") && got.containsKey("lg")) g.remove("lg");
         diff(failures, at, w, g);
     }
 

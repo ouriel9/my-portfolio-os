@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Health Connect privacy screen in French (values/health_connect.xml): precise and formal. The app is "Santé Connect" on a French phone. -->
+<resources>
+    <string name="hc_rationale_title">Spotter et Santé Connect</string>
+    <string name="hc_rationale_read">Spotter lit uniquement les séances d’entraînement, la fréquence cardiaque, la fréquence cardiaque au repos, les calories, la distance et la vitesse enregistrées par Garmin Connect. Spotter n’écrit aucune donnée, et aucune donnée ne quitte le téléphone.</string>
+    <string name="hc_rationale_use">Ces données servent à ajouter les séances Garmin au journal d’entraînement et à afficher la fréquence cardiaque et les calories des séances enregistrées dans Spotter. Elles sont lues uniquement lorsque l’application est ouverte, jamais en arrière-plan.</string>
+    <string name="hc_rationale_revoke">L’accès peut être retiré à tout moment dans les paramètres de Santé Connect. Les séances déjà importées restent dans le journal.</string>
+    <string name="hc_rationale_settings">Paramètres de Santé Connect</string>
+    <string name="hc_rationale_close">Fermer</string>
+</resources>

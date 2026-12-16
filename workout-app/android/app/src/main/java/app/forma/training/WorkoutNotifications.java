@@ -97,10 +97,25 @@ final class WorkoutNotifications {
     // Language and strings
     // =========================================================================================
 
-    /** A context whose resources (and layout direction) follow the plan's language. */
+    /**
+     * The resource locale of a plan language: values-iw for 'he', values-fr for 'fr', values (English)
+     * otherwise.
+     */
     @SuppressWarnings("deprecation") // new Locale(...): "iw" is the code Android's resources use for Hebrew (values-iw)
+    static Locale resourceLocale(String locale) {
+        switch (WorkoutMirror.language(locale, WorkoutMirror.LANG_EN)) {
+            case WorkoutMirror.LANG_HE:
+                return new Locale("iw", "IL");
+            case WorkoutMirror.LANG_FR:
+                return Locale.FRENCH;
+            default:
+                return Locale.ENGLISH;
+        }
+    }
+
+    /** A context whose resources (and layout direction: right to left for Hebrew only) follow the plan's language. */
     static Context localized(Context ctx, String locale) {
-        Locale l = "he".equals(locale) ? new Locale("iw", "IL") : Locale.ENGLISH;
+        Locale l = resourceLocale(locale);
         Configuration c = new Configuration(ctx.getResources().getConfiguration());
         c.setLocale(l);
         c.setLayoutDirection(l);
