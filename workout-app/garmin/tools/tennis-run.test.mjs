@@ -190,6 +190,27 @@ for (const how of ['killed', 'closed']) {
   })
 }
 
+// ---- 3b. A short exit (D58): straight back into the match, a new part, no question ----------
+t.test('short exit', () => {
+  for (const [away, back] of [[120, true], [599, true], [601, false]]) {
+    const w = watch().open()
+    w.ep = A
+    w.key('UP')
+    for (const c of G.log.slice(0, 20)) { w.ep += 20; w.point(c) }
+    w.wait(1500)
+    w.sim.s.stop() // the app closes: part 1 saved
+    const w2 = watch({ storage: copy(w.env.storage), ep: w.ep + away })
+    w2.wait(600)
+    if (back) {
+      t.eq(`short exit ${away} s: PLAY at launch, part 2 recording`, [w2.top(), w2.T.screen, w2.T._parts.length, w2.T._parts[1][2], w2.T.recOn], ['tennis', SC(w2, 'PLAY'), 2, 2, true])
+      t.eq(`short exit ${away} s: the score as it was`, w2.T._n, 20)
+      t.eq(`short exit ${away} s: rec started for g 2`, w2.sent('rec').map((m) => [m.g, m.st]), [[2, 'started']])
+    } else {
+      t.eq(`exit ${away} s: RESTORE asks, "continue" first`, [w2.T.screen, w2.T.restoreRows()[w2.T.sel]], [SC(w2, 'RESTORE'), w2.T.RI_CONTINUE])
+    }
+  }
+})
+
 // ---- 4. "Continue" never stretches a part or the match past the phone's limits -------------
 t.test('continue limits', () => {
   const live = (o) => ({ m: MID, v: 1, f: G.fmt, a: A, pl: [], pn: 0, ps: [[A, A + 600, 1, 1]], pz: [], g: 1, ro: -1, sc: 'play', ...o })
@@ -447,7 +468,8 @@ t.test('log cap', () => {
   w.wait(1500)
   const w2 = watch({ storage: copy(w.env.storage), ep: w.ep + 60 })
   w2.wait(600)
-  t.eq('cap: the stored match restores', [w2.T.screen, w2.T._n], [SC(w2, 'RESTORE'), 960])
+  // A minute later: straight back into the match (D58).
+  t.eq('cap: the stored match restores', [w2.T.screen, w2.T._n], [SC(w2, 'PLAY'), 960])
   w.menu(4)
   w.confirm()
   w.key('START') // save

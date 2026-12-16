@@ -203,6 +203,17 @@ class GallerySteps {
         "64-v4-working-late",
         "65-v4-menu-working",
         "66-v4-rest-degraded",
+        // 3.2.0: the owner's fields and rest display (requests §9, §10, §15; D55-D57).
+        "66b-fields-all-working",
+        "66c-fields-all-rest",
+        "66d-fields-all-go",
+        "66e-fields-order-working",
+        "66f-fields-none-rest",
+        "66g-rest-up-total",
+        "66h-rest-total-last10",
+        "66i-trans-up-total",
+        "66j-fields-all-stretch",
+        "66k-rest-12h",
         // Tennis (TennisShots in TennisRun.mc).
         "67-tn-setup",
         "68-tn-format",
@@ -230,6 +241,11 @@ class GallerySteps {
         "90-tn-idle-note",
         "91-tn-saved-score"
     ] as Array<String>;
+
+    // Every field in the settings' order, and the default (D56).
+    private var _all as Array<Number> = [Ui.F_TIME, Ui.F_HR, Ui.F_ZONE, Ui.F_SET, Ui.F_EX, Ui.F_ELAPSED,
+        Ui.F_KCAL, Ui.F_PREV, Ui.F_SYNC] as Array<Number>;
+    private var _dflt as Array<Number> = [Ui.F_TIME, Ui.F_SET, Ui.F_HR, Ui.F_SYNC] as Array<Number>;
 
     private var _s as Session;
     private var _link as Link;
@@ -683,8 +699,154 @@ class GallerySteps {
             send();
             _s.press(ButtonMap.B_START);
             _settle = 700;
+
+        // 3.2.0: every field on, in the settings' order (the time, the heart rate and its zone,
+        // the set, the exercise, the workout's time, kcal, the previous set, the sync dot); then
+        // another order, none, the rest display's choices and a 12-hour clock.
+        } else if (name.equals("66b-fields-all-working")) {
+            endRecording();
+            _sid = "gallery-fields";
+            _kind = "";
+            _ec = 6;
+            _total = 18;
+            Shots.kcal = 186;
+            var t0 = System.getTimer();
+            // Set 1 ran, its rest logged 9, set 2 runs: the previous set is 80 × 9.
+            msg("working", bench, 1, 4, 1, kg80, 8, 0);
+            v4(0, 0);
+            kv("ps", t0 - 60000);
+            wf(_all);
+            send();
+            msg("rest", bench, 2, 4, 1, kg80, 9, 1);
+            v4(1, 0);
+            rest(5, 85, benchNx, 300);
+            kv("ps", t0 - 5000);
+            kv("re", t0 + 85000);
+            kv("nr", 8);
+            kv("gn", 1);
+            wf(_all);
+            send();
+            msg("working", bench, 2, 4, 1, kg80, 8, 1);
+            v4(1, 0);
+            kv("ps", t0 - 24000);
+            kv("wt", 438);
+            wf(_all);
+            send();
+            _s.galleryBpm(142);
+        } else if (name.equals("66c-fields-all-rest")) {
+            var t1 = System.getTimer();
+            msg("rest", bench, 3, 4, 1, kg80, 8, 2);
+            v4(2, 0);
+            rest(12, 78, benchNx, 510);
+            kv("ps", t1 - 12000);
+            kv("re", t1 + 78000);
+            kv("nr", 8);
+            kv("gn", 2);
+            wf(_all);
+            send();
+            _s.galleryBpm(131);
+        } else if (name.equals("66d-fields-all-go")) {
+            msg("ready", bench, 3, 4, 1, kg80, 8, 2);
+            v4(2, 0);
+            kv("wt", 600);
+            wf(_all);
+            send();
+        } else if (name.equals("66e-fields-order-working")) {
+            var t2 = System.getTimer();
+            msg("working", bench, 3, 4, 1, kg80, 8, 2);
+            v4(2, 0);
+            kv("ps", t2 - 14000);
+            kv("wt", 640);
+            wf([Ui.F_ELAPSED, Ui.F_KCAL, Ui.F_PREV, Ui.F_TIME] as Array<Number>);
+            send();
+            _s.galleryBpm(138);
+        } else if (name.equals("66f-fields-none-rest")) {
+            var t3 = System.getTimer();
+            msg("rest", bench, 4, 4, 1, kg80, 8, 3);
+            v4(3, 0);
+            rest(20, 70, benchNx, 700);
+            kv("ps", t3 - 20000);
+            kv("re", t3 + 70000);
+            kv("nr", 8);
+            kv("gn", 3);
+            wf([] as Array<Number>);
+            send();
+            _s.galleryBpm(129);
+        } else if (name.equals("66g-rest-up-total")) {
+            var t4 = System.getTimer();
+            msg("rest", bench, 4, 4, 1, kg80, 8, 3);
+            v4(3, 0);
+            rest(82, 38, benchNx, 760);
+            kv("ps", t4 - 82000);
+            kv("re", t4 + 38000);
+            kv("nr", 8);
+            kv("gn", 3);
+            kv("rd", Proto.RD_UP | Proto.RD_TOTAL);
+            wf(_dflt);
+            send();
+            _s.galleryBpm(124);
+        } else if (name.equals("66h-rest-total-last10")) {
+            var t5 = System.getTimer();
+            msg("rest", bench, 4, 4, 1, kg80, 8, 3);
+            v4(3, 0);
+            rest(112, 8, benchNx, 790);
+            kv("ps", t5 - 112000);
+            kv("re", t5 + 8000);
+            kv("nr", 8);
+            kv("gn", 3);
+            kv("rd", Proto.RD_TOTAL);
+            wf(_dflt);
+            send();
+            _s.galleryBpm(118);
+        } else if (name.equals("66i-trans-up-total")) {
+            var t6 = System.getTimer();
+            msg("rest", row, 1, 3, 2, hand, 8, 4);
+            v4(100, 0);
+            rest(30, 150, rowNx, 900);
+            kv("ps", t6 - 30000);
+            kv("re", t6 + 150000);
+            kv("nr", 10);
+            kv("gn", 4);
+            kv("rd", Proto.RD_UP | Proto.RD_TOTAL);
+            wf(_dflt);
+            send();
+            _s.galleryBpm(121);
+        } else if (name.equals("66j-fields-all-stretch")) {
+            endRecording();
+            _sid = "gallery-stretch-fields";
+            _kind = "stretch";
+            _ec = 3;
+            _total = 5;
+            stretch("working", ham, 1, 2, 1, 0, 0, "r");
+            hold(30, hamNx, "l", true, 10);
+            kv("el", 12);
+            kv("wt", 25);
+            wf(_all);
+            send();
+            _s.galleryBpm(96);
+        } else if (name.equals("66k-rest-12h")) {
+            // The default fields, on a watch that keeps a 12-hour clock: "6:42".
+            endRecording();
+            _sid = "gallery-12h";
+            _kind = "";
+            _ec = 6;
+            _total = 18;
+            Shots.kcal = 0;
+            Ui.forceH12 = true;
+            var t7 = System.getTimer();
+            msg("rest", bench, 2, 4, 1, kg80, 8, 1);
+            v4(1, 0);
+            rest(7, 83, benchNx, 160);
+            kv("ps", t7 - 7000);
+            kv("re", t7 + 83000);
+            kv("nr", 8);
+            kv("gn", 1);
+            wf(_dflt);
+            send();
+            _s.galleryBpm(128);
         } else if (name.find("-tn-") != null) {
             // Tennis, over an idle main screen.
+            Ui.forceH12 = false;
             endRecording();
             idle();
             send();
@@ -717,6 +879,11 @@ class GallerySteps {
 
     private function kv(k as String, v as String or Number) as Void {
         _d.put(k, v);
+    }
+
+    // The owner's fields (`wf`, D56), as the phone sends them.
+    private function wf(list as Array<Number>) as Void {
+        _d.put("wf", list);
     }
 
     private function send() as Void {

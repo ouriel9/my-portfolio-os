@@ -241,7 +241,9 @@
         const m = /^SHOT (\S+)/.exec(String(s))
         if (m) env.shot = m[1]
       },
-      getDeviceSettings: () => ({ phoneConnected: true, vibrateOn: true, tonesOn: false, screenWidth: cfg.w, screenHeight: cfg.h }),
+      getDeviceSettings: () => ({ phoneConnected: true, vibrateOn: true, tonesOn: false, is24Hour: true, screenWidth: cfg.w, screenHeight: cfg.h }),
+      // The time of day of every shot (the status row, D55): a fixed one, so shots compare.
+      getClockTime: () => ({ hour: 18, min: 42, sec: 0 }),
       getSystemStats: () => ({ usedMemory: 0, totalMemory: 0, freeMemory: 0 }),
       exit: () => {
         env.exited = true
@@ -305,6 +307,8 @@
       MenuDelegate: stand('menu'), EndConfirmDelegate: stand('end'), ExitConfirmDelegate: stand('exit'),
       Attention: { VibeProfile: class { constructor(d, ms) { this.d = d; this.ms = ms } }, vibrate() {} },
       BehaviorDelegate: class { initialize() {} },
+      // The heart-rate zones (the zone field, D56): Garmin's defaults for a 40-year-old.
+      UserProfile: { HR_ZONE_SPORT_GENERIC: 0, getHeartRateZones: () => [90, 108, 126, 144, 162, 180] },
     }
     const K = window.__build(T)
 

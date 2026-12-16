@@ -58,6 +58,7 @@ module TennisRun {
     const PARTS_MAX = 8;
     const PACKED_MAX = 64;       // pn <= 15 x 64 = 960
     const OLD_S = 43200;         // a match left this long: the restore offers "end and save" first
+    const BACK_S = 600;          // a match left less than this goes straight back on (D58)
     const PART_MAX_S = 43200;    // a part's longest span (the phone refuses a longer one)
     const SPAN_MAX_S = 604800;   // start to end of a match of several parts (the phone's 7 days)
 
@@ -246,11 +247,18 @@ module TennisRun {
             }
             return false;
         }
-        restoreOld = Time.now().value() - _parts[_parts.size() - 1][1] >= OLD_S;
+        var away = Time.now().value() - _parts[_parts.size() - 1][1];
+        restoreOld = away >= OLD_S;
         _bootArm = true;
         screen = TennisMap.SC_RESTORE;
         sel = restoreOld || !canContinue() ? restoreAt(RI_SAVE) : 0;
         derive();
+        if (away < BACK_S && canContinue()) {
+            // D58: a short exit (a glance, a notification, Exit by mistake) needs no question:
+            // the match goes on where it was, a new part as "continue" makes it, with its buzz.
+            sel = restoreAt(RI_CONTINUE);
+            chooseRestore(System.getTimer());
+        }
         show();
         return true;
     }

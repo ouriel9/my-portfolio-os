@@ -41,7 +41,7 @@ function compile() {
   const loud = (js) => js.replace(/\bcatch\s*\(\s*(\w+)\s*\)\s*\{/g, 'catch ($1) { if ($1 instanceof TypeError || $1 instanceof ReferenceError) throw $1;')
   const sources = {
     Proto: translateModule('source/Protocol.mc', 'Proto'),
-    Ui: translateModule('source/Ui.mc', 'Ui', { only: ['fill', 'absN'] }),
+    Ui: translateModule('source/Ui.mc', 'Ui', { only: ['fill', 'absN', 'fields', 'forceH12', 'fieldOn', 'setFields', 'loadFields', 'inList', 'minuteNow', 'timeOfDay'] }),
     // The drawn menu and confirm (Menus.mc), driven the way MainDelegate drives them.
     Modal: translateModule('source/Menus.mc', 'Modal'),
     classes: [
@@ -104,7 +104,9 @@ function build(env, { realRec = false } = {}) {
   const Rez = { Strings: new Proxy({}, { get: (_, k) => k }) }
   const System = {
     getTimer: () => env.now,
-    getDeviceSettings: () => ({ phoneConnected: env.connected !== false, vibrateOn: true, tonesOn: false }),
+    getDeviceSettings: () => ({ phoneConnected: env.connected !== false, vibrateOn: true, tonesOn: false, is24Hour: env.h24 !== false }),
+    // The time of day (D55): from the test's clock (env.clockMin, minutes into the day) or 9:41.
+    getClockTime: () => { const m = env.clockMin ?? 581; return { hour: Math.floor(m / 60) % 24, min: m % 60, sec: 0 } },
     exit: () => { env.exited = true },
   }
   const Time = { now: () => ({ value: () => (env.epochS ? env.epochS() : EPOCH + Math.floor((env.now - T0) / 1000)) }) }

@@ -37,6 +37,10 @@ module Proto {
     // `r` is about is timed; `d` then holds its seconds (target in ready / working,
     // held in rest). Absent from older phones: reps then decide (a timed set has 0).
     const K_TIME = "time";
+    // [rd] the rest display (requests §9, D57), bits: count up from the rest's start, and show
+    // its total. Absent or 0: the time left alone, as before.
+    const RD_UP = 1;
+    const RD_TOTAL = 2;
 
     function phase(name as String) as Number {
         if (name.equals("ready")) {

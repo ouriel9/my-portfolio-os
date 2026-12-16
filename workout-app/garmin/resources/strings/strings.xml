@@ -105,4 +105,5 @@
     <!-- "Undoing" is the toast's text, drawn with the waiting dots (Undoing keeps its "...",
          which tools/session.test.mjs reads). -->
     <string id="UndoingWord">Undoing</string>
+    <string id="PrevLabel">Prev</string>
 </strings>

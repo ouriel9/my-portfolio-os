@@ -77,6 +77,8 @@ class MainView extends WatchUi.View {
     const S_AUTO = 8;      // a stretch hold or the countdown before one
 
     const EDIT_MS = 3000;  // UP / DOWN show the edited number in INK this long
+    const TOP_MAX = 3;     // groups on a top line, the screen's own word included (D56)
+    const KCAL_MS = 5000;  // the calories field reads the recording this often
     const REPS_TOAST_MS = 1500;
     const START_GUARD_MS = 2000; // as Session's: a start this soon after a log is refused
 
@@ -102,6 +104,11 @@ class MainView extends WatchUi.View {
     private var _kcal as Number = 0;
     private var _infoAt as Number = -100000;
     private var _bpm as Number = 0;
+    // The status row's time of day and the top line's fields (D55, D56), read on the tick.
+    private var _minute as Number = -1;
+    private var _wsShown as Number = -1;
+    private var _kcalNow as Number = 0;
+    private var _kcalAt as Number = -100000;
 
     function initialize(s as Session) {
         View.initialize();
@@ -144,9 +151,44 @@ class MainView extends WatchUi.View {
             readInfo();
             redraw = true;
         }
+        // The time of day changes once a minute (D55); the workout's time and calories, when
+        // shown, as they change (D56).
+        var m = Ui.fieldOn(Ui.F_TIME) ? Ui.minuteNow() : -1;
+        if (m != _minute) {
+            _minute = m;
+            redraw = true;
+        }
+        if (s.isActive() && Ui.fieldOn(Ui.F_ELAPSED)) {
+            var ws = s.workoutSecs(now);
+            if (ws != _wsShown) {
+                _wsShown = ws;
+                redraw = true;
+            }
+        }
+        if (s.isActive() && Ui.fieldOn(Ui.F_KCAL) && now - _kcalAt >= KCAL_MS) {
+            _kcalAt = now;
+            var kc = readKcal();
+            if (kc != _kcalNow) {
+                _kcalNow = kc;
+                redraw = true;
+            }
+        }
         if (redraw && s.viewVisible) {
             WatchUi.requestUpdate();
         }
+    }
+
+    // The calories so far, while the watch records (the field, D56); 0 when unknown.
+    private function readKcal() as Number {
+        if (Shots.kcal > 0) {
+            return Shots.kcal;
+        }
+        if (!_s.recording()) {
+            return 0;
+        }
+        var info = Activity.getActivityInfo();
+        var kc = info != null ? info.calories : null;
+        return kc != null ? kc : 0;
     }
 
     // The recording's average heart rate and calories (none while the watch does not record).
@@ -439,29 +481,101 @@ class MainView extends WatchUi.View {
         return ta.equals(a) && tb.equals(b);
     }
 
-    // The top line's own tokens (in _row), the heart group last; the group goes first when
-    // the row does not fit even in XTINY.
-    private function flowTop(dc as Graphics.Dc, yt as Number, hrFrom as Number) as Void {
+    // The owner's fields on this screen's top line (requests §15, D56), after the screen's own
+    // word already in _row, in the owner's order: those that apply here and have a value, at
+    // most TOP_MAX groups in all, so the line never crowds. A group that does not fit even in
+    // XTINY goes, the last first; the big number below never moves for them.
+    private function topFields(dc as Graphics.Dc, yt as Number, screen as Number, now as Number) as Void {
         var row = _row;
-        if (hrFrom >= 0 && !Ui.rowFits(dc, yt, row, Graphics.FONT_XTINY, Graphics.FONT_XTINY, Graphics.FONT_XTINY, _r)) {
-            row.cutAt(hrFrom > 0 ? hrFrom - 1 : 0);
+        var groups = row.n > 0 ? 1 : 0;
+        var starts = [0, 0, 0] as Array<Number>;
+        var ns = 0;
+        var list = Ui.fields;
+        for (var i = 0; i < list.size() && groups < TOP_MAX; i++) {
+            var from = row.n;
+            if (addField(list[i], screen, now)) {
+                starts[ns] = from;
+                ns += 1;
+                groups += 1;
+            }
+        }
+        var xt = Graphics.FONT_XTINY;
+        while (ns > 0 && !Ui.rowFits(dc, yt, row, xt, xt, xt, _r)) {
+            ns -= 1;
+            row.cutAt(starts[ns]);
         }
         Ui.flow(dc, yt, row, _fCap, _fCap, _fCap, _r, _rtl);
     }
 
-    // Adds "· ♥ 128" to _row when the heart rate is fresh; returns where the group starts (-1).
-    private function addHr(now as Number, color as Number) as Number {
-        var bpm = _s.heartRate(now);
-        if (bpm <= 0) {
-            return -1;
-        }
+    // One field's group on _row ("·" first when the row has tokens): true when it applies to
+    // this screen and has a value. The set is the set on screen (REST names the next set in
+    // its caption, D57); the heart rate is for a set, a rest and a hold, not GO; the exercise
+    // is named by the transition's caption; the previous set is for GO and the set. The time
+    // and the sync dot are the status row's, the zone goes beside the heart rate.
+    private function addField(f as Number, screen as Number, now as Number) as Boolean {
+        var s = _s;
+        var t = s.txt;
         var row = _row;
-        var from = row.n;
-        if (from > 0) {
+        var col = Ui.INK2;
+        var hold = s.phase == Proto.PH_WORKING;
+        if (f == Ui.F_SET) {
+            var set = setTok();
+            var on = screen == S_WORKING || (screen == S_GO && (!s.autoPace || s.setCount > 1))
+                || (screen == S_AUTO && hold && s.setCount > 1);
+            if (!on || set.length() == 0) {
+                return false;
+            }
+            sep(row);
+            row.put(set, Ui.T_TXT, col);
+        } else if (f == Ui.F_HR) {
+            var bpm = s.heartRate(now);
+            if (screen == S_GO || bpm <= 0) {
+                return false;
+            }
+            sep(row);
+            row.put("", Ui.T_HEART, col).put(bpm.toString(), Ui.T_NUM, col);
+            var z = Ui.fieldOn(Ui.F_ZONE) ? s.hrZone(bpm) : 0;
+            if (z > 0) {
+                row.put("Z" + z.toString(), Ui.T_UNIT, Ui.INK3);
+            }
+        } else if (f == Ui.F_EX) {
+            if (screen == S_TRANS || s.exCount <= 1 || s.exNo <= 0) {
+                return false;
+            }
+            sep(row);
+            row.put(t.exerciseLabel + " " + fraction(s.exNo, s.exCount), Ui.T_TXT, col);
+        } else if (f == Ui.F_ELAPSED) {
+            sep(row);
+            row.put("", Ui.T_WATCH, col).put(Ui.clock(s.workoutSecs(now)), Ui.T_NUM, col);
+        } else if (f == Ui.F_KCAL) {
+            var kc = _kcalNow > 0 ? _kcalNow : readKcal();
+            if (kc <= 0) {
+                return false;
+            }
+            sep(row);
+            row.put(kc.toString(), Ui.T_NUM, col).put(t.kcal, Ui.T_UNIT, col);
+        } else if (f == Ui.F_PREV) {
+            if ((screen != S_GO && screen != S_WORKING) || s.prevReps <= 0) {
+                return false;
+            }
+            sep(row);
+            row.put(t.prevLabel, Ui.T_TXT, col);
+            if (s.prevLoad.length() > 0) {
+                addLoad(row, s.prevLoad, col, col);
+                row.put("", Ui.T_TIMES, Ui.INK3).put(s.prevReps.toString(), Ui.T_NUM, col);
+            } else {
+                row.put(s.prevReps.toString(), Ui.T_NUM, col).put(t.repsUnit, Ui.T_UNIT, col);
+            }
+        } else {
+            return false;
+        }
+        return true;
+    }
+
+    private function sep(row as Row) as Void {
+        if (row.n > 0) {
             row.put("·", Ui.T_TXT, Ui.INK2);
         }
-        row.put("", Ui.T_HEART, color).put(bpm.toString(), Ui.T_NUM, color);
-        return from > 0 ? from + 1 : 0;
     }
 
     // ---- Load tokens (spec §2.7): [prefix] weight [unit] × reps [unit] ---------------------
@@ -620,13 +734,11 @@ class MainView extends WatchUi.View {
                     }
                     tr.put(set, Ui.T_TXT, Ui.INK2);
                 }
+                Ui.flow(dc, yt, tr, _fCap, _fCap, _fCap, _r, _rtl);
             } else {
                 tr.put(t.nowLabel, Ui.T_TXT, Ui.GO);
-                if (set.length() > 0 && (!s.autoPace || s.setCount > 1)) {
-                    tr.put("·", Ui.T_TXT, Ui.INK2).put(set, Ui.T_TXT, Ui.INK2);
-                }
+                topFields(dc, yt, S_GO, now);
             }
-            flowTop(dc, yt, -1);
         }
         Ui.lines(dc, y(0.31), y(0.254), y(0.366), _r, s.exName, _fMed, _fName2, Ui.INK, _rtl);
         var nameFont = Ui.linesFont;
@@ -668,12 +780,8 @@ class MainView extends WatchUi.View {
         }
         var yt = y(timed ? 0.175 : 0.165);
         if (!topBusy(dc, now, yt, "")) {
-            var tr = _row.reset();
-            var set = setTok();
-            if (set.length() > 0) {
-                tr.put(set, Ui.T_TXT, Ui.INK2);
-            }
-            flowTop(dc, yt, addHr(now, Ui.INK2));
+            _row.reset();
+            topFields(dc, yt, S_WORKING, now);
         }
         var lines = Ui.lines(dc, y(0.31), y(0.254), y(0.366), _r, s.exName, _fMed, _fName2, Ui.INK, _rtl);
         Ui.textRow(dc, y(0.54), _r, Ui.clock(s.elapsed(now)), lines > 1 ? _fClock2 : _fClock, Ui.GO, false, false);
@@ -710,16 +818,17 @@ class MainView extends WatchUi.View {
             } else {
                 tr.put(t.restLabel, Ui.T_TXT, Ui.SKY);
             }
-            flowTop(dc, yt, addHr(now, Ui.INK2));
+            topFields(dc, yt, degraded ? S_DEGRADED : S_REST, now);
         }
 
-        // The count: amber for the last 10 s; "- -" until the phone sends it.
+        // The count: amber for the last 10 s; "- -" until the phone sends it. The owner's rest
+        // display (D57) may count up and add the total; the colour stays on the time left.
         var left = s.restShown(now);
         if (degraded || left < 0) {
             Ui.bars(dc, y(0.335), Ui.inkH(dc, Graphics.FONT_NUMBER_HOT), Ui.INK3);
         } else {
             var color = over || left <= 10 ? Ui.WARN : Ui.INK;
-            Ui.textRow(dc, y(0.335), _r, (over ? "+" : "") + Ui.clock(left), _fCount, color, false, false);
+            restCount(dc, y(0.335), left, over, _fCount, color);
         }
 
         loggedRow(dc, y(0.475), degraded);
@@ -798,12 +907,12 @@ class MainView extends WatchUi.View {
         if (!topBusy(dc, now, yt, repsToast)) {
             var tr = _row.reset();
             tr.put(t.restLabel, Ui.T_TXT, Ui.SKY);
-            flowTop(dc, yt, addHr(now, Ui.INK2));
+            topFields(dc, yt, S_TRANS, now);
         }
         var left = s.restShown(now);
         var over = s.overtime(now);
         var color = over || left <= 10 ? Ui.WARN : Ui.INK;
-        Ui.textRow(dc, y(0.30), _r, (over ? "+" : "") + Ui.clock(left < 0 ? 0 : left), _fCountT, color, false, false);
+        restCount(dc, y(0.30), left < 0 ? 0 : left, over, _fCountT, color);
 
         // The name is what matters here: the caption and the detail are never larger than it.
         Ui.lines(dc, y(0.56), y(0.504), y(0.616), _r, s.exName, _fMed, _fName2, Ui.INK, _rtl);
@@ -823,6 +932,27 @@ class MainView extends WatchUi.View {
             addNext(row, Ui.INK2, Ui.INK2);
             Ui.flow(dc, y(0.725), row, cap, cap, cap, _r, _rtl);
         }
+    }
+
+    // The rest's count (requests §9, D57): the time left as today, or the time since the rest
+    // began when the owner counts up; with "/ 2:00" after it when the owner shows the total.
+    // Past the end both read "+0:26", without the total.
+    private function restCount(dc as Graphics.Dc, yy as Number, left as Number, over as Boolean,
+            fonts as Array<Graphics.FontDefinition>, color as Number) as Void {
+        var s = _s;
+        var total = s.restTotal();
+        var shown = left;
+        if (!over && (s.restMode & Proto.RD_UP) != 0) {
+            shown = total - left;
+            if (shown < 0) {
+                shown = 0;
+            }
+        }
+        var tail = "";
+        if (!over && (s.restMode & Proto.RD_TOTAL) != 0 && total > 1) {
+            tail = Ui.clock(total);
+        }
+        Ui.countRow(dc, yy, _r, (over ? "+" : "") + Ui.clock(shown), tail, fonts, Graphics.FONT_SMALL, color, Ui.INK3);
     }
 
     // The caption ladder under a name drawn in `nameFont`: XTINY alone when the name is XTINY.
@@ -911,17 +1041,13 @@ class MainView extends WatchUi.View {
                 if (side.length() > 0) {
                     tr.put(side, Ui.T_TXT, Ui.INK2);
                 }
-                if (s.setCount > 1) {
-                    if (tr.n > 0) {
-                        tr.put("·", Ui.T_TXT, Ui.INK2);
-                    }
-                    tr.put(t.setLabel + " " + fraction(s.setNo, s.setCount), Ui.T_TXT, Ui.INK2);
-                }
-                if (tr.n == 0 && s.exCount > 0) {
-                    tr.put(t.exerciseLabel + " " + fraction(s.exNo, s.exCount), Ui.T_TXT, Ui.INK2);
-                }
             }
-            flowTop(dc, yt, addHr(now, Ui.INK2));
+            topFields(dc, yt, S_AUTO, now);
+            if (tr.n == 0 && s.exCount > 0) {
+                // Nothing else to say: which item of the session this is.
+                tr.put(t.exerciseLabel + " " + fraction(s.exNo, s.exCount), Ui.T_TXT, Ui.INK2);
+                Ui.flow(dc, yt, tr, _fCap, _fCap, _fCap, _r, _rtl);
+            }
         }
 
         var color = Ui.INK;

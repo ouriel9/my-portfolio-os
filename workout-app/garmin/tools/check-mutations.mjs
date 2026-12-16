@@ -87,6 +87,13 @@ const MUTATIONS = [
   ['source/MenuModel.mc', 'if (top > n - VISIBLE) {', 'if (top > n) {'],
   ['source/MainDelegate.mc', 'return _s.upReleased();', 'return _s.press(ButtonMap.B_UP);'],
   ['source/MainDelegate.mc', 'return _s.upPressed();', 'return false;'],
+  // Requests §11 (D58): the state kept at exit is not shown again; a short exit asks again.
+  ['source/Session.mc', 'showKept(System.getTimer());', 'System.getTimer();'],
+  ['source/Session.mc', '                Application.Storage.setValue("lastSt", d);', '                Application.Storage.deleteValue("lastSt");'],
+  ['source/TennisRun.mc', 'if (away < BACK_S && canContinue()) {', 'if (away < 0 && canContinue()) {'],
+  // §9, §15 (D56, D57): the rest display and the fields are not read.
+  ['source/Session.mc', 'restMode = Proto.num(d["rd"], 0);', 'restMode = 0;'],
+  ['source/Session.mc', '            Ui.setFields(f != null ? f : [] as Array<Number>);', ''],
   // D53: a tap acts again; D54: START back on its release only.
   ['source/MainDelegate.mc', '    function onTap(click as WatchUi.ClickEvent) as Boolean {\n        return true;', '    function onTap(click as WatchUi.ClickEvent) as Boolean {\n        _s.press(ButtonMap.B_START);\n        return true;'],
   ['source/MainDelegate.mc', '    function onHold(click as WatchUi.ClickEvent) as Boolean {\n        return true;', '    function onHold(click as WatchUi.ClickEvent) as Boolean {\n        Modal.openMenu(_s, System.getTimer());\n        return true;'],
@@ -150,7 +157,7 @@ const MUTATIONS = [
   ['source/Session.mc', '} else if (acked && hadState && Cycle.moved(before, _disp)) {', '} else if (acked && Cycle.moved(before, _disp)) {'],
   ['source/Session.mc', 'if (hasState && ts0 <= _lastTs && _lastTs - ts0 <= 3600) {', 'if (false) {'],
   ['source/Session.mc', '                syncSave(); // with a press made while `bye` went out\n', ''],
-  ['source/Session.mc', '        syncSave();\n        syncSaveTp();\n        _timer.stop();', '        syncSave();\n        _timer.stop();'],
+  ['source/Session.mc', '        syncSave();\n        syncSaveTp();\n        keepLast();', '        syncSave();\n        keepLast();'],
   ['source/Session.mc', '        _sync[Sync.S_LAST_TP] = tp;\n', ''],
   ['source/Session.mc', '                if (!_restored) {\n                    _sid = st[0] as String;\n                }\n', ''],
   ['source/Session.mc', '        Sync.restored(_sync, _pend, now);\n', ''],

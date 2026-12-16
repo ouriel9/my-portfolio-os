@@ -1,6 +1,8 @@
+import Toybox.Application;
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.Math;
+import Toybox.System;
 
 // Colours and drawing helpers for a round AMOLED screen, shared by every screen of the app
 // (MainView: the workout screens, the menu, the confirm, the key map). Every text line is
@@ -45,6 +47,7 @@ module Ui {
     const T_DOTS = 6;  // three dots: a cut, or a wait (text "~": animated)
     const T_CHECK = 7;
     const T_MARK = 8;  // a sign set close to its word, in the text font: the "?" of a confirm
+    const T_WATCH = 9; // a stopwatch: the workout's time field (D56)
 
     // Icons of a line.
     const IC_NONE = 0;
@@ -62,6 +65,23 @@ module Ui {
     var animStep as Number = 0;
     // The screenshot gallery shows the sync-late mark with this; the app never sets it.
     var forceLate as Boolean = false;
+    // The screenshot gallery's 12-hour clock; the app follows the watch's setting.
+    var forceH12 as Boolean = false;
+
+    // The fields the owner shows (requests §10, §15; D55, D56), from the phone's `wf`, in the
+    // owner's order (the first wins a top line's room). The time of day and the sync dot sit in
+    // the status row; the zone goes beside the heart rate; the others on a screen's top line.
+    const F_TIME = 1;     // the time of day
+    const F_HR = 2;       // heart rate
+    const F_ZONE = 3;     // its zone, beside it
+    const F_SET = 4;      // set n/N
+    const F_EX = 5;       // exercise n/N
+    const F_ELAPSED = 6;  // time since the workout began
+    const F_KCAL = 7;     // calories so far
+    const F_PREV = 8;     // the previous set of this exercise: load × reps
+    const F_SYNC = 9;     // the hollow dot of a press the phone has not acknowledged
+    // Today's look (and the default): the time, then the set, the heart rate and the sync dot.
+    var fields as Array<Number> = [F_TIME, F_SET, F_HR, F_SYNC] as Array<Number>;
     // The font the last `lines` drew in: a line that supports a name is never larger than it.
     var linesFont as Graphics.FontDefinition = Graphics.FONT_MEDIUM;
 
@@ -482,6 +502,20 @@ module Ui {
         }
     }
 
+    // A stopwatch r wide each side of (x, y): a ring, its crown and one hand.
+    function stopwatch(dc as Graphics.Dc, x as Number, y as Number, r as Number, color as Number) as Void {
+        var pen = maxN(2, dc.getHeight() / 160);
+        var rr = r - pen / 2;
+        var yc = y + r / 6;
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(pen);
+        dc.drawCircle(x, yc, rr);
+        dc.drawLine(x, yc - rr - pen, x, yc - rr - pen - r / 3);
+        dc.drawLine(x - r / 3, yc - rr - pen - r / 3, x + r / 3 + 1, yc - rr - pen - r / 3);
+        dc.drawLine(x, yc, x + rr * 6 / 10, yc - rr * 6 / 10);
+        dc.setPenWidth(1);
+    }
+
     // Seconds as m:ss, or h:mm:ss from an hour on.
     function clock(secs as Number) as String {
         var t = absN(secs);
@@ -580,6 +614,9 @@ module Ui {
         if (k == T_DOTS) {
             return 8 * dotR(dc, tf);
         }
+        if (k == T_WATCH) {
+            return dc.getFontHeight(tf) * 11 / 20;
+        }
         return dc.getFontHeight(tf) * 2 / 5; // T_HEART, T_CHECK
     }
 
@@ -656,6 +693,8 @@ module Ui {
                 chevrons(dc, x + w / 2, y, w / 2, hn, c);
             } else if (k == T_HEART) {
                 heart(dc, x + w / 2, y, w / 2, c);
+            } else if (k == T_WATCH) {
+                stopwatch(dc, x + w / 2, y, w / 2, c);
             } else if (k == T_DOTS) {
                 var dr = dotR(dc, tf);
                 dots(dc, x, y + inkH(dc, tf) / 2 - dr, dr, row.txt[i].equals("~") ? animStep + 1 : 3, c, DIM);
@@ -922,22 +961,165 @@ module Ui {
         dc.setPenWidth(1);
     }
 
-    // The status row: the red dot while the watch records, and the hollow amber ring while a
-    // press waits for the phone (beside the dot, or in its place).
+    // The status row: the time of day (when the owner shows it), the red dot while the watch
+    // records and the hollow amber ring while a press waits for the phone (when the owner shows
+    // the sync dot). With the time the dots sit on either side of it, else at the centre.
     function status(dc as Graphics.Dc, y as Number, rec as Boolean, late as Boolean) as Void {
         var h = dc.getHeight();
         var cx = dc.getWidth() / 2;
         var rd = h / 64 + 1;
+        var half = timeRow(dc, y);
         if (rec) {
             dc.setColor(DANGER, Graphics.COLOR_TRANSPARENT);
-            dc.fillCircle(cx, y, rd);
+            dc.fillCircle(half > 0 ? cx - dotOff(dc, half) : cx, y, rd);
         }
-        if (late || forceLate) {
+        if ((late && fieldOn(F_SYNC)) || forceLate) {
             dc.setColor(WARN, Graphics.COLOR_TRANSPARENT);
             dc.setPenWidth(2);
-            dc.drawCircle(rec ? cx + h / 24 : cx, y, rd);
+            var x = rec ? cx + h / 24 : cx;
+            if (half > 0) {
+                x = cx + dotOff(dc, half);
+            }
+            dc.drawCircle(x, y, rd);
             dc.setPenWidth(1);
         }
+    }
+
+    // The time of day centred at y, XTINY in INK2, when the owner shows it (D55): returns its
+    // half width, 0 when it is not drawn. The digits sit on the dots' centre line.
+    function timeRow(dc as Graphics.Dc, y as Number) as Number {
+        if (!fieldOn(F_TIME)) {
+            return 0;
+        }
+        var f = Graphics.FONT_XTINY;
+        var t = timeOfDay();
+        dc.setColor(INK2, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(dc.getWidth() / 2, y + digitShift(dc, f), f, t, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        return dc.getTextWidthInPixels(t, f) / 2;
+    }
+
+    // How far a VCENTER line of digits in f is moved so the digits' middle is at y: the text
+    // fonts keep room under the baseline that digits never use.
+    function digitShift(dc as Graphics.Dc, f as Graphics.FontDefinition) as Number {
+        return inkH(dc, f) / 2 - baseBelow(dc, f);
+    }
+
+    // A dot's distance from the centre beside a time half wide.
+    function dotOff(dc as Graphics.Dc, half as Number) as Number {
+        var h = dc.getHeight();
+        return half + h / 45 + h / 64 + 1;
+    }
+
+    // "18:42", or "6:42" when the watch keeps a 12-hour clock (no am / pm: it is small and
+    // quiet, and the hour is not in doubt at the gym).
+    function timeOfDay() as String {
+        var c = System.getClockTime();
+        var hr = c.hour;
+        if (forceH12 || !System.getDeviceSettings().is24Hour) {
+            hr = hr % 12;
+            if (hr == 0) {
+                hr = 12;
+            }
+        }
+        return hr.toString() + ":" + c.min.format("%02d");
+    }
+
+    // The minute of the day: the views redraw when it changes (the time of day is shown).
+    function minuteNow() as Number {
+        var c = System.getClockTime();
+        return c.hour * 60 + c.min;
+    }
+
+    function fieldOn(f as Number) as Boolean {
+        for (var i = 0; i < fields.size(); i++) {
+            if (fields[i] == f) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // The phone's `wf` (codes 1-9 in the owner's order, unknown codes dropped), kept for the
+    // next start, tennis and the idle screen, which no state reaches with it.
+    function setFields(list as Array<Number>) as Void {
+        var out = [] as Array<Number>;
+        for (var i = 0; i < list.size(); i++) {
+            var f = list[i];
+            if (f >= F_TIME && f <= F_SYNC && !inList(out, f)) {
+                out.add(f);
+            }
+        }
+        var same = out.size() == fields.size();
+        for (var j = 0; same && j < out.size(); j++) {
+            same = out[j] == fields[j];
+        }
+        if (same) {
+            return;
+        }
+        fields = out;
+        try {
+            Application.Storage.setValue("wf", out);
+        } catch (e) {
+        }
+    }
+
+    // At start: the fields of the last workout (the default until a phone sends them).
+    function loadFields() as Void {
+        try {
+            var v = Application.Storage.getValue("wf");
+            if (v instanceof Lang.Array) {
+                var out = [] as Array<Number>;
+                for (var i = 0; i < v.size(); i++) {
+                    var f = v[i];
+                    if (f instanceof Lang.Number && f >= F_TIME && f <= F_SYNC && !inList(out, f)) {
+                        out.add(f);
+                    }
+                }
+                fields = out;
+            }
+        } catch (e) {
+        }
+    }
+
+    function inList(list as Array<Number>, f as Number) as Boolean {
+        for (var i = 0; i < list.size(); i++) {
+            if (list[i] == f) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // The rest's count with its total beside it, smaller ("1:22 / 2:00", requests §9, D57):
+    // the count in the first of `fonts` where both fit the width at y, the total in `small`
+    // on the digits' baseline. Numbers read left to right in both languages. Without a total,
+    // the count alone (as textRow).
+    function countRow(dc as Graphics.Dc, y as Number, r as Number, count as String, total as String,
+            fonts as Array<Graphics.FontDefinition>, small as Graphics.FontDefinition, color as Number,
+            totalColor as Number) as Void {
+        if (total.length() == 0) {
+            textRow(dc, y, r, count, fonts, color, false, false);
+            return;
+        }
+        var tail = "/ " + total;
+        var n = fonts.size();
+        var f = fonts[n - 1];
+        var gp = dc.getHeight() / 45;
+        var wc = 0;
+        var wt = dc.getTextWidthInPixels(tail, small);
+        for (var i = 0; i < n; i++) {
+            f = fonts[i];
+            wc = dc.getTextWidthInPixels(count, f);
+            if (wc + gp + wt <= cw(dc, f, y, r)) {
+                break;
+            }
+        }
+        var x0 = dc.getWidth() / 2 - (wc + gp + wt) / 2;
+        var jl = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(x0, y, f, count, jl);
+        dc.setColor(totalColor, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(x0 + wc + gp, y + baseBelow(dc, f) - baseBelow(dc, small), small, tail, jl);
     }
 
     // "- -": two bars for a count not known yet, centred on the axis at y, for digits hn tall.

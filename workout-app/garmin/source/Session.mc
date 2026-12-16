@@ -4,6 +4,7 @@ import Toybox.Lang;
 import Toybox.System;
 import Toybox.Time;
 import Toybox.Timer;
+import Toybox.UserProfile;
 import Toybox.WatchUi;
 
 // The workout as the phone last described it, counted forward locally between
@@ -40,6 +41,7 @@ class Session {
     const HINT_MS = 6000;          // the first-run hint of the one-tap map
     const UNDO_HINT_MS = 2000;     // LAP in DONE: "Undo: hold BACK"
     const FRESH_STATE_S = 60;      // a state older than this (from the mailbox) starts no recording
+    const KEEP_S = 10800;          // a workout state kept at exit comes back at start this long (§11)
     const MENU_GUARD_MS = 1000;    // the menu opens once per hold, whichever event comes first
     const EDGE_WAIT_MS = 1500;     // auto pace: after a local 0, a state that moved on may come first
     const HOLD_STEP_S = 10;        // auto pace: UP adds this much to the hold or the countdown
@@ -105,6 +107,18 @@ class Session {
     private var _doneBuzzed as Boolean = false; // the last hold's 0 gave the session-done buzz
     private var _lastTs as Number = 0;    // [ts]
     private var _restTotal as Number = 1;
+    // 3.2.0 (requests §9, §15; D56, D57).
+    var restMode as Number = 0;           // [rd] the rest display: REST_UP counts up, REST_TOTAL adds "/ 2:00"
+    var prevLoad as String = "";          // the previous set of this exercise (the field): its load
+    var prevReps as Number = 0;           // ... and its reps; 0: none
+    private var _prevEx as Number = -1;   // ... of exercise [en]
+    private var _workLoad as String = ""; // the load of the set last seen running
+    private var _workEx as Number = -1;
+    // Requests §11 (D58): the last workout state shown, kept at exit, and shown again at start
+    // until the phone answers.
+    private var _lastD as Dictionary or Null = null;
+    private var _shownKept as Boolean = false;
+    private var _keptTp as Number = -1;
 
     var toast as String or Null = null;
     private var _toastUntil as Number or Null = null;
@@ -193,6 +207,7 @@ class Session {
     private var _exitAt as Number or Null = null;
     // A match the app was closed in comes back on the first tick (after the first frame).
     private var _tnBoot as Boolean = true;
+    private var _tnMin as Number = -1; // the minute the tennis screen last showed
 
     function initialize() {
         txt = new Txt();
@@ -208,6 +223,7 @@ class Session {
             _hintSeen = Application.Storage.getValue("otHint2") == true; // D38: the new map, once
         } catch (e) {
         }
+        Ui.loadFields();
     }
 
     function start() as Void {
@@ -216,7 +232,58 @@ class Session {
         _timer.start(method(:onTick), TICK_MS, true);
         TennisRun.attach(_link);
         TennisRun.useRec(new TennisRec(_rec));
+        showKept(System.getTimer());
         hello(System.getTimer());
+    }
+
+    // Requests §11 (D58): the workout state shown when the app last closed, shown again now, as
+    // a state from the mailbox is (counted forward by its age), so reopening the app lands on the
+    // same set or rest even before the phone answers, or without it. It starts no recording when
+    // older than FRESH_STATE_S. The phone's first state then replaces it without a buzz.
+    private function showKept(now as Number) as Void {
+        var v = null;
+        try {
+            v = Application.Storage.getValue("lastSt");
+            Application.Storage.deleteValue("lastSt");
+        } catch (e) {
+        }
+        if (!(v instanceof Lang.Dictionary)) {
+            return;
+        }
+        var d = v as Dictionary;
+        var ts = Proto.num(d["ts"], 0);
+        var age = Time.now().value() - ts;
+        if (ts <= 0 || age < 0 || age > KEEP_S || Proto.str(d["sid"], "").equals("")) {
+            return;
+        }
+        var tp = Proto.numOrNull(d["tp"]);
+        if (tp != null) {
+            // Sync v4 counts from the phone's session ms: the phone's clock went on meanwhile.
+            d.put("tp", tp + age * 1000);
+            _keptTp = _sync[Sync.S_LAST_TP];
+        }
+        applyState(d, now);
+        if (!isActive()) {
+            return;
+        }
+        _shownKept = true;
+        _lastMsgAt = now; // "Phone not connected" only after the usual silence from now
+        if (tp != null) {
+            _sync[Sync.S_LAST_TP] = _keptTp; // a phone state sent before the guess still passes
+        }
+    }
+
+    // On leaving mid-workout: the state on screen, for showKept at the next start.
+    private function keepLast() as Void {
+        try {
+            var d = _lastD;
+            if (d != null && isActive()) {
+                Application.Storage.setValue("lastSt", d);
+            } else {
+                Application.Storage.deleteValue("lastSt");
+            }
+        } catch (e) {
+        }
     }
 
     // The app is closing: the recording so far is saved first (V3-SPEC §7.1); a match's part
@@ -226,6 +293,7 @@ class Session {
         _rec.appStopping();
         syncSave();
         syncSaveTp();
+        keepLast();
         _timer.stop();
         Communications.registerForPhoneAppMessages(null);
     }
@@ -357,6 +425,7 @@ class Session {
 
     // The change shows in this frame, not at the next tick (a press, a state from the phone).
     private function redraw(now as Number) as Void {
+        notePrev();
         _dirty = false;
         _lastKey = frameKey(now);
         if (viewVisible) {
@@ -374,6 +443,49 @@ class Session {
     // The latest heart rate, 0 when there is none (the rest screen).
     function heartRate(now as Number) as Number {
         return _rec.liveBpm(now);
+    }
+
+    // The heart-rate zone of `bpm` by the watch's own zones (1-5; 0 below zone 1 or unknown).
+    function hrZone(bpm as Number) as Number {
+        try {
+            var z = UserProfile.getHeartRateZones(UserProfile.HR_ZONE_SPORT_GENERIC);
+            if (z == null || z.size() < 6 || bpm < z[0]) {
+                return 0;
+            }
+            for (var i = 1; i < 6; i++) {
+                if (bpm <= z[i]) {
+                    return i;
+                }
+            }
+            return 5;
+        } catch (e) {
+        }
+        return 0;
+    }
+
+    // The rest's whole length in seconds (the total of "1:22 / 2:00").
+    function restTotal() as Number {
+        return _restTotal;
+    }
+
+    // The previous set of this exercise (the field, D56): the load of the set seen running and
+    // the reps logged in the rest after it (an edit there too). Not for timed sets or auto pace.
+    private function notePrev() as Void {
+        if (!isActive() || autoPace) {
+            prevReps = 0;
+            return;
+        }
+        if (phase == Proto.PH_WORKING) {
+            _workLoad = load;
+            _workEx = exNo;
+        } else if (phase == Proto.PH_REST && _restKnown && loggedNo > 0 && !timed && reps > 0 && _workEx == _loggedEx) {
+            prevLoad = _workLoad;
+            prevReps = reps;
+            _prevEx = _loggedEx;
+        }
+        if (_prevEx != exNo) {
+            prevReps = 0;
+        }
     }
 
     // The "Logged" screen of 3.0.1: gone with D38 (a done shows the next rest at once). Kept for
@@ -503,6 +615,14 @@ class Session {
         }
         TennisRun.onPhone(data); // tk, and the pending summaries go out again
         if (Proto.str(data["t"], "").equals("state")) {
+            if (_shownKept) {
+                // The screen shows the state kept at the last exit: what changed meanwhile is
+                // news to the screen, not a press to buzz for (phoneMarked), and the clock was
+                // only guessed from the watch's date.
+                _shownKept = false;
+                _lastMsgAt = now - STALE_MS - 1;
+                _clock = Clock.make();
+            }
             applyState(data, now);
             if (isActive()) {
                 TennisRun.yieldToPhone(); // a phone workout: tennis gives up the screen before a match
@@ -848,6 +968,15 @@ class Session {
         nextReps = nr;
         loggedNo = Proto.num(d["gn"], 0);
         stepKey = sk;
+        // 3.2.0: the rest display and the owner's fields (requests §9, §15; D56, D57). A state
+        // without `wf` (an older phone, an idle state) keeps the fields last sent.
+        restMode = Proto.num(d["rd"], 0);
+        var wf = d["wf"];
+        if (wf instanceof Lang.Array) {
+            var f = Proto.nums(wf, 9);
+            Ui.setFields(f != null ? f : [] as Array<Number>);
+        }
+        _lastD = phase != Proto.PH_IDLE ? d : null;
         if (oneTap && !_hintSeen) {
             _hintSeen = true;
             _hintUntil = now + HINT_MS;
@@ -2439,6 +2568,14 @@ class Session {
             TennisRun.restore();
         }
         TennisRun.tick();
+        // The time of day on the tennis screens (D55): a new minute is a new frame.
+        var m = Ui.fieldOn(Ui.F_TIME) ? Ui.minuteNow() : -1;
+        if (m != _tnMin) {
+            _tnMin = m;
+            if (TennisRun.onTop()) {
+                TennisRun.redraw();
+            }
+        }
     }
 
     private function sendCmd(c as String, v as Number or Null) as Void {

@@ -100,7 +100,7 @@ const VERIFIED_API = new Set([
   'Math.sqrt',
   'Sensor.Info', 'Sensor.SENSOR_HEARTRATE', 'Sensor.SensorType', 'Sensor.getInfo',
   'Sensor.setEnabledSensors',
-  'System.exit', 'System.getDeviceSettings', 'System.getTimer',
+  'System.exit', 'System.getClockTime', 'System.getDeviceSettings', 'System.getTimer',
   // The screenshot gallery only (source/Gallery.mc, :gallery; not in the app's build).
   'System.println', 'WatchUi.getCurrentView', 'System.getSystemStats',
   'Time.now',
@@ -130,7 +130,8 @@ const TOYBOX_MEMBERS = {
   'WatchUi.MenuItem': ['getId', 'getLabel', 'getSubLabel'],
   'WatchUi.Menu2': ['addItem', 'setFocus'],
   'Timer.Timer': ['start', 'stop'],
-  'System.DeviceSettings': ['phoneConnected', 'tonesOn', 'vibrateOn'],
+  'System.DeviceSettings': ['is24Hour', 'phoneConnected', 'tonesOn', 'vibrateOn'],
+  'System.ClockTime': ['hour', 'min'],
   'System.Stats': ['freeMemory', 'totalMemory', 'usedMemory'],
   'Communications.PhoneAppMessage': ['data'],
   'Time.Moment': ['value'],
@@ -150,6 +151,7 @@ const TOYBOX_CHAINS = [
 const TOYBOX_RESULTS = [
   [/\bvar\s+(\w+)\s*=\s*System\.getDeviceSettings\(\s*\)\s*;/g, 'System.DeviceSettings'],
   [/\bvar\s+(\w+)\s*=\s*System\.getSystemStats\(\s*\)\s*;/g, 'System.Stats'],
+  [/\bvar\s+(\w+)\s*=\s*System\.getClockTime\(\s*\)\s*;/g, 'System.ClockTime'],
   [/\bvar\s+(\w+)\s*=\s*Activity\.getActivityInfo\(\s*\)\s*;/g, 'Activity.Info'],
   [/\bvar\s+(\w+)\s*=\s*Sensor\.getInfo\(\s*\)\s*;/g, 'Sensor.Info'],
   // A local cannot be typed (`var made = null;` then `made = ActivityRecording.createSession(...)`).

@@ -30,6 +30,7 @@ class TennisView extends WatchUi.View {
     private var _cy as Number = 227;
     private var _rtl as Boolean = false;
     private var _row as Row;
+    private var _tHalf as Number = 0; // half the width of the time of day this frame (0: none)
 
     // Font ladders, largest first: a line takes the first one that fits.
     private var _fTop as Array<Graphics.FontDefinition> =
@@ -76,6 +77,9 @@ class TennisView extends WatchUi.View {
         _rtl = t.rtl;
         var now = System.getTimer();
         Ui.setKeepOut([] as Array<Array<Number> >);
+        // The time of day at the top centre, as on every screen of the app (D55); the rec dot
+        // moves beside it.
+        _tHalf = Ui.timeRow(dc, y(0.085));
         var sc = TennisRun.screen;
         if (sc == TennisMap.SC_SETUP) {
             drawSetup(dc, t);
@@ -99,6 +103,9 @@ class TennisView extends WatchUi.View {
             drawFail(dc, t);
         }
         Ui.setKeepOut([] as Array<Array<Number> >);
+        // A match the app reopened straight into (D58) clears the crash guard on its first frame,
+        // as RESTORE's does.
+        TennisRun.restoreDrawn();
     }
 
     // ---- Screens ---------------------------------------------------------------
@@ -398,13 +405,14 @@ class TennisView extends WatchUi.View {
         }
         var dy = 0.0;
         if (early) {
-            dy = 0.035;
-            Ui.line(dc, _cx, y(0.15), r, t.result, _fTop, Ui.INK3);
+            // "Result" clear of the time of day above it (D55), the rest the same step lower.
+            dy = 0.05;
+            Ui.line(dc, _cx, y(0.17), r, t.result, _fTop, Ui.INK3);
             keyArc(dc, TennisMap.K_UP, Ui.INK2);
             keyArc(dc, TennisMap.K_DOWN, Ui.INK2);
         }
         // Under "Result" after an early end; else higher, clear of a match tiebreak's frame.
-        Ui.line(dc, _cx, y(early ? 0.25 : 0.19), r, word, _fBig, c);
+        Ui.line(dc, _cx, y(early ? 0.27 : 0.19), r, word, _fBig, c);
         drawSets(dc, y(0.36 + dy), y(0.505 + dy));
         var items = [Ui.clock(TennisRun.movingSecs(Time.now().value()))] as Array<String>;
         if (TennisRun.hasHr()) {
@@ -814,12 +822,13 @@ class TennisView extends WatchUi.View {
     // The red dot at the top while recording (hollow on PLAY when the match is not recorded).
     private function recDot(dc as Graphics.Dc, hollow as Boolean) as Void {
         var rd = _h / 64 + 1;
+        var x = _tHalf > 0 ? _cx - Ui.dotOff(dc, _tHalf) : _cx;
         dc.setColor(Ui.DANGER, Graphics.COLOR_TRANSPARENT);
         if (TennisRun.recOn) {
-            dc.fillCircle(_cx, y(0.085), rd);
+            dc.fillCircle(x, y(0.085), rd);
         } else if (hollow) {
             dc.setPenWidth(2);
-            dc.drawCircle(_cx, y(0.085), rd - 1);
+            dc.drawCircle(x, y(0.085), rd - 1);
             dc.setPenWidth(1);
         }
     }
