@@ -11,307 +11,307 @@ export const EXERCISE_LOOP_DATA: readonly ExerciseLoopEntry[] = /* data */ [
   "file": "ab-crunch-machine.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 30838
+  "bytes": 29544
  },
  {
   "id": "back-extension-45",
   "file": "back-extension-45.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 22690
+  "bytes": 19932
  },
  {
   "id": "barbell-back-squat",
   "file": "barbell-back-squat.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 62062
+  "bytes": 57974
  },
  {
   "id": "barbell-bench-press",
   "file": "barbell-bench-press.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 39588
+  "bytes": 38290
  },
  {
   "id": "barbell-bent-over-row",
   "file": "barbell-bent-over-row.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 34966
+  "bytes": 31836
  },
  {
   "id": "barbell-curl",
   "file": "barbell-curl.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 21776
+  "bytes": 19544
  },
  {
   "id": "barbell-hip-thrust",
   "file": "barbell-hip-thrust.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 32552
+  "bytes": 28940
  },
  {
   "id": "bulgarian-split-squat",
   "file": "bulgarian-split-squat.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 26718
+  "bytes": 23824
  },
  {
   "id": "cable-crossover",
   "file": "cable-crossover.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 27666
+  "bytes": 25348
  },
  {
   "id": "cable-lateral-raise-bilateral",
   "file": "cable-lateral-raise-bilateral.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 28784
+  "bytes": 28898
  },
  {
   "id": "cable-reverse-fly",
   "file": "cable-reverse-fly.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 21068
+  "bytes": 19846
  },
  {
   "id": "conventional-deadlift",
   "file": "conventional-deadlift.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 28092
+  "bytes": 27676
  },
  {
   "id": "decline-barbell-bench-press",
   "file": "decline-barbell-bench-press.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 39450
+  "bytes": 37852
  },
  {
   "id": "dumbbell-bench-press",
   "file": "dumbbell-bench-press.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 24268
+  "bytes": 23738
  },
  {
   "id": "dumbbell-lateral-raise",
   "file": "dumbbell-lateral-raise.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 22066
+  "bytes": 21130
  },
  {
   "id": "face-pull",
   "file": "face-pull.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 18706
+  "bytes": 16598
  },
  {
   "id": "hanging-leg-raise",
   "file": "hanging-leg-raise.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 22676
+  "bytes": 22808
  },
  {
   "id": "hip-abduction-machine",
   "file": "hip-abduction-machine.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 31814
+  "bytes": 30658
  },
  {
   "id": "hip-adduction-machine",
   "file": "hip-adduction-machine.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 29228
+  "bytes": 29302
  },
  {
   "id": "incline-barbell-bench-press",
   "file": "incline-barbell-bench-press.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 38158
+  "bytes": 36668
  },
  {
   "id": "incline-dumbbell-press",
   "file": "incline-dumbbell-press.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 22844
+  "bytes": 21404
  },
  {
   "id": "lat-pulldown",
   "file": "lat-pulldown.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 33630
+  "bytes": 32544
  },
  {
   "id": "leg-extension",
   "file": "leg-extension.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 33172
+  "bytes": 30116
  },
  {
   "id": "leg-press",
   "file": "leg-press.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 45512
+  "bytes": 42348
  },
  {
   "id": "leg-press-calf-raise",
   "file": "leg-press-calf-raise.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 41860
+  "bytes": 40954
  },
  {
   "id": "lying-ez-bar-skull-crusher",
   "file": "lying-ez-bar-skull-crusher.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 26154
+  "bytes": 26704
  },
  {
   "id": "lying-leg-curl",
   "file": "lying-leg-curl.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 21880
+  "bytes": 21200
  },
  {
   "id": "one-arm-dumbbell-row",
   "file": "one-arm-dumbbell-row.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 28710
+  "bytes": 26864
  },
  {
   "id": "overhead-cable-triceps-extension",
   "file": "overhead-cable-triceps-extension.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 18308
+  "bytes": 19564
  },
  {
   "id": "parallel-bar-dip",
   "file": "parallel-bar-dip.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 22544
+  "bytes": 21680
  },
  {
   "id": "pec-deck",
   "file": "pec-deck.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 32978
+  "bytes": 31976
  },
  {
   "id": "plank",
   "file": "plank.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 12922
+  "bytes": 12970
  },
  {
   "id": "preacher-curl-machine",
   "file": "preacher-curl-machine.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 27080
+  "bytes": 27804
  },
  {
   "id": "pull-up",
   "file": "pull-up.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 23856
+  "bytes": 20568
  },
  {
   "id": "push-up",
   "file": "push-up.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 18366
+  "bytes": 16844
  },
  {
   "id": "romanian-deadlift",
   "file": "romanian-deadlift.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 30084
+  "bytes": 26400
  },
  {
   "id": "rope-triceps-pushdown",
   "file": "rope-triceps-pushdown.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 25006
+  "bytes": 23926
  },
  {
   "id": "seated-cable-row",
   "file": "seated-cable-row.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 33706
+  "bytes": 30718
  },
  {
   "id": "seated-dumbbell-curl",
   "file": "seated-dumbbell-curl.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 22546
+  "bytes": 21782
  },
  {
   "id": "seated-dumbbell-shoulder-press",
   "file": "seated-dumbbell-shoulder-press.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 23434
+  "bytes": 23342
  },
  {
   "id": "seated-hammer-curl",
   "file": "seated-hammer-curl.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 24352
+  "bytes": 23506
  },
  {
   "id": "seated-leg-curl",
   "file": "seated-leg-curl.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 29244
+  "bytes": 28112
  },
  {
   "id": "side-back-extension",
   "file": "side-back-extension.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 25130
+  "bytes": 22610
  },
  {
   "id": "standing-overhead-press",
   "file": "standing-overhead-press.webp",
   "frames": 10,
   "cell": 192,
-  "bytes": 21472
+  "bytes": 21082
  }
 ] /* end */
