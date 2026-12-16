@@ -5,7 +5,9 @@
  * forearms flat and parallel, palms down; legs straight on the toes, feet hip
  * width. One straight line from head to heels (no sag, no pike), shoulders a
  * little higher than the ankles, head in line with the spine, eyes between the
- * hands. Nothing moves except a calm breath: the ribcage rises ≤ 1 cm and the
+ * hands. The pelvis is tucked ~7° (posterior tilt: tailbone down, glutes
+ * squeezed) and the lower back flat — the lumbar curve flattens by the same
+ * amount, so the chest stays on the head-to-heels line. Nothing moves except a calm breath: the ribcage rises ≤ 1 cm and the
  * shoulder blades push the floor away a touch more on the exhale.
  */
 import { ExerciseMat } from '../props/exercise-mat'
@@ -29,19 +31,24 @@ const ELBOW_H = 0.044 // elbow joint centre above the mat (resting on the back o
 const WRIST_H = 0.03 // wrist centre above the mat (forearm flat, palm side down)
 const FINGERS: V3 = [0, -Math.sin((4 * Math.PI) / 180), Math.cos((4 * Math.PI) / 180)] // fingertips on the mat
 const PROT = 0.35 // shoulder blades pushed apart: "push the floor away"
+const TUCK = 7 // posterior pelvic tilt, degrees (spec 5–10°): the main abs cue
 
 function board(beta: number, breath: number): PoseSpec {
   const l = onToes(FOOT_X, SURF, TOE_Z, LIFT)
   const r = onToes(-FOOT_X, SURF, TOE_Z, LIFT)
-  const { up, forward } = boardAxes(beta)
+  const board = boardAxes(beta)
+  // posterior tilt: the top of the pelvis turns toward the ceiling (the tailbone tucks toward the floor)
+  const k = (TUCK * Math.PI) / 180
+  const up = add(scale(board.up, Math.cos(k)), scale(board.forward, -Math.sin(k)))
+  const forward = add(scale(board.forward, Math.cos(k)), scale(board.up, Math.sin(k)))
   const ankleMid = scale(add(l.ankle, r.ankle), 0.5)
-  const hip = addScaled(ankleMid, up, Math.sqrt(LEG * LEG - 0.01 * 0.01))
+  const hip = addScaled(ankleMid, board.up, Math.sqrt(LEG * LEG - 0.01 * 0.01)) // the legs stay on the line
   // the shoulder blades glide forward as the ribcage lifts, so the shoulders (and elbows) stay put
   const sc = { elevation: -0.15, protraction: PROT + 0.09 * breath }
   return {
     root: { pos: hip, up, forward },
-    // ribs down / slight posterior pelvic tilt; the chest lifts a hair on the inhale
-    spine: { flex: 1.5, lumbar: { flex: -0.3 * breath }, thorax: { flex: -0.8 * breath } },
+    // ribs down; the lumbar spine flattens by the tuck so the chest stays on the line; a hair of lift on the inhale
+    spine: { flex: 1.5, lumbar: { flex: TUCK - 0.3 * breath }, thorax: { flex: -0.8 * breath } },
     neck: { flex: -4 + 0.6 * breath },
     scapula: { l: sc, r: sc },
     legs: { l: l.leg, r: r.leg },
