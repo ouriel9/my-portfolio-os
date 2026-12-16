@@ -147,6 +147,7 @@ export function withSettingsDefaults(row?: Partial<Settings> | null): Settings {
   s.restShowTotal = bool(r.restShowTotal, DEFAULT_SETTINGS.restShowTotal)
   s.watchFields = watchFieldsOf(r.watchFields)
   s.watchRepCount = bool(r.watchRepCount, DEFAULT_SETTINGS.watchRepCount)
+  s.watchEnglish = bool(r.watchEnglish, DEFAULT_SETTINGS.watchEnglish)
   if (r.dominantHand !== 'right' && r.dominantHand !== 'left') delete s.dominantHand
   if (r.backhand !== 'one' && r.backhand !== 'two') delete s.backhand
   return s

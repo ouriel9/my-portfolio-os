@@ -30,8 +30,9 @@ export const watchStrings = defineStrings({
     media: 'Control with music buttons',
     mediaHelp: 'Play / pause starts and finishes sets',
     mediaFooter: 'On the watch, headphones or lock screen. Next ends the rest. During a workout these buttons stop controlling music.',
-    watchLanguage: 'Watch language',
-    watchLanguageHelp: 'Exercise names on the watch. Some watch fonts have no Hebrew letters.',
+    // 3.2 (D76): shown only when the app is not in English; the watch follows the app otherwise.
+    watchEnglish: 'Watch in English',
+    watchEnglishHelp: 'Exercise names and the watch’s own words in English, for a watch that does not show this language well.',
     // v3 (Garmin 2b, V3-SPEC §10.2 row 22; decisions 16, 21)
     recordGarmin: 'Save workouts to Garmin\u00a0Connect',
     recordGarminHelp:
@@ -105,8 +106,8 @@ export const watchStrings = defineStrings({
     media: 'שליטה מכפתורי המוזיקה',
     mediaHelp: 'הפעלה והשהיה מתחילות ומסיימות סטים',
     mediaFooter: 'בשעון, באוזניות או במסך הנעילה. ״הבא״ מסיים את המנוחה. בזמן אימון הכפתורים האלה לא שולטים במוזיקה.',
-    watchLanguage: 'שפת השעון',
-    watchLanguageHelp: 'שמות התרגילים בשעון. בחלק מהשעונים אין גופן עברי.',
+    watchEnglish: 'שעון באנגלית',
+    watchEnglishHelp: 'שמות התרגילים וכל המילים בשעון באנגלית, לשעון שלא מציג עברית היטב.',
     recordGarmin: 'שמירת אימונים ב‑Garmin\u00a0Connect',
     recordGarminHelp:
       'השעון מקליט דופק וקלוריות ושומר את האימון ב‑Garmin Connect. בזמן שספוטר מקליט, אין ב‑Garmin לשונית סטים ומפת שרירים. כדי לקבל אותן, אפשר לכבות כאן ולהפעיל בשעון את ״אימון כוח״ של Garmin.',
@@ -175,8 +176,8 @@ export const watchStrings = defineStrings({
     media: 'Commande par les boutons multimédias',
     mediaHelp: 'Lecture/pause lance et termine les séries',
     mediaFooter: 'Sur la montre, le casque ou l’écran de verrouillage. « Suivant » termine le repos. Pendant une séance, ces boutons ne commandent plus la musique.',
-    watchLanguage: 'Langue de la montre',
-    watchLanguageHelp: 'Noms des exercices sur la montre. Certaines polices de montre n’ont pas de lettres hébraïques.',
+    watchEnglish: 'Montre en anglais',
+    watchEnglishHelp: 'Noms des exercices et textes de la montre en anglais, pour une montre qui affiche mal le français.',
     recordGarmin: 'Enregistrer les séances dans Garmin Connect',
     recordGarminHelp:
       'La montre enregistre la fréquence cardiaque et les calories, et sauvegarde la séance dans Garmin Connect. Pendant l’enregistrement par Spotter, Garmin n’a ni comptage des répétitions, ni onglet « Séries », ni carte musculaire ; pour les garder, désactivez cette option et lancez l’activité « Musculation » de Garmin sur la montre.',

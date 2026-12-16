@@ -1,14 +1,14 @@
 /**
  * v2 settings: which screen a workout opens (focus mode / full log, on the workout page), and the
  * watch page (3.2.0, D59): the Garmin companion (toggle + live status, open Garmin Connect, the
- * recording rows), on the watch (its language and fields), controls (music buttons, opt-in,
+ * recording rows), on the watch (its fields, the rep count, the watch in English: D76), controls (music buttons, opt-in,
  * explained honestly), then the Garmin import rows. The native rows only do something in the
  * Android app; elsewhere they say so and their switches are off-limits.
  */
 import { useEffect, useState } from 'react'
 import { setSettings, useSettings } from '@/app/settings'
-import type { Locale, StartMode } from '@/core/types'
-import { useStrings } from '@/i18n'
+import type { StartMode } from '@/core/types'
+import { useLocale, useStrings } from '@/i18n'
 import { useWatchAppStatus } from '@/features/focus/useFocusLive'
 import { GarminImportRows } from '@/features/imports/components/GarminImportSection'
 import { TennisHrSetupRow } from '@/features/imports/components/TennisHrSetup'
@@ -19,7 +19,6 @@ import { importStrings } from '@/features/imports/strings'
 import { getWatchMetrics } from '@/native/watchMetrics'
 import { getWorkoutSession, type GarminStatus } from '@/native/workoutSession'
 import { ListGroup, ListRow } from '@/ui/List'
-import { LANGUAGE_NAMES } from '../strings'
 import { watchStrings } from '../watchStrings'
 import { ChoiceSheet } from './ChoiceSheet'
 import { WatchFieldsRow } from './WatchFieldsRow'
@@ -94,7 +93,7 @@ export function WatchSection() {
   // v3 (§10.2 row 22): the Garmin import rows belong to this group ("Watch and controls").
   const file = useFileImport()
   const { status: hc } = useHcStatus()
-  const [langOpen, setLangOpen] = useState(false)
+  const locale = useLocale()
 
   const statusText = (st: GarminStatus | null): string => {
     if (!s.garminEnabled) return t.garminDisabled
@@ -168,7 +167,14 @@ export function WatchSection() {
       </ListGroup>
 
       <ListGroup title={t.onWatch}>
-        <ListRow label={t.watchLanguage} description={t.watchLanguageHelp} detail={LANGUAGE_NAMES[s.watchLanguage ?? 'en']} chevron onClick={() => setLangOpen(true)} />
+        {/* 3.2 (D76): the watch speaks the app's language; this keeps it in English for a watch where Hebrew or French does not read well. */}
+        {locale !== 'en' && (
+          <ListRow
+            label={t.watchEnglish}
+            description={t.watchEnglishHelp}
+            switch={{ checked: s.watchEnglish, onCheckedChange: (watchEnglish) => void setSettings({ watchEnglish }) }}
+          />
+        )}
         {/* 3.2.0 (§10, §15): what the watch shows around the big number. */}
         <WatchFieldsRow />
         {/* 3.2.0 (§7, D71): the watch counts the reps; off until checked on real sets. */}
@@ -194,18 +200,6 @@ export function WatchSection() {
         <TennisHrSetupRow />
       </ListGroup>
       {file.input}
-      <ChoiceSheet<Locale>
-        open={langOpen}
-        onOpenChange={setLangOpen}
-        title={t.watchLanguage}
-        description={t.watchLanguageHelp}
-        value={s.watchLanguage ?? 'en'}
-        options={[
-          { value: 'en', label: <span lang="en">{LANGUAGE_NAMES.en}</span> },
-          { value: 'he', label: <span lang="he">{LANGUAGE_NAMES.he}</span> },
-        ]}
-        onChoose={(watchLanguage) => void setSettings({ watchLanguage })}
-      />
     </>
   )
 }
