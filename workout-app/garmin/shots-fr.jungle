@@ -1,0 +1,10 @@
+# The screenshot gallery in French: as shots.jungle, with the French strings whatever the
+# simulator's language, so LangCode is "fr" and the gallery's words and states are French
+# (source/Gallery.mc).
+project.manifest = shots-manifest.xml
+
+base.sourcePath = source
+base.resourcePath = resources
+base.lang.eng = resources-fre
+base.lang.heb = resources-fre
+base.lang.fre = resources-fre

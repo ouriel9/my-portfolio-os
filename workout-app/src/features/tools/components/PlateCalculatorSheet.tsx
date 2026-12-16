@@ -9,7 +9,7 @@
  * in the sheet footer. The bar switch only affects this calculation.
  */
 import { useState } from 'react'
-import { formatNumber, roundTo, toDisplay } from '@/core/units'
+import { formatPlain, roundTo, toDisplay } from '@/core/units'
 import { useStrings } from '@/i18n'
 import { Sheet } from '@/ui/Sheet'
 import { useUnits } from '@/ui/units'
@@ -32,7 +32,7 @@ export function PlateCalculatorSheet({ open, onOpenChange, targetKg }: PlateCalc
     setWasOpen(open)
     if (open) setSession(session + 1)
   }
-  const initial = targetKg != null && targetKg > 0 ? formatNumber(roundTo(toDisplay(targetKg, units), 0.01)) : ''
+  const initial = targetKg != null && targetKg > 0 ? formatPlain(roundTo(toDisplay(targetKg, units), 0.01)) : ''
   return <SheetBody key={session} open={open} onOpenChange={onOpenChange} initial={initial} title={t.sheetTitle} />
 }
 

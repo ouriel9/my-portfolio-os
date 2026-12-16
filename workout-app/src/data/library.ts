@@ -8,6 +8,7 @@ import { useMemo } from 'react'
 import { db } from '@/core/db'
 import { healIncrementKg } from '@/core/units'
 import type { ExerciseDef, Locale } from '@/core/types'
+import { LOCALES, pickText } from '@/i18n'
 import { GENERATED_EXERCISES } from './exercises.generated'
 import { EXERCISE_META } from './exerciseMeta'
 import { isStretchKind, STRETCH_ITEMS } from './stretches'
@@ -54,7 +55,7 @@ export const STRETCH_LIBRARY: readonly ExerciseDef[] = STRETCH_ITEMS
 export function unknownExercise(id: string): ExerciseDef {
   return {
     id,
-    name: { he: id, en: id },
+    name: { he: id, en: id, fr: id },
     equipment: 'other',
     category: 'isolation',
     group: 'core',
@@ -126,22 +127,26 @@ export function normalize(s: string) {
   return s
     .toLowerCase()
     .normalize('NFKD')
-    .replace(/[֑-ׇ]/g, '')
-    .replace(/[׳״'"`.\-_/()]/g, ' ')
+    // Hebrew points and Latin accents ("developpe" finds "Développé", D74), œ as "oe".
+    .replace(/[֑-ׇ\u0300-\u036f]/g, '')
+    .replace(/œ/g, 'oe')
+    .replace(/[׳״'\u2019"`\u00ab\u00bb.\-_/()]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
 }
 
-/** Search names + aliases in both languages; current-locale name matches rank first. */
+/** Search names + aliases in every language; current-locale name matches rank first. */
 export function searchExercises(list: ExerciseDef[], query: string, locale: Locale): ExerciseDef[] {
   const q = normalize(query)
   if (!q) return list
   const terms = q.split(' ')
   const scored: Array<[number, ExerciseDef]> = []
   for (const e of list) {
-    const own = normalize(e.name[locale])
-    const other = normalize(e.name[locale === 'he' ? 'en' : 'he'])
-    const aliases = [...(e.aliases?.he ?? []), ...(e.aliases?.en ?? [])].map(normalize).join(' | ')
+    const own = normalize(pickText(e.name, locale))
+    const other = LOCALES.filter((l) => l !== locale)
+      .map((l) => normalize(e.name[l] ?? ''))
+      .join(' | ')
+    const aliases = LOCALES.flatMap((l) => e.aliases?.[l] ?? []).map(normalize).join(' | ')
     const hay = `${own} | ${other} | ${aliases}`
     if (!terms.every((t) => hay.includes(t))) continue
     let score = 0

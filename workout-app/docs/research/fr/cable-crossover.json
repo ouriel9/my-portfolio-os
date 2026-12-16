@@ -1,0 +1,67 @@
+{
+  "id": "cable-crossover",
+  "aliases": [
+    "Cross-over à la poulie haute",
+    "Écarté poulie haute",
+    "Écarté de haut en bas à la poulie",
+    "Cable crossover"
+  ],
+  "content.setup": [
+    "Régler les deux poulies au même cran, au-dessus de la hauteur de la tête, avec une poignée simple sur chaque câble.",
+    "Prendre une poignée dans chaque main et se placer à mi-distance des deux montants, environ un demi-pas devant la ligne qui les relie, pieds décalés (pied avant 40–50 cm devant), genoux souples.",
+    "Incliner le buste d’environ 15° vers l’avant à partir des hanches, relever le sternum et placer les omoplates serrées et abaissées.",
+    "Partir bras ouverts sur les côtés, mains à hauteur des épaules ou un peu au-dessus, dans l’alignement de la poitrine ou légèrement en arrière, coudes fléchis à 20–25°, angle fixe."
+  ],
+  "content.execution": [
+    "Amener les poignées vers le bas, l’avant et l’intérieur en décrivant un arc vers l’avant des hanches, en menant le mouvement avec les bras.",
+    "L’angle des coudes et le buste restent fixes ; tout le mouvement se fait aux articulations des épaules.",
+    "Joindre les mains (ou les croiser légèrement) 25–35 cm devant le bas du ventre et tenir une seconde ; les omoplates restent en arrière et les épaules ne s’enroulent pas vers l’avant.",
+    "Revenir lentement, en 3 s environ, sur le même arc, jusqu’à ramener les bras dans l’alignement de la poitrine, sans laisser les câbles tirer les épaules vers l’avant ou vers le haut."
+  ],
+  "content.cues": [
+    "Poulies au-dessus de la tête, même cran",
+    "Omoplates serrées et abaissées à chaque répétition",
+    "Coudes fixes, fléchis à 20–25° environ",
+    "Arc vers le bas et l’intérieur, jusque devant les hanches",
+    "En contraction, les épaules ne s’enroulent pas",
+    "Retour lent jusqu’à l’alignement de la poitrine"
+  ],
+  "content.mistakes": [
+    "Coudes qui se fléchissent et se tendent. Le mouvement devient un développé et les triceps participent ; bloquer l’angle des coudes pour toute la série.",
+    "Épaules qui s’enroulent vers l’avant en contraction. Les omoplates glissent vers l’avant, le grand dentelé et le petit pectoral terminent le mouvement et l’amplitude propre du grand pectoral est écourtée ; joindre les mains sternum relevé, omoplates en arrière.",
+    "Mains qui partent loin derrière le corps en étirement. Le câble fait levier sur l’épaule pour l’ouvrir et sollicite l’avant de l’articulation plutôt que les pectoraux ; s’arrêter quand les bras sont dans l’alignement de la poitrine ou légèrement en arrière.",
+    "Haussement des épaules. Les câbles venant d’en haut tirent les omoplates vers les oreilles et les trapèzes supérieurs participent ; garder les omoplates basses pendant toute la série.",
+    "Buste qui se balance ou se plie pour finir les répétitions. C’est le tronc qui abaisse les mains, et non les épaules ; choisir une charge qui permet le même arc à chaque répétition.",
+    "Mains qui finissent à hauteur de poitrine. L’arc perd sa trajectoire de haut en bas et, avec elle, l’accent sur les fibres inférieures ; finir devant les hanches."
+  ],
+  "content.breathing": "Inspirer pendant le retour vers l’étirement et expirer quand les mains se rejoignent, abdominaux légèrement gainés pour que le buste ne bascule pas.",
+  "content.notes": "Pourquoi de haut en bas : les fibres inférieures du grand pectoral partent du bas du sternum, des côtes et de l’aponévrose abdominale et montent en dehors jusqu’à l’humérus ; elles tirent donc le bras vers le bas et vers l’intérieur. Dans une étude EMG, les segments les plus bas travaillaient le plus quand le bras descendait depuis une position levée, en adduction (Paton & Brown 1994). Aucune étude n’a comparé les hauteurs de poulie à l’écarté à la poulie : l’accent régional repose donc sur l’orientation des fibres, pas sur une étude d’hypertrophie. Omoplates : rien ne soutient le dos, si bien que les omoplates ont tendance à glisser vers l’avant en contraction ; maintenues en arrière, elles gardent l’adduction au niveau de l’articulation de l’épaule, là où travaillent les pectoraux. Charge : en étirement, l’épaule travaille avec un long bras de levier ; garder une charge modérée et la noter par côté.",
+  "content.tempo": "3-0-1-1 : 3 s de retour vers l’étirement, un changement de sens fluide, sans rebond, 1 s pour joindre les mains et 1 s de maintien. Les câbles tirent encore en contraction : le maintien se fait donc sous charge.",
+  "content.richCues.pulleys-high.text": "Deux poulies au-dessus de la tête, même cran",
+  "content.richCues.pulleys-high.detail": "Régler les deux poulies au même cran, au-dessus de la hauteur de la tête, pour que les câbles arrivent aux mains par le haut et par le côté. Le câble fixe la ligne d’effort : une traction de haut en bas et vers l’intérieur correspond aux fibres inférieures des pectoraux, qui montent du bas du sternum et des côtes jusqu’à l’humérus. Des hauteurs différentes donnent à chaque main un arc différent. Noter le numéro du cran dans « Mes réglages ».",
+  "content.richCues.split-stance-lean.text": "Pieds décalés, buste à ~15° en avant, sternum relevé",
+  "content.richCues.split-stance-lean.detail": "Avancer jusqu’à ce que les câbles soient tendus, pied avant 40–50 cm devant et genoux souples, puis s’incliner d’environ 15° à partir des hanches, dos droit et sternum relevé. Les câbles tirent le corps vers l’arrière et vers le haut ; les pieds décalés et l’inclinaison compensent cette traction, si bien que le buste reste immobile et que le travail reste aux épaules. Pour vérifier : l’inclinaison du buste est la même de la première à la dernière répétition.",
+  "content.richCues.split-stance-lean.diagram.label": "~15° en avant",
+  "content.richCues.shoulders-back.text": "Omoplates serrées, sternum relevé, toute la série",
+  "content.richCues.shoulders-back.detail": "Placer les omoplates en arrière et vers le bas avant la première répétition, et les y garder. En étirement, l’omoplate serrée permet aux pectoraux de s’allonger sans pousser l’avant de l’épaule au-delà de son amplitude. En contraction, elle garde l’adduction au niveau de l’articulation de l’épaule – là où travaillent les pectoraux – plutôt que dans un glissement de l’omoplate vers l’avant, qui est le travail du grand dentelé. Pour vérifier : les clavicules restent larges et la nuque longue, même quand les mains se rejoignent.",
+  "content.richCues.soft-elbows-fixed.text": "Coudes fléchis à 20–25° environ, sans varier",
+  "content.richCues.soft-elbows-fixed.detail": "Fléchir les coudes d’environ 20–25° au départ et bloquer cet angle pour toute la série. Tout le mouvement se fait aux épaules, ce qui garde le travail dans les pectoraux. Si les coudes se plient et se tendent à chaque répétition, le mouvement devient un développé et les triceps participent. L’illustration montre l’angle intérieur du coude : environ 155°, soit environ 25° de moins que bras tendu.",
+  "content.richCues.start-stretch.text": "Départ : mains à hauteur d’épaules, alignées sur le buste",
+  "content.richCues.start-stretch.detail": "Au départ, les bras sont ouverts sur les côtés, mains à hauteur des épaules ou un peu au-dessus, dans l’alignement de la poitrine ou quelques cm en arrière, avec un étirement en travers de la poitrine. Laisser les mains partir loin en arrière n’apporte pas grand-chose aux pectoraux : le câble fait levier sur l’épaule pour l’ouvrir et sollicite l’avant de l’articulation. Pour vérifier : si vous sentez davantage l’avant de l’épaule que la poitrine, réduire l’étirement.",
+  "content.richCues.hug-a-tree.text": "Arc vers le bas et l’intérieur, jusque devant les hanches",
+  "content.richCues.hug-a-tree.detail": "Amener les poignées vers le bas, l’avant et l’intérieur sur un large arc, comme pour enlacer un gros tronc d’arbre, en tirant l’intérieur du bras vers l’axe du corps. Les mains finissent devant le bas du ventre ou devant les hanches, dans le prolongement de la diagonale des câbles. Abaisser le bras depuis une position levée tout en le ramenant vers l’intérieur : c’est exactement l’action des fibres inférieures des pectoraux. L’erreur fréquente : finir à hauteur de poitrine.",
+  "content.richCues.hug-a-tree.diagram.label": "Grand arc descendant",
+  "content.richCues.squeeze-at-hips.text": "Mains jointes devant les hanches, épaules non enroulées",
+  "content.richCues.squeeze-at-hips.detail": "Joindre les mains, ou les croiser légèrement, 25–35 cm devant le bas du ventre et tenir une seconde. Les câbles tirent encore à cet endroit : la contraction se fait donc sous charge. Croiser les mains n’ajoute un peu d’adduction que tant que les omoplates restent en arrière ; si les épaules s’enroulent vers l’avant pour aller plus loin, c’est l’omoplate qui bouge, pas les pectoraux qui travaillent. Pour vérifier : le sternum reste relevé quand les mains se rejoignent.",
+  "content.richCues.slow-return.text": "Revenir en 3 s environ, jusqu’à l’alignement de la poitrine",
+  "content.richCues.slow-return.detail": "Ouvrir les bras sur le même arc en trois secondes environ, en résistant aux câbles, et inspirer pendant le retour. Le retour lent garde les pectoraux sous charge pendant qu’ils s’allongent. En étirement, enchaîner la répétition suivante en douceur, sans rebond et sans laisser les câbles tirer brusquement les bras en arrière. Expirer quand les mains se rejoignent.",
+  "content.richCues.slow-return.diagram.phases.0.label": "Fermeture",
+  "content.richCues.slow-return.diagram.phases.1.label": "Contraction",
+  "content.richCues.slow-return.diagram.phases.2.label": "Ouverture",
+  "content.richCues.controllable-weight.text": "Une charge qui permet le même arc à chaque répétition",
+  "content.richCues.controllable-weight.detail": "L’écarté à la poulie développe les pectoraux par une trajectoire précise et un étirement sous charge, pas par une charge lourde. Une charge trop lourde se voit à un buste qui balance, à des coudes qui se plient en développé et à des épaules qui montent ou s’enroulent. Choisir une charge pour 10–15 répétitions sur le même arc, et ne l’augmenter que lorsque toutes les répétitions sont identiques. Noter la charge par côté.",
+  "content.setupCard.pulley.attachment": "Une poignée simple sur chaque câble",
+  "content.setupCard.pulley.note": "Les deux poulies exactement au même cran, au-dessus de la tête, pour que les câbles descendent vers les mains par le haut et par le côté. Sur la plupart des appareils, c’est le cran le plus haut ou un à deux crans en dessous.",
+  "content.setupCard.stance": "Pieds décalés, pied avant ~40–50 cm devant le pied arrière, genoux souples ; buste incliné de ~15° vers l’avant à partir des hanches, sternum relevé, omoplates serrées et abaissées.",
+  "content.setupCard.position": "Au centre entre les deux montants, environ un demi-pas devant la ligne qui les relie, pour que les câbles soient tendus bras ouverts sur les côtés."
+}

@@ -1,0 +1,71 @@
+{
+  "id": "seated-dumbbell-shoulder-press",
+  "aliases": [
+    "Développé haltères assis",
+    "Développé épaules aux haltères",
+    "Shoulder press aux haltères"
+  ],
+  "content.setup": [
+    "Régler un banc réglable à 75–90° (le cran le plus vertical ou celui juste en dessous) et s’asseoir les fessiers au fond, haut du dos et tête contre le dossier, pieds à plat et plus écartés que les hanches.",
+    "Monter les haltères aux épaules d’un coup de genou, un côté après l’autre.",
+    "Position de départ : haltères juste à l’extérieur des épaules, à peu près à hauteur des oreilles, paumes vers l’avant ou légèrement tournées vers l’intérieur, avant-bras verticaux, coudes environ 20–30° devant la ligne des épaules."
+  ],
+  "content.execution": [
+    "Inspirer et gainer : côtes basses, haut du dos et fessiers contre le banc.",
+    "Pousser vers le haut et légèrement vers l’intérieur pour que les haltères finissent au-dessus des articulations des épaules, à quelques centimètres l’un de l’autre.",
+    "Près du haut, laisser les omoplates pivoter vers le haut et monter légèrement – sans les bloquer serrées et abaissées, et sans les remonter jusqu’aux oreilles.",
+    "Redescendre en 2–3 s jusqu’à ce que les haltères soient à peu près à hauteur des oreilles et les bras juste sous l’horizontale, avant-bras toujours verticaux."
+  ],
+  "content.cues": [
+    "Avant-bras verticaux sous les haltères",
+    "Coudes légèrement en avant",
+    "Pousser vers le haut et un peu vers l’intérieur",
+    "En haut, laisser pivoter les omoplates",
+    "Côtes basses, dos contre le dossier",
+    "Descendre à hauteur des oreilles"
+  ],
+  "content.mistakes": [
+    "Bas du dos cambré et poitrine qui décolle du dossier. Le mouvement devient un développé incliné et le bas du dos prend de la charge ; côtes basses, haut du dos et fessiers contre le banc.",
+    "Coudes complètement écartés sur les côtés. Les haltères partent vers l’extérieur et beaucoup de pratiquants ressentent un pincement dans l’épaule ; garder les coudes 20–30° devant la ligne des épaules.",
+    "Omoplates bloquées serrées et abaissées en haut. L’omoplate ne peut pas pivoter vers le haut et le bras passe difficilement au-dessus de la tête ; laisser les omoplates pivoter et monter légèrement.",
+    "Amplitude écourtée ou rebond en bas. C’est une demi-répétition qui saute la partie étirée ; descendre à hauteur des oreilles et repartir sans rebond.",
+    "Dossier trop incliné (moins de 70° environ). Le travail passe sur le haut des pectoraux ; le régler à 75–90°."
+  ],
+  "content.breathing": "Inspirer à la descente, gainer en bas et expirer en passant le point le plus difficile de la poussée ou près du haut.",
+  "content.notes": "Muscles travaillés : surtout les deltoïdes antérieurs et les triceps, aidés par les deltoïdes latéraux et le haut des pectoraux. Omoplates : près du verrouillage, l’omoplate pivote vers le haut et s’élève un peu – c’est ce qui permet au bras de passer au-dessus de la tête – donc ne pas bloquer les omoplates serrées et abaissées comme au développé couché. Assis ou debout : assis aux haltères, les pratiquants poussaient environ 10 % de plus que debout, avec une activité plus faible des deltoïdes latéraux et postérieurs (Saeterbakken et Fimland 2013) ; le dos est soutenu, donc l’effort se concentre sur les épaules. Prise : paumes vers l’avant ou légèrement tournées vers l’intérieur ; choisir l’angle qui garde les coudes dans le plan scapulaire sans douleur. Progression : aux haltères, les sauts de charge sont relativement importants (2–2,5 kg par main), donc augmenter d’abord les répétitions. Noter la charge d’un seul haltère.",
+  "content.tempo": "3-0-1-0 : une descente de 3 s jusqu’à hauteur des oreilles garde les haltères stables et les épaules au travail dans la partie étirée ; pousser de façon fluide en 1 s environ, sans rebond.",
+  "content.richCues.bench-upright.text": "Dossier presque vertical : de 75 à 90°",
+  "content.richCues.bench-upright.detail": "Régler le dossier sur le cran le plus vertical ou celui juste en dessous – environ 75 à 90° par rapport à l’horizontale. Dossier presque vertical, la poussée monte droit au-dessus des épaules, et ce sont les épaules – surtout les deltoïdes antérieurs – qui font l’essentiel du travail. Plus le dossier s’incline, plus les pectoraux participent, jusqu’à ce que le mouvement devienne un développé incliné pour les pectoraux. Pour vérifier : assis, le haut du dos et l’arrière de la tête touchent le dossier, et les haltères montent droit vers le plafond. L’erreur fréquente : un dossier trop incliné (moins de 70° environ), qui reporte le travail sur les pectoraux.",
+  "content.richCues.bench-upright.diagram.label": "Dossier : 75–90°",
+  "content.richCues.back-on-pad.text": "Bien au fond : dos et tête au dossier, côtes basses",
+  "content.richCues.back-on-pad.detail": "Reculer jusqu’à ce que les fessiers touchent l’angle entre l’assise et le dossier, et appuyer le haut du dos et l’arrière de la tête contre le dossier. Pieds à plat au sol, plus écartés que les hanches, pour une base stable. Ne garder que la petite cambrure naturelle du bas du dos et abaisser légèrement les côtes, sans bomber la poitrine. Quand le dos se cambre fortement et que la poitrine décolle du dossier, l’exercice se transforme sans qu’on s’en rende compte en développé incliné et le bas du dos prend une charge inutile. Pour vérifier : le haut du dos et les fessiers restent sur le banc pendant toute la série.",
+  "content.richCues.kick-up.text": "Monter les haltères aux épaules d’un coup de genou",
+  "content.richCues.kick-up.detail": "S’asseoir, haltères posés debout sur les cuisses, près des genoux. Se caler contre le dossier et, au même moment, lever un genou d’un petit coup sec pour renvoyer cet haltère jusqu’à l’épaule – puis faire l’autre côté. Le genou fait l’essentiel du travail et le bras ne fait que guider : la force des épaules est réservée à la série elle-même. À la fin de la série, faire l’inverse : ramener les haltères aux épaules, puis des épaules aux cuisses. L’erreur fréquente : arracher des haltères lourds du sol en les balançant, ou les lâcher sur les côtés bras tendus – c’est ainsi qu’on se blesse les épaules.",
+  "content.richCues.forearms-vertical.text": "Avant-bras verticaux : chaque haltère au-dessus du coude",
+  "content.richCues.forearms-vertical.detail": "En bas, vu de face, chaque haltère se trouve juste au-dessus du coude correspondant. Ainsi, la charge descend droit dans l’avant-bras et toute la poussée part vers le haut. Quand les mains se décalent à l’intérieur ou à l’extérieur des coudes, l’épaule doit aussi retenir une force latérale et la poussée perd en efficacité. Paumes vers l’avant, ou légèrement tournées vers l’intérieur si c’est plus confortable pour les épaules ; le poignet reste presque droit. Pour vérifier : dans le miroir, les avant-bras ressemblent à deux piliers verticaux.",
+  "content.richCues.elbows-forward.text": "Coudes légèrement devant les épaules",
+  "content.richCues.elbows-forward.detail": "Placer les coudes environ 20–30° en avant de la ligne qui passe par les deux épaules – entre l’écart latéral pur et l’avant. Dans cet angle, appelé plan scapulaire, l’articulation de l’épaule a le plus de place, et la poussée est plus confortable et plus puissante. Coudes écartés complètement sur les côtés, dans l’alignement des oreilles, l’articulation est plus à l’étroit et beaucoup de pratiquants ressentent un pincement. Pour vérifier : dans un miroir de profil, les coudes sont légèrement devant le buste – ni alignés avec lui, ni derrière. L’erreur fréquente : tirer les coudes en arrière pour ouvrir la poitrine.",
+  "content.richCues.depth.text": "Descendre à hauteur d’oreilles, bras sous l’horizontale",
+  "content.richCues.depth.detail": "Descendre jusqu’à ce que les haltères soient à peu près à hauteur des oreilles et les coudes un peu sous les épaules – bras légèrement sous l’horizontale. C’est une amplitude complète : les épaules travaillent sur tout le trajet, y compris la partie étirée, la plus difficile. S’arrêter haut, haltères encore au-dessus de la tête, c’est une demi-répétition ; descendre bien en dessous des épaules place l’articulation dans une position chargée qui gêne beaucoup de pratiquants. Pour vérifier : en bas, le coude est légèrement plus bas que l’épaule et l’avant-bras toujours vertical. L’erreur fréquente : réduire l’amplitude quand la charge devient lourde.",
+  "content.richCues.press-up-in.text": "Pousser vers le haut et un peu en dedans",
+  "content.richCues.press-up-in.detail": "Pousser d’abord presque à la verticale, et ne laisser les haltères se rapprocher qu’en approchant du haut, pour qu’ils finissent au-dessus des articulations des épaules, à quelques centimètres l’un de l’autre. En haut, les bras sont tendus, sans claquer les coudes en verrouillage. Ne pas entrechoquer les haltères : cela relâche la tension sur les épaules et déstabilise la charge. La bonne sensation : la charge repose sur un bras tendu, et dans le miroir les bras paraissent presque verticaux. L’erreur fréquente : laisser les haltères partir vers l’avant, devant le visage – ils paraissent plus lourds et l’avant de l’épaule est surchargé.",
+  "content.richCues.press-up-in.diagram.label": "Au-dessus des épaules",
+  "content.richCues.blades-rotate-up.text": "En haut, laisser les omoplates pivoter vers le haut",
+  "content.richCues.blades-rotate-up.detail": "Commencer chaque répétition épaules basses et relâchées, et près du haut laisser les omoplates pivoter vers le haut et monter un peu avec les bras. Sans cette rotation, le bras ne peut pas passer au-dessus de la tête ; bloquer les omoplates serrées et abaissées comme au développé couché l’en empêche, et un haussement marqué vers les oreilles transfère le travail aux trapèzes supérieurs. Pour vérifier : en bas, un espace net sépare les oreilles des épaules, et en haut les bras sont à côté des oreilles. L’erreur fréquente : avancer la tête en la décollant du dossier quand la série devient difficile.",
+  "content.richCues.tempo.text": "Pousser en 1 s environ, descendre lentement en 2–3 s",
+  "content.richCues.tempo.detail": "Pousser franchement, en une seconde environ, puis descendre les haltères lentement, en deux à trois secondes. Le muscle continue de travailler à la descente, et une descente contrôlée développe la maîtrise ; laisser tomber les haltères fait perdre cette tension et donne un à-coup à l’épaule en bas. Compter dans sa tête : « un » à la montée, « un, deux, trois » à la descente. Marquer une courte pause en bas sans rebondir, et seulement ensuite pousser de nouveau. L’erreur fréquente : rebondir en bas pour prendre de l’élan.",
+  "content.richCues.tempo.diagram.phases.0.label": "Poussée",
+  "content.richCues.tempo.diagram.phases.1.label": "En haut",
+  "content.richCues.tempo.diagram.phases.2.label": "Descente",
+  "content.richCues.tempo.diagram.phases.3.label": "Pause",
+  "content.richCues.breathing.text": "Inspirer à la descente, expirer près du haut",
+  "content.richCues.breathing.detail": "Inspirer pendant la descente et, en bas, contracter le ventre comme pour encaisser un petit coup de poing. Pousser en gardant ce gainage, et expirer progressivement en passant le point le plus difficile ou près du haut. Un tronc gainé forme une base stable : la force passe dans les bras au lieu de se perdre dans un dos qui se cambre. Pour vérifier : les côtes ne ressortent pas vers l’avant dès que la poussée devient difficile. L’erreur fréquente : bloquer la respiration sur plusieurs répétitions d’affilée, ce qui peut donner des vertiges.",
+  "content.setupCard.stance": "Pieds à plat au sol, plus écartés que les hanches ; genoux à environ 90°.",
+  "content.setupCard.position": "Fessiers dans l’angle de l’assise et du dossier, haut du dos et arrière de la tête contre le dossier ; les haltères partent des cuisses, près des genoux.",
+  "content.setupCard.machine.0.label": "Dossier",
+  "content.setupCard.machine.0.value": "75–90° – le cran le plus vertical ou celui juste en dessous",
+  "content.setupCard.machine.1.label": "Assise",
+  "content.setupCard.machine.1.value": "À plat, ou relevée d’un cran si vous glissez vers l’avant",
+  "content.setupCard.machine.2.label": "Prise",
+  "content.setupCard.machine.2.value": "Paumes vers l’avant ou légèrement tournées vers l’intérieur, pouce refermé autour de la poignée"
+}

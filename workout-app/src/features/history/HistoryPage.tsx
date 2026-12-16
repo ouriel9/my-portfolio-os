@@ -19,7 +19,7 @@ import { useSettings } from '@/app/settings'
 import { dayKey, parseDayKey } from '@/core/dates'
 import { startSession } from '@/core/repo'
 import type { Program } from '@/core/types'
-import { fmtDate, useLocale, useStrings } from '@/i18n'
+import { fmtDate, fmtMonthYear, useLocale, useStrings } from '@/i18n'
 import { dayIndexOf, sessionEnergy, sessionSummary, useGroupOf, usePrograms, useSetsOfSessions, useTraitsFor, useTrainingIndex } from '@/features/progress/data'
 import { makeBodyweightAt } from '@/features/progress/lib/bodyweight'
 import { weekStartFor } from '@/features/progress/lib/weeks'
@@ -143,7 +143,7 @@ export default function HistoryPage() {
     )
   }
 
-  const monthOfItem = (x: TimelineItem) => fmtDate(x.t, locale, { month: 'long', year: 'numeric' })
+  const monthOfItem = (x: TimelineItem) => fmtMonthYear(x.t, locale)
   const chipLabel = (f: HistoryFilter) =>
     f.kind === 'type'
       ? f.variant
@@ -257,7 +257,7 @@ function TimelineChunk({
   return (
     <ul role="list" className="flex flex-col">
       {items.map((x) => {
-        const month = fmtDate(x.t, locale, { month: 'long', year: 'numeric' })
+        const month = fmtMonthYear(x.t, locale)
         const header = showMonths && month !== last
         last = month
         return (

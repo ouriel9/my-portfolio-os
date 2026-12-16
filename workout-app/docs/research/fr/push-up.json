@@ -1,0 +1,68 @@
+{
+  "id": "push-up",
+  "aliases": [
+    "Push-up",
+    "Pompes au sol",
+    "Pompes classiques"
+  ],
+  "content.setup": [
+    "Poser les mains au sol un peu plus écartées que les épaules, à hauteur du bas de la poitrine, doigts vers l’avant.",
+    "Tendre les jambes vers l’arrière, pieds joints ou écartés à la largeur du bassin, en appui sur la pointe des pieds.",
+    "Serrer les fessiers et rapprocher les côtes basses du bassin pour que le corps forme une ligne droite de la tête aux talons.",
+    "« Visser » les mains vers l’extérieur contre le sol sans les déplacer, pour que les plis des coudes s’orientent légèrement vers l’avant.",
+    "Départ bras tendus, omoplates écartées autour de la cage thoracique."
+  ],
+  "content.execution": [
+    "Descendre tout le corps d’un bloc en 2 secondes environ ; les coudes partent vers l’arrière à environ 30–45° du buste et les omoplates se rapprochent.",
+    "Descendre jusqu’à ce que la poitrine soit à quelques centimètres du sol (8 cm environ au maximum) – c’est la poitrine qui arrive en premier, pas la tête.",
+    "Marquer un bref temps d’arrêt sans relâcher les abdominaux.",
+    "Repousser le sol jusqu’à bras tendus, le corps restant rigide.",
+    "En fin de poussée, continuer à pousser de quelques centimètres jusqu’à ce que les omoplates s’écartent autour de la cage thoracique, puis enchaîner la descente suivante."
+  ],
+  "content.cues": [
+    "Corps gainé comme une planche",
+    "Coudes à 30–45° : en flèche, pas en T",
+    "Omoplates qui se rapprochent à la descente",
+    "La poitrine descend en premier, pas la tête",
+    "Repousser le sol jusqu’au bout",
+    "Fessiers serrés, côtes basses"
+  ],
+  "content.mistakes": [
+    "Bassin qui s’affaisse ou qui monte. L’affaissement cambre le bas du dos sous le poids du corps et le bassin trop haut raccourcit l’amplitude des pectoraux ; serrer les fessiers, rentrer les côtes, une seule ligne de la tête aux talons.",
+    "Coudes ouverts à 90° (en T). Cela charge l’avant de l’épaule en bas ; envoyer les coudes vers l’arrière à environ 30–45° du buste.",
+    "Omoplates maintenues serrées pendant toute la répétition, comme au développé couché. Elles ne s’écartent jamais à la montée et le grand dentelé ne fait pas sa part du travail ; les laisser se rapprocher à la descente et s’écarter à la montée.",
+    "Haut du dos qui se creuse entre les omoplates en haut, ou omoplates qui ressortent. Signe que le grand dentelé ne maintient pas l’omoplate contre la cage thoracique ; repousser le sol jusqu’à ce que les omoplates s’écartent.",
+    "Tête qui tombe et « picore » le sol. La répétition raccourcit et la nuque se plie ; regard au sol juste devant les mains, la poitrine arrive en premier.",
+    "Demi-répétitions arrêtées à mi-course. Elles sautent la partie où les pectoraux sont étirés ; descendre à quelques centimètres du sol, ou poser les mains sur un banc si c’est trop difficile."
+  ],
+  "content.breathing": "Inspirer à la descente et expirer en poussant, sans relâcher les abdominaux à l’expiration : les côtes restent basses et le bassin ne s’affaisse pas.",
+  "content.notes": "Pompes ou développé couché : à charge comparable, les pompes ont fait gagner autant de masse aux pectoraux et aux triceps que le développé couché (Kikuchi & Nakazato 2017) et ont donné des gains de force similaires (Calatayud 2015) – à condition que les séries soient dures et proches de l’échec.\nOmoplates : contrairement au développé couché, elles sont libres de bouger ici, et finir omoplates écartées fait fortement travailler le grand dentelé avec peu de trapèze supérieur (Ludewig 2004).\nPosition des mains : un écartement serré sollicite davantage à la fois les pectoraux et les triceps qu’un écartement large (Cogley 2005) ; des mains très écartées, ce n’est pas « plus de pectoraux ».\nProgression : d’abord augmenter les répétitions, jusqu’à environ 20 propres, puis ralentir le tempo, surélever les pieds ou ajouter un gilet lesté / un disque sur le haut du dos (à enregistrer en kg de lest). Trop difficile : mains sur un banc ou sur une barre dans un rack, à abaisser au fil du temps.",
+  "content.tempo": "2-1-1-0 : descente en 2 s, pause de 1 s à quelques centimètres du sol, poussée en 1 s qui se termine omoplates écartées, aucun arrêt en haut. La pause supprime le rebond : chaque répétition compte autant que les autres.",
+  "content.richCues.hand-position.text": "Mains un peu plus larges que les épaules, bas de la poitrine",
+  "content.richCues.hand-position.detail": "Poser les mains un peu plus écartées que la largeur des épaules, à hauteur du bas de la poitrine, doigts vers l’avant. En haut, les mains se trouvent légèrement en arrière des épaules, côté pieds, et en bas elles sont de chaque côté du bas de la poitrine, poignets presque sous les coudes – la poussée remonte ainsi dans l’axe de l’avant-bras. Des mains placées à hauteur du visage chargent l’avant de l’épaule. Un écartement serré est plus difficile et sollicite davantage pectoraux et triceps ; des mains très écartées les sollicitent moins tous les deux (Cogley 2005). Vérification : en bas, les avant-bras sont presque verticaux.",
+  "content.richCues.screw-hands.text": "Visser les mains vers l’extérieur dans le sol",
+  "content.richCues.screw-hands.detail": "Sans déplacer les mains, chercher à les tourner vers l’extérieur contre le sol : vu d’en haut, la main droite dans le sens des aiguilles d’une montre et la gauche dans le sens inverse, pour que les plis des coudes s’orientent légèrement vers l’avant. Cette intention active les rotateurs externes de l’épaule, qui font partie de la coiffe des rotateurs, et aide les coudes à rester à 30–45° au lieu de s’ouvrir. C’est une sensation de tension dans les épaules et les aisselles, pas un mouvement. Vérification : les mains ne bougent pas au sol.",
+  "content.richCues.plank-line.text": "Une seule ligne droite de la tête aux talons",
+  "content.richCues.plank-line.detail": "Tenir le corps comme une planche rigide : oreilles, épaules, hanches, genoux et chevilles alignés, la tête dans le prolongement du corps et le regard au sol juste devant les mains. Un bassin qui s’affaisse cambre le bas du dos sous le poids du corps ; un bassin trop haut raccourcit l’amplitude des pectoraux. Tout le corps descend et remonte d’un bloc, en pivotant sur les orteils. Vérification : un manche à balai posé le long du dos touche la tête, le haut du dos et les fesses.",
+  "content.richCues.glutes-ribs.text": "Serrer les fessiers et rentrer les côtes",
+  "content.richCues.glutes-ribs.detail": "Avant la première répétition, serrer les fessiers et rapprocher doucement les côtes basses du bassin, comme pour encaisser un léger coup de poing dans le ventre. Le bassin et le bas du dos sont ainsi verrouillés et le corps bouge d’un bloc – abdominaux et fessiers travaillent ici contre l’affaissement du bassin. Sans cela, c’est généralement le bassin qui s’affaisse en premier avec la fatigue. Vérification : même à la dernière répétition, le ventre ne tombe pas vers le sol.",
+  "content.richCues.elbows-45.text": "Coudes vers l’arrière à 30–45° : en flèche, pas en T",
+  "content.richCues.elbows-45.detail": "À la descente, les coudes partent vers l’arrière, en direction des pieds, à environ 30–45° des flancs – vus d’en haut, corps et bras dessinent une flèche. À cet angle, pectoraux, triceps et deltoïdes antérieurs se partagent le travail et l’épaule est à l’aise. Des coudes ouverts à 90° (en T) chargent l’avant de l’épaule en bas. Vérification : en bas, les poignets sont presque sous les coudes et les coudes pointent vers les pieds.",
+  "content.richCues.elbows-45.diagram.good.label": "30–45° du buste",
+  "content.richCues.elbows-45.diagram.bad.label": "90° du buste",
+  "content.richCues.elbows-45.diagram.goodLabel": "Flèche",
+  "content.richCues.elbows-45.diagram.badLabel": "En T",
+  "content.richCues.blades-move.text": "Laisser les omoplates se rapprocher à la descente",
+  "content.richCues.blades-move.detail": "Aux pompes, aucun banc ne bloque les omoplates : elles doivent donc bouger avec les bras, se rapprocher à la descente et glisser en s’écartant autour de la cage thoracique à la poussée. L’épaule bouge alors de concert avec son omoplate, et le grand dentelé travaille à la montée. Les garder serrées pendant toute la répétition, comme au développé couché, bloque ce mouvement. Vérification : en bas, les omoplates sont proches l’une de l’autre ; en haut, la zone entre elles est pleine, pas creuse.",
+  "content.richCues.chest-to-floor.text": "La poitrine en premier, jusqu’à quelques cm du sol",
+  "content.richCues.chest-to-floor.detail": "Descendre jusqu’à ce que la poitrine soit à quelques centimètres du sol (8 cm environ au maximum), tout le corps descendant ensemble. La poitrine arrive en premier ; si le nez ou le front arrivent avant, la tête tombe et la répétition raccourcit. À cette profondeur, le bras dépasse légèrement la ligne du buste et les pectoraux s’étirent complètement. Vérification : si vous n’atteignez pas cette profondeur avec le corps droit, poser les mains sur un banc et l’abaisser au fil des semaines.",
+  "content.richCues.push-floor-away.text": "Repousser le sol jusqu’à écarter les omoplates",
+  "content.richCues.push-floor-away.detail": "Repousser le sol jusqu’à bras tendus, puis encore de quelques centimètres, pour que les omoplates glissent en s’écartant autour de la cage thoracique. Sur cette dernière portion, le grand dentelé – le muscle qui maintient l’omoplate contre les côtes – travaille le plus, avec peu de trapèze supérieur (Ludewig 2004). Sans cette fin de mouvement, le haut du dos se creuse entre les omoplates à chaque répétition. Vérification : en haut, la zone entre les omoplates est pleine, pas creuse, et le bord interne de l’omoplate ne ressort pas.",
+  "content.richCues.tempo.text": "Descendre en 2 s, courte pause, puis pousser",
+  "content.richCues.tempo.detail": "Descendre en deux secondes environ, marquer un bref arrêt juste au-dessus du sol sans relâcher les abdominaux, puis remonter de façon fluide. La pause supprime le rebond : les pectoraux lancent seuls la poussée et chaque répétition compte autant que les autres. Inspirer à la descente et expirer en poussant. L’erreur classique : ajouter des répétitions rapides une fois que 20 répétitions propres deviennent faciles, au lieu de durcir l’exercice – pieds surélevés, tempo plus lent ou disque sur le dos.",
+  "content.richCues.tempo.diagram.phases.0.label": "Descente",
+  "content.richCues.tempo.diagram.phases.1.label": "Pause",
+  "content.richCues.tempo.diagram.phases.2.label": "Poussée",
+  "content.setupCard.stance": "Jambes tendues, pieds joints ou écartés à la largeur du bassin, en appui sur la pointe des pieds.",
+  "content.setupCard.position": "Face au sol sur un tapis, mains légèrement plus écartées que les épaules, doigts vers l’avant, placées de sorte qu’en position basse elles se trouvent de chaque côté du bas de la poitrine. Trop difficile ? Mains sur un banc ou sur une barre dans un rack — plus c’est haut, plus c’est facile."
+}

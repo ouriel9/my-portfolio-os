@@ -1,0 +1,70 @@
+{
+  "id": "seated-leg-curl",
+  "aliases": [
+    "Flexion des jambes assis",
+    "Curl ischios assis",
+    "Flexion des genoux assis"
+  ],
+  "content.setup": [
+    "Régler le dossier de sorte que l’articulation du genou (la saillie osseuse sur le côté du genou) soit alignée sur l’axe de rotation du bras de la machine.",
+    "Poser le bas des jambes sur le boudin inférieur, juste au-dessus des talons, sur le tendon d’Achille.",
+    "Abaisser le boudin de cuisses jusqu’à ce qu’il appuie sur les cuisses juste au-dessus des rotules, sans jeu.",
+    "S’asseoir les fesses au fond du siège : dos contre le dossier, ou penché en avant à partir des hanches, bas du dos neutre.",
+    "Tenir les poignées uniquement pour se stabiliser, et choisir une seule position de cheville pour toute la série."
+  ],
+  "content.execution": [
+    "Depuis les genoux tendus, fléchir les genoux et tirer les talons vers le bas et vers l’arrière, sous le bord avant du siège (environ 110–120° de flexion du genou), en 1 s.",
+    "Tenir 1 s en flexion maximale, cuisses toujours sous le boudin.",
+    "Revenir en 3 s jusqu’aux genoux tendus ou presque (à 10° environ), sans reposer les plaques sur la pile.",
+    "Garder les fesses au fond du siège et le même angle du buste pendant toute la série."
+  ],
+  "content.cues": [
+    "Genou aligné sur l’axe",
+    "Boudin de cuisses serré au-dessus des genoux",
+    "Se pencher depuis les hanches, pas le dos",
+    "Talons sous le siège, tenir 1 s",
+    "3 s pour revenir genoux tendus",
+    "Les fesses ne glissent pas vers l’avant"
+  ],
+  "content.mistakes": [
+    "Fesses qui glissent vers l’avant ou buste qui bascule en arrière. La hanche s’étend, les ischio-jambiers se raccourcissent et perdent l’avantage de la position assise, et le genou quitte l’axe ; alléger la charge et s’asseoir bien au fond.",
+    "Buste penché en avant, dos rond. Le bassin bascule en arrière et n’ajoute aucune flexion de hanche, donc l’étirement n’augmente pas ; se pencher depuis les hanches, bas du dos neutre.",
+    "Arrêt avant l’extension complète des genoux. On saute la partie de l’amplitude en allongement, la raison même de choisir le leg curl assis ; revenir genoux tendus ou presque.",
+    "Boudin de cuisses desserré. Les cuisses se soulèvent pendant la flexion et le mouvement ne se fait plus uniquement au genou ; le serrer jusqu’à supprimer tout jeu au-dessus des genoux.",
+    "Traction sur les poignées et balancement du buste. La charge bouge sans les ischio-jambiers ; les poignées servent seulement à se stabiliser, donc alléger la charge."
+  ],
+  "content.breathing": "Inspirer genoux tendus, expirer pendant la flexion et le maintien, puis inspirer à nouveau pendant le retour de 3 s – pas de longue apnée.",
+  "content.notes": "Assis ou allongé : Maeo et al. (2021) ont entraîné une jambe en position assise (hanche ~90°) et l’autre en position allongée (hanche ~30°) pendant 12 semaines ; le volume des ischio-jambiers a augmenté de 14 % contre 9 %. La différence portait sur les ischio-jambiers biarticulaires – le chef court du biceps fémoral, qui ne croise que le genou, a progressé à peu près autant (10 % contre 9 %). C’est donc le leg curl à la machine à privilégier. Se pencher en avant : cela allonge encore les ischio-jambiers, mais seulement tant que les genoux se tendent encore en bas. Sinon, se redresser. Cheville : pointes de pied tirées vers les tibias, le mollet ajoute de la force de flexion du genou, surtout près de l’extension, donc la charge soulevée augmente. Dans une étude sur le leg curl allongé, la position de la cheville n’a modifié ni l’activité des ischio-jambiers ni la croissance du chef long du biceps fémoral. Progression : 8–12 répétitions ; n’augmenter la charge que lorsque chaque répétition atteint l’extension complète des genoux et les talons sous le siège.",
+  "content.tempo": "3-0-1-1 : 3 s de retour jusqu’aux genoux tendus, pas de pause en bas, 1 s de flexion, 1 s de maintien en flexion maximale – le retour lent garde les ischio-jambiers sous tension en position allongée, l’avantage du leg curl assis.",
+  "content.richCues.knee-on-pivot.text": "Aligner le genou sur l’axe de la machine",
+  "content.richCues.knee-on-pivot.detail": "Avancer ou reculer le dossier jusqu’à ce que la saillie osseuse sur le côté du genou soit face à l’axe de rotation du bras de la machine (en général un point de repère). Genou et axe alignés, le boudin tourne avec le bas de la jambe et la résistance reste sur les ischio-jambiers sur toute l’amplitude ; mal alignés, le boudin glisse le long de la jambe et une partie de la charge devient une contrainte sur le genou. Pour vérifier : le boudin reste au même endroit au-dessus du talon du début à la fin de la répétition.",
+  "content.richCues.roller-above-heels.text": "Boudin inférieur sur le tendon d’Achille",
+  "content.richCues.roller-above-heels.detail": "Poser le bas des jambes sur le boudin de façon qu’il touche juste au-dessus du talon, sur le tendon d’Achille. À cet endroit, il appuie sur le tendon plutôt que sur le muscle et ne bouge pas pendant la flexion. Trop haut, sur le ventre du mollet, il s’enfonce dans le muscle et glisse pendant la répétition ; trop bas, sur le talon ou la chaussure, il s’échappe en fin de flexion. Pour vérifier : en flexion maximale, le boudin reste bien en place au-dessus des talons.",
+  "content.richCues.thigh-pad-tight.text": "Bien serrer le boudin de cuisses au-dessus des genoux",
+  "content.richCues.thigh-pad-tight.detail": "Abaisser le boudin de cuisses jusqu’à ce qu’il appuie fermement sur le bas des cuisses, juste au-dessus des rotules – bien ajusté, sans faire mal. Pendant la flexion, la résistance du boudin inférieur tend à soulever l’extrémité des cuisses côté genou ; le boudin de cuisses les maintient pour que tout le mouvement se fasse au genou. Un boudin desserré laisse les cuisses monter et le genou s’écarter de l’axe. Pour vérifier : pendant la flexion, les cuisses ne bougent pas du tout sous le boudin.",
+  "content.richCues.sit-tall-stretch.text": "Buste droit, ou penché depuis les hanches – pas le dos",
+  "content.richCues.sit-tall-stretch.detail": "Les ischio-jambiers croisent à la fois la hanche et le genou : la hanche fléchie de la position assise les allonge. Dans une étude où chaque participant entraînait une jambe en position assise et l’autre en position allongée, la jambe travaillée en position assise a davantage progressé (14 % contre 9 %). Se pencher en avant n’ajoute de la flexion de hanche que si le bassin bascule avec le buste et que le bas du dos reste neutre ; arrondir le dos fait basculer le bassin en arrière et annule le gain. Pour vérifier : en bas, les genoux se tendent encore ; sinon, se pencher moins.",
+  "content.richCues.hips-planted.text": "Fesses au fond, sans glisser ni basculer en arrière",
+  "content.richCues.hips-planted.detail": "Quand la charge est lourde, le corps glisse vers l’avant sur le siège ou bascule en arrière en tirant sur les poignées. Ces deux mouvements étendent la hanche : ils raccourcissent les ischio-jambiers et font perdre l’avantage de la position assise ; glisser écarte aussi le genou de l’axe. Les poignées servent seulement à se stabiliser. Pour vérifier : l’angle du buste et la place sur le siège sont les mêmes à la première et à la dernière répétition.",
+  "content.richCues.heels-under-seat.text": "Tirer les talons en bas et en arrière, sous le siège",
+  "content.richCues.heels-under-seat.detail": "Fléchir les genoux jusqu’à ce que les talons passent sous le bord avant du siège – environ 110–120° de flexion du genou, au-delà de 90° – et tenir une seconde. C’est là que les ischio-jambiers sont le plus raccourcis, et tenir cette position, cuisses immobiles, montre que ce sont eux qui ont fini la répétition, pas l’élan. Pour vérifier : si vous ne pouvez pas tenir la flexion maximale une seconde, la charge est trop lourde.",
+  "content.richCues.slow-return.text": "Revenir en 3 secondes jusqu’aux genoux tendus",
+  "content.richCues.slow-return.detail": "Après le maintien, ramener lentement les jambes jusqu’à ce que les genoux soient tendus, ou à 10° environ de l’extension, et sentir l’étirement à l’arrière de la cuisse. C’est la partie de l’amplitude en allongement – précisément l’avantage du leg curl assis ; un retour rapide ou un arrêt à mi-course le gâche. Pour vérifier : les plaques ne se reposent pas sur la pile entre les répétitions.",
+  "content.richCues.slow-return.diagram.phases.0.label": "Flexion",
+  "content.richCues.slow-return.diagram.phases.1.label": "Maintien",
+  "content.richCues.slow-return.diagram.phases.2.label": "Retour",
+  "content.richCues.ankles.text": "Garder la même position de cheville toute la série",
+  "content.richCues.ankles.detail": "Le muscle du mollet (gastrocnémien) croise aussi le genou et aide à le fléchir. Pointes de pied tirées vers les tibias, il est plus long et ajoute de la force, surtout quand le genou est presque tendu – on soulève donc plus lourd ainsi. Dans une étude sur le leg curl allongé, la position de la cheville n’a modifié ni l’activité des ischio-jambiers ni la croissance du chef long du biceps fémoral : il n’y a donc pas de « bonne » position, seulement une position constante. L’erreur fréquente : changer de position en cours de série pour arracher une répétition de plus.",
+  "content.richCues.breathing.text": "Expirer pendant la flexion, inspirer au retour",
+  "content.richCues.breathing.detail": "Inspirer genoux tendus, expirer pendant la flexion et le maintien, puis inspirer à nouveau pendant le retour de 3 s. Le dos étant soutenu, une longue apnée est inutile, et respirer au rythme du mouvement aide à garder un retour lent. Pour vérifier : visage et cou relâchés, épaules qui ne remontent pas.",
+  "content.setupCard.stance": "Fesses au fond du siège, cuisses parallèles et écartées de la largeur des hanches, dos contre le dossier ou penché en avant depuis les hanches, mains sur les poignées.",
+  "content.setupCard.position": "Articulation du genou alignée sur l’axe de la machine, boudin inférieur sur le tendon d’Achille, boudin de cuisses ajusté juste au-dessus des rotules.",
+  "content.setupCard.machine.0.label": "Dossier (avant/arrière)",
+  "content.setupCard.machine.0.value": "Jusqu’à ce que le genou soit sur l’axe ; s’il s’incline, le garder droit, car l’incliner étend la hanche et raccourcit les ischio-jambiers",
+  "content.setupCard.machine.1.label": "Boudin inférieur",
+  "content.setupCard.machine.1.value": "Juste au-dessus du talon, sur le tendon d’Achille",
+  "content.setupCard.machine.2.label": "Boudin de cuisses",
+  "content.setupCard.machine.2.value": "Ajusté et ferme, juste au-dessus des rotules",
+  "content.setupCard.machine.3.label": "Position de départ",
+  "content.setupCard.machine.3.value": "Genoux tendus, plaques juste décollées de la pile"
+}

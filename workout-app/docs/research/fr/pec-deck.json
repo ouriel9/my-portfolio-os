@@ -1,0 +1,71 @@
+{
+  "id": "pec-deck",
+  "aliases": [
+    "Pec deck",
+    "Butterfly",
+    "Écarté à la machine",
+    "Papillon"
+  ],
+  "content.setup": [
+    "Régler le siège pour que les poignées arrivent à mi-hauteur de la poitrine : bras presque parallèles au sol, coudes légèrement sous la ligne des épaules.",
+    "Régler la position de départ pour qu’en ouverture les bras soient dans l’alignement du buste, ou au plus environ 10° en arrière, la charge toujours décollée de la pile.",
+    "S’asseoir bien au fond : haut du dos et tête contre le dossier, pieds à plat, omoplates serrées et abaissées contre le dossier.",
+    "Saisir les poignées verticales, paumes vers l’avant et prise souple, coudes fléchis à 15–20°, angle fixe."
+  ],
+  "content.execution": [
+    "Depuis la position ouverte, rapprocher les poignées en décrivant un large arc à hauteur de poitrine, en menant le mouvement avec les bras ; les mains ne font que tenir les poignées.",
+    "Amener les poignées l’une contre l’autre devant le sternum et marquer une pause d’une seconde ; les omoplates restent contre le dossier et les épaules ne partent pas vers l’avant.",
+    "Ouvrir lentement, en 3 s environ, sur le même arc, jusqu’à ramener les bras dans l’alignement du buste.",
+    "Marquer un court temps d’arrêt en étirement sans que la charge touche la pile, puis enchaîner la répétition suivante. Seules les articulations des épaules bougent."
+  ],
+  "content.cues": [
+    "Poignées à mi-hauteur de poitrine",
+    "Omoplates contre le dossier à chaque répétition",
+    "Coudes légèrement fléchis, fixes",
+    "Les bras mènent l’arc",
+    "En contraction, épaules en arrière",
+    "Ouverture en 3 s, jusqu’à l’alignement du buste"
+  ],
+  "content.mistakes": [
+    "Épaules qui décollent du dossier en contraction. Les omoplates glissent vers l’avant, le grand dentelé prend le relais pour déplacer le bras et l’adduction horizontale de l’épaule – le travail des pectoraux – s’arrête trop tôt ; s’arrêter quand les poignées se rejoignent, omoplates toujours contre le dossier.",
+    "Coudes qui se fléchissent et se tendent. L’écarté devient un développé, les triceps participent et les pectoraux perdent leur tension ; bloquer l’angle des coudes pour toute la série.",
+    "Siège à la mauvaise hauteur. Trop bas, il place les bras au-dessus des épaules, où le mouvement devant le corps comprime l’avant et le dessus de l’épaule ; trop haut, il fait descendre l’arc vers le bas des pectoraux. Régler les poignées à mi-hauteur de poitrine.",
+    "Ouverture trop ample. Bras loin derrière le buste, la contrainte passe des pectoraux à la capsule antérieure de l’épaule ; régler le départ dans l’alignement du buste, au plus environ 10° en arrière.",
+    "Plaques qui se touchent, voire claquent, au retour. La tension disparaît précisément en position étirée ; ouvrir en 3 s et repartir avant que les plaques ne se touchent.",
+    "Épaules haussées ou tête qui avance. Les trapèzes supérieurs et la nuque prennent le relais ; garder les épaules loin des oreilles et la tête contre le dossier."
+  ],
+  "content.breathing": "Inspirer en ouvrant vers l’étirement et expirer quand les poignées se rejoignent. Garder les abdominaux légèrement gainés pour que le dos reste contre le dossier.",
+  "content.notes": "Pourquoi les omoplates restent en arrière : le grand pectoral s’étend du sternum et des côtes jusqu’à l’humérus, il mobilise donc le bras au niveau de l’articulation de l’épaule. Quand les omoplates glissent vers l’avant, c’est le grand dentelé qui déplace le bras et le grand pectoral s’arrête avant la fin de sa course. En étirement, les omoplates serrées font porter l’ouverture du bras sur les pectoraux plutôt que sur l’avant de la capsule de l’épaule. Données : dans une comparaison EMG financée par l’ACE (non évaluée par les pairs), le pec deck atteignait 98 % de l’activité des pectoraux mesurée au développé couché. Douze semaines d’entraînement au pec deck ont développé le haut et le bas des pectoraux dans des proportions comparables (Pinto 2025). Travailler la partie étirée de l’amplitude semble au moins aussi efficace pour l’hypertrophie que l’amplitude complète (méta-analyse de Wolf 2023). Version à appuis : avant-bras verticaux contre les appuis, pousser avec l’intérieur des coudes ; l’épaule travaille de la même façon. Beaucoup de machines combinées servent aussi à l’oiseau pour les deltoïdes postérieurs : vérifier les poignées et le siège avant la série.",
+  "content.tempo": "3-1-1-1 : 3 s d’ouverture vers l’étirement, 1 s de pause en étirement, charge toujours décollée, 1 s pour rapprocher les poignées et 1 s de maintien, omoplates contre le dossier. L’ouverture lente et la pause maintiennent la charge là où les pectoraux sont le plus allongés.",
+  "content.richCues.seat-height.text": "Régler le siège : poignées à mi-hauteur de poitrine",
+  "content.richCues.seat-height.detail": "Assis, poignées en main, les bras sont presque parallèles au sol et les coudes légèrement sous la ligne des épaules. À cette hauteur, l’arc suit l’orientation des fibres du milieu des pectoraux, et le mouvement devant le corps reste sous la hauteur où l’avant de l’épaule se trouve comprimé. Un siège trop bas fait passer les bras au-dessus des épaules ; trop haut, il fait descendre l’arc vers le bas des pectoraux. Pour vérifier : de profil, le coude se trouve un peu sous l’épaule – noter ensuite le numéro du cran dans « Mes réglages ».",
+  "content.richCues.start-position.text": "Régler le départ : bras dans l’alignement du buste",
+  "content.richCues.start-position.detail": "Sur beaucoup de machines, un levier ou une goupille règle l’ouverture des bras. Le régler pour qu’en position ouverte les bras soient dans l’alignement du buste, ou au plus environ 10° en arrière, la charge toujours décollée de la pile. Les pectoraux y sont allongés et sous charge : c’est cet étirement qui fait progresser le muscle. Ouvrir davantage n’étire guère plus les pectoraux et reporte la contrainte sur la capsule antérieure de l’épaule. Pour vérifier : en position ouverte, l’étirement se sent en travers de la poitrine, et non comme une traction à l’avant de l’épaule.",
+  "content.richCues.back-on-pad.text": "Omoplates serrées et abaissées contre le dossier",
+  "content.richCues.back-on-pad.detail": "S’asseoir bien au fond, relever légèrement le sternum et placer les omoplates en arrière et vers le bas contre le dossier, puis les y garder de la première à la dernière répétition. Les pectoraux déplacent le bras au niveau de l’articulation de l’épaule ; omoplate bloquée, tout le mouvement se fait à cet endroit. En étirement, l’omoplate serrée laisse le bras s’ouvrir grâce aux pectoraux plutôt qu’aux dépens de l’avant de l’épaule. Pour vérifier : le haut du dos sent le dossier pendant toute la répétition, contraction comprise.",
+  "content.richCues.fixed-soft-elbows.text": "Coudes fléchis à 15–20°, fixes toute la série",
+  "content.richCues.fixed-soft-elbows.detail": "Tenir les poignées verticales, paumes vers l’avant et prise souple, avec une légère flexion des coudes qui ne varie jamais. À l’écarté, seule l’épaule bouge et le bras se déplace comme une aile rigide. Fléchir et tendre le coude transforme le mouvement en développé : les triceps participent et les pectoraux perdent leur tension ; la légère flexion protège aussi l’articulation du coude en étirement. Pour vérifier : la distance entre la main et l’épaule ne change pas entre la position ouverte et la contraction.",
+  "content.richCues.hug-a-tree.text": "Fermer en grand arc : les bras mènent, pas les mains",
+  "content.richCues.hug-a-tree.detail": "Rapprocher les poignées sur une trajectoire arrondie à hauteur de poitrine, comme pour enlacer un gros tronc d’arbre, en pensant à tirer l’intérieur du bras vers le sternum. C’est exactement l’action des pectoraux : ramener le bras devant le corps au niveau de l’articulation de l’épaule. Serrer fort les poignées et pousser avec les paumes reporte l’effort sur les avant-bras et incite à transformer le mouvement en développé. L’erreur fréquente : pousser les mains droit devant, en ligne droite.",
+  "content.richCues.hug-a-tree.diagram.label": "Grand arc, mi-poitrine",
+  "content.richCues.squeeze-and-hold.text": "Poignées jointes devant le sternum, épaules en arrière",
+  "content.richCues.squeeze-and-hold.detail": "S’arrêter quand les poignées se rejoignent (ou à quelques cm l’une de l’autre) devant le sternum, et tenir une seconde, omoplates contre le dossier. C’est la position de raccourcissement maximal des pectoraux au niveau de l’articulation de l’épaule. Aller plus loin vers l’avant revient à faire glisser les omoplates autour de la cage thoracique : c’est le travail du grand dentelé et du petit pectoral, et le grand pectoral cesse de travailler. Pour vérifier : les épaules ne quittent pas le dossier en contraction.",
+  "content.richCues.slow-into-stretch.text": "Ouvrir lentement (3 s) jusqu’à l’alignement du buste",
+  "content.richCues.slow-into-stretch.detail": "Laisser les poignées revenir sur le même arc en résistant tout du long, et inspirer pendant l’ouverture. En ouverture, les pectoraux sont allongés et sous charge, et travailler la partie allongée de l’amplitude semble au moins aussi efficace pour l’hypertrophie que l’amplitude complète. Marquer une pause d’une seconde quand les bras atteignent l’alignement du buste, avant que les plaques ne touchent la pile. L’erreur : laisser les poignées repartir d’un coup – la tension disparaît et l’épaule est étirée par l’élan.",
+  "content.richCues.slow-into-stretch.diagram.phases.0.label": "Fermeture",
+  "content.richCues.slow-into-stretch.diagram.phases.1.label": "Contraction",
+  "content.richCues.slow-into-stretch.diagram.phases.2.label": "Ouverture",
+  "content.richCues.slow-into-stretch.diagram.phases.3.label": "Étirement",
+  "content.richCues.only-shoulders-move.text": "Seules les épaules bougent, le reste est immobile",
+  "content.richCues.only-shoulders-move.detail": "Tout reste figé sauf les articulations des épaules : pas de balancement du buste vers l’avant, pas de tête qui décolle du dossier, pas de haussement d’épaules, pas de poignets fléchis. L’élan et le haussement d’épaules transfèrent le travail au tronc et aux trapèzes supérieurs. S’il faut de l’élan pour rapprocher les poignées, retirer une plaque. Pour vérifier : tête contre le dossier et poignets dans l’alignement des avant-bras pendant toute la série.",
+  "content.setupCard.stance": "Pieds à plat au sol, écartés à peu près de la largeur des hanches.",
+  "content.setupCard.position": "Bien au fond du siège : haut du dos et tête contre le dossier, omoplates serrées et abaissées contre lui.",
+  "content.setupCard.machine.0.label": "Hauteur du siège",
+  "content.setupCard.machine.0.value": "Poignées à mi-hauteur de poitrine ; bras presque parallèles au sol, coudes légèrement sous les épaules",
+  "content.setupCard.machine.1.label": "Position de départ (amplitude)",
+  "content.setupCard.machine.1.value": "En ouverture, bras dans l’alignement du buste (jusqu’à ~10° en arrière), charge toujours décollée de la pile",
+  "content.setupCard.machine.2.label": "Poignées",
+  "content.setupCard.machine.2.value": "Poignées verticales, paumes vers l’avant, prise souple (version à appuis : avant-bras verticaux contre les appuis)",
+  "content.setupCard.machine.3.label": "Dossier",
+  "content.setupCard.machine.3.value": "Droit ; le haut du dos, les omoplates et la tête restent en appui"
+}

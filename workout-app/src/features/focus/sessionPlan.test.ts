@@ -9,7 +9,7 @@ const se = (id: string, restSec: number, group: string | null = null): SessionEx
 const row = (id: string, seId: string, index: number, kind: WorkoutSet['kind'] = 'normal'): WorkoutSet => ({
   id, sessionId: 's', sessionExerciseId: seId, exerciseId: seId, index, kind, weightKg: null, reps: null, done: false, completedAt: 0, createdAt: 0,
 })
-const names: Record<string, { he: string; en: string }> = { bench: { he: 'לחיצת חזה', en: 'Bench' }, curl: { he: 'כפיפה', en: 'Curl' } }
+const names: Record<string, { he: string; en: string; fr: string }> = { bench: { he: 'לחיצת חזה', en: 'Bench', fr: 'Bench' }, curl: { he: 'כפיפה', en: 'Curl', fr: 'Curl' } }
 const plan = buildPlan({
   session: { id: 's', startedAt: T0 - 600_000, title: 'A', exercises: [se('bench', 120), se('curl', 90)] },
   sets: [row('w1', 'bench', 0, 'warmup'), row('b1', 'bench', 1), row('b2', 'bench', 2), row('c1', 'curl', 0)],
@@ -20,14 +20,14 @@ const opts = { units: 'kg' as const, locale: 'he' as const, watchLanguage: 'en' 
 const tap = (s: FocusState, at: number) => focusReducer(plan, s, { type: 'TAP', at }).state
 
 describe('weightLabel', () => {
-  it('renders loads in both languages', () => {
-    expect(weightLabel(80, 'weight_reps', false, 'kg')).toEqual({ he: '80 ק״ג', en: '80 kg' })
-    expect(weightLabel(12.5, 'weight_reps', true, 'kg')).toEqual({ he: '12.5 ק״ג לכל יד', en: '12.5 kg/hand' })
+  it('renders loads in every language', () => {
+    expect(weightLabel(80, 'weight_reps', false, 'kg')).toEqual({ he: '80 ק״ג', en: '80 kg', fr: '80 kg' })
+    expect(weightLabel(12.5, 'weight_reps', true, 'kg')).toEqual({ he: '12.5 ק״ג לכל יד', en: '12.5 kg/hand', fr: '12,5 kg/main' })
     // Rule B3: no signed number in Hebrew.
-    expect(weightLabel(5, 'bodyweight_reps', false, 'kg')).toEqual({ he: 'תוספת 5 ק״ג', en: '+5 kg' })
-    expect(weightLabel(-10, 'bodyweight_reps', false, 'kg')).toEqual({ he: 'סיוע 10 ק״ג', en: '−10 kg' })
-    expect(weightLabel(0, 'bodyweight_reps', false, 'kg')).toEqual({ he: '', en: '' })
-    expect(weightLabel(null, 'weight_reps', false, 'kg')).toEqual({ he: '', en: '' })
+    expect(weightLabel(5, 'bodyweight_reps', false, 'kg')).toEqual({ he: 'תוספת 5 ק״ג', en: '+5 kg', fr: '+5 kg' })
+    expect(weightLabel(-10, 'bodyweight_reps', false, 'kg')).toEqual({ he: 'סיוע 10 ק״ג', en: '−10 kg', fr: '−10 kg' })
+    expect(weightLabel(0, 'bodyweight_reps', false, 'kg')).toEqual({ he: '', en: '', fr: '' })
+    expect(weightLabel(null, 'weight_reps', false, 'kg')).toEqual({ he: '', en: '', fr: '' })
     expect(weightLabel(45.36, 'weight_reps', false, 'lb').en).toBe('100 lb')
   })
 })
@@ -83,7 +83,7 @@ describe('timed sets on the watch (k / d)', () => {
         row('p2', 'plank', 1),
         row('b1', 'bench', 0),
       ],
-      exercise: (id) => (id === 'plank' ? { name: { he: 'פלאנק', en: 'Plank' }, logType: 'duration' } : { name: names.bench, logType: 'weight_reps' }),
+      exercise: (id) => (id === 'plank' ? { name: { he: 'פלאנק', en: 'Plank', fr: 'Plank' }, logType: 'duration' } : { name: names.bench, logType: 'weight_reps' }),
       ghosts: { p1: { weightKg: null, reps: null, durationSec: 45 }, p2: { weightKg: null, reps: null, durationSec: 45 }, b1: { weightKg: 80, reps: 8, durationSec: null } },
     })
   const watch = (tp: ReturnType<typeof timedPlan>, s: FocusState, now: number) => toWatchState(toSessionPlan(tp, s, opts), toSnapshot(tp, s), now)
@@ -130,7 +130,7 @@ describe('3.2.0 rep counting on the watch (mv, D71)', () => {
     session: { id: 'r', startedAt: T0 - 60_000, title: 'R', exercises: ids.map((id) => se(id, 90)) },
     sets: [row('b1', ids[0], 0), row('b2', ids[0], 1), row('l1', ids[1], 0), row('p1', ids[2], 0)],
     // push-up is timed here, to show a hold is never counted even when its exercise has a class.
-    exercise: (id) => ({ name: { he: id, en: id }, logType: id === 'push-up' ? 'duration' : 'weight_reps' }),
+    exercise: (id) => ({ name: { he: id, en: id, fr: id }, logType: id === 'push-up' ? 'duration' : 'weight_reps' }),
     ghosts: {
       b1: { weightKg: 80, reps: 8, durationSec: null },
       b2: { weightKg: 80, reps: 8, durationSec: null },
@@ -283,7 +283,7 @@ describe('v3: plan and snapshot fields', () => {
     const tp = buildPlan({
       session: { id: 't', startedAt: T0, title: 'B', exercises: [se('plank', 60)] },
       sets: [row('p1', 'plank', 0)],
-      exercise: () => ({ name: { he: 'פלאנק', en: 'Plank' }, logType: 'duration' }),
+      exercise: () => ({ name: { he: 'פלאנק', en: 'Plank', fr: 'Plank' }, logType: 'duration' }),
       ghosts: { p1: { weightKg: null, reps: null, durationSec: 45 } },
     })
     expect(toSessionPlan(tp, initFocusState(tp, T0), { ...opts, incrementKg: [2.5] }).steps[0]).toMatchObject({ targetReps: null, incrementKg: null, durationSec: 45 })

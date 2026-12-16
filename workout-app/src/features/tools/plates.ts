@@ -19,7 +19,7 @@ import {
   type PlateResult,
   type WarmupEquipment,
 } from '@/core/lifting'
-import { formatNumber, fromDisplay, roundTo, toDisplay } from '@/core/units'
+import { formatNumber, formatPlain, fromDisplay, roundTo, toDisplay } from '@/core/units'
 import type { Units } from '@/core/types'
 
 /* ───────────────────────── Setup (bar + plates) ───────────────────────── */
@@ -88,7 +88,7 @@ const FALLBACK_COLOR = '#B0BEC5'
 /** IWF colour of a plate (core/lifting tables). Always printed with its number. */
 export function plateColor(weight: number, units: Units): string {
   const table = units === 'kg' ? PLATE_COLORS_KG : PLATE_COLORS_LB
-  return table[formatNumber(weight)] ?? FALLBACK_COLOR
+  return table[formatPlain(weight)] ?? FALLBACK_COLOR
 }
 
 /** Relative luminance (WCAG) of a #rrggbb colour. */
@@ -131,11 +131,11 @@ const DIMS_LB: Record<string, [number, number]> = {
 /** [diameter, thickness] in mm; unknown sizes take the nearest known plate by weight. */
 export function plateDims(weight: number, units: Units): [number, number] {
   const table = units === 'kg' ? DIMS_KG : DIMS_LB
-  const exact = table[formatNumber(weight)]
+  const exact = table[formatPlain(weight)] // a key, never the screen's "2,5"
   if (exact) return exact
   const keys = Object.keys(table).map(Number)
   const nearest = keys.reduce((a, b) => (Math.abs(Math.log(b / weight)) < Math.abs(Math.log(a / weight)) ? b : a))
-  return table[formatNumber(nearest)]
+  return table[formatPlain(nearest)]
 }
 
 export interface Rect {

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { WarmupEquipment } from '@/core/lifting'
-import { parseDecimal } from '@/core/units'
+import { parseDecimal, percentText } from '@/core/units'
 import { useLocale, useStrings } from '@/i18n'
 import { cn } from '@/ui/cn'
 import { Num } from '@/ui/Num'
@@ -140,7 +140,7 @@ function StepRow({ step, index, unit, units }: { step: WarmupStep; index: number
       </span>
       <div className="flex min-w-0 flex-1 flex-col">
         <span className={cn('text-caption', working ? 'text-ink' : 'text-ink-2')}>
-          {working ? t.workingSet : step.kind === 'bar' ? t.emptyBar : <Num value={`${Math.round(step.pct * 100)}%`} />}
+          {working ? t.workingSet : step.kind === 'bar' ? t.emptyBar : <Num value={percentText(Math.round(step.pct * 100))} />}
         </span>
         {/* Like Num with a unit, "load × reps" follows the reading direction: "60 ק״ג × 8" reads weight first. */}
         <bdi dir={locale === 'he' ? 'rtl' : 'ltr'} className="num self-start whitespace-nowrap text-body">

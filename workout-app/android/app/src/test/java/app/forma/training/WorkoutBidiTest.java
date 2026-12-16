@@ -45,14 +45,21 @@ public class WorkoutBidiTest {
         throw new AssertionError("workout_session.xml not found for " + dir);
     }
 
-    /** res/values(-iw)/workout_session.xml as Android reads it (escapes, plurals by quantity). */
+    /** res/values(-iw, -fr)/workout_session.xml as Android reads it (escapes, plurals by quantity). */
     static final class XmlStrings implements WorkoutCopy.Strings {
         final Map<String, String> strings = new LinkedHashMap<>();
         final Map<String, Map<String, String>> plurals = new LinkedHashMap<>();
         final boolean hebrew;
+        /** 'he' | 'en' | 'fr': picks Android's plural quantity. */
+        final String language;
 
         XmlStrings(File f, boolean hebrew) {
-            this.hebrew = hebrew;
+            this(f, hebrew ? "he" : "en");
+        }
+
+        XmlStrings(File f, String language) {
+            this.language = language;
+            this.hebrew = "he".equals(language);
             try {
                 Document d = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(f);
                 NodeList ss = d.getElementsByTagName("string");
@@ -109,7 +116,8 @@ public class WorkoutBidiTest {
         public String plural(String key, int quantity, Object... args) {
             Map<String, String> q = plurals.get(key);
             if (q == null) throw new AssertionError("missing plurals " + key);
-            String which = quantity == 1 ? "one" : quantity == 2 && hebrew ? "two" : "other";
+            // French: "one" is 0 and 1 (CLDR); Hebrew: one, two, other; English: one, other.
+            String which = "fr".equals(language) ? (quantity == 0 || quantity == 1 ? "one" : "other") : quantity == 1 ? "one" : quantity == 2 && hebrew ? "two" : "other";
             String t = q.containsKey(which) ? q.get(which) : q.get("other");
             return String.format(Locale.ROOT, t, args);
         }
@@ -117,8 +125,21 @@ public class WorkoutBidiTest {
 
     static final XmlStrings EN = new XmlStrings(res("values"), false);
     static final XmlStrings HE = new XmlStrings(res("values-iw"), true);
+    /** 3.2.0: French, left to right like English. */
+    static final XmlStrings FR = new XmlStrings(res("values-fr"), "fr");
 
-    /** The 44 names (he, en) of src/data/exercises.generated.ts. */
+    /** The strings of a plan language ('he' | 'en' | 'fr'). */
+    static XmlStrings strings(String locale) {
+        return "he".equals(locale) ? HE : "fr".equals(locale) ? FR : EN;
+    }
+
+    /** Every plan language: Hebrew (right to left), English and French (left to right). */
+    static final String[] LOCALES = { "he", "en", "fr" };
+
+    /**
+     * The 44 names (he, en, fr) of src/data/exercises.generated.ts; fr is "" while the generated
+     * file has no French yet (the card then shows the English name, WorkoutMirror.Text#get).
+     */
     static List<String[]> names() throws Exception {
         File f = null;
         for (String base : new String[] { "../..", "../../workout-app", ".", "workout-app" }) {
@@ -127,9 +148,9 @@ public class WorkoutBidiTest {
         }
         if (f == null) throw new AssertionError("exercises.generated.ts not found");
         String s = new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
-        Matcher m = Pattern.compile("\"name\": \\{\\s*\"he\": \"([^\"]*)\",\\s*\"en\": \"([^\"]*)\"").matcher(s);
+        Matcher m = Pattern.compile("\"name\": \\{\\s*\"he\": \"([^\"]*)\",\\s*\"en\": \"([^\"]*)\"(?:,\\s*\"fr\": \"([^\"]*)\")?").matcher(s);
         List<String[]> out = new ArrayList<>();
-        while (m.find()) out.add(new String[] { m.group(1), m.group(2) });
+        while (m.find()) out.add(new String[] { m.group(1), m.group(2), m.group(3) != null ? m.group(3) : "" });
         return out;
     }
 
@@ -141,7 +162,7 @@ public class WorkoutBidiTest {
 
     static WorkoutMirror.Step named(String id, int ex, int setIndex, String[] name, int setNo, int setCount, String kind, Double kg, Integer reps, int rest, String memo) {
         WorkoutMirror.Step s = WorkoutMirrorTest.step(id, ex, setIndex, name[1], setNo, setCount, kind, kg, reps, rest);
-        s.exercise = new WorkoutMirror.Text(name[0], name[1]);
+        s.exercise = new WorkoutMirror.Text(name[0], name[1], name.length > 2 ? name[2] : "");
         s.memo = memo;
         s.targetReps = reps != null ? reps + 2 : null;
         s.incrementKg = kg != null ? 2.5 : null;
@@ -171,7 +192,7 @@ public class WorkoutBidiTest {
 
     /** Every string of every surface along the walk, tagged with what it is. */
     static List<String[]> walk(String locale, String[] a, String[] b, String memo) {
-        XmlStrings s = "he".equals(locale) ? HE : EN;
+        XmlStrings s = strings(locale);
         WorkoutCopy copy = new WorkoutCopy(s, locale);
         WorkoutMirror.Plan p = plan(locale, a, b, memo);
         WorkoutMirror m = WorkoutMirrorTest.started(p);
@@ -234,8 +255,8 @@ public class WorkoutBidiTest {
 
     @Test
     public void theDoneCardIsTheBigButtonCard() throws Exception {
-        for (String locale : new String[] { "he", "en" }) {
-            XmlStrings s = "he".equals(locale) ? HE : EN;
+        for (String locale : LOCALES) {
+            XmlStrings s = strings(locale);
             WorkoutCopy copy = new WorkoutCopy(s, locale);
             WorkoutMirror m = WorkoutMirrorTest.started(plan(locale, names().get(0), names().get(1), ""));
             long t = T0;
@@ -273,8 +294,8 @@ public class WorkoutBidiTest {
 
     @Test
     public void theSubtextCarriesTheLiveHeartRate() {
-        for (String locale : new String[] { "he", "en" }) {
-            WorkoutCopy copy = new WorkoutCopy("he".equals(locale) ? HE : EN, locale);
+        for (String locale : LOCALES) {
+            WorkoutCopy copy = new WorkoutCopy(strings(locale), locale);
             WorkoutMirror m = WorkoutMirrorTest.started(WorkoutMirrorTest.benchCurl());
             WorkoutLiveView v = WorkoutLiveView.of(m, T0 + 1_000L);
             String plain = copy.card(v, false, false).sub;
@@ -286,6 +307,80 @@ public class WorkoutBidiTest {
         }
     }
 
+    /**
+     * 3.2.0: a French plan gives a French card, left to right, with JS's French labels ("82,5 kg"),
+     * the card's own weights with a decimal comma, and the English name where JS sent no French one.
+     */
+    @Test
+    public void aFrenchPlanSpeaksFrench() {
+        String[] bench = { "לחיצת חזה במוט על ספסל שטוח", "Barbell Bench Press", "Développé couché à la barre" };
+        String[] plank = { "פלאנק", "Plank" }; // an older JS build: no French name
+        String nb = String.valueOf(WorkoutBidi.NBSP);
+        WorkoutCopy copy = new WorkoutCopy(FR, "fr");
+        assertFalse("French reads left to right", copy.rtl());
+        WorkoutMirror.Plan p = plan("fr", bench, plank, "");
+        for (WorkoutMirror.Step st : p.steps) {
+            if (st.weightKg != null) st.weightLabel = new WorkoutMirror.Text(st.weightLabel.he, st.weightLabel.en, st.weightLabel.en.replace('.', ','));
+        }
+        WorkoutMirror m = WorkoutMirrorTest.started(p);
+        long t = T0;
+
+        // GO · intro (the warm-up): the weight steps are the card's own numbers, with a comma
+        WorkoutCopy.Card c = copy.card(WorkoutLiveView.of(m, t + 1_000L), false, false);
+        assertEquals("Maintenant" + nb + ": " + bench[2], c.title);
+        assertEquals("40" + nb + "kg × 8 · série 1/1", c.text);
+        assertEquals("40×8", c.heroText);
+        assertEquals("▶ Commencer la série 1", c.actions.get(0).label);
+        assertEquals("37,5" + nb + "kg", c.actions.get(1).label);
+        assertEquals("42,5" + nb + "kg", c.actions.get(2).label);
+        assertEquals("▶ Série 1", c.pill.label);
+
+        // REST after it: JS's label, the reps in French, the buttons
+        press(m, WorkoutMirror.C_LOG, null, "w1", null, t += 60_000L);
+        c = copy.card(WorkoutLiveView.of(m, t + 30_000L), false, false);
+        assertEquals("Suivant" + nb + ": série 1/2 · 82,5" + nb + "kg × 8", c.title);
+        assertEquals("8" + nb + "rép. enregistrées · " + bench[2], c.text);
+        assertEquals("+30" + nb + "s", c.actions.get(1).label);
+        assertEquals("Série 1" + nb + ": 7", c.actions.get(2).label);
+
+        // GO · late: the overtime hero, the compact load with a comma, the alert
+        WorkoutLiveView late = WorkoutLiveView.of(m, t + 200_000L);
+        c = copy.card(late, false, false);
+        assertEquals("Maintenant" + nb + ": série 1/2 · 82,5" + nb + "kg × 8", c.title);
+        assertEquals("Repos terminé · " + bench[2], c.text);
+        assertEquals("82,5×8", c.heroText);
+        assertEquals("Série 1/2 maintenant", c.cTitle);
+        assertEquals("Série 1", c.chip);
+        assertEquals("Maintenant" + nb + ": série 1/2 · 82,5" + nb + "kg × 8", copy.alertTitle(late));
+        assertEquals("Repos terminé · " + bench[2], copy.alertText(late));
+        assertEquals("+30" + nb + "s", copy.alertAction());
+
+        // the next exercise has no French name: its English one
+        press(m, WorkoutMirror.C_LOG, null, "a1", null, t += 200_000L);
+        press(m, WorkoutMirror.C_LOG, null, "a2", null, t += 200_000L);
+        c = copy.card(WorkoutLiveView.of(m, t + 3_000L), false, false);
+        assertEquals("Suivant" + nb + ": Plank", c.title);
+
+        // DONE's week line: "3e séance de la semaine · 58 min"
+        String done = copy.doneText(p, m.state(), t);
+        assertTrue(done, done.startsWith("3e séance de la semaine · ") && done.endsWith(nb + "min"));
+
+        // the music controls (WorkoutMedia) in the watch's language
+        WorkoutMirror.Step warmup = p.steps.get(0);
+        WorkoutMirror.Step set = p.steps.get(1);
+        assertEquals("Échauffement 1/1", WorkoutCopy.mediaSetLabel(warmup, "fr"));
+        assertEquals("Série 1/2", WorkoutCopy.mediaSetLabel(set, "fr"));
+        assertEquals("Set 1/2", WorkoutCopy.mediaSetLabel(set, "en"));
+        assertEquals("סט 1/2", WorkoutCopy.mediaSetLabel(set, "he"));
+        assertEquals("Toutes les séries enregistrées", WorkoutCopy.mediaAllLogged("fr"));
+        assertEquals("All sets logged", WorkoutCopy.mediaAllLogged("en"));
+        assertEquals("כל הסטים נרשמו", WorkoutCopy.mediaAllLogged("he"));
+        // Hebrew and English keep the decimal point
+        assertEquals("82,5", WorkoutCopy.decimal("82.5", "fr"));
+        assertEquals("82.5", WorkoutCopy.decimal("82.5", "en"));
+        assertEquals("82.5", WorkoutCopy.decimal("82.5", "he"));
+    }
+
     // ---- the rules -----------------------------------------------------------------------------
 
     @Test
@@ -294,7 +389,7 @@ public class WorkoutBidiTest {
         assertEquals(44, names.size());
         List<String> failures = new ArrayList<>();
         int checked = 0;
-        for (String locale : new String[] { "he", "en" }) {
+        for (String locale : LOCALES) {
             boolean he = "he".equals(locale);
             for (int i = 0; i < names.size(); i++) {
                 String memo = MEMOS[i % MEMOS.length];
@@ -316,7 +411,7 @@ public class WorkoutBidiTest {
                 }
             }
         }
-        assertTrue(checked > 5_000);
+        assertTrue(checked > 7_500);
         Map<String, Integer> byRule = new java.util.TreeMap<>();
         for (String f : failures) byRule.merge(f.substring(0, f.indexOf(' ')), 1, Integer::sum);
         List<String> distinct = new ArrayList<>(new java.util.LinkedHashSet<>(failures));
@@ -325,8 +420,8 @@ public class WorkoutBidiTest {
 
     @Test
     public void theMemoSitsInOneFirstStrongIsolateInCardText() {
-        String[] bench = { "לחיצת חזה במוט על ספסל שטוח", "Barbell Bench Press" };
-        for (String locale : new String[] { "he", "en" }) {
+        String[] bench = { "לחיצת חזה במוט על ספסל שטוח", "Barbell Bench Press", "Développé couché à la barre" };
+        for (String locale : LOCALES) {
             for (String[] e : walk(locale, bench, bench, "שיפוע −15°")) {
                 String s = e[1];
                 if (s == null || !s.contains("שיפוע")) continue;
@@ -437,5 +532,65 @@ public class WorkoutBidiTest {
         for (String k : Arrays.asList("ws_action_log_fewer", "ws_text_logged")) {
             assertTrue(k, HE.plurals.get(k).containsKey("two"));
         }
+        // 3.2.0: French has every key too, and every plural has "one" (0 and 1) and "other"
+        assertEquals(EN.strings.keySet(), FR.strings.keySet());
+        assertEquals(EN.plurals.keySet(), FR.plurals.keySet());
+        for (Map.Entry<String, Map<String, String>> e : FR.plurals.entrySet()) {
+            assertTrue(e.getKey(), e.getValue().containsKey("one") && e.getValue().containsKey("other"));
+        }
+        // the Health Connect privacy screen too
+        XmlStrings hcEn = new XmlStrings(new File(res("values").getParentFile(), "health_connect.xml"), "en");
+        XmlStrings hcFr = new XmlStrings(new File(res("values-fr").getParentFile(), "health_connect.xml"), "fr");
+        assertEquals(hcEn.strings.keySet(), hcFr.strings.keySet());
+        for (String v : hcFr.strings.values()) assertFalse(v, v.contains("'") || v.trim().isEmpty());
+    }
+
+    /** The format arguments of a string ("%1$s", "%2$d"), as a sorted set. */
+    static java.util.Set<String> formatArgs(String s) {
+        java.util.Set<String> out = new java.util.TreeSet<>();
+        Matcher m = Pattern.compile("%\\d\\$[sd]").matcher(s);
+        while (m.find()) out.add(m.group());
+        return out;
+    }
+
+    /**
+     * 3.2.0 French (the glossary of lane L1): the same format arguments as the English (a plural's
+     * "one" may use the number the English "one" spells, since French "one" is 0 and 1), no bidi
+     * control, the typographic apostrophe, a no-break space before ":" and a narrow one before "?",
+     * "!" and ";", and a no-break space between a number and its unit.
+     */
+    @Test
+    public void frenchStringsKeepTheEnglishArgumentsAndTheFrenchTypography() {
+        List<String> failures = new ArrayList<>();
+        Map<String, String> all = new LinkedHashMap<>(FR.strings);
+        for (Map.Entry<String, Map<String, String>> e : FR.plurals.entrySet()) {
+            java.util.Set<String> en = formatArgs(EN.plurals.get(e.getKey()).get("other"));
+            for (Map.Entry<String, String> q : e.getValue().entrySet()) {
+                all.put(e.getKey() + "#" + q.getKey(), q.getValue());
+                if (!formatArgs(q.getValue()).equals(en)) failures.add("args " + e.getKey() + "#" + q.getKey() + " " + formatArgs(q.getValue()) + " vs " + en);
+            }
+        }
+        for (Map.Entry<String, String> e : FR.strings.entrySet()) {
+            if (!formatArgs(e.getValue()).equals(formatArgs(EN.strings.get(e.getKey())))) failures.add("args " + e.getKey());
+        }
+        Pattern unit = Pattern.compile("(\\d|%\\d\\$[sd]) (kg|lb|s|min|h|rép\\.)(?!\\p{L})");
+        for (Map.Entry<String, String> e : all.entrySet()) {
+            String k = e.getKey();
+            String v = e.getValue();
+            if (WorkoutBidi.hasControl(v)) failures.add("control " + k);
+            if (v.contains("'") || v.contains("\"")) failures.add("straight quote " + k + ": " + v);
+            for (int i = 0; i < v.length(); i++) {
+                char c = v.charAt(i);
+                if (c == ':' && (i == 0 || v.charAt(i - 1) != WorkoutBidi.NBSP)) failures.add("':' without a no-break space " + k + ": " + visible(v));
+                if ((c == '?' || c == '!' || c == ';') && (i == 0 || v.charAt(i - 1) != '\u202F')) failures.add("'" + c + "' without a narrow no-break space " + k);
+            }
+            if (unit.matcher(v).find()) failures.add("number and unit apart " + k + ": " + visible(v));
+            if (v.contains("→")) failures.add("arrow " + k);
+        }
+        assertTrue(failures.size() + " failures:\n" + String.join("\n", failures), failures.isEmpty());
+        // the plural rule: 0 and 1 are singular in French
+        assertEquals("0\u00A0rép. enregistrée · x", FR.plural("ws_text_logged", 0, 0, "x"));
+        assertEquals("1\u00A0rép. enregistrée · x", FR.plural("ws_text_logged", 1, 1, "x"));
+        assertEquals("2\u00A0rép. enregistrées · x", FR.plural("ws_text_logged", 2, 2, "x"));
     }
 }

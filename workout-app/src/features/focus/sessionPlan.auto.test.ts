@@ -39,7 +39,7 @@ const row = (id: string, seId: string, index: number, side?: 'left' | 'right'): 
   createdAt: 0,
   ...(side ? { side } : {}),
 })
-const NAMES: Record<string, { he: string; en: string }> = { ham: { he: 'ירך אחורית', en: 'Hamstring' }, pec: { he: 'חזה', en: 'Pec' } }
+const NAMES: Record<string, { he: string; en: string; fr: string }> = { ham: { he: 'ירך אחורית', en: 'Hamstring', fr: 'Hamstring' }, pec: { he: 'חזה', en: 'Pec', fr: 'Pec' } }
 const plan = buildPlan({
   session: { id: 's', startedAt: T0, title: 'Stretch', exercises: [slot('ham', { pnfCycles: 1 }), slot('pec')] },
   sets: [row('hR', 'ham', 0, 'right'), row('hL', 'ham', 1, 'left'), row('p1', 'pec', 0)],
@@ -47,7 +47,7 @@ const plan = buildPlan({
     name: NAMES[id],
     logType: 'duration',
     perSide: id === 'ham',
-    hold: id === 'ham' ? { defaultSec: 30, pnf: { pushSec: 5, cue: { he: 'לדחוף', en: 'Push' } } } : { defaultSec: 30 },
+    hold: id === 'ham' ? { defaultSec: 30, pnf: { pushSec: 5, cue: { he: 'לדחוף', en: 'Push', fr: 'Push' } } } : { defaultSec: 30 },
   }),
   ghosts: {},
 })
@@ -94,7 +94,7 @@ describe('toSessionPlan / toSnapshot (stretch)', () => {
     const lift = buildPlan({
       session: { id: 'l', startedAt: T0, title: 'A', exercises: [{ id: 'bench', exerciseId: 'bench', repMin: 8, repMax: 12, restSec: 90, supersetGroup: null }] },
       sets: [{ ...row('b1', 'bench', 0), durationSec: null }],
-      exercise: () => ({ name: { he: 'לחיצה', en: 'Bench' }, logType: 'weight_reps' }),
+      exercise: () => ({ name: { he: 'לחיצה', en: 'Bench', fr: 'Bench' }, logType: 'weight_reps' }),
       ghosts: {},
     })
     const st = initFocusState(lift, T0)

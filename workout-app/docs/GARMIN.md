@@ -57,8 +57,9 @@
 ולהצלחה, תכלת למנוחה ולהשהיה, כתום רק לאזהרות, אדום לשגיאות ולפעולות שמוחקות או מבטלות. התפריט
 ושאלת האישור מצוירים בידי האפליקציה, במקום התפריט והדיאלוג של המערכת, שלא תורגמו לעברית ונתנו
 לנגיעה לבחור: עכשיו נגיעה במסך לא בוחרת ולא מאשרת. בטקסט העברי של השעון שורה לא מתחילה בספרה, לא
-נגמרת ב־„?“ או ב־„…“, ואין בה מקף עברי; `tools/check.mjs` בודק את זה. `tools/watch-render.mjs` מצייר
-את המסכים בלי סימולטור, בשלושת הגדלים (51, 47 ו־42 מ״מ).
+נגמרת ב־„?“ או ב־„…“, ואין בה מקף עברי. בצרפתית: רק אותיות שבגופני השעון (Latin-1 ו־œ), גרש ישר,
+בלי « », ורווח לא שביר (U+00A0) רק לפני „:“ ו־„?“. `tools/check.mjs` בודק את כל זה. `tools/watch-render.mjs`
+מצייר את המסכים בלי סימולטור, בשלושת הגדלים (51, 47 ו־42 מ״מ) ובשלוש השפות (`--lang he,en,fr`).
 
 ### כפתורים
 
@@ -265,11 +266,17 @@ Garmin Connect אין העלאת פעילות).
 
 1. **Garmin Connect** מותקן בטלפון, והשעון מחובר אליו (מוצג כ„מחובר“ באפליקציה).
 2. ב־Spotter: **הגדרות → שעון ושליטה → שעון Garmin** פועל (ברירת המחדל).
-   באותו מקום, **שפת השעון** קובעת אם שמות התרגילים יגיעו לשעון באנגלית או בעברית.
+   באותו מקום, המתג **שעון באנגלית** מעביר את השעון כולו לאנגלית: שמות התרגילים והמילים של השעון
+   עצמו. כשהמתג כבוי, השעון בשפת האפליקציה (עברית, אנגלית או צרפתית).
 3. התחלת אימון ב־Spotter ופתיחת Spotter בשעון (START מתצוגת השעון → רשימת האפליקציות → Spotter).
    הסדר לא משנה: בפתיחה השעון מבקש מהטלפון את המצב, והטלפון שולח עדכון בכל שינוי וכל 30 שניות.
 
-שפת התפריטים בשעון לפי שפת השעון עצמו (עברית או אנגלית).
+המילים של השעון עצמו (תפריטים, כותרות, הודעות) בשפה שהטלפון שולח בכל עדכון (`lg`): עברית, אנגלית
+או צרפתית. השעון זוכר אותה לפתיחה הבאה. לפני העדכון הראשון, ועם טלפון ישן שלא שולח אותה, הן בשפת
+השעון עצמו (עברית, צרפתית, אחרת אנגלית). כששפת השעון סינית, יפנית, קוריאנית, תאית או וייטנאמית,
+המילים באנגלית: בשפות האלה השעון מצייר בגופן אחר, בלי עברית. המילים יושבות בטבלה לכל שפה
+(`resources/txt`), שנוצרת מקובצי המחרוזות ב־`node workout-app/garmin/tools/gen-txt.mjs`; אחרי כל
+שינוי במחרוזות מריצים אותו, ו־`tools/check.mjs` נכשל כשהטבלה לא מעודכנת.
 
 ## בנייה אוטומטית ב־GitHub
 
@@ -391,7 +398,7 @@ monkeyc -d epix2pro51mm -f monkey.jungle -o spotter.prg -y /path/to/developer_ke
 | „אין חיבור לטלפון“ באדום | Bluetooth כבוי, Garmin Connect לא פועל, או שהטלפון לא שלח עדכון יותר מדקה. השעון מבקש מצב מחדש כל 15 שניות. גם עדכון ישן, שחיכה בשעון מלפני פתיחת האפליקציה (למשל כשהאפליקציה נסגרה בטלפון באמצע אימון), נספר מהרגע שהטלפון שלח אותו: השעונים בו מקודמים לפי הזמן שעבר, והשורה האדומה מופיעה כשעברו יותר מ־75 שניות מאז. |
 | החלקה ימינה באמצע אימון יוצאת מהאפליקציה | בחלק מהקושחות של Garmin החלקה ימינה מהקצה השמאלי היא תמיד „חזרה“, גם כשהאפליקציה מתעלמת ממנה. האימון ממשיך בטלפון; פותחים שוב את Spotter בשעון והמצב חוזר. אפשר גם לכבות את מסך המגע בהגדרות המערכת של השעון. |
 | עיגול אפור חלול בראש המסך | לחיצה מחכה לאישור הטלפון יותר מ־5 שניות (סנכרון v4): הטלפון רחוק, Bluetooth כבוי, או ש־Garmin Connect או Spotter לא רצים. הלחיצות נשמרות (עד 16) ויישלחו כשהחיבור חוזר; אין צורך ללחוץ שוב. |
-| עברית עם מספרים מוצגת בסדר מוזר | השעון מסדר עברית לבד; טקסט מעורב (מספרים בתוך עברית) לא נבדק על השעון עצמו. אפשר לבחור **שפת השעון: English** ב־Spotter. |
+| עברית עם מספרים מוצגת בסדר מוזר | השעון מסדר עברית לבד; טקסט מעורב (מספרים בתוך עברית) לא נבדק על השעון עצמו. אפשר להפעיל **שעון באנגלית** ב־Spotter (הגדרות → שעון ושליטה). |
 
 ## בדיקות בשעון אמיתי (סנכרון v4)
 
@@ -581,7 +588,19 @@ garmin/tools/watch-render.mjs --steps 67,68,69 --lang he,en --device epix2pro47m
   ("Cancel") returns to the menu or to DONE. The key map shows once on the first workout screen for 6 s
   ("Presses act at once": a press closes it and acts) and from the menu's Keys (any key closes it).
   Hebrew lines never start with a digit, never end with "?" or "…" and hold no maqaf (`check.mjs`).
-  `tools/watch-render.mjs` renders every screen without the simulator on all three sizes.
+  French uses only the watch fonts' letters (Latin-1 and œ), an ASCII apostrophe, no « », and a
+  no-break space (U+00A0, not U+202F) before ":" and "?" only.
+  `tools/watch-render.mjs` renders every screen without the simulator on all three sizes, in he, en
+  and fr (`--lang`).
+- **The watch's words (3.2):** every non-idle state carries `lg` ("he" | "en" | "fr"; "en" when
+  "Watch in English" is on). The watch shows its own words in it and keeps it for the next start;
+  before any `lg` (and with an older phone) it uses the strings its system language picked
+  (`resources-heb`, `resources-fre`, else English). Connect IQ picks those by system language only,
+  so the words live in one JSON table per language (`resources/txt`, loaded with
+  `Application.loadResource`), made from the strings XML by `tools/gen-txt.mjs`; `check.mjs` fails
+  when a table is stale or misses an id. Under a Chinese, Japanese, Korean, Thai or Vietnamese system
+  language the words stay English: the firmware draws those languages with other fonts, with no
+  Hebrew (`tools/lang.test.mjs`).
 - **Stretch auto pace (v3, `V3-CONTRACTS.md` §14.5):** the watch counts each hold and countdown
   down from the last state, so the session goes on with the phone's screen off. At zero it
   vibrates, waits 1.5 s for a newer state, then sends `ae` / `as` with the step key and shows the
@@ -668,7 +687,8 @@ garmin/tools/watch-render.mjs --steps 67,68,69 --lang he,en --device epix2pro47m
   Other ways out (BACK, an edge swipe) send it best effort; when it does not arrive, a rest that
   ends within 75 s of leaving can end with no buzz and no phone alert.
 - **Phone:** Garmin Connect installed and the watch paired; Spotter → Settings → Watch and controls
-  → Garmin watch on. Watch language there picks English or Hebrew exercise names.
+  → Garmin watch on. "Watch in English" there puts the whole watch in English (exercise names and
+  its own words); off, the watch follows the app's language (Hebrew, English or French).
 - **CI:** runs on pushes (any branch) that change `workout-app/garmin/`, the phone-side app id
   (`src/native/workoutSession.ts`) or the contract (`docs/V2-CONTRACTS.md`). To start a build,
   commit any change to `workout-app/garmin/rebuild.txt` on `claude/workout-tracking-app-ls1czg`

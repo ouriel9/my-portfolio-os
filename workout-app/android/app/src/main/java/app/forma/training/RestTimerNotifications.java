@@ -178,7 +178,7 @@ final class RestTimerNotifications {
         long finishedAt;
         boolean dismissed;
         boolean exactAlarm;
-        /** v3: "he" / "en"; "" until JS sends it (then the text decides, {@link #localeOf}). */
+        /** v3: "he" / "en" / "fr" (3.2.0); "" until JS sends it (then the text decides, {@link #localeOf}). */
         String locale = "";
         /** v3: the §4.2 setting ('auto' | 'card' | 'live') and the hidden developer switch. */
         String notificationStyle = "auto";
@@ -762,18 +762,18 @@ final class RestTimerNotifications {
 
     // ---- v3 copy (pure) ------------------------------------------------------------------------
 
-    /** "he" for he / iw (any region), else "en". */
+    /** "he" for he / iw (any region), "fr" for fr (any region), else "en"; "" when JS sent none. */
     static String normalizeLocale(@Nullable String l) {
         if (l == null) return "";
         String t = l.trim().toLowerCase(Locale.ROOT);
         if (t.isEmpty()) return "";
-        return t.startsWith("he") || t.startsWith("iw") ? "he" : "en";
+        return WorkoutMirror.language(t, WorkoutMirror.LANG_EN);
     }
 
-    /** The rest's locale: the one JS sent, else Hebrew letters in its title or body decide. */
+    /** The rest's locale: the one JS sent, else Hebrew letters in its title or body decide (he, else en). */
     static String localeOf(@Nullable String stored, @Nullable String title, @Nullable String body) {
-        if ("he".equals(stored) || "en".equals(stored)) return stored;
-        return hasHebrew(title) || hasHebrew(body) ? "he" : "en";
+        if (WorkoutMirror.LANG_HE.equals(stored) || WorkoutMirror.LANG_EN.equals(stored) || WorkoutMirror.LANG_FR.equals(stored)) return stored;
+        return hasHebrew(title) || hasHebrew(body) ? WorkoutMirror.LANG_HE : WorkoutMirror.LANG_EN;
     }
 
     static boolean hasHebrew(@Nullable String s) {
@@ -826,7 +826,7 @@ final class RestTimerNotifications {
             if (s.debugForceLive || WorkoutNotifications.promotable(live)) return live;
         }
         String tone = s.paused() ? WorkoutCopy.TONE_PAUSE : WorkoutCopy.TONE_REST;
-        boolean rtl = "he".equals(locale);
+        boolean rtl = WorkoutMirror.rtl(locale);
         Notification.Builder b = WorkoutNotifications.builder(ctx, CH_COUNTDOWN)
             .setSmallIcon(s.paused() ? R.drawable.ic_stat_pause : R.drawable.ic_stat_rest)
             .setColor(WorkoutNotifications.cardColor(ctx, tone))
@@ -1015,7 +1015,7 @@ final class RestTimerNotifications {
     private static Notification buildFinished(Context ctx, State s, String channelId) {
         String locale = localeOf(s.locale, s.title, s.body);
         WorkoutCopy.Strings str = new WorkoutNotifications.AndroidStrings(ctx, locale);
-        boolean rtl = "he".equals(locale);
+        boolean rtl = WorkoutMirror.rtl(locale);
         String title = str.get("rt_over_title");
         String text = clean(s.str("finishedBody", ""));
         if (text.isEmpty()) text = clean(s.body);

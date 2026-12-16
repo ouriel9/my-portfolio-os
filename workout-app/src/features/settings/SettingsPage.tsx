@@ -31,7 +31,7 @@ import { stretchStrings } from '@/features/stretching/strings'
 import { TimerSettingsSection } from '@/features/timer/TimerSettingsSection'
 import { ScreenAwakeRow } from '@/features/timer/WorkoutCardSettings'
 import { timerStrings } from '@/features/timer/strings'
-import { useStrings } from '@/i18n'
+import { LANGUAGE_NAMES, LOCALES, useStrings } from '@/i18n'
 import {
   ArchiveIcon,
   BarbellIcon,
@@ -52,7 +52,7 @@ import { DataSection } from './components/DataSection'
 import { ProfileSection } from './components/ProfileSection'
 import { WatchSection, WorkoutScreenRow } from './components/WatchSection'
 import { relocalizePrograms } from './relocalize'
-import { LANGUAGE_NAMES, settingsStrings } from './strings'
+import { settingsStrings } from './strings'
 import { watchStrings } from './watchStrings'
 
 export const SETTINGS_GROUPS = ['general', 'profile', 'workout', 'timer', 'plates', 'stretching', 'watch', 'data', 'about'] as const
@@ -223,10 +223,8 @@ function GeneralSettings() {
         onOpenChange={close}
         title={t.language}
         value={s.locale}
-        options={[
-          { value: 'he', label: <span lang="he">{LANGUAGE_NAMES.he}</span> },
-          { value: 'en', label: <span lang="en">{LANGUAGE_NAMES.en}</span> },
-        ]}
+        // Each language in itself, in its own direction (D74).
+        options={LOCALES.map((l) => ({ value: l, label: <span lang={l} dir={l === 'he' ? 'rtl' : 'ltr'}>{LANGUAGE_NAMES[l]}</span> }))}
         onChoose={(locale) => void changeLanguage(s.locale, locale)}
       />
       <ChoiceSheet<Units>

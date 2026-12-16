@@ -1,0 +1,65 @@
+{
+  "id": "barbell-curl",
+  "aliases": [
+    "Curl barre debout",
+    "Curl biceps à la barre",
+    "Curl barre droite"
+  ],
+  "content.setup": [
+    "Saisir la barre en supination, à largeur d’épaules (environ 40–45 cm entre les mains), pouces refermés autour de la barre.",
+    "Se tenir bien droit, pieds écartés de la largeur du bassin, genoux déverrouillés ; gainer les abdominaux et les fessiers pour garder les côtes alignées au-dessus du bassin.",
+    "Placer les omoplates légèrement en arrière et vers le bas, sans les serrer, et les garder ainsi toute la série.",
+    "Laisser pendre les bras, coudes tendus, presque à la verticale le long du buste, barre contre l’avant des cuisses, poignets droits."
+  ],
+  "content.execution": [
+    "Fléchir uniquement les coudes : la barre décrit un arc vers l’avant et vers le haut pendant que les bras restent le long du buste.",
+    "S’arrêter quand les coudes sont complètement fléchis et que la barre arrive devant le haut de la poitrine – avant que les coudes n’avancent (quelques centimètres tout en haut, c’est normal).",
+    "Tenir une seconde en haut sans hausser les épaules ni enrouler les poignets.",
+    "Descendre en 3 s environ en suivant le même arc jusqu’aux coudes tendus, la barre de retour contre les cuisses, et enchaîner la répétition suivante sans rebond."
+  ],
+  "content.cues": [
+    "Bras le long du buste ; seuls les coudes bougent",
+    "Sans se pencher en arrière, sans élan",
+    "Omoplates légèrement en arrière et abaissées",
+    "S’arrêter avant que les coudes n’avancent",
+    "Poignets droits",
+    "3 s de descente jusqu’aux bras tendus"
+  ],
+  "content.mistakes": [
+    "Buste qui part en arrière avec une poussée des hanches. L’élan fait passer la barre par son point le plus dur (avant-bras à l’horizontale) grâce aux hanches et aux lombaires, et cambre le bas du dos sous charge ; alléger la charge et garder les épaules au-dessus des hanches.",
+    "Coudes qui avancent. C’est une flexion de l’épaule : les deltoïdes antérieurs aident à soulever, et les avant-bras arrivent trop tôt à la verticale, ce qui décharge le biceps en haut ; garder les bras le long du buste.",
+    "Épaules haussées ou enroulées vers l’avant en haut. Les trapèzes supérieurs et les deltoïdes antérieurs finissent la répétition à la place du coude ; garder les omoplates légèrement en arrière et abaissées.",
+    "Demi-répétitions en bas. S’arrêter coudes fléchis fait sauter la partie étirée de l’amplitude ; descendre jusqu’aux coudes tendus à chaque répétition.",
+    "Poignets enroulés ou cassés vers l’arrière. Les enrouler raccourcit le bras de levier et confie les derniers centimètres aux avant-bras, les casser vers l’arrière charge l’articulation du poignet ; garder les jointures dans l’alignement des avant-bras.",
+    "Barre qui tombe à la descente. On perd la moitié excentrique du travail et les coudes se tendent d’un coup ; descendre en 3 s environ."
+  ],
+  "content.breathing": "Inspirer à la descente et expirer pendant la montée ; garder les abdominaux gainés toute la série pour que le buste reste immobile.",
+  "content.notes": "Barre : une barre droite bloque les avant-bras en supination complète, la prise où le biceps est le plus actif (Coratella 2023, chez des culturistes : environ 12 % de plus qu’en prise neutre et 19 % de plus qu’en pronation). Si les poignets ou les coudes protestent, passer à la barre EZ – Marcolin 2018 a mesuré une activité du biceps et du brachio-radial similaire avec la barre EZ et la barre droite : le choix est une question de confort. Courbe de résistance : debout, la barre pèse le plus quand les avant-bras sont à l’horizontale et peu en bas, bras tendus ; ce curl charge donc surtout le milieu de l’amplitude, et un curl incliné ou au pupitre dans la même semaine charge la partie étirée. Progression : ajouter des répétitions jusqu’au haut de la fourchette, puis 2,5 kg ; quand il faut se pencher en arrière pour finir une répétition, la série est terminée.",
+  "content.tempo": "3-0-1-1 : descente en 3 s jusqu’aux bras tendus, répétition suivante enchaînée aussitôt sans rebond, montée en 1 s sans élan, 1 s de maintien en haut, coudes immobiles – la descente lente garde le biceps sous charge pendant la phase excentrique et supprime l’élan de la série.",
+  "content.richCues.grip-width.text": "Supination à largeur d’épaules, pouces refermés",
+  "content.richCues.grip-width.detail": "Tenir la barre paumes vers l’avant, environ 40–45 cm entre les mains : de face, les avant-bras pendent verticaux et parallèles. La barre droite bloque les avant-bras en supination complète – l’une des deux fonctions du biceps –, c’est donc là qu’il travaille le plus ; si cela gêne les poignets ou les coudes, une barre EZ donne une activité similaire (Marcolin 2018). Repère : de face, les avant-bras sont verticaux quand les bras pendent.",
+  "content.richCues.stand-tall-brace.text": "Bien droit, gainé – sans se pencher en arrière",
+  "content.richCues.stand-tall-brace.detail": "Pieds écartés de la largeur du bassin, genoux déverrouillés, côtes alignées au-dessus du bassin ; gainer les abdominaux et les fessiers avant la première répétition. Se pencher en arrière ou pousser avec les hanches fait passer la barre par son point le plus dur – avant-bras à l’horizontale – grâce aux hanches et aux lombaires plutôt qu’aux fléchisseurs du coude, et cambre le bas du dos sous charge. Repère : les épaules restent au-dessus des hanches toute la série ; s’il faut se pencher pour finir une répétition, la charge est trop lourde.",
+  "content.richCues.shoulders-back-down.text": "Omoplates légèrement en arrière et abaissées – fixes",
+  "content.richCues.shoulders-back-down.detail": "Avant la répétition, placer les omoplates légèrement en arrière et vers le bas – sans les serrer fort – et les garder ainsi jusqu’à la fin de la série. Enrouler les épaules vers l’avant en haut fait avancer les coudes (flexion de l’épaule) : les deltoïdes antérieurs aident à soulever ; hausser les épaules confie la fin du mouvement aux trapèzes supérieurs. Repère : barre en haut, les clavicules ne montent pas et la poitrine ne se creuse pas.",
+  "content.richCues.elbows-pinned.text": "Bras le long du buste – seuls les coudes fléchissent",
+  "content.richCues.elbows-pinned.detail": "Les bras pendent presque à la verticale le long du buste pendant toute la répétition, et le coude fonctionne comme une charnière. Des coudes qui avancent, c’est une flexion de l’épaule : les deltoïdes antérieurs entrent en jeu, et les avant-bras arrivent trop tôt à la verticale – là où le poids de la barre est à l’aplomb du coude et où le biceps ne travaille presque plus. Quelques centimètres d’avancée tout en haut, c’est naturel. Repère : de profil, le coude reste à côté de la taille du début à la fin de la répétition.",
+  "content.richCues.curl-arc.text": "Monter la barre en arc jusqu’au haut de la poitrine",
+  "content.richCues.curl-arc.detail": "La barre décrit un demi-cercle autour des coudes – vers l’avant et vers le haut – et finit devant le haut de la poitrine, coude complètement fléchi (environ 135–145°). S’arrêter là et tenir une seconde : monter plus haut n’est possible qu’en avançant les coudes, ce qui décharge le biceps. Repère : de profil, la barre trace un arc et les coudes restent en place.",
+  "content.richCues.curl-arc.diagram.label": "Arc autour des coudes",
+  "content.richCues.neutral-wrists.text": "Poignets droits – sans les enrouler en haut",
+  "content.richCues.neutral-wrists.detail": "Garder les jointures dans l’alignement des avant-bras du début à la fin de la répétition. Enrouler les poignets en haut rapproche la barre du coude (un bras de levier plus court) et laisse les fléchisseurs du poignet finir les derniers centimètres ; les casser vers l’arrière sous charge sollicite l’articulation. Repère : en haut, le dos de la main prolonge la ligne de l’avant-bras.",
+  "content.richCues.full-extension-bottom.text": "Descendre jusqu’aux coudes tendus à chaque répétition",
+  "content.richCues.full-extension-bottom.detail": "Chaque répétition finit coudes tendus (0–5°) et barre de retour contre les cuisses, sans que les épaules s’enroulent vers l’avant. C’est là que le biceps est le plus étiré ; les demi-répétitions qui s’arrêtent coudes fléchis font sauter la partie étirée de l’amplitude, celle qui a davantage développé le bas du biceps dans une étude sur le curl au pupitre (Pedrosa 2023). Repère : en bas, bras et avant-bras forment une seule ligne droite.",
+  "content.richCues.slow-negative.text": "Descendre en 3 s environ – sans rebond sur les cuisses",
+  "content.richCues.slow-negative.detail": "Monter en une seconde environ et descendre en 3 s environ en suivant le même arc, en inspirant. À la descente, le biceps tient encore la charge ; laisser tomber la barre fait perdre la moitié du travail et tend les coudes d’un coup, et un rebond sur les cuisses lance la répétition suivante avec de l’élan. Repère : compter jusqu’à trois avant que la barre ne touche les cuisses, et expirer pendant la montée.",
+  "content.richCues.slow-negative.diagram.phases.0.label": "Montée",
+  "content.richCues.slow-negative.diagram.phases.1.label": "Maintien",
+  "content.richCues.slow-negative.diagram.phases.2.label": "Descente",
+  "content.setupCard.stance": "Bien droit, pieds écartés de la largeur du bassin, genoux déverrouillés ; abdominaux et fessiers gainés, côtes au-dessus du bassin.",
+  "content.setupCard.position": "Prise en supination à largeur d’épaules ; coudes tendus, bras pendants le long du buste, barre contre l’avant des cuisses ; omoplates légèrement en arrière et abaissées.",
+  "content.setupCard.machine.0.label": "Barre",
+  "content.setupCard.machine.0.value": "Barre droite (barre préchargée ou barre olympique) ; barre EZ si les poignets ou les coudes protestent",
+  "content.setupCard.machine.1.label": "Largeur de prise",
+  "content.setupCard.machine.1.value": "Largeur d’épaules – environ 40–45 cm entre les mains"
+}

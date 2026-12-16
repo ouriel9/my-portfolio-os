@@ -58,20 +58,23 @@ describe('stretch items', () => {
     }
   })
 
-  it('names, cues and stop signs exist in both languages', () => {
+  it('names, cues and stop signs exist in every language', () => {
     for (const e of STRETCH_ITEMS) {
       expect(e.name.he.length).toBeGreaterThan(2)
       expect(e.name.en.length).toBeGreaterThan(2)
+      expect(e.name.fr.length).toBeGreaterThan(2)
       expect(e.content!.execution.he.length).toBe(e.content!.execution.en.length)
+      expect(e.content!.execution.fr.length).toBe(e.content!.execution.en.length)
       expect(e.content!.execution.he.length).toBeGreaterThan(0)
       expect(e.content!.mistakes.he.length).toBe(e.content!.mistakes.en.length)
+      expect(e.content!.mistakes.fr.length).toBe(e.content!.mistakes.en.length)
       expect(e.content!.mistakes.he.length).toBeGreaterThan(0)
       expect(stretchMeta(e.id)!.stop.length).toBe(e.content!.mistakes.he.length)
     }
   })
 
   it('a sided item names what "right" means', () => {
-    for (const e of STRETCH_ITEMS) if (e.perSide) expect(e.sideRef?.he && e.sideRef.en).toBeTruthy()
+    for (const e of STRETCH_ITEMS) if (e.perSide) expect(e.sideRef?.he && e.sideRef.en && e.sideRef.fr).toBeTruthy()
     expect(getStretchItem('half-kneeling-hip-flexor')!.sideRef!.en).toMatch(/kneeling/i)
   })
 

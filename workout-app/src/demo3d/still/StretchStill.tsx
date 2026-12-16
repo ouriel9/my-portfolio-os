@@ -34,6 +34,12 @@ export const stretchStillStrings = defineStrings({
     steps: (n: number) => `${n} שלבים לפי הסדר`,
     arrows: 'החיצים מראים את התנועה',
   },
+  fr: {
+    still: 'Image de l’étirement',
+    side: { l: 'côté gauche', r: 'côté droit' },
+    steps: (n: number) => `${n} étape${n < 2 ? '' : 's'} dans l’ordre`,
+    arrows: 'les flèches indiquent le mouvement',
+  },
 })
 
 export interface StretchStillProps {

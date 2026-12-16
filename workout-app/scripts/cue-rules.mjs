@@ -8,7 +8,7 @@ export const RULES = {
   minCues: 6,
   maxCues: 10,
   /** A cue line fits two lines of the cue row at 360 px (scripts/cue-lines.mjs measures it in the app font, D65). */
-  maxTextChars: { he: 56, en: 60 },
+  maxTextChars: { he: 56, en: 60, fr: 64 },
   minDetailSentences: 2,
   maxTempoPhases: 6,
   maxTempoSec: 10,
@@ -72,11 +72,15 @@ function unknownKeys(obj, allowed, where, out) {
   for (const k of Object.keys(obj)) if (!allowed.includes(k)) out.push(`${where}: unknown key "${k}"`)
 }
 
-/** { he, en }: both non-empty; Hebrew text with letters has Hebrew ones, English text has none. */
+/**
+ * { he, en }: both non-empty; Hebrew text with letters has Hebrew ones, English text has none.
+ * `fr` is optional here: the cue files are he / en and build-exercises adds the French from
+ * docs/research/fr (D74); when it is there it follows the English rules.
+ */
 function localized(v, where, out, opts = {}) {
   if (!isObj(v)) return void out.push(`${where}: must be { he, en }`)
-  unknownKeys(v, ['he', 'en'], where, out)
-  for (const lang of ['he', 'en']) {
+  unknownKeys(v, ['he', 'en', 'fr'], where, out)
+  for (const lang of ['he', 'en', ...('fr' in v ? ['fr'] : [])]) {
     const s = v[lang]
     if (typeof s !== 'string' || !s.trim()) {
       out.push(`${where}.${lang}: missing`)
@@ -85,7 +89,7 @@ function localized(v, where, out, opts = {}) {
     // A Hebrew text with letters must have Hebrew ones ("30°" alone is fine).
     if (lang === 'he' && /\p{L}/u.test(s) && !HEBREW.test(s)) out.push(`${where}.he: has letters but no Hebrew ones`)
     if (lang === 'he' && masculineForm(s)) out.push(`${where}.he: "${masculineForm(s)}" is masculine / 2nd person: use the gender-neutral infinitive (D14)`)
-    if (lang === 'en' && HEBREW.test(s)) out.push(`${where}.en: contains Hebrew letters`)
+    if (lang !== 'he' && HEBREW.test(s)) out.push(`${where}.${lang}: contains Hebrew letters`)
     const max = typeof opts.maxChars === 'object' ? opts.maxChars[lang] : opts.maxChars
     if (max && chars(s) > max) out.push(`${where}.${lang}: ${chars(s)} chars (max ${max})`)
     if (opts.minSentences && countSentences(s) < opts.minSentences)

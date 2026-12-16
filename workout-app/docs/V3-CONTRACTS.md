@@ -362,7 +362,7 @@ addListener('card', (e: { liveCard: 'promoted' | 'classic' | 'none' }) => void)
 ```ts
 activityStart(a: { sid: string; type: 'tennis' | 'run' | 'treadmill' | 'jumprope' | string
                  ; label: string; startedAt: number; pausedAt?: number | null; pausedMs: number
-                 ; checkAt: number; locale?: 'he' | 'en'; notificationStyle?: 'auto' | 'card' | 'live' }): Promise<void>
+                 ; checkAt: number; locale?: 'he' | 'en' | 'fr'; notificationStyle?: 'auto' | 'card' | 'live' }): Promise<void>
 activityUpdate(a: Partial<same> & { sid: string }): Promise<void>
 activityStop(o: { sid: string }): Promise<void>
 activityDrain(): Promise<{ commands: { sid: string; c: 'pause' | 'resume'; at: number }[] }>  // returns and clears
@@ -376,7 +376,7 @@ addListener('activity', (e: { commands: { sid; c; at }[] }) => void)      // the
 
 ### 10.5 Rest timer (`RestTimer` plugin)
 
-- The start / update patch gains optional `locale: 'he' | 'en'` (the action and channel labels come
+- The start / update patch gains optional `locale: 'he' | 'en' | 'fr'` (the action and channel labels come
   from the `rt_*` resources in that locale; without it, a Hebrew letter in the title picks `he`),
   and optional `notificationStyle` / `debugForceLive` (the §4.2 choice; default CLASSIC).
 - The shade's buttons are fixed at `+30 s` / `−15 s` (§4.17), whatever `stepSec` says. A resume from
@@ -647,6 +647,7 @@ Code: `garmin/source/` (watch), `android/.../WorkoutWatch.java`, `GarminLink.jav
 | watch → phone | `{t:'rec', p:1, sid, g, st, sp?, ss?, z?, partial?, err?, dur?, kc?, ha?, hm?, laps?}` | `st`: `started` (with `sp` / `ss` used and the 6 zone bounds `z`) / `saved` (with `dur` timer ms, `kc`, `ha`, `hm`, `laps`; `partial: true` when the app closed mid-workout) / `discarded` / `failed` (`err: 'create'`) |
 | phone → watch | `state` keys `sid`, `rec`, `hs`, `ak`, `wkg` | in every non-idle state from a v3 phone (V3-SPEC §5.2) |
 | phone → watch | `state` keys `rd`, `wf` (3.2.0) | next to `sid`: `rd` (D57) only when not 0; `wf` (D56) whenever the plan carries `watchFields` (an empty list too). `toWatchState` and `WorkoutWatch.putSession` add them from `plan.restDisplay` / `plan.watchFields` |
+| phone → watch | `state` key `lg` (3.2.0) | in every non-idle state (with or without `sid`): `plan.watchLanguage`, `'he'` \| `'en'` \| `'fr'`, the language of the watch's own words (`ex`, `w`, `nx` already come in it). `toWatchState` and `WorkoutWatch.putSession` add it |
 | phone → watch | `state` keys `hg`, `hn` | the store's acknowledgement for segment `hg`: offsets below `hn` are stored (exclusive end of the contiguous range) |
 | phone → watch | idle `state` keys `ls`, `le` | §10.6: the watch saves (`save`) or discards (`discard`) the recording of `ls` |
 | phone → watch | `state` keys `au`, `pz` | read by the watch (auto-pace map, Pause / Resume label); not sent by the phone yet (phase 4) |

@@ -216,7 +216,7 @@ export interface HeroLoadParts {
   fit: string
 }
 
-const PER_HAND_TEXT = { he: 'לכל יד', en: 'per hand' } as const
+const PER_HAND_TEXT = { he: 'לכל יד', en: 'per hand', fr: 'par main' } as const
 
 /** m:ss (h:mm:ss from an hour), for holds and the late / started lines. */
 export function clockText(totalSec: number): string {
@@ -335,16 +335,20 @@ export function repsPlausibility(r: number, repMax: number | null): Plausibility
 
 /* ───────────────────────── v3: copy helpers (§3.6, §3.10) ───────────────────────── */
 
-const HE_ORDINALS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שביעי'] as const
-const EN_ORDINALS = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh'] as const
+const ORDINALS: Readonly<Record<Locale, readonly string[]>> = {
+  he: ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שביעי'],
+  en: ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh'],
+  // Feminine, as « séance »: « Troisième séance de la semaine ».
+  fr: ['Première', 'Deuxième', 'Troisième', 'Quatrième', 'Cinquième', 'Sixième', 'Septième'],
+}
 
 /**
  * The DONE line's ordinal: "אימון שלישי השבוע" agrees with "אימון" (masculine), 1 to 7. Null from
- * 8 on (the number, `doneWeekN`). English: "Third workout this week".
+ * 8 on (the number, `doneWeekN`). English: "Third workout this week"; French agrees with « séance ».
  */
 export function weekOrdinal(n: number, locale: Locale): string | null {
   if (!Number.isInteger(n) || n < 1) return null
-  return (locale === 'he' ? HE_ORDINALS : EN_ORDINALS)[n - 1] ?? null
+  return ORDINALS[locale][n - 1] ?? null
 }
 
 /** Where a log came from, for the undo caption ("סט 3 נרשם מההתראה"); null for the app itself. */

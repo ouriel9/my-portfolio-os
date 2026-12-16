@@ -3,7 +3,10 @@ project.manifest = manifest.xml
 
 base.sourcePath = source
 base.resourcePath = resources
-# Hebrew strings, used when the watch language is Hebrew.
+# Hebrew and French strings, picked by the watch's own language. They give LangCode, the language
+# shown before the phone names one; the words themselves come from resources/txt in the phone's
+# language (source/Txt.mc, Words; tools/gen-txt.mjs).
 base.lang.heb = resources-heb
+base.lang.fre = resources-fre
 # The screenshot gallery (source/Gallery.mc) is built by shots.jungle only.
 base.excludeAnnotations = gallery

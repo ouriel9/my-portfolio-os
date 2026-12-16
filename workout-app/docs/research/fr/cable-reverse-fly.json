@@ -1,0 +1,69 @@
+{
+  "id": "cable-reverse-fly",
+  "aliases": [
+    "Oiseau debout à la poulie",
+    "Écarté inversé à la poulie",
+    "Reverse fly à la poulie",
+    "Oiseau câbles croisés"
+  ],
+  "content.setup": [
+    "Régler les deux poulies du vis-à-vis environ une largeur de main (8–10 cm) au-dessus de la hauteur des épaules, au même cran. Tenir les extrémités des câbles (boules d’arrêt) ou des poignées simples.",
+    "Croiser les câbles : la main gauche tient le câble droit et la main droite le câble gauche, paumes face à face (pouces vers le haut).",
+    "Se placer au centre, environ un demi-pas (30–45 cm) en arrière de la ligne qui relie les poulies ; pieds écartés de la largeur des hanches, genoux souples, buste droit.",
+    "Partir mains croisées devant la poitrine à hauteur des épaules, coudes fléchis de 10–15°, omoplates écartées."
+  ],
+  "content.execution": [
+    "Ouvrir les bras sur les côtés en un arc horizontal à hauteur des épaules, le dos des mains en premier – vers les murs latéraux, pas vers l’arrière.",
+    "S’arrêter quand les bras sont dans l’alignement du corps (en T), omoplates toujours écartées et épaules basses.",
+    "Tenir une seconde, puis revenir lentement (environ 2 s) sur le même arc jusqu’à ce que les mains se croisent de nouveau devant.",
+    "L’angle des coudes et le buste ne changent pas pendant toute la série."
+  ],
+  "content.cues": [
+    "Omoplates écartées toute la série",
+    "Main gauche, câble droit",
+    "Coudes souples et fixes",
+    "Aller vers les murs, pas vers l’arrière",
+    "Arrêt en T, bras alignés avec le corps",
+    "Retour lent jusqu’au croisement"
+  ],
+  "content.mistakes": [
+    "Omoplates qui se resserrent en fin de mouvement. Une partie du mouvement passe aux rhomboïdes et au trapèze moyen, et les deltoïdes postérieurs se contractent moins ; garder les omoplates écartées et s’arrêter en T.",
+    "Exercice qui se transforme en rowing. Plier les coudes et tirer vers l’arrière fait intervenir le grand dorsal et les biceps ; l’angle des coudes ne doit pas changer.",
+    "Mains qui descendent vers les hanches. Le mouvement devient une extension de l’épaule et le grand dorsal entre en jeu ; garder les mains à hauteur des épaules.",
+    "Haussement des épaules vers les oreilles. Le trapèze supérieur prend le relais ; garder les épaules basses et alléger la charge.",
+    "Position sur la ligne des poulies ou devant. Près du T, les câbles ne tirent presque plus ; se placer un demi-pas en arrière."
+  ],
+  "content.breathing": "Souffler quand les bras s’ouvrent et inspirer quand ils reviennent au croisement.",
+  "content.notes": "Muscles travaillés : les deltoïdes postérieurs, qui ouvrent le bras à l’horizontale au niveau de l’articulation de l’épaule, autour d’une omoplate qui reste immobile. Serrer fortement les omoplates en fin de mouvement relève d’un autre exercice – pour le haut du dos –, pas de celui-ci. Prise : paumes face à face (pouces vers le haut). Sur une machine à oiseau, cette prise a donné un peu plus d’activité du deltoïde postérieur et nettement plus du sous-épineux que la prise paumes vers le bas (Schoenfeld et al. 2013) ; sur les écartés à l’élastique (band pull-apart), la prise paumes vers le bas donnait la plus forte activité du deltoïde postérieur (Fukunaga et al. 2022). Les différences sont faibles : choisir la prise qui permet de garder les épaules basses et les omoplates écartées. Câbles croisés : chaque répétition part avec les deltoïdes postérieurs étirés, et se placer derrière la ligne des poulies garde la tension jusqu’au T. Alternative : le face pull ajoute la rotation externe et la coiffe des rotateurs ; chacun est l’alternative de l’autre.",
+  "content.tempo": "2-0-1-1 : ouverture en 1 s, 1 s de maintien en T, omoplates toujours écartées, et retour en 2 s jusqu’au croisement. Le maintien empêche l’élan de finir la répétition à la place de ces petits muscles.",
+  "content.richCues.pulleys-above-shoulder.text": "Poulies à une largeur de main au-dessus des épaules",
+  "content.richCues.pulleys-above-shoulder.detail": "Sur le vis-à-vis, régler les deux poulies au même cran, environ 8–10 cm au-dessus de la ligne des épaules. Depuis cette hauteur, les câbles arrivent aux mains par l’avant, du côté opposé et légèrement d’en haut, et tirent directement contre les bras quand ils s’ouvrent à hauteur des épaules. Réglées beaucoup plus bas, les poulies tirent les mains vers les hanches ; beaucoup plus haut, elles les tirent vers les oreilles et le trapèze supérieur entre en jeu. Enregistrer le numéro du cran dans « Mes réglages ».",
+  "content.richCues.cross-the-cables.text": "Croiser les câbles : main gauche, câble droit",
+  "content.richCues.cross-the-cables.detail": "Prendre le câble de la poulie droite dans la main gauche et celui de la poulie gauche dans la main droite, pour que les câbles se croisent devant la poitrine. Au départ, les mains sont croisées et les deltoïdes postérieurs déjà étirés et sous tension. Paumes face à face (pouces vers le haut), un poignet légèrement au-dessus de l’autre pour qu’ils ne se heurtent pas. Tenir sans serrer : les mains ne sont que des crochets. Pour vérifier : chaque répétition commence mains croisées devant le milieu de la poitrine.",
+  "content.richCues.half-step-behind.text": "Au centre, un demi-pas en arrière des poulies",
+  "content.richCues.half-step-behind.detail": "Se placer au milieu pour que les deux câbles aient la même longueur, puis reculer d’environ un demi-pas (30–45 cm), de sorte que les poulies soient légèrement devant la poitrine. Pieds écartés de la largeur des hanches, genoux légèrement fléchis, buste droit, abdominaux légèrement gainés. En arrière de la ligne des poulies, les câbles tirent encore les mains vers l’avant quand les bras arrivent en T : les deltoïdes postérieurs restent sous tension jusqu’au bout. Pour vérifier : en T, les câbles sont encore tendus et arrivent aux mains par l’avant.",
+  "content.richCues.blades-forward.text": "Omoplates écartées – toute la série",
+  "content.richCues.blades-forward.detail": "Avant la première répétition, laisser les mains croisées entraîner les omoplates vers l’avant, écartées autour de la cage thoracique, et les garder ainsi jusqu’à la fin de la série – en T et pendant le maintien aussi. Le bras bouge autour d’une omoplate qui reste immobile : toute l’ouverture se fait dans l’articulation de l’épaule et les deltoïdes postérieurs travaillent sur toute l’amplitude ; les muscles situés entre les omoplates ne font que stabiliser. Serrer les omoplates confie une partie du mouvement aux rhomboïdes et au trapèze moyen. Les épaules restent basses, loin des oreilles. Pour vérifier : le haut du dos reste large pendant toute la répétition.",
+  "content.richCues.soft-fixed-elbows.text": "Coudes légèrement fléchis (10–15°), angle constant",
+  "content.richCues.soft-fixed-elbows.detail": "Déverrouiller très légèrement les coudes, d’environ 10–15°, et figer cet angle pendant toute la série. Un bras long est un long bras de levier : même une charge légère sollicite bien les deltoïdes postérieurs. Quand les coudes se plient pendant la répétition, les mains se rapprochent des épaules et l’exercice devient un rowing : le grand dorsal et les biceps entrent en jeu. Pour vérifier : la distance entre les mains et les épaules reste la même sur tout l’arc.",
+  "content.richCues.soft-fixed-elbows.diagram.good.label": "Légère flexion fixe",
+  "content.richCues.soft-fixed-elbows.diagram.bad.label": "Coudes pliés = rowing",
+  "content.richCues.soft-fixed-elbows.diagram.goodLabel": "Correct",
+  "content.richCues.soft-fixed-elbows.diagram.badLabel": "Incorrect",
+  "content.richCues.sweep-wide.text": "Ouvrir large à hauteur des épaules, pas vers l’arrière",
+  "content.richCues.sweep-wide.detail": "Mener les mains vers les côtés sur un arc large et plat – un plan horizontal à hauteur des épaules –, le dos des mains en premier. Penser à s’élargir, pas à tirer en arrière. Ouvrir le bras sur le côté à hauteur de l’épaule est exactement l’action du deltoïde postérieur. Quand les mains descendent vers les hanches, le mouvement devient une extension de l’épaule et le grand dorsal entre en jeu. Pour vérifier : vu de profil, les mains restent à hauteur des épaules sur tout l’arc.",
+  "content.richCues.sweep-wide.diagram.label": "Arc horizontal",
+  "content.richCues.stop-at-t.text": "Arrêt en T, bras dans l’alignement du corps",
+  "content.richCues.stop-at-t.detail": "Finir quand les bras sont ouverts sur les côtés dans l’alignement du buste, et tenir une seconde. Omoplates écartées, c’est la fin de l’amplitude des deltoïdes postérieurs ; amener les mains plus en arrière oblige à serrer les omoplates, et ce sont alors les rhomboïdes et le trapèze moyen qui finissent la répétition. Pour vérifier : vus d’en haut, les bras et les épaules forment une seule ligne droite, mains pas derrière le corps.",
+  "content.richCues.slow-back-to-cross.text": "Revenir lentement en 2 s, jusqu’à croiser les mains",
+  "content.richCues.slow-back-to-cross.detail": "Laisser les câbles ramener les bras sur le même arc, en résistant tout du long, jusqu’à ce que les mains se croisent devant la poitrine. En position croisée, les deltoïdes postérieurs sont étirés sous charge : utiliser toute l’amplitude au lieu de s’arrêter à mi-chemin ; les omoplates restent en place et seuls les bras se déplacent. Inspirer au retour. Pour vérifier : la charge ne se repose pas sur la pile entre les répétitions.",
+  "content.richCues.slow-back-to-cross.diagram.phases.0.label": "Ouverture",
+  "content.richCues.slow-back-to-cross.diagram.phases.1.label": "Maintien en T",
+  "content.richCues.slow-back-to-cross.diagram.phases.2.label": "Retour au croisement",
+  "content.richCues.light-and-strict.text": "Charge légère, sans élan, sans se pencher en arrière",
+  "content.richCues.light-and-strict.detail": "Les deltoïdes postérieurs sont de petits muscles : l’exercice fonctionne mieux avec une charge légère et environ 12–20 répétitions. Quand la charge est trop lourde, on se penche en arrière, on balance le buste ou on plie les coudes pour finir une répétition – autant de façons de transférer la charge vers d’autres muscles. Ajouter d’abord des répétitions, puis seulement le plus petit palier de charge. Pour vérifier : le buste ne bouge pas de la première à la dernière répétition.",
+  "content.setupCard.pulley.attachment": "Sans poignée – tenir les boules d’arrêt des câbles (ou des poignées simples)",
+  "content.setupCard.pulley.note": "Environ 8–10 cm (une largeur de main) au-dessus de la hauteur des épaules, les deux côtés au même cran. Câbles croisés : la main gauche tient le câble droit.",
+  "content.setupCard.stance": "Pieds écartés de la largeur des hanches, genoux souples, buste droit, abdominaux légèrement gainés.",
+  "content.setupCard.position": "Au centre entre les deux poulies, environ un demi-pas (30–45 cm) en arrière de la ligne qui les relie."
+}

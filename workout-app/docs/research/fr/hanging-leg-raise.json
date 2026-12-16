@@ -1,0 +1,68 @@
+{
+  "id": "hanging-leg-raise",
+  "aliases": [
+    "Relevé de jambes à la barre fixe",
+    "Hanging leg raise",
+    "Relevé de jambes tendues suspendu"
+  ],
+  "content.setup": [
+    "Se suspendre à une barre de traction en prise pronation, mains à peu près à la largeur des épaules, bras tendus, pieds décollés du sol.",
+    "Passer en suspension active : abaisser les épaules, loin des oreilles, sans fléchir les coudes.",
+    "Jambes tendues et serrées, genoux verrouillés ; attendre que le corps soit totalement immobile.",
+    "Basculer légèrement le bassin en rétroversion (bas du dos plat, côtes basses) avant la première répétition."
+  ],
+  "content.execution": [
+    "Monter les jambes tendues vers l’avant et le haut sans perdre la rétroversion – le bas du dos ne se cambre pas.",
+    "Une fois les jambes à l’horizontale, poursuivre en enroulant le bassin : le coccyx part vers l’avant et le haut, le pubis se rapproche des côtes et le bas du dos s’arrondit.",
+    "Expirer pendant l’enroulement et tenir le haut 1 s, sans balancement.",
+    "Redescendre en 3 s : le bassin se déroule d’abord, puis les jambes reviennent à la verticale.",
+    "Marquer un arrêt complet d’une seconde en bas, corps immobile sous la barre, avant la répétition suivante."
+  ],
+  "content.cues": [
+    "Enrouler le bassin, pas seulement lever les jambes",
+    "Bassin en rétroversion avant de lever les jambes",
+    "Arrêt complet en bas, sans balancement",
+    "Épaules loin des oreilles",
+    "3 s à la descente"
+  ],
+  "content.mistakes": [
+    "Balancement (kipping). C’est l’élan qui monte les jambes, pas les muscles ; marquer un arrêt complet en bas et partir d’un corps immobile à chaque répétition.",
+    "Jambes levées avec le bas du dos cambré. Les fléchisseurs de hanche tirent le bassin en antéversion et les abdominaux ne font que lutter pour le retenir ; basculer le bassin en rétroversion avant que les jambes bougent.",
+    "Arrêt à l’horizontale sans enroulement du bassin. Jusque-là, c’est surtout le travail des fléchisseurs de hanche, et les abdominaux travaillent sans se raccourcir ; à partir de l’horizontale, continuer en enroulant le bassin vers le haut.",
+    "Suspension passive, épaules aux oreilles. Le poids pend sur les articulations des épaules et le corps se balance davantage ; abaisser les épaules avant la première répétition et les garder basses pendant toute la série.",
+    "Jambes qui retombent à la descente. On saute la phase d’allongement de la répétition et les jambes repartent en balancement ; descendre en 3 s et s’arrêter jambes à la verticale.",
+    "Prise qui lâche avant les abdominaux. La série s’arrête avant que les abdominaux soient fatigués ; utiliser des sangles de tirage ou des sangles à abdos."
+  ],
+  "content.breathing": "Inspirer à la descente et pendant l’arrêt en bas ; expirer pendant la montée et finir l’expiration quand le bassin s’enroule – vider les poumons rapproche les côtes du bassin et accentue l’enroulement.",
+  "content.notes": "Muscles sollicités : jusqu’à l’horizontale, c’est surtout une flexion de hanche – psoas-iliaque et droit fémoral. Les abdominaux travaillent pourtant déjà, en retenant le bassin contre la traction des fléchisseurs de hanche (lors de relevés de jambes allongé, Andersson et al. 1997 ont constaté que lever les deux jambes ensemble exigeait une activation abdominale). Le grand droit de l’abdomen ne se raccourcit que lorsque le bassin s’enroule et que le bas du dos s’arrondit. Genoux fléchis : un levier plus court facilite l’enroulement complet du bassin ; la montée de genoux suspendu avec sangles figurait parmi les exercices à la plus forte activité abdominale chez Escamilla et al. (2006). Progression : genoux à la poitrine avec enroulement du bassin, puis jambes tendues jusqu’à l’horizontale et au-delà, puis pieds à la barre (toes to bar). Quand 15 répétitions propres deviennent faciles, tenir un haltère léger entre les pieds (à noter en lest, +kg).",
+  "content.tempo": "3-1-1-1 : descente en 3 s, arrêt complet de 1 s en bas, corps immobile, montée en 1 s et maintien de 1 s en haut, bassin enroulé. La descente lente et l’arrêt suppriment le balancement : ce sont les muscles, et non l’élan, qui lancent chaque répétition.",
+  "content.richCues.active-hang.text": "Suspension active : bras tendus, épaules loin des oreilles",
+  "content.richCues.active-hang.detail": "Se suspendre bras tendus et abaisser les omoplates, loin des oreilles, sans fléchir les coudes ; elles restent en rotation vers le haut avec les bras, simplement sans être haussées. Le grand dorsal et le trapèze inférieur tiennent alors l’épaule, au lieu de laisser le poids pendre sur l’articulation elle-même, et le haut du corps devient un ancrage stable qui ne se balance pas. Pour vérifier : la nuque paraît longue et les épaules ne remontent pas vers les oreilles au fil de la série.",
+  "content.richCues.still-start.text": "Arrêt complet en bas : corps immobile avant chaque rép.",
+  "content.richCues.still-start.detail": "Avant chaque répétition, le corps reste suspendu immobile sous la barre pendant une seconde complète. Une répétition lancée depuis un balancement tire sa montée de l’élan, et les abdominaux comme les fléchisseurs de hanche travaillent à peine. Si le corps se balance déjà, toucher le sol de la pointe des pieds ou se faire stabiliser par un partenaire, puis repartir. Pour vérifier : en fin de descente, les jambes ne passent pas derrière l’axe du corps.",
+  "content.richCues.tilt-pelvis-first.text": "Légère rétroversion du bassin avant de lever les jambes",
+  "content.richCues.tilt-pelvis-first.detail": "Côtes basses et bas du dos plat – une légère rétroversion du bassin – dès la position suspendue. Les fléchisseurs de hanche s’insèrent sur la colonne lombaire et sur le bassin : en levant les jambes, ils tirent aussi le bassin en antéversion et cambrent le bas du dos ; la rétroversion, c’est le travail des abdominaux qui s’y oppose. Pour vérifier : quand les jambes quittent la verticale, le bas du dos reste plat et ne se cambre pas.",
+  "content.richCues.legs-together.text": "Jambes tendues et serrées, pointes de pieds tendues",
+  "content.richCues.legs-together.detail": "Genoux tendus et jambes serrées l’une contre l’autre, pour qu’elles bougent comme un seul levier sans se balancer séparément. Des jambes tendues forment un long levier, donc la version la plus difficile : si 8 répétitions avec un enroulement complet du bassin sont hors de portée, fléchir les genoux à 90° environ et les monter vers la poitrine – le levier court facilite l’enroulement complet du bassin. L’erreur fréquente : plier les genoux en cours de répétition pour la terminer.",
+  "content.richCues.curl-pelvis.text": "Enrouler le bassin – pas seulement lever les jambes",
+  "content.richCues.curl-pelvis.detail": "Jusqu’à l’horizontale, lever les jambes sans bouger le bassin, c’est une flexion de hanche – psoas-iliaque et droit fémoral – et les abdominaux ne font que retenir le bassin. Le grand droit de l’abdomen ne se raccourcit que lorsque le bassin s’enroule et que le bas du dos s’arrondit : le coccyx part vers l’avant et le haut, et le pubis se rapproche des côtes. Imaginer un tapis qu’on enroule par le bas : d’abord les jambes, puis le bassin. Pour vérifier : filmé de profil, le bas du dos est arrondi en haut – et non droit, jambes levées.",
+  "content.richCues.height-target.text": "Au moins l’horizontale, puis le bassin prend le relais",
+  "content.richCues.height-target.detail": "Monter jusqu’à ce que les jambes soient au moins parallèles au sol (environ 90° entre le tronc et les cuisses). Jambes tendues, les ischio-jambiers stoppent la flexion de hanche vers ce point chez la plupart des gens : toute hauteur supplémentaire vient de l’enroulement du bassin – la phase où les abdominaux se raccourcissent. S’arrêter bien en dessous de l’horizontale laisse l’exercice aux fléchisseurs de hanche. L’erreur fréquente : lancer les jambes haut avec de l’élan – mieux vaut une amplitude plus petite avec un enroulement complet du bassin.",
+  "content.richCues.height-target.diagram.label": "Horizontale ou plus",
+  "content.richCues.pause-and-exhale.text": "Expirer à fond et tenir le haut 1 s",
+  "content.richCues.pause-and-exhale.detail": "Expirer pendant la montée et finir l’expiration quand le bassin s’enroule : vider les poumons rapproche les côtes du bassin et accentue l’enroulement. En haut, tenir une seconde, bassin enroulé et jambes immobiles. Pour vérifier : si les jambes retombent aussitôt, la répétition venait d’un balancement, pas des muscles.",
+  "content.richCues.slow-lower.text": "Descendre en 3 s et s’arrêter jambes à la verticale",
+  "content.richCues.slow-lower.detail": "Le bassin se déroule d’abord, puis les jambes descendent en trois secondes environ, en inspirant, jusqu’à pointer droit vers le sol. La descente lente fait travailler les abdominaux et les fléchisseurs de hanche en allongement, et l’arrêt sous la barre supprime le balancement pour la répétition suivante. Pour vérifier : les jambes ne repartent pas derrière le corps ; si c’est le cas, ralentir encore la descente.",
+  "content.richCues.slow-lower.diagram.phases.0.label": "Montée",
+  "content.richCues.slow-lower.diagram.phases.1.label": "Maintien",
+  "content.richCues.slow-lower.diagram.phases.2.label": "Descente",
+  "content.richCues.slow-lower.diagram.phases.3.label": "Arrêt",
+  "content.richCues.grip-help.text": "Prise qui lâche en premier : sangles de tirage ou à abdos",
+  "content.richCues.grip-help.detail": "Ce sont les abdominaux qui doivent mettre fin à la série, pas les doigts. Si la prise lâche en premier, utiliser des sangles de tirage ou des sangles à abdos passées autour des bras (les coudes y sont fléchis, et les épaules restent tirées vers le bas). La magnésie aide aussi. Pour vérifier : en fin de série, les abdominaux sont plus fatigués que les mains.",
+  "content.setupCard.stance": "Jambes tendues et serrées, pointes de pieds tendues ; le corps est immobile avant chaque répétition.",
+  "content.setupCard.position": "Suspendu à une barre de traction en prise pronation, mains à peu près à la largeur des épaules, bras tendus, épaules abaissées, pieds décollés du sol.",
+  "content.setupCard.machine.0.label": "Hauteur de la barre",
+  "content.setupCard.machine.0.value": "Assez haute pour que les jambes tendues ne touchent pas le sol ; s’aider d’une marche ou d’un step pour l’attraper",
+  "content.setupCard.machine.1.label": "Prise",
+  "content.setupCard.machine.1.value": "Pronation, largeur des épaules ; sangles de tirage ou sangles à abdos si la prise lâche en premier"
+}

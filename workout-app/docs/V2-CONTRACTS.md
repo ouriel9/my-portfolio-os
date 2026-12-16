@@ -40,7 +40,7 @@ Files marked `// V2-STUB owner: <ROLE>` have their final signatures; the owner r
   | `defaultStartMode` | `'focus' \| 'classic'` (`StartMode`) | `'focus'` | what Start / Resume opens |
   | `watchMediaControl` | `boolean` | `false` | music buttons control sets / rest (MediaSession) |
   | `garminEnabled` | `boolean` | `true` | talk to the Connect IQ watch app |
-  | `watchLanguage` | `'en' \| 'he'` | `'en'` | language of names sent to the watch |
+  | `watchEnglish` | `boolean` | `false` | 3.2 (D76): the whole watch in English; off, the watch follows `locale`. The plan's `watchLanguage` is `'en'` when on, else the app's language. The old `watchLanguage` setting is ignored |
 
   Read with `useSettings()` / write with `setSettings(patch)` (`@/app/settings`), like every other setting.
 

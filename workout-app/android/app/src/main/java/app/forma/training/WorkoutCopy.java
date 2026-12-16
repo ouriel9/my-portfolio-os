@@ -177,10 +177,11 @@ final class WorkoutCopy {
     private final String l;
     private final boolean rtl;
 
+    /** @param locale 'he' | 'en' | 'fr' (anything else is English); only Hebrew is right to left (B1) */
     WorkoutCopy(Strings s, String locale) {
         this.s = s;
-        this.l = "he".equals(locale) ? "he" : "en";
-        this.rtl = "he".equals(this.l);
+        this.l = WorkoutMirror.language(locale, WorkoutMirror.LANG_EN);
+        this.rtl = WorkoutMirror.rtl(this.l);
     }
 
     boolean rtl() {
@@ -269,10 +270,15 @@ final class WorkoutCopy {
         return p != null && "lb".equals(p.units);
     }
 
-    /** A weight in the plan's units, number only ("80", "176.4"). */
+    /** A weight in the plan's units, number only ("80", "176.4"; French "82,5", as JS's labels). */
     String weightNum(WorkoutMirror.Plan p, double kg) {
-        if (lb(p)) return num(Math.round(kg * LB_PER_KG * 10.0) / 10.0);
-        return num(kg);
+        String n = lb(p) ? num(Math.round(kg * LB_PER_KG * 10.0) / 10.0) : num(kg);
+        return decimal(n, l);
+    }
+
+    /** {@link #num}'s text in a language: French writes a decimal comma ("82,5"), Hebrew and English a point. */
+    static String decimal(String n, String language) {
+        return WorkoutMirror.LANG_FR.equals(language) ? n.replace('.', ',') : n;
     }
 
     /**
@@ -903,6 +909,33 @@ final class WorkoutCopy {
 
     String alertAction() {
         return WorkoutBidi.strip(s.get("ws_action_more"));
+    }
+
+    // ---- the music controls (WorkoutMedia; the watch's language, no resources, no bidi controls) --
+
+    /** The media title once every set is logged. */
+    static String mediaAllLogged(String language) {
+        switch (WorkoutMirror.language(language, WorkoutMirror.LANG_EN)) {
+            case WorkoutMirror.LANG_HE:
+                return "כל הסטים נרשמו";
+            case WorkoutMirror.LANG_FR:
+                return "Toutes les séries enregistrées";
+            default:
+                return "All sets logged";
+        }
+    }
+
+    /** The media subtitle: "Set 2/4" / "סט 2/4" / "Série 2/4" (a warm-up: "Warm-up 2/4" …). */
+    static String mediaSetLabel(WorkoutMirror.Step st, String language) {
+        String n = frac(st.setNo, st.setCount);
+        switch (WorkoutMirror.language(language, WorkoutMirror.LANG_EN)) {
+            case WorkoutMirror.LANG_HE:
+                return (st.isWarmup() ? "חימום " : "סט ") + n;
+            case WorkoutMirror.LANG_FR:
+                return (st.isWarmup() ? "Échauffement " : "Série ") + n;
+            default:
+                return (st.isWarmup() ? "Warm-up " : "Set ") + n;
+        }
     }
 
     static List<Action> none() {

@@ -1,0 +1,67 @@
+{
+  "id": "hip-abduction-machine",
+  "aliases": [
+    "Machine à abducteurs",
+    "Abducteurs à la machine",
+    "Abduction assise",
+    "Hip abduction"
+  ],
+  "content.setup": [
+    "Régler la butée d’amplitude de sorte que les genoux partent à environ 10 cm l’un de l’autre, la pile de poids toujours décollée.",
+    "S’asseoir les fesses au fond du siège, pieds sur les repose-pieds, hanches et genoux à environ 90°.",
+    "Placer les coussins sur la face externe des genoux ou juste au-dessus.",
+    "Tenir les poignées ; dos contre le dossier – ou penché en avant depuis les hanches, à un angle fixe pour toute la série."
+  ],
+  "content.execution": [
+    "Écarter les genoux vers l’extérieur en 1 s, jusqu’à environ 35–45° par côté ou jusqu’au point où le bassin devrait bouger.",
+    "Tenir 1 s à l’écartement maximal en continuant de pousser sur les coussins.",
+    "Revenir en 2 s à la position de départ sans que les plaques se touchent.",
+    "Garder les fesses sur le siège et le même angle du buste pendant toute la série."
+  ],
+  "content.cues": [
+    "Genoux presque serrés au départ",
+    "Assis au fond, dos contre le dossier",
+    "Genoux écartés à 40° environ par côté",
+    "Tenir 1 s à l’écartement maximal",
+    "Retour en 2 s, sans bruit de plaques",
+    "Bassin et buste immobiles"
+  ],
+  "content.mistakes": [
+    "Balancement du buste d’avant en arrière. L’élan écarte les jambes à la place des fessiers ; alléger la charge et fixer l’angle du buste.",
+    "Fesses qui se soulèvent ou bassin qui bascule en fin de mouvement. Les derniers centimètres viennent du bassin, pas de l’articulation de la hanche ; s’arrêter là où le bassin est encore immobile.",
+    "Des demi-répétitions avec trop de charge. L’amplitude est coupée avant la position raccourcie des abducteurs ; prendre moins lourd et travailler sur toute l’amplitude.",
+    "Pile qui claque entre les répétitions. Les muscles sont déchargés à chaque répétition ; revenir en 2 s et s’arrêter juste avant la pile.",
+    "Travail ressenti surtout à l’avant de la hanche, juste sous l’os du bassin. Le TFL prend une grosse part du travail ; essayer la variante penchée en avant."
+  ],
+  "content.breathing": "Expirer pendant l’écartement et le maintien, inspirer au retour ; garder le ventre légèrement gainé pour que le bassin reste immobile.",
+  "content.notes": "Muscles travaillés : le moyen et le petit fessier, la partie haute du grand fessier, et le TFL (tenseur du fascia lata) en appoint. À l’EMG, la partie haute du grand fessier est plus active que la partie basse dans les tâches d’abduction et de rotation externe (Selkowitz 2016), et 10 semaines d’abduction debout à la poulie ont surtout développé sa partie haute. Machine ou autres exercices : la machine a donné un meilleur rapport moyen fessier / TFL que l’abduction en décubitus latéral et le clamshell. Droit ou penché : assis droit (hanche à 90°), l’activité du moyen fessier reste élevée ; se pencher en avant jusqu’à un angle de hanche de 135° a réduit l’activité du TFL alors que le moyen fessier n’a presque pas changé. Le grand fessier n’a pas été mesuré dans cette étude : il n’est donc pas prouvé que la position penchée cible le « haut des fessiers ». Progression : 12–20 répétitions, un bon exercice de fin de séance.",
+  "content.tempo": "2-0-1-1 : 2 s de retour, pas de pause au départ, 1 s d’écartement, 1 s de maintien à l’écartement maximal – le maintien se fait dans la position la plus raccourcie des abducteurs, la partie qu’un élan finirait sinon.",
+  "content.richCues.start-setting.text": "Régler le départ, genoux presque serrés",
+  "content.richCues.start-setting.detail": "La butée d’amplitude fixe l’écartement des jambes au départ. La régler de sorte que les cuisses partent presque parallèles, genoux à environ 10 cm l’un de l’autre, la pile de poids toujours décollée. Les abducteurs partent ainsi en position allongée ; un départ trop écarté ne laisse que la moitié courte de l’amplitude. Pour vérifier : au début de chaque répétition, vous sentez déjà une légère tension sur le côté externe de la fesse.",
+  "content.richCues.sit-deep.text": "Assis au fond, coussins sur l’extérieur des genoux",
+  "content.richCues.sit-deep.detail": "Glisser les fesses au fond du siège et poser les pieds sur les repose-pieds, coussins sur la face externe des genoux ou juste au-dessus. S’asseoir au fond fixe le bassin : le mouvement vient de l’articulation de la hanche et non d’un déplacement sur le siège. Les pieds sont simplement posés – la poussée vient des genoux. Pour vérifier : les fesses ne bougent pas sur le siège pendant la série.",
+  "content.richCues.posture.text": "Poitrine haute, dos contre le dossier, ventre gainé",
+  "content.richCues.posture.detail": "S’asseoir bien droit, le dos contre le dossier, tenir les poignées et gainer légèrement le ventre. Buste droit, la hanche est à environ 90°, un angle où la machine maintient une activité élevée du moyen fessier. Le buste est la base d’appui du moyen et du petit fessier ; s’il est relâché, il se balance et aide le mouvement. Pour vérifier : le dos ne quitte pas le dossier avant la fin de la série.",
+  "content.richCues.lean-forward-option.text": "Variante : se pencher depuis les hanches – moins de TFL",
+  "content.richCues.lean-forward-option.detail": "Si vous sentez le travail surtout à l’avant, juste sous l’os du bassin, c’est que le TFL en prend une grosse part. Dans une étude sur cette machine, pencher le buste en avant jusqu’à une hanche à 135° (environ 45° d’inclinaison) a nettement réduit l’activité du TFL, alors que le moyen fessier n’a presque pas changé. Se pencher depuis les hanches, bas du dos neutre, à un angle fixe pour toute la série. L’effet sur le grand fessier n’a pas été mesuré : c’est une option, pas une obligation.",
+  "content.richCues.lean-forward-option.diagram.label": "~30–45° en avant",
+  "content.richCues.knees-out.text": "Pousser les genoux vers l’extérieur – bassin immobile",
+  "content.richCues.knees-out.detail": "Écarter les genoux vers l’extérieur en un mouvement fluide, les cuisses pivotant autour des articulations des hanches pendant que le bassin reste immobile. Hanche fléchie, cette abduction travaille le moyen et le petit fessier ainsi que la partie haute du grand fessier. La plupart des gens atteignent environ 35–45° par côté ; la fin du mouvement est le point où le bassin devrait commencer à bouger. La sensation : sur le côté externe de la fesse, au-dessus de l’articulation de la hanche – pas dans le bas du dos.",
+  "content.richCues.hold-open.text": "Tenir l’écartement maximal une seconde entière",
+  "content.richCues.hold-open.detail": "À l’écartement maximal, s’arrêter une seconde en continuant de pousser sur les coussins. Les abducteurs y sont le plus raccourcis, et c’est la partie qu’un élan finirait sinon ; le maintien oblige le muscle à la faire. Pour vérifier : si les jambes se referment d’un coup dès que vous atteignez la fin, la charge est trop lourde.",
+  "content.richCues.slow-return.text": "Revenir lentement en 2 secondes, sans bruit de plaques",
+  "content.richCues.slow-return.detail": "Après le maintien, laisser les genoux revenir lentement et sous contrôle, et enchaîner la répétition suivante juste avant que les plaques ne se touchent. Au retour, les muscles freinent la charge en s’allongeant : le retour est donc aussi du travail. Quand les jambes se referment d’un coup, cette partie est perdue. Pour vérifier : on n’entend pas les plaques claquer avant la fin de la série.",
+  "content.richCues.slow-return.diagram.phases.0.label": "Écartement",
+  "content.richCues.slow-return.diagram.phases.1.label": "Maintien",
+  "content.richCues.slow-return.diagram.phases.2.label": "Retour",
+  "content.richCues.hips-stay.text": "Hanches sur le siège, sans balancer le buste",
+  "content.richCues.hips-stay.detail": "Pendant toute la série, les hanches ne décollent pas et le buste ne se balance pas d’avant en arrière. Quand la charge est trop lourde, le corps se jette en avant ou soulève les fesses en fin de mouvement pour gagner quelques centimètres d’écartement – ce mouvement vient du bassin et de l’élan, pas de l’articulation de la hanche. Pour vérifier : le buste garde le même angle à chaque répétition – contre le dossier ou à l’inclinaison fixe choisie ; sinon, alléger la charge.",
+  "content.setupCard.stance": "Assis au fond, dos contre le dossier (ou penché en avant depuis les hanches, à un angle fixe), hanches et genoux à environ 90°, pieds sur les repose-pieds, mains sur les poignées.",
+  "content.setupCard.position": "Coussins sur la face externe des genoux ou juste au-dessus ; genoux presque serrés au départ.",
+  "content.setupCard.machine.0.label": "Mode de la machine",
+  "content.setupCard.machine.0.value": "Sur une machine combinée – coussins à l’extérieur (abduction)",
+  "content.setupCard.machine.1.label": "Position de départ",
+  "content.setupCard.machine.1.value": "Genoux à environ 10 cm l’un de l’autre, pile de poids décollée",
+  "content.setupCard.machine.2.label": "Repose-pieds",
+  "content.setupCard.machine.2.value": "À la hauteur où les tibias sont verticaux et les genoux à environ 90°"
+}

@@ -1,9 +1,10 @@
 // D65: measures how many lines each rich-cue text takes in the app's cue row at 360 px
 // (Noto Sans Hebrew Variable 16/24, weight 500, column 252 px = 360 - 2*16 pad - 24 number - 12 gap - 12 gap - 28 "?").
+// French lines (3.2) are measured too, from docs/research/fr/<id>.json.
 // Usage (from workout-app/; needs the Playwright Chromium of the e2e tests):
 //   node scripts/cue-lines.mjs [cue-file-or-dir ...]     default: docs/research/cues
 // Prints every cue text that needs more than 2 lines, and a summary. Exit 1 if any.
-import { readFileSync, readdirSync, statSync, writeFileSync, rmSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -22,7 +23,14 @@ for (const t of targets) {
 const items = []
 for (const f of files) {
   const j = JSON.parse(readFileSync(f, 'utf8'))
-  for (const c of j.cues ?? []) for (const lang of ['he', 'en']) items.push({ key: `${j.id}.${c.id}.${lang}`, lang, text: c.text[lang] })
+  // 3.2 (D74): the French cue lines live in docs/research/fr/<id>.json (scripts/fr-content.mjs).
+  const frFile = resolve(APP, 'docs/research/fr', `${j.id}.json`)
+  const fr = existsSync(frFile) ? JSON.parse(readFileSync(frFile, 'utf8')) : {}
+  for (const c of j.cues ?? []) {
+    for (const lang of ['he', 'en']) items.push({ key: `${j.id}.${c.id}.${lang}`, lang, text: c.text[lang] })
+    const frText = fr[`content.richCues.${c.id}.text`]
+    if (typeof frText === 'string') items.push({ key: `${j.id}.${c.id}.fr`, lang: 'fr', text: frText })
+  }
 }
 const fontDir = pathToFileURL(resolve(APP, 'node_modules/@fontsource-variable/noto-sans-hebrew/files')).href
 const html = `<!doctype html><html><head><meta charset="utf-8"><style>

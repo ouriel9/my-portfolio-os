@@ -1,0 +1,57 @@
+{
+  "id": "dumbbell-lateral-raise",
+  "aliases": [
+    "Élévations latérales debout",
+    "Latérales aux haltères",
+    "Lateral raise"
+  ],
+  "content.setup": [
+    "Debout, pieds écartés de la largeur des hanches, un haltère dans chaque main le long des cuisses ou juste devant, paumes vers l’intérieur.",
+    "Incliner légèrement le buste vers l’avant à partir des hanches (environ 10°) et gainer pour que le buste reste immobile.",
+    "Fléchir les coudes d’environ 15° et garder cette flexion pendant toute la série ; omoplates neutres – ni serrées, ni haussées."
+  ],
+  "content.execution": [
+    "Monter les haltères sur les côtés et légèrement vers l’avant, environ 20–30° devant l’axe du corps (le plan scapulaire), en menant avec les coudes.",
+    "S’arrêter quand les bras sont parallèles au sol : coudes à hauteur des épaules, mains au niveau des coudes ou juste en dessous.",
+    "Garder les paumes vers le bas et les haltères à l’horizontale – sans faire plonger l’avant de l’haltère (« verser la carafe »).",
+    "Marquer une pause d’une seconde, puis descendre en deux secondes et enchaîner la répétition suivante avant que les haltères ne touchent les cuisses."
+  ],
+  "content.cues": [
+    "Mener avec les coudes",
+    "Monter 20–30° devant le corps",
+    "Ne pas « verser la carafe »",
+    "Omoplates neutres, épaules basses",
+    "S’arrêter à hauteur des épaules",
+    "Descendre en deux secondes"
+  ],
+  "content.mistakes": [
+    "Haussement des épaules vers les oreilles. Ce sont les trapèzes supérieurs qui soulèvent l’épaule, et non les deltoïdes latéraux qui lèvent le bras ; garder les épaules basses et alléger la charge.",
+    "« Verser la carafe » – rotation interne du bras en haut. Le travail passe aux deltoïdes postérieurs et aux trapèzes supérieurs, et l’espace sous l’acromion se réduit ; garder les paumes vers le bas et l’haltère à l’horizontale.",
+    "Omoplates serrées en arrière, comme au développé couché. L’omoplate ne peut plus pivoter librement vers le haut avec le bras ; garder les omoplates neutres.",
+    "Coudes de plus en plus fléchis. Le bras de levier raccourcit et l’épaule reçoit moins de charge ; garder environ 15° de la première à la dernière répétition.",
+    "Montée bien au-dessus des épaules ou buste qui se balance. Cela n’ajoute pas grand-chose au travail des deltoïdes latéraux et confie le mouvement aux trapèzes et à l’élan ; s’arrêter à hauteur des épaules, buste immobile."
+  ],
+  "content.breathing": "Expirer à la montée et inspirer à la descente ; respirer régulièrement, sans bloquer la respiration.",
+  "content.notes": "Muscles travaillés : les deltoïdes latéraux, qui lèvent le bras sur le côté. Rotation du bras : chez des culturistes de compétition, monter en rotation neutre (paumes vers le bas) donnait plus d’activité des deltoïdes latéraux que pouces vers le haut, et tourner le bras vers l’intérieur (« verser la carafe ») augmentait surtout l’activité des deltoïdes postérieurs et des trapèzes supérieurs (Coratella et al. 2020). Courbe de résistance : avec un haltère, la charge est presque nulle en bas et maximale à hauteur des épaules, d’où la pause en haut et l’inutilité de monter plus haut. Une poulie charge aussi le bas du mouvement, mais dans un essai direct de huit semaines, les deux versions ont développé les deltoïdes latéraux de la même façon (Larsen et al. 2025) : choisir selon le confort et le matériel. Progression : un saut de 1–2 kg est une grosse marche ici ; augmenter d’abord les répétitions. Noter la charge d’un seul haltère.",
+  "content.tempo": "2-0-1-1 : 1 s de montée, 1 s de pause à hauteur des épaules – le point le plus difficile avec un haltère – et 2 s de descente, sans repos le long du corps.",
+  "content.richCues.slight-lean-brace.text": "Buste immobile, légèrement penché en avant (~10°)",
+  "content.richCues.slight-lean-brace.detail": "Debout, pieds écartés de la largeur des hanches, genoux souples, s’incliner très légèrement vers l’avant à partir des hanches – environ 10°. Gainer les abdominaux pour que le buste reste immobile pendant toute la série. Se pencher en arrière sur les répétitions difficiles transforme peu à peu le mouvement en élévation frontale, et les deltoïdes antérieurs prennent une partie du travail. Pour vérifier : les épaules ne basculent pas d’avant en arrière entre les répétitions.",
+  "content.richCues.slight-lean-brace.diagram.label": "~10° en avant",
+  "content.richCues.soft-elbows.text": "Coudes légèrement fléchis, fixes, à 15° environ",
+  "content.richCues.soft-elbows.detail": "Fléchir les coudes d’environ 15° et garder exactement cet angle de la première à la dernière répétition. Une flexion fixe garde le bras de levier à la même longueur : l’épaule reçoit la même charge à chaque répétition. Quand les coudes se plient de plus en plus, les haltères se rapprochent des épaules, le bras de levier raccourcit et le mouvement dérive vers un rowing menton. Pour vérifier : dans le miroir, l’angle du coude paraît le même en bas et à hauteur des épaules.",
+  "content.richCues.blades-neutral.text": "Omoplates neutres : ni serrées, ni haussées",
+  "content.richCues.blades-neutral.detail": "Partir omoplates en position normale – ni serrées en arrière comme au développé couché, ni remontées vers les oreilles – et les laisser pivoter un peu vers le haut avec le bras. Les deltoïdes latéraux lèvent le bras ; les trapèzes supérieurs soulèvent toute la ceinture scapulaire, et un haussement d’épaules leur confie le mouvement. Serrer les omoplates les bloque et les empêche de pivoter librement. Pour vérifier : dans le miroir, l’espace entre l’oreille et l’épaule ne diminue pas pendant la montée.",
+  "content.richCues.scapular-plane.text": "Monter environ 20–30° devant l’axe du corps",
+  "content.richCues.scapular-plane.detail": "Monter les bras sur les côtés, mais environ 20–30° devant l’axe du corps – à peu près la direction dans laquelle les omoplates sont orientées sur la cage thoracique. Dans ce plan scapulaire, l’articulation a plus de place en haut, et les deltoïdes latéraux font toujours l’essentiel du travail. Monter strictement sur les côtés, et surtout en arrière de l’axe du corps, met beaucoup d’épaules à l’étroit. Pour vérifier : vus d’en haut, les bras forment un large V ouvert vers l’avant, pas une ligne droite.",
+  "content.richCues.lead-with-elbows.text": "Les coudes mènent, mains pas plus haut que les coudes",
+  "content.richCues.lead-with-elbows.detail": "Imaginer les haltères suspendus aux coudes : les coudes montent en premier et les mains finissent à leur niveau ou un peu plus bas, paumes vers le bas et haltère à l’horizontale – rotation neutre du bras. « Verser la carafe » (tourner le bras vers l’intérieur) ajoute surtout du travail pour les deltoïdes postérieurs et les trapèzes supérieurs et réduit l’espace sous l’acromion ; pouces vers le haut, le travail passe aux deltoïdes antérieurs. Pour vérifier : en haut, les deux extrémités de l’haltère sont à la même hauteur.",
+  "content.richCues.stop-at-shoulder-height.text": "S’arrêter quand les bras sont parallèles au sol",
+  "content.richCues.stop-at-shoulder-height.detail": "Monter jusqu’à ce que les coudes soient à hauteur des épaules, et marquer une pause d’une seconde. Avec un haltère, c’est là que le bras est horizontal et que le bras de levier de l’haltère est le plus long : la sollicitation des deltoïdes latéraux est maximale. Au-dessus, le levier raccourcit, les deltoïdes latéraux travaillent moins et l’omoplate doit pivoter davantage – le travail des trapèzes supérieurs et du grand dentelé. Pour vérifier : dans le miroir, les coudes sont à hauteur des épaules et les mains ne les dépassent pas.",
+  "content.richCues.slow-down-no-rest.text": "Descendre en deux secondes, sans repos le long du corps",
+  "content.richCues.slow-down-no-rest.detail": "Descendre les haltères lentement, en deux secondes environ, et enchaîner la répétition suivante juste avant qu’ils ne touchent les cuisses. Une descente contrôlée fait travailler l’épaule sur toute l’amplitude, et supprimer le repos en bas maintient la tension. Expirer à la montée et inspirer à la descente. Pour vérifier : une charge légère pour 12–20 répétitions propres, sans balancement.",
+  "content.richCues.slow-down-no-rest.diagram.phases.0.label": "Montée",
+  "content.richCues.slow-down-no-rest.diagram.phases.1.label": "Maintien",
+  "content.richCues.slow-down-no-rest.diagram.phases.2.label": "Descente",
+  "content.setupCard.stance": "Pieds écartés de la largeur des hanches, genoux souples, buste légèrement incliné vers l’avant à partir des hanches (~10°), abdominaux gainés.",
+  "content.setupCard.position": "Un haltère dans chaque main, le long du corps ou juste devant les cuisses, paumes vers l’intérieur, coudes fléchis d’environ 15°, omoplates neutres."
+}

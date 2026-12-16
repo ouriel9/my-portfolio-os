@@ -1,0 +1,71 @@
+{
+  "id": "ab-crunch-machine",
+  "aliases": [
+    "Crunch machine",
+    "Machine à abdos",
+    "Crunch assis à la machine"
+  ],
+  "content.setup": [
+    "Régler la hauteur du siège pour que l’axe de rotation de la machine (souvent signalé par un autocollant) se trouve entre le bas des côtes et le nombril.",
+    "S’asseoir bien au fond : ischions sur le siège, bassin et bas du dos contre le dossier.",
+    "Caler les tibias contre les rouleaux (ou les pieds sur le repose-pieds), genoux à 90° environ ; garder les jambes relâchées – les rouleaux servent seulement à maintenir le bassin sur le siège.",
+    "Tenir les poignées de part et d’autre de la tête, coudes fléchis et orientés vers l’avant et le bas ; les bras restent solidaires du buste.",
+    "Choisir une charge qui permet 10–15 répétitions avec un enroulement complet de la colonne et un maintien de 1 s en bas."
+  ],
+  "content.execution": [
+    "Expirer et tirer le bas de la cage thoracique vers le bassin : le haut du dos s’arrondit d’abord, puis le bas du dos.",
+    "Garder la tête dans le prolongement du haut du dos, menton légèrement rentré, pour qu’elle accompagne le buste.",
+    "Garder les ischions plantés dans le siège : le bassin peut rouler légèrement vers l’arrière, mais le tronc ne bascule jamais vers l’avant à partir des hanches et les bras ne tirent jamais.",
+    "S’arrêter quand le dos est complètement enroulé et ne peut plus s’arrondir ; tenir 1 s, côtes près du bassin et poumons vides.",
+    "Inspirer et se dérouler en 3 s, bas du dos en premier, jusqu’à la position assise droite – s’arrêter juste avant que les plaques ne se touchent."
+  ],
+  "content.cues": [
+    "Côtes vers le bassin, pas poitrine vers les genoux",
+    "Arrondir le dos ; le bassin ne bouge pas",
+    "Les bras ne font que tenir",
+    "Vider tout l’air en bas",
+    "Dérouler lentement, en 3 s"
+  ],
+  "content.mistakes": [
+    "Flexion aux hanches, dos plat. Les fléchisseurs de hanche (psoas-iliaque, droit fémoral) déplacent le tronc et les abdominaux ne font que le gainer ; arrondir le dos et garder le bassin immobile.",
+    "Bras qui tirent sur les poignées. Les tirer vers le bas, c’est une extension d’épaule : le grand dorsal et les pectoraux déplacent la charge à la place des abdominaux ; garder les bras solidaires du buste pour que les poignées ne bougent que parce que le tronc s’enroule.",
+    "Jambes qui tirent vers le haut contre les rouleaux. C’est une flexion de hanche, qui donne aux fléchisseurs de hanche un point d’ancrage pour tirer le tronc vers l’avant ; garder les jambes relâchées – les rouleaux servent seulement à maintenir le bassin.",
+    "Mouvement poursuivi une fois le dos complètement enroulé. Au-delà, le tronc ne fait que basculer aux hanches ; s’arrêter là – l’amplitude des abdominaux est courte.",
+    "Tête tirée vers l’avant. Cela sollicite la nuque sans ajouter de travail abdominal ; garder la tête dans le prolongement du haut du dos, menton légèrement rentré.",
+    "Rebond sur la pile. L’élan lance la répétition à la place des abdominaux ; se dérouler en 3 s et s’arrêter juste avant que les plaques ne se touchent."
+  ],
+  "content.breathing": "Expirer pendant tout l’enroulement et finir l’expiration en bas – vider les poumons abaisse les côtes et permet à la colonne de s’arrondir un peu plus (les abdominaux sont aussi les muscles de l’expiration forcée). Tenir la seconde en bas poumons vides, et inspirer en se déroulant.",
+  "content.notes": "Muscles sollicités : le grand droit de l’abdomen relie le bas de la cage thoracique au pubis ; son rôle est donc de les rapprocher, c’est-à-dire de fléchir la colonne. Se plier à la hanche, c’est le travail des fléchisseurs de hanche : chez Andersson et al. (1997), ils n’étaient très actifs que dans les exercices comportant une flexion de hanche, et des jambes calées augmentaient leur activité lors des relevés de buste en flexion de hanche – d’où des jambes passives sur les rouleaux. Machines : appui pectoral, poignées au-dessus de la tête ou siège pivotant, la règle reste la même – axe au milieu du tronc, bassin immobile, dos qui s’arrondit. Progression : monter jusqu’à 15 répétitions propres, puis ajouter le plus petit palier de charge. Douleur lombaire : s’il s’agit d’une douleur et non de fatigue abdominale, alléger la charge et réduire l’amplitude ; si elle persiste, changer d’exercice.",
+  "content.tempo": "3-0-1-1 : déroulement en 3 s jusqu’à la position droite (les abdominaux s’allongent sous charge), aucun repos en haut – la charge ne se pose pas sur la pile –, enroulement en 1 s et maintien de 1 s en bas, poumons vides.",
+  "content.richCues.pivot-at-lower-ribs.text": "Régler le siège : axe entre le bas des côtes et le nombril",
+  "content.richCues.pivot-at-lower-ribs.detail": "L’axe est l’articulation autour de laquelle tourne le bras de la machine, souvent signalée par un autocollant. Dans un crunch, la colonne fléchit autour du milieu du tronc : avec l’axe à cette hauteur, le bras décrit le même arc de cercle que le tronc qui s’enroule. Un axe trop bas, au niveau des hanches, fait tourner le tronc autour de l’articulation de la hanche – du travail pour les fléchisseurs de hanche ; un axe trop haut enfonce les appuis dans le corps et réduit l’amplitude. Pour vérifier : en bas de la répétition, les poignées ne s’enfoncent pas dans le corps et ne s’en écartent pas non plus.",
+  "content.richCues.lock-legs-sit-tall.text": "Assis au fond, jambes posées sur les rouleaux",
+  "content.richCues.lock-legs-sit-tall.detail": "Ischions sur le siège, bassin et bas du dos contre le dossier, genoux à 90° environ. Les rouleaux empêchent seulement le bassin de se soulever ; tirer les jambes vers le haut contre eux, c’est une flexion de hanche, qui donne aux fléchisseurs de hanche un point d’ancrage pour tirer le tronc vers l’avant. Commencer chaque répétition assis bien droit, dos neutre. Pour vérifier : les tibias reposent sur les rouleaux sans appuyer, et le bassin ne glisse pas vers l’avant pendant la série.",
+  "content.richCues.arms-just-hold.text": "Les mains tiennent les poignées – les bras ne tirent pas",
+  "content.richCues.arms-just-hold.detail": "Tenir légèrement les poignées de part et d’autre de la tête, coudes fléchis et orientés vers l’avant et le bas, et garder les bras solidaires du buste : les poignées ne bougent que parce que le tronc s’enroule. Tirer les poignées vers le bas, c’est une extension d’épaule – le grand dorsal et les pectoraux déplacent la charge à la place des abdominaux. Pour vérifier : faire une répétition avec une prise relâchée ; si la charge parcourt toujours la même amplitude, ce sont bien les abdominaux qui travaillent.",
+  "content.richCues.ribs-to-pelvis.text": "Expirer et enrouler les côtes vers le bassin",
+  "content.richCues.ribs-to-pelvis.detail": "Réduire la distance entre le bas de la cage thoracique et le bassin : le haut du dos s’arrondit d’abord, puis le bas du dos. Le grand droit de l’abdomen va du bas de la cage thoracique au pubis : rapprocher ces deux points, c’est exactement son action. L’expiration abaisse les côtes et permet d’enrouler davantage. Pour vérifier : l’écart entre le bas des côtes et les os du bassin diminue nettement – ce n’est pas seulement la poitrine qui se rapproche des genoux.",
+  "content.richCues.curl-dont-hinge.text": "Arrondir le dos – bassin fixe, sans se plier aux hanches",
+  "content.richCues.curl-dont-hinge.detail": "Un crunch est un enroulement de la colonne, pas une révérence à partir des hanches. Dos plat et tronc qui bascule vers l’avant à partir des hanches, ce sont les fléchisseurs de hanche (psoas-iliaque, droit fémoral) qui déplacent le tronc, et les abdominaux ne font que le gainer. Le bassin peut rouler légèrement vers l’arrière avec l’enroulement, mais il ne bascule jamais vers l’avant par-dessus les cuisses. Pour vérifier : les ischions restent plantés dans le siège et le dos est nettement arrondi en bas.",
+  "content.richCues.head-with-torso.text": "La tête suit le buste, menton légèrement rentré",
+  "content.richCues.head-with-torso.detail": "Garder la tête dans le prolongement du haut du dos, comme si on tenait une orange entre le menton et la poitrine. La nuque ne participe pas au mouvement : tirer la tête vers l’avant ou vers le bas la sollicite sans ajouter de travail abdominal. Pendant l’enroulement, le regard descend vers le sol, un peu devant soi. Pour vérifier : si la nuque fatigue avant les abdominaux, c’est la tête qui mène le mouvement.",
+  "content.richCues.squeeze-at-bottom.text": "S’arrêter dos complètement enroulé – 1 s, air expiré",
+  "content.richCues.squeeze-at-bottom.detail": "L’amplitude des abdominaux est courte : la répétition se termine quand le dos ne peut plus s’arrondir, et tout mouvement vers l’avant au-delà n’est qu’une bascule du tronc aux hanches. Tenir une seconde à ce point, côtes tirées vers le bassin et poumons vides, pour que ce soient les abdominaux, et non l’élan, qui terminent la répétition. Pour vérifier : si le maintien d’une seconde en bas est impossible, la charge est trop lourde.",
+  "content.richCues.slow-uncurl.text": "Dérouler en 3 s – la charge ne se pose pas sur la pile",
+  "content.richCues.slow-uncurl.detail": "Inspirer et se dérouler lentement, bas du dos en premier et haut du dos en dernier, jusqu’à être assis bien droit, dos neutre – c’est là que les abdominaux sont le plus allongés. En haut, s’arrêter juste avant que les plaques ne se touchent, pour garder la tension sur les abdominaux entre les répétitions. Ne lancer la répétition suivante qu’une fois complètement redressé. L’erreur fréquente : rebondir sur la pile, si bien que l’élan lance la répétition suivante.",
+  "content.richCues.slow-uncurl.diagram.phases.0.label": "Enroulement",
+  "content.richCues.slow-uncurl.diagram.phases.1.label": "Maintien",
+  "content.richCues.slow-uncurl.diagram.phases.2.label": "Déroulement",
+  "content.richCues.pick-a-controllable-load.text": "Charge pour 10–15 répétitions, enroulement complet, pause",
+  "content.richCues.pick-a-controllable-load.detail": "Une charge trop lourde oblige à tirer avec les poignées, à se plier aux hanches ou à rebondir sur la pile – les trois façons dont le travail quitte les abdominaux. Choisir une charge avec laquelle chaque répétition est identique : enroulement complet, une seconde en bas, déroulement en 3 s. À 15 répétitions propres, ajouter le plus petit palier de charge. Pour vérifier : la dernière répétition de la série ressemble à la première, en plus lent.",
+  "content.setupCard.stance": "Tibias calés contre les rouleaux (ou pieds sur le repose-pieds), genoux à 90° environ, jambes relâchées.",
+  "content.setupCard.position": "Assis bien au fond : ischions sur le siège, bassin et bas du dos contre le dossier, buste droit.",
+  "content.setupCard.machine.0.label": "Hauteur du siège",
+  "content.setupCard.machine.0.value": "Axe de la machine entre le bas des côtes et le nombril (souvent signalé)",
+  "content.setupCard.machine.1.label": "Rouleaux des tibias",
+  "content.setupCard.machine.1.value": "Contre le bas des tibias, à l’avant ; ne pas tirer les jambes vers le haut contre eux",
+  "content.setupCard.machine.2.label": "Poignées",
+  "content.setupCard.machine.2.value": "De part et d’autre de la tête, à hauteur du menton, coudes fléchis et orientés vers l’avant et le bas",
+  "content.setupCard.machine.3.label": "Charge",
+  "content.setupCard.machine.3.value": "10–15 répétitions avec un enroulement complet et un maintien de 1 s en bas"
+}

@@ -9,9 +9,9 @@ import Toybox.WatchUi;
 
 // The screenshot gallery (.github/workflows/watch-shots.yml): a build of the app that steps
 // through every screen on a timer while the workflow photographs the simulator. It is built
-// with shots.jungle (English) or shots-he.jungle (Hebrew) and a copy of manifest.xml whose
-// entry is GalleryApp; monkey.jungle excludes everything marked :gallery, so the app itself
-// does not carry any of it.
+// with shots.jungle (English), shots-he.jungle (Hebrew) or shots-fr.jungle (French) and a copy
+// of manifest.xml whose entry is GalleryApp; monkey.jungle excludes everything marked :gallery,
+// so the app itself does not carry any of it.
 //
 // The screens are the real ones, reached the real way: Session gets the `state` messages the
 // phone sends (WorkoutWatch.java, docs/V3-WORKOUT-UX.md §2.8), and the presses, the menu and
@@ -56,9 +56,11 @@ class GalleryApp extends Application.AppBase {
         if (s != null) {
             return s;
         }
-        // The first-run hint shows once per install: every gallery run shows it again.
+        // The first-run hint shows once per install: every gallery run shows it again. The language
+        // is the build's (LangCode, shots-he.jungle), not the last run's `lg`.
         try {
             Application.Storage.deleteValue("otHint2");
+            Application.Storage.deleteValue("lg");
         } catch (e) {
         }
         var made = new Session();
@@ -254,6 +256,21 @@ class GallerySteps {
     private var _link as Link;
     private var _timer as Timer.Timer;
     private var _he as Boolean;
+    private var _lang as String;  // the build's language: the `lg` of the gallery's states
+    // The gallery's phone in French (shots-fr.jungle, watch-render --lang fr), by the English.
+    private var _fr as Dictionary<String, String> = {
+        "Barbell bench press" => "Développé couché à la barre",
+        "Push-up" => "Pompes",
+        "Single-arm dumbbell row on an incline bench" => "Rowing unilatéral haltère sur banc incliné",
+        "Pull-up" => "Traction",
+        "Plank" => "Gainage ventral",
+        "Hamstring stretch" => "Étirement des ischio-jambiers",
+        "Doorway chest stretch" => "Étirement des pectoraux à la porte",
+        "Child's pose" => "Posture de l'enfant",
+        "22.5 kg/hand" => "22,5 kg/main",
+        "Rack 2, pins at 5" => "Rack 2, sécurités au 5",
+        "Bench 3, incline 30" => "Banc 3, inclinaison 30"
+    } as Dictionary<String, String>;
     private var _i as Number = 0;
     private var _name as String = "";
     private var _settle as Number = 0;
@@ -272,11 +289,12 @@ class GallerySteps {
         _s = s;
         _link = link;
         _he = s.txt.rtl;
+        _lang = s.txt.lang;
         _timer = new Timer.Timer();
     }
 
     function begin() as Void {
-        System.println("GALLERY START " + (_he ? "he" : "en") + " " + _steps.size().toString() + " steps");
+        System.println("GALLERY START " + _lang + " " + _steps.size().toString() + " steps");
         _timer.start(method(:onStep), START_MS, false);
     }
 
@@ -908,6 +926,9 @@ class GallerySteps {
             "ex" => ex, "sn" => sn, "sc" => sc, "en" => en, "ec" => _ec, "w" => w, "r" => r,
             "el" => 0, "sd" => sd, "st" => _total, "wt" => 0
         } as Dictionary;
+        if (!ph.equals("idle")) {
+            _d.put("lg", _lang); // the app's language, in every non-idle state
+        }
     }
 
     private function kv(k as String, v as String or Number) as Void {
@@ -1045,6 +1066,10 @@ class GallerySteps {
     }
 
     private function tr(he as String, en as String) as String {
-        return _he ? he : en;
+        if (_he) {
+            return he;
+        }
+        var fr = _lang.equals("fr") ? _fr[en] : null;
+        return fr != null ? fr : en;
     }
 }

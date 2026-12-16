@@ -40,11 +40,11 @@ export function groupStretchByKind(items: readonly ExerciseDef[]): Array<{ kind:
 
 /**
  * `sideRef` is a noun phrase ("The arm being pulled across"); inside "Right means: …" the English
- * one starts in lower case. Hebrew has no case.
+ * and French ones start in lower case. Hebrew has no case.
  */
 export function sideRefText(ref: string, locale: Locale): string {
   const r = ref.trim()
-  if (locale !== 'en' || r.length < 2) return r
+  if (locale === 'he' || r.length < 2) return r
   // Keep an acronym or a name ("PNF", "I") as written.
   return /[A-Z]/.test(r[1]) ? r : r[0].toLowerCase() + r.slice(1)
 }

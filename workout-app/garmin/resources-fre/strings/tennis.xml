@@ -1,0 +1,115 @@
+<strings>
+    <!-- Tennis on the watch (TennisTxt), in French: the English file has the same ids. -->
+    <string id="TnTitle">Tennis</string>
+    <string id="TnWhoServes">Qui sert ?</string>
+    <string id="TnMe">Moi</string>
+    <string id="TnOpp">Adversaire</string>
+    <string id="TnUs">Nous</string>
+    <string id="TnThem">Eux</string>
+    <!-- "à <qui>": after a set, an undo, an advantage ("Avantage à moi", "Set 1 à l'adversaire"). -->
+    <string id="TnToMe">à moi</string>
+    <string id="TnToOpp">à l'adversaire</string>
+    <string id="TnToUs">à nous</string>
+    <string id="TnToThem">à eux</string>
+    <string id="TnVibeOff">Vibreur désactivé</string>
+    <string id="TnChangeFormat">Modifier le format</string>
+
+    <!-- The format: the setup summary and the format list. -->
+    <string id="TnFormat">Format</string>
+    <string id="TnBestOf3">En 3 sets</string>
+    <string id="TnOneSet">Un set</string>
+    <string id="TnAd">Avantage</string>
+    <string id="TnNoAd">Point décisif</string>
+    <string id="TnTbAt">Tie-break à 6-6</string>
+    <string id="TnNoTb">Sans tie-break</string>
+    <string id="TnMtbTo">Super TB à 10</string>
+    <string id="TnFullThird">3e set complet</string>
+    <string id="TnSingles">Simple</string>
+    <string id="TnDoubles">Double</string>
+    <string id="TnRowSets">Sets</string>
+    <string id="TnRowScoring">Décompte</string>
+    <string id="TnRowTb">Tie-break</string>
+    <string id="TnRowFinal">Set décisif</string>
+    <string id="TnRowType">Type</string>
+    <string id="TnRowWrist">Poignet</string>
+    <string id="TnYes">Oui</string>
+    <string id="TnNo">Non</string>
+    <string id="TnFinalTb">TB à 10</string>
+    <string id="TnFinalFull">Set complet</string>
+    <string id="TnLeftWrist">Gauche</string>
+    <string id="TnRightWrist">Droit</string>
+    <string id="TnChange">Modifier</string>
+
+    <!-- Play. "#" stands for a word or a number. The serve line is "<server> · <side>" with no
+         "Service :" before it: with it, "Adversaire · gauche" lost its side to the ellipsis on every
+         screen; the serve dot beside the score already marks the server. -->
+    <string id="TnServeFmt">#</string>
+    <string id="TnServeDblFmt">#</string>
+    <string id="TnSideRight">droite</string>
+    <string id="TnSideLeft">gauche</string>
+    <string id="TnSideChoice">au choix</string>
+    <string id="TnUndid">Annulé</string>
+    <string id="TnUndidSwap">Serveur rétabli</string>
+    <string id="TnSetFmt">Set #</string>
+    <string id="TnChangeEnds">Changez de côté</string>
+    <string id="TnMatchPoint">Balle de match</string>
+    <string id="TnSetPoint">Balle de set</string>
+    <string id="TnDeciding">Point décisif</string>
+    <string id="TnAdvantage">Avantage</string>
+    <string id="TnDeuce">Égalité</string>
+    <string id="TnTb7">Tie-break en 7</string>
+    <string id="TnTb10">Super tie-break en 10</string>
+    <string id="TnSwapped">Serveur changé</string>
+    <string id="TnKmMe">Mon point</string>
+    <string id="TnKmUs">Notre point</string>
+    <string id="TnKmOpp">Son point</string>
+    <string id="TnKmThem">Leur point</string>
+    <string id="TnKmUndo">Annuler</string>
+    <string id="TnKmMenu">Tenir : menu</string>
+    <string id="TnTouchOff">Tactile désactivé</string>
+
+    <!-- The match menu and its confirmations. -->
+    <string id="TnMnBack">Retour au match</string>
+    <string id="TnMnSwap">Changer de serveur</string>
+    <string id="TnMnPause">Pause</string>
+    <string id="TnMnKeys">Touches</string>
+    <string id="TnMnEnd">Terminer le match</string>
+    <string id="TnMnDelete">Supprimer le match</string>
+    <string id="TnCfEnd">Terminer le match</string>
+    <string id="TnCfEndAct">Terminer</string>
+    <string id="TnCfDelete">Supprimer le match</string>
+    <string id="TnCfDeleteSub">L'activité n'est pas conservée</string>
+    <string id="TnCfDeleteAct">Supprimer</string>
+
+    <string id="TnPaused">En pause</string>
+    <string id="TnStillRec">Enregistrement en cours</string>
+    <string id="TnResume">Reprendre</string>
+
+    <!-- The result and after it. -->
+    <string id="TnWon">Gagné</string>
+    <string id="TnLost">Perdu</string>
+    <string id="TnUnfinished">Non terminé</string>
+    <string id="TnResult">Résultat</string>
+    <string id="TnSave">Enregistrer</string>
+    <string id="TnKcal">kcal</string>
+    <string id="TnSavedWatch">Enregistré sur la montre</string>
+    <string id="TnSaveFailed">Activité non enregistrée</string>
+    <string id="TnScoreKept">Score enregistré</string>
+    <string id="TnSending">Envoi au téléphone…</string>
+    <string id="TnOnPhone">Sur le téléphone</string>
+    <string id="TnSyncLater">Envoi dès la connexion du téléphone</string>
+    <string id="TnOpenPhone">Ouvrez Spotter sur le téléphone</string>
+    <string id="TnFinish">Terminé</string>
+
+    <!-- After the app was closed mid-match; the recording could not start. -->
+    <string id="TnSavedMatch">Match non terminé</string>
+    <string id="TnContinue">Continuer</string>
+    <string id="TnEndSave">Terminer et enregistrer</string>
+    <string id="TnDelete">Supprimer</string>
+    <string id="TnCantRecord">Pas d'activité</string>
+    <string id="TnNoRecOk">Le score fonctionne sans</string>
+    <string id="TnNoRec">Continuer sans</string>
+    <string id="TnDropSaved">Supprimer le match</string>
+    <string id="TnCfDropSaved">Supprimer le match enregistré</string>
+    <string id="TnBootBad">Match non rechargé</string>
+</strings>

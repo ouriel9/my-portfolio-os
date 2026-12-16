@@ -1,0 +1,64 @@
+{
+  "id": "cable-lateral-raise-bilateral",
+  "aliases": [
+    "Élévations latérales croisées à la poulie",
+    "Élévations latérales au vis-à-vis",
+    "Cable lateral raise"
+  ],
+  "content.setup": [
+    "Régler les deux poulies du vis-à-vis au cran le plus bas et fixer une poignée simple (ou une sangle de poignet) sur chacune.",
+    "Croiser les câbles : la main droite prend la poignée de la poulie gauche et la main gauche celle de la poulie droite, de sorte que les câbles forment un X devant les hanches.",
+    "Se placer au centre, sur la ligne qui relie les poulies, pieds écartés de la largeur des hanches, genoux souples, buste droit ou incliné vers l’avant jusqu’à 10°.",
+    "Partir mains légèrement croisées devant les hanches, coudes fléchis à 15–20°, omoplates neutres – ni serrées, ni haussées."
+  ],
+  "content.execution": [
+    "Monter les deux bras sur les côtés et légèrement vers l’avant, environ 25–30° devant l’axe du corps (le plan scapulaire), en menant avec les coudes.",
+    "S’arrêter quand les bras atteignent la hauteur des épaules, coudes et mains à peu près au même niveau, paumes vers le bas, sans hausser les épaules.",
+    "Descendre en 3 s environ sur la même trajectoire, en laissant les câbles ramener les mains en travers, devant les hanches.",
+    "Garder la flexion des coudes fixe et le buste immobile ; enchaîner la répétition suivante avant que les plaques ne se reposent."
+  ],
+  "content.cues": [
+    "Câbles croisés devant les hanches",
+    "Mener avec les coudes",
+    "25–30° devant le corps",
+    "Omoplates neutres, épaules basses",
+    "S’arrêter à hauteur des épaules",
+    "Descente en 3 s, jusqu’au croisement"
+  ],
+  "content.mistakes": [
+    "Haussement des épaules pendant la montée. Les trapèzes supérieurs prennent le relais ; garder les épaules basses et s’arrêter à hauteur des épaules.",
+    "Câbles non croisés (poignée tenue du même côté). Le câble tire alors le bras vers l’extérieur en bas, si bien qu’il n’y a presque aucune résistance là où ce montage devrait charger le plus ; prendre la poignée opposée.",
+    "Balancement du buste pour lancer la répétition. Cela saute la partie basse du mouvement, où les câbles croisés chargent le plus les deltoïdes latéraux ; partir chaque fois d’un buste immobile.",
+    "Rotation interne du bras en haut (« verser la carafe »). Le travail passe aux deltoïdes postérieurs et aux trapèzes supérieurs, et l’espace sous l’acromion se réduit ; garder les paumes vers le bas.",
+    "Position bien devant ou derrière la ligne des poulies. Les câbles tirent alors aussi les bras vers l’arrière ou vers l’avant, et les deltoïdes antérieurs ou postérieurs prennent une partie du travail ; se placer sur la ligne."
+  ],
+  "content.breathing": "Expirer en montant les bras et inspirer en les descendant ; respiration détendue, pas besoin d’un gainage appuyé.",
+  "content.notes": "Muscles travaillés : les deltoïdes latéraux, qui lèvent le bras sur le côté. Pourquoi croiser : tenir le câble opposé le fait descendre en travers du corps et tirer la main vers l’intérieur, si bien que la charge est maximale dans la moitié basse de l’élévation, deltoïde latéral allongé, et minimale à hauteur des épaules – l’inverse d’un haltère. Devant ou derrière : debout entre les deux poulies, les câbles passent devant le corps ; en version à un bras, le câble peut passer derrière le dos. Dans les deux cas, le bras part en travers du corps, deltoïde latéral allongé : choisir la version qui permet au bras de se déplacer dans le plan scapulaire sans que le câble frotte. Ce que dit la recherche : s’entraîner en position d’allongement musculaire a semblé favorable à l’hypertrophie pour d’autres muscles (Pedrosa et al. 2022 ; Wolf et al. 2023), mais dans un essai direct sur le deltoïde latéral, les élévations à la poulie et aux haltères l’ont développé de la même façon (Larsen et al. 2025). Choisir selon le confort. Progression : la charge par côté est faible, donc augmenter d’abord les répétitions ; des sangles de poignet aident si la prise lâche en premier.",
+  "content.tempo": "3-0-1-0 : 1 s de montée, un bref passage à hauteur des épaules et 3 s de descente vers la partie basse, là où les câbles croisés chargent le plus les deltoïdes latéraux, alors qu’un haltère les charge à peine.",
+  "content.richCues.both-pulleys-lowest.text": "Poulies tout en bas, une poignée simple sur chacune",
+  "content.richCues.both-pulleys-lowest.detail": "Utiliser les deux poulies du vis-à-vis, réglées tout en bas près du sol, et fixer une poignée simple (ou une sangle de poignet) sur chacune. Depuis ce point bas, les câbles tirent les mains vers le bas et en travers du corps – exactement à l’opposé de l’élévation latérale du bras. Régler les deux côtés au même cran, pour que les deux épaules reçoivent la même charge. Pour vérifier : la résistance se fait sentir dès le tout début de l’élévation, pas seulement près du haut.",
+  "content.richCues.cross-the-cables.text": "Croiser les câbles : main droite sur la poignée gauche",
+  "content.richCues.cross-the-cables.detail": "Prendre la poignée de la poulie gauche dans la main droite et celle de la poulie droite dans la main gauche, pour que les câbles forment un X devant les hanches. Chaque câble tire alors la main en travers du corps même quand le bras pend, si bien que le deltoïde latéral est chargé dès le premier centimètre – précisément là où un haltère le charge à peine. Sans croisement, le câble du même côté tire la main vers l’extérieur et aide même le mouvement en bas. Au départ, laisser un poignet passer devant l’autre pour qu’ils ne se heurtent pas.",
+  "content.richCues.stand-centred.text": "Au centre, sur la ligne entre les poulies",
+  "content.richCues.stand-centred.detail": "Se placer au milieu pour que les deux câbles aient la même longueur, à peu près sur la ligne imaginaire qui relie les poulies, pieds écartés de la largeur des hanches et genoux légèrement fléchis ; le buste peut s’incliner vers l’avant jusqu’à environ 10°. Se placer bien devant ou derrière cette ligne ajoute une traction vers l’arrière ou vers l’avant, et les deltoïdes antérieurs ou postérieurs prennent une partie du travail. Pour vérifier : en bas, vus de face, les deux câbles forment un X symétrique.",
+  "content.richCues.blades-neutral.text": "Omoplates neutres : ni serrées, ni haussées",
+  "content.richCues.blades-neutral.detail": "Avant la première répétition, laisser les épaules se placer en position normale – omoplates ni tirées en arrière, ni remontées – et les laisser pivoter un peu vers le haut avec le bras. Les deltoïdes latéraux lèvent le bras ; les trapèzes supérieurs soulèvent toute l’épaule, et un haussement d’épaules leur confie le mouvement. Pour vérifier : dans un miroir, la distance entre l’oreille et l’épaule reste la même pendant toute la répétition.",
+  "content.richCues.elbows-lead.text": "Les coudes mènent, fléchis à 15–20°, angle fixe",
+  "content.richCues.elbows-lead.detail": "Penser à monter les coudes, pas les mains : les coudes montent en premier et les mains suivent, pour finir à peu près à leur niveau, paumes vers le bas. La flexion des coudes reste la même pendant toute la répétition. La faire varier pendant la montée raccourcit le bras de levier et transforme le mouvement en une sorte de rowing menton. Pour vérifier : en haut, les mains ne sont pas plus hautes que les coudes.",
+  "content.richCues.slightly-forward-plane.text": "Monter environ 25–30° devant l’axe du corps",
+  "content.richCues.slightly-forward-plane.detail": "Ne pas monter strictement sur les côtés, dans l’axe du corps : orienter les bras environ 25–30° vers l’avant, dans la direction où regardent les omoplates (le plan scapulaire). Dans ce plan, l’articulation a plus de place en haut, et les deltoïdes latéraux font toujours le travail. Le croisement devant guide naturellement les bras dans ce plan. Pour vérifier : vus d’en haut, en fin de montée, les bras forment un large V ouvert vers l’avant.",
+  "content.richCues.stop-at-shoulder-height.text": "S’arrêter bras à hauteur des épaules",
+  "content.richCues.stop-at-shoulder-height.detail": "Monter jusqu’à ce que les bras soient à peu près parallèles au sol, coudes au niveau des épaules, et marquer une courte pause. Avec ce montage, la charge sur les deltoïdes latéraux est minimale en haut : monter plus haut n’ajoute presque rien pour eux – cela ne fait qu’impliquer les trapèzes supérieurs et réduire l’espace en haut de l’épaule. Expirer à la montée. Pour vérifier : dans le miroir, les coudes sont à hauteur des épaules, pas au-dessus.",
+  "content.richCues.slow-into-stretch.text": "Descendre en 3 s, jusqu’au croisement devant les hanches",
+  "content.richCues.slow-into-stretch.detail": "Descendre lentement sur la même trajectoire, en résistant tout du long, jusqu’à ce que les mains se croisent de nouveau légèrement devant les hanches. Dans la moitié basse, les câbles croisés chargent le plus les deltoïdes latéraux, muscle allongé – c’est tout l’intérêt de ce montage, donc ne pas écourter la descente. Inspirer à la descente. Pour vérifier : les plaques ne se reposent pas entre les répétitions.",
+  "content.richCues.slow-into-stretch.diagram.phases.0.label": "Montée",
+  "content.richCues.slow-into-stretch.diagram.phases.1.label": "Maintien",
+  "content.richCues.slow-into-stretch.diagram.phases.2.label": "Descente",
+  "content.richCues.slow-into-stretch.diagram.phases.3.label": "Étirement",
+  "content.richCues.no-swinging.text": "Pas d’élan : s’il en faut, c’est trop lourd",
+  "content.richCues.no-swinging.detail": "Le deltoïde latéral est un petit muscle : il répond mieux à une charge légère et à des répétitions strictes, environ 12–20 par série. Balancer le buste ou rebondir sur les genoux pour lancer la répétition saute précisément la partie basse, où le câble charge le plus. Augmenter d’abord les répétitions, puis la charge, du plus petit incrément possible. Pour vérifier : le buste ne bouge pas au départ de la répétition.",
+  "content.setupCard.pulley.attachment": "Une poignée simple sur chaque câble (ou une sangle de poignet)",
+  "content.setupCard.pulley.note": "Les deux poulies au cran le plus bas. Câbles croisés : la main droite tient le câble gauche.",
+  "content.setupCard.stance": "Pieds écartés de la largeur des hanches, genoux souples, buste droit ou incliné vers l’avant jusqu’à environ 10°.",
+  "content.setupCard.position": "Au centre entre les deux montants, sur la ligne qui relie les poulies."
+}

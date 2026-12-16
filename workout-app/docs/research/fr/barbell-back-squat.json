@@ -1,0 +1,72 @@
+{
+  "id": "barbell-back-squat",
+  "aliases": [
+    "Squat",
+    "Back squat",
+    "Squat barre haute",
+    "Squat nuque"
+  ],
+  "content.setup": [
+    "Régler les supports pour que la barre soit à hauteur des aisselles, et les barres de sécurité 3–5 cm sous la hauteur de la barre en bas de votre squat.",
+    "Prendre la barre avec la prise la plus serrée possible sans gêne – en général juste en dehors des épaules – puis passer dessous.",
+    "Serrer les omoplates et poser la barre sur le haut des trapèzes, juste sous la vertèbre saillante à la base du cou ; poignets droits, coudes sous la barre.",
+    "Les deux pieds sous la barre, inspirer, se gainer, décrocher la barre en se redressant et reculer de 2–3 petits pas.",
+    "Talons écartés de la largeur des épaules, pointes de pied ouvertes à 15–30°, le poids sur le milieu du pied."
+  ],
+  "content.execution": [
+    "Inspirer profondément dans le ventre et gainer toute la ceinture abdominale ; bloquer l’air jusqu’à avoir passé le point le plus difficile de la remontée.",
+    "Fléchir hanches et genoux en même temps : le bassin descend entre les talons, les genoux avancent et s’ouvrent dans l’axe du 2e–3e orteil, et le buste s’incline vers l’avant, dos neutre.",
+    "Descendre en 3 s environ jusqu’à ce que le pli de la hanche arrive au niveau du haut du genou ou plus bas – plus profond seulement tant que le bassin ne passe pas en rétroversion.",
+    "Sans pause ni rebond, repousser le sol avec tout le pied ; hanches et épaules montent à la même vitesse et la barre remonte à la verticale du milieu du pied.",
+    "Tendre hanches et genoux en haut, expirer, puis inspirer et se gainer de nouveau avant la répétition suivante."
+  ],
+  "content.cues": [
+    "Omoplates serrées, barre sur le haut des trapèzes",
+    "Se gainer avant chaque descente",
+    "Genoux dans l’axe des pieds",
+    "Au moins la parallèle, sans rétroversion du bassin",
+    "Barre au-dessus du milieu du pied",
+    "Hanches et épaules montent ensemble"
+  ],
+  "content.mistakes": [
+    "Genoux qui rentrent en sortie de trou. Le genou subit une contrainte en torsion, et c’est généralement le signe d’une charge trop lourde ; alléger et garder les genoux dans l’axe des pieds.",
+    "Hanches qui montent avant les épaules (squat en good morning). Les genoux se tendent trop tôt, le buste bascule vers l’avant et le travail passe des quadriceps aux lombaires ; alléger la charge et pousser le haut du dos dans la barre en sortie de trou.",
+    "Amplitude qui diminue quand la charge augmente. Moins d’amplitude de hanche, c’est moins de développement des fessiers et des adducteurs, et les charges ne sont plus comparables d’une séance à l’autre ; fixer une profondeur et l’atteindre à chaque répétition.",
+    "Talons qui décollent. Le poids passe sur les orteils, la barre part en avant du milieu du pied et les lombaires doivent la retenir ; écarter un peu plus les pieds et ouvrir légèrement les pointes, ou surélever les talons (chaussures d’haltérophilie, petit disque).",
+    "Bas du dos qui s’arrondit en position basse. Quand la flexion de hanche arrive en butée, le bassin passe en rétroversion et la colonne se fléchit sous la barre ; s’arrêter juste avant ce point et se gainer avant de descendre."
+  ],
+  "content.breathing": "Prendre une grande inspiration abdominale en haut – la taille s’élargit devant, sur les côtés et dans le dos – et se gainer autour de cet air avant de descendre. Bloquer la respiration en bas et jusqu’au-delà du point le plus difficile de la remontée, expirer en haut, et reprendre de l’air avant chaque répétition. En cas d’hypertension artérielle, demander l’avis d’un médecin avant de bloquer la respiration sur des charges lourdes.",
+  "content.notes": "Position de la barre : il s’agit ici du squat barre haute – barre sur le haut des trapèzes, buste plus droit et genoux plus fléchis, donc davantage de travail pour les quadriceps. En squat barre basse, la barre se place quelques centimètres plus bas, sur les deltoïdes postérieurs ; pour la garder au-dessus du milieu du pied, le buste s’incline davantage et les hanches – fessiers, adducteurs et érecteurs du rachis – fournissent une plus grande part du travail (Glassbrook et al., 2017).\nProfondeur : dans l’étude de Kubo et al. (2019), le squat jusqu’à environ 140° de flexion du genou a davantage développé les fessiers et les adducteurs que le demi-squat (90°), pour une hypertrophie identique des quadriceps. Le droit fémoral et les ischio-jambiers n’ont progressé dans aucun des deux groupes – l’extension des jambes et le leg curl s’en chargent.\nChevilles raides : chaussures d’haltérophilie à talon, ou écartement un peu plus large avec les pointes plus ouvertes.\nRepos de 2–3 min : chez des hommes entraînés, des repos plus longs ont apporté plus de force et de masse musculaire que des repos de 1 min (Schoenfeld et al., 2016).",
+  "content.tempo": "3-0-1-1 : environ 3 s de descente contrôlée ; ni pause ni rebond en bas, un changement de sens maîtrisé ; remontée en 1 s environ ; environ 1 s en haut pour reprendre de l’air et se gainer de nouveau.",
+  "content.richCues.rack-setup.text": "Supports aux aisselles, sécurités sous le point bas",
+  "content.richCues.rack-setup.detail": "Régler les supports à une hauteur qui permet de décrocher la barre en fléchissant légèrement les genoux – jamais sur la pointe des pieds. Placer les barres ou sangles de sécurité 3–5 cm sous la hauteur de la barre en bas de votre squat : en cas d’échec, descendre en position basse, poser la barre dessus et se dégager. Pour vérifier : faire un squat à vide à votre profondeur habituelle – la barre ne les touche pas.",
+  "content.richCues.bar-on-traps.text": "Omoplates serrées, barre sur les trapèzes, pas la nuque",
+  "content.richCues.bar-on-traps.detail": "Serrer les omoplates : le haut des trapèzes se contracte et forme un appui juste sous la vertèbre saillante à la base du cou, et la barre repose dessus, centrée grâce aux repères du moletage. Les omoplates restent serrées pendant toute la série – un haut du dos relâché laisse la barre rouler et la poitrine s’affaisser en bas. Pour vérifier : c’est le haut du dos qui porte la barre ; les mains ne font que la maintenir en place.",
+  "content.richCues.hands-elbows.text": "Prise serrée, poignets droits, coudes sous la barre",
+  "content.richCues.hands-elbows.detail": "Saisir la barre avec la prise la plus serrée que les épaules tolèrent sans gêne – en général juste en dehors de la largeur des épaules ; une prise serrée contracte davantage le haut du dos et renforce l’appui. Garder les poignets droits et les coudes orientés vers le bas et légèrement vers l’arrière, pour que la barre repose sur le dos et non sur les mains. Si les poignets ou les coudes sont douloureux, élargir un peu la prise. L’erreur fréquente : coudes hauts derrière soi et poignets cassés qui portent la barre.",
+  "content.richCues.stance.text": "Talons largeur d’épaules, pointes ouvertes à 15–30°",
+  "content.richCues.stance.detail": "L’écartement et l’ouverture des pieds laissent au bassin la place de descendre entre les cuisses et permettent aux genoux d’avancer dans l’axe des pieds. Pour trouver les vôtres, faire quelques squats lents au poids du corps : retenir l’écartement et l’angle qui permettent de descendre le plus bas, talons à plat et dos neutre. Le poids repose sur le milieu du pied – talon, base du gros orteil et base du petit orteil appuient tous sur le sol. L’erreur fréquente : des pieds rapprochés, pointes droites, qui font décoller les talons ou basculer le buste vers l’avant.",
+  "content.richCues.brace.text": "Inspirer dans le ventre, se gainer avant chaque descente",
+  "content.richCues.brace.detail": "En haut, inspirer profondément pour que la taille s’élargisse devant, sur les côtés et dans le dos, puis contracter les abdominaux autour de cet air. La pression à l’intérieur du tronc le rigidifie et maintient la colonne neutre sous la barre ; la garder jusqu’à avoir passé le point le plus difficile de la remontée, et reprendre de l’air à chaque répétition. Pour vérifier : à l’inspiration, le tour de taille s’élargit et les épaules ne montent pas. L’erreur fréquente : expirer en bas, précisément quand le dos est le plus chargé.",
+  "content.richCues.sit-between.text": "Hanches et genoux ensemble : s’asseoir entre les talons",
+  "content.richCues.sit-between.detail": "Commencer la descente en fléchissant hanches et genoux au même moment : le bassin descend et recule légèrement pendant que les genoux avancent et s’ouvrent. Le buste s’incline progressivement – environ 35–45° en bas d’un squat barre haute – en gardant le dos neutre. Envoyer franchement les hanches en arrière au départ fait basculer davantage le buste et déplace le travail des quadriceps vers les hanches et les lombaires. Pour vérifier : le poids reste sur le milieu du pied pendant toute la descente.",
+  "content.richCues.knees-out.text": "Genoux dans l’axe des pieds, même au-delà des orteils",
+  "content.richCues.knees-out.detail": "À la descente, et surtout en sortie de trou, les genoux pointent dans la même direction que les pieds – dans l’axe du 2e–3e orteil. Des genoux qui dépassent les orteils, c’est normal dans un squat profond : si on les bloque, le buste s’incline davantage et la charge passe des genoux vers les hanches et les lombaires. Des genoux qui rentrent imposent au genou une contrainte en torsion. L’erreur fréquente : les genoux qui rentrent juste au moment où la barre commence à remonter.",
+  "content.richCues.depth.text": "Au moins la parallèle : pli de hanche au niveau du genou",
+  "content.richCues.depth.detail": "De profil, le pli de la hanche arrive au niveau du haut de la rotule ou passe en dessous. Plus profond, c’est mieux pour les fessiers et les adducteurs : des squats jusqu’à environ 140° de flexion du genou les ont davantage développés que des demi-squats, pour un développement identique des quadriceps. La limite basse est le point où le bassin commence à passer en rétroversion et où le bas du dos s’arrondit – s’arrêter juste au-dessus. Pour vérifier : filmer une série de profil et contrôler la profondeur et le bassin sur la dernière répétition.",
+  "content.richCues.mid-foot.text": "Barre à la verticale du milieu du pied",
+  "content.richCues.mid-foot.detail": "De profil, la barre se déplace en ligne droite au-dessus du milieu du pied pendant toute la répétition : à cet endroit, la barre et le corps sont en équilibre sur la base d’appui, et la charge se répartit entre genoux et hanches. Une barre qui part en avant envoie le poids sur les orteils et charge davantage les lombaires ; vers l’arrière, elle fait basculer sur les talons. Pour vérifier : sur une vidéo de profil, une verticale tracée depuis le milieu du pied passe par la barre sur chaque image.",
+  "content.richCues.mid-foot.diagram.label": "À la verticale du milieu du pied",
+  "content.richCues.drive-up.text": "Hanches et épaules montent ensemble – repousser le sol",
+  "content.richCues.drive-up.detail": "En sortie de trou, sans rebond, repousser le sol avec tout le pied et faire monter hanches et épaules à la même vitesse, pour que l’inclinaison du buste reste presque constante pendant la première moitié de la remontée. Si les hanches montent d’abord, les genoux se tendent trop tôt, le buste bascule vers l’avant et le travail passe des quadriceps aux lombaires. Pour vérifier : à mi-remontée, l’angle du dos est le même qu’à mi-descente. L’erreur fréquente : les hanches qui montent en premier sur les dernières répétitions de la série.",
+  "content.setupCard.stance": "Talons écartés de la largeur des épaules, pointes ouvertes à 15–30°, poids sur le milieu du pied.",
+  "content.setupCard.position": "Face aux supports, omoplates serrées, barre sur le haut des trapèzes ; reculer de 2–3 petits pas – juste assez pour dégager les supports.",
+  "content.setupCard.machine.0.label": "Supports",
+  "content.setupCard.machine.0.value": "À hauteur des aisselles – décrocher en fléchissant légèrement les genoux",
+  "content.setupCard.machine.1.label": "Barres de sécurité",
+  "content.setupCard.machine.1.value": "3–5 cm sous la hauteur de la barre en bas de votre squat",
+  "content.setupCard.machine.2.label": "Position de la barre",
+  "content.setupCard.machine.2.value": "Sur le haut des trapèzes, sous la vertèbre saillante à la base du cou, centrée",
+  "content.setupCard.machine.3.label": "Prise",
+  "content.setupCard.machine.3.value": "La plus serrée possible sans gêne, en général juste en dehors des épaules ; poignets droits"
+}

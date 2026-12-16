@@ -4,7 +4,7 @@
     {
       "id": "both-pulleys-lowest",
       "text": {
-        "he": "שני הפולים בחור הנמוך, ידית D על כל כבל",
+        "he": "שני הפולים בגובה הנמוך ביותר, ידית D על כל כבל",
         "en": "Pulleys at the lowest hole, a D-handle each"
       },
       "detail": {
@@ -139,7 +139,7 @@
         "en": "A single D-handle on each cable (or a wrist cuff)"
       },
       "note": {
-        "he": "שני הפולים בחור הנמוך ביותר. כבלים מוצלבים: יד ימין אוחזת בכבל השמאלי.",
+        "he": "שני הפולים בגובה הנמוך ביותר. כבלים מוצלבים: יד ימין אוחזת בכבל השמאלי.",
         "en": "Both pulleys on the lowest hole. Cables crossed: your right hand holds the left cable."
       }
     },

@@ -10,6 +10,7 @@
  */
 import { Component, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { ExerciseDef } from '@/core/types'
+import { formatNumber } from '@/core/units'
 import { useL, useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
 import { Button } from '@/ui/Button'
@@ -256,7 +257,7 @@ export function TechniqueViewer({ exercise, compact, tall, below, openMode, musc
                 </button>
                 <button
                   type="button"
-                  aria-label={t.speed(speed === 1 ? '1×' : '0.5×')}
+                  aria-label={t.speed(speed === 1 ? '1×' : `${formatNumber(0.5)}×`)}
                   aria-pressed={speed === 0.5}
                   onClick={() => {
                     select()
@@ -265,7 +266,7 @@ export function TechniqueViewer({ exercise, compact, tall, below, openMode, musc
                   className={overlayButton(OVERLAY_PILL)}
                 >
                   <bdi dir="ltr" className="num">
-                    {speed === 1 ? '1×' : '0.5×'}
+                    {speed === 1 ? '1×' : `${formatNumber(0.5)}×`}
                   </bdi>
                 </button>
                 <span className="sr-only-live" aria-live="polite">

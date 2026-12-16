@@ -218,7 +218,7 @@ translated. The stress case for every width rule is the longest name, "הרחק�
 | P1 | **One hero per state.** REST: the time left. GO: what to lift. HOLD: the hold time. DONE: the summary. Nothing competes with the hero |
 | P2 | **Two presses per set: start, then done, on the watch and on the phone** (3.0.1 for the phone, D38 for the watch, the owner's decision). The watch's START (or LAP) starts the set and then marks it done, and its menu's "Set N already done" logs a set in one press (§2.8); the opt-in music buttons log a set in one press. The card's pill and first action and the app's big button start the set (▶), then log it (✓); the bounce guards of §2.6 stop a double tap from doing both. The classic list view's shade card has no log action (§3.11) |
 | P3 | **Zero unlocks** on the common path. Logging, undoing a log, adding 30 s and fixing reps all work from the lock screen |
-| P4 | **The same words and colours everywhere.** Sky blue is REST and green is GO (the watch still uses yellow for REST until its next build). The state shows as an icon, a colour and a title, never as motion. Exception: the watch shows exercise names in `watchLanguage` (English by default until D15), and the watch and the collapsed hero use the compact load "80×8" without a unit |
+| P4 | **The same words and colours everywhere.** Sky blue is REST and green is GO (the watch still uses yellow for REST until its next build). The state shows as an icon, a colour and a title, never as motion. Exception: the watch shows exercise names in the app's language, or English with "Watch in English" (D76), and the watch and the collapsed hero use the compact load "80×8" without a unit |
 | P5 | **Calm by default.** Exactly one sound and one wrist buzz per rest, both at the rest end. Card updates make no sound. No confetti |
 | P6 | **Verify, never assume** a platform behaviour that differs between phones (promotion, lock-screen taps, colourising), and fall back on a rule |
 | P7 | **Never block logging.** An unknown or implausible value is questioned inline, and the set can always be logged |
@@ -709,8 +709,11 @@ guards cannot drop it. A hello waits behind a press and replaces a queued hello.
   the START label, `tools/menu-model.test.mjs`), `Session.mc` and `Link.mc` (run as JavaScript by
   `tools/session.test.mjs` and `tools/link.test.mjs`), `Feedback.mc` (the haptics).
 
-**Watch screens.** The UI strings follow the watch's own language (`resources-heb`); the exercise names
-follow `watchLanguage` (English by default until D15, P4). The set is always "סט 3/4" / "Set 3/4", and the
+**Watch screens.** The UI strings follow the phone app's language: each non-idle state names it (`lg`:
+"he", "en" or "fr"; "en" when "Watch in English" is on), and the watch keeps the last one for its next
+start. Before any `lg`, and with an older phone, they follow the watch's own language (`resources-heb`,
+`resources-fre`, else English); under a Chinese, Japanese, Korean, Thai or Vietnamese system language
+they stay English (the fonts there have no Hebrew). The exercise names come in the same language (D76). The set is always "סט 3/4" / "Set 3/4", and the
 load is the compact "80×8", the same as the card's collapsed hero.
 
 | State | he | en | Vibration |
@@ -2711,7 +2714,7 @@ REST, GO and HOLD apart.
 
 ### 4.20 Notification strings
 
-`values/workout_session.xml` (en) and `values-iw/workout_session.xml` (he). Expanded strings first, then the
+`values/workout_session.xml` (en) and `values-iw/workout_session.xml` (he); 3.2.0 adds `values-fr/workout_session.xml` (fr, left to right, B1–B10 without the Hebrew-only B3 / B10). Expanded strings first, then the
 collapsed (`ws_c_*`) strings.
 
 | Key | he | en |
@@ -2960,7 +2963,7 @@ Each check is about 1–2 minutes; the whole run takes about 40 minutes.
 | D12 | "Screen always on", the app at arm's length on a bench in daylight | REST and GO can be told apart by colour from 1 m |
 | D13 | **Garmin habit.** On Spotter's watch app: 3 sets pressing LAP at the end of each set and LAP again to start the next; then 3 sets with START only; START at the very start of the workout | 6 sets logged, 0 undos, no set logged before it was done; the first-run hint showed once |
 | D14 | One UI lock-screen notification style: "Details" vs icons only; open the tip's settings button | with Details the card and pill show on the lock screen; with icons only, note the actions needed; note the exact One UI 8 menu path for §4.5 |
-| D15 | `watchLanguage` Hebrew on the Garmin: names, "עכשיו", "סט 3/4", the memo | the Hebrew renders in the right order with no boxes. If it passes, the default follows the plan language (§6.4) |
+| D15 | Hebrew on the Garmin: names, "עכשיו", "סט 3/4", the memo | the Hebrew renders in the right order with no boxes. Since 3.2 (D76) the watch follows the app's language; "Watch in English" stays until this passes |
 | D16 | Finish a workout and never open Spotter: lock the phone after the last set; next day open Spotter | after 10 min the card reads "האימון נשמר"; the watch saved its activity; next day every set is in history and the effort chip appears |
 
 ---
@@ -3101,7 +3104,7 @@ drain(): Promise<{ sid: string; c: 'pause' | 'resume'; at: number }[]>
 | `keepScreenOn` (v2) | `true` → `screenAwake: 'always'` (keeps v2's behaviour); `false` → `'off'`. New installs get `'smart'`. `keepScreenOn` is still written as `screenAwake !== 'off'` so older backups round-trip |
 | `notificationStyle` | absent → `'auto'` |
 | `earbudChime` | absent → `true` |
-| `watchLanguage` | unchanged (`'en'` by default). If D15 passes, a later build makes the default follow the plan language for owners who never changed it |
+| `watchLanguage` | ignored since 3.2 (D76): the watch follows the app's language, or English with `watchEnglish` |
 | Channels | on first v3 start: create the `_v2` channels, then delete `forma_workout_session` and `forma_rest_countdown` as in §4.1 (guarded, retried). Any per-channel customisation of the old LOW channel is lost on purpose, because the LOW setting was the bug. Recorded as an exception to D17 (§6.5) |
 | Live session during the update | on restart, `WorkoutSession` restores from prefs. Missing new snapshot fields fall back to defaults (no `logged.reps` → no reps action; no `lastLogAt` → no log or start guard; no `next` → planned values). The card re-renders under v3 rules |
 | Watch | a v2 watch keeps working (two presses, BACK = undo). The v3 watch app uses the new map only when `ot` arrives |

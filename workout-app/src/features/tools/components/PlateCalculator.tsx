@@ -3,7 +3,7 @@
  * above the tab bar) and PlateCalculatorSheet (pad in the sheet footer).
  */
 import { useMemo, useState } from 'react'
-import { formatNumber, parseDecimal } from '@/core/units'
+import { formatPlain, parseDecimal } from '@/core/units'
 import { useStrings } from '@/i18n'
 import { NumberPad, NumberPadDisplay } from '@/ui/NumberPad'
 import { useUnitLabel } from '@/ui/units'
@@ -96,7 +96,7 @@ export function PlateCalcBody({ state }: { state: PlateCalcState }) {
         calc={state.calc}
         units={state.setup.units}
         onPickTarget={(v) => {
-          state.setValue(formatNumber(v))
+          state.setValue(formatPlain(v))
           state.setEditing(false)
         }}
       />

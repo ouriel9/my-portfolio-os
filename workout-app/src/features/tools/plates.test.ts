@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { lbToKg } from '@/core/units'
+import { lbToKg, setNumberLocale } from '@/core/units'
 import {
   barChoices,
   calcPlates,
@@ -111,6 +111,20 @@ describe('layoutBar', () => {
     const [big, , , , small] = l.plates
     expect(big.h).toBeCloseTo(l.height) // a 450 mm plate fills the height
     expect(big.h / small.h).toBeCloseTo(450 / 160)
+  })
+
+  it('finds a fractional plate in French too: the table keys are never the screen text "2,5"', () => {
+    const look = plateLook(2.5, 'kg')
+    setNumberLocale('fr')
+    try {
+      expect(plateDims(2.5, 'kg')).toEqual([190, 16])
+      expect(plateDims(1.25, 'lb')).toEqual([130, 11])
+      expect(plateDims(1.3, 'kg')).toEqual([160, 13])
+      expect(plateLook(2.5, 'kg')).toEqual(look)
+      expect(() => layoutBar([20, 1.25, 0.75], 'kg')).not.toThrow()
+    } finally {
+      setNumberLocale('en')
+    }
   })
 
   it('centres every plate on the bar axis', () => {

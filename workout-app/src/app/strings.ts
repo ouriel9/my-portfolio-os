@@ -65,4 +65,35 @@ export const shellStrings = defineStrings({
       retry: 'ניסיון חוזר',
     },
   },
+  fr: {
+    tabs: 'Navigation principale',
+    updateAvailable: 'Une nouvelle version de Spotter est prête',
+    updateApplied: 'Spotter a été mis à jour dans une autre fenêtre',
+    reload: 'Recharger',
+    offlineReady: 'Spotter fonctionne désormais hors connexion',
+    loadErrorTitle: 'Impossible de charger cet écran',
+    loadErrorBody: 'Vérifiez la connexion et rechargez. Les séries enregistrées sont conservées sur cet appareil.',
+    reloadApp: 'Recharger Spotter',
+    saveFailed: 'La dernière modification n’a pas été enregistrée sur cet appareil. Libérez de l’espace de stockage ou rechargez Spotter.',
+    storage: {
+      blockedTitle: 'Spotter ne peut rien enregistrer sur cet appareil',
+      blockedBody:
+        'Ce navigateur bloque le stockage pour ce site\u00a0: rien de ce que vous enregistrez ne pourrait être conservé. Cela arrive en navigation privée, ou quand les données de site sont bloquées.',
+      blockedSteps: [
+        'Ouvrez Spotter dans une fenêtre normale, pas en navigation privée.',
+        'Autorisez les données de site (cookies et stockage du site) pour ce site dans les paramètres du navigateur.',
+      ],
+      timeoutTitle: 'Le stockage ne répond pas',
+      timeoutBody: 'Spotter n’a pas encore pu ouvrir ses données sur cet appareil. Un autre onglet Spotter les utilise peut-être, ou le stockage est bloqué.',
+      timeoutSteps: [
+        'Fermez les autres onglets et fenêtres Spotter. Spotter s’ouvrira tout seul dès que le stockage répondra.',
+        'En navigation privée, ouvrez plutôt Spotter dans une fenêtre normale.',
+      ],
+      failedTitle: 'Spotter n’a pas pu ouvrir ses données',
+      failedBody: 'Le stockage de cet appareil a refusé de s’ouvrir. Spotter n’a rien supprimé.',
+      failedSteps: ['Libérez un peu d’espace de stockage sur l’appareil.', 'Fermez complètement Spotter, puis rouvrez-le.'],
+      howTo: 'Pour résoudre le problème',
+      retry: 'Réessayer',
+    },
+  },
 })

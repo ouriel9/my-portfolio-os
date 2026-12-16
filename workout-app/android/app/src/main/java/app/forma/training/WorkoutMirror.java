@@ -150,32 +150,66 @@ final class WorkoutMirror {
     // Model (field names follow SessionPlan / SessionSnapshot in src/native/workoutSession.ts)
     // =========================================================================================
 
-    /** LocalizedText. */
+    // ---- languages (Locale in src/i18n/index.ts) ------------------------------------------------
+
+    /** Hebrew: the default, the only right-to-left one. */
+    static final String LANG_HE = "he";
+    static final String LANG_EN = "en";
+    /** 3.2.0: French (left to right). */
+    static final String LANG_FR = "fr";
+
+    /**
+     * "he" | "en" | "fr" for a language code (any region, any case; "iw" is Android's old code for
+     * Hebrew), else {@code fallback}.
+     */
+    static String language(String code, String fallback) {
+        if (code == null) return fallback;
+        String t = code.trim().toLowerCase(java.util.Locale.ROOT);
+        if (t.equals(LANG_HE) || t.startsWith("he-") || t.startsWith("he_") || t.equals("iw") || t.startsWith("iw-") || t.startsWith("iw_")) return LANG_HE;
+        if (t.equals(LANG_FR) || t.startsWith("fr-") || t.startsWith("fr_")) return LANG_FR;
+        if (t.equals(LANG_EN) || t.startsWith("en-") || t.startsWith("en_")) return LANG_EN;
+        return fallback;
+    }
+
+    /** Only Hebrew reads right to left (B1); English and French are left to right. */
+    static boolean rtl(String language) {
+        return LANG_HE.equals(language);
+    }
+
+    /** LocalizedText: {@code fr} is optional (an older JS build sends he / en only) and falls back to {@code en}. */
     static final class Text {
         final String he;
         final String en;
+        final String fr;
 
         Text(String he, String en) {
+            this(he, en, "");
+        }
+
+        Text(String he, String en, String fr) {
             this.he = he != null ? he : "";
             this.en = en != null ? en : "";
+            this.fr = fr != null ? fr : "";
         }
 
         String get(String locale) {
-            return "he".equals(locale) ? he : en;
+            if (LANG_HE.equals(locale)) return he;
+            if (LANG_FR.equals(locale)) return fr.isEmpty() ? en : fr;
+            return en;
         }
 
         @Override
         public boolean equals(Object o) {
-            return o instanceof Text && ((Text) o).he.equals(he) && ((Text) o).en.equals(en);
+            return o instanceof Text && ((Text) o).he.equals(he) && ((Text) o).en.equals(en) && ((Text) o).fr.equals(fr);
         }
 
         @Override
         public int hashCode() {
-            return he.hashCode() * 31 + en.hashCode();
+            return (he.hashCode() * 31 + en.hashCode()) * 31 + fr.hashCode();
         }
     }
 
-    static final Text EMPTY = new Text("", "");
+    static final Text EMPTY = new Text("", "", "");
 
     /** SessionPlanStep. */
     static final class Step {
@@ -246,7 +280,9 @@ final class WorkoutMirror {
         String title = "";
         long startedAt;
         String units = "kg";
+        /** 'he' | 'en' | 'fr' ({@link #language}): the card's language. */
         String locale = "en";
+        /** 'he' | 'en' | 'fr': the watch's (names, load labels, the media title); the watch's {@code lg}. */
         String watchLanguage = "en";
         List<Step> steps = new ArrayList<>();
         int setsTotal;

@@ -1,6 +1,6 @@
 /** Small pieces shared by the Stretching screens: the dose sentence, the thumbnail, weekday names. */
 import { useMemo } from 'react'
-import { useLocale, useStrings } from '@/i18n'
+import { INTL_LOCALE, useLocale, useStrings } from '@/i18n'
 import { StretchStill } from '@/demo3d/still/StretchStill'
 import { Interp } from '@/features/programs/components/Interp'
 import { Num } from '@/ui'
@@ -45,7 +45,7 @@ export function Thumb({ item, label, size = 44 }: { item: string; label: string;
 export function useWeekdayNames(style: 'short' | 'long' = 'short'): Record<WeekdayIndex, string> {
   const locale = useLocale()
   return useMemo(() => {
-    const f = new Intl.DateTimeFormat(locale === 'he' ? 'he-IL' : 'en-US', {
+    const f = new Intl.DateTimeFormat(INTL_LOCALE[locale], {
       weekday: style,
     })
     // 2024-01-07 is a Sunday.

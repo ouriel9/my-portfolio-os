@@ -1,0 +1,68 @@
+{
+  "id": "preacher-curl-machine",
+  "aliases": [
+    "Larry Scott à la machine",
+    "Pupitre biceps à la machine",
+    "Machine à biceps"
+  ],
+  "content.setup": [
+    "Régler la hauteur du siège pour que, assis bien droit, les aisselles soient calées contre le bord supérieur du pupitre et que l’arrière des bras repose à plat sur toute sa longueur.",
+    "Se décaler sur le siège jusqu’à ce que l’articulation des coudes soit alignée avec l’axe de rotation de la machine (en général signalé).",
+    "Saisir la poignée en supination, à environ la largeur des épaules, poignets droits.",
+    "Pieds à plat au sol, poitrine en léger appui sur le pupitre, épaules basses ; si la position de départ est réglable, la régler pour avoir les coudes presque tendus, plaques toujours décollées."
+  ],
+  "content.execution": [
+    "Depuis un coude presque tendu (environ 5–10° avant le verrouillage), monter la poignée en fléchissant uniquement les coudes.",
+    "Garder l’arrière des bras et les coudes sur le pupitre et les épaules basses – sans décoller du pupitre ni se pencher en arrière.",
+    "S’arrêter quand les avant-bras sont à peu près verticaux et tenir une seconde.",
+    "Descendre en 3 s environ en ralentissant près du bas, et marquer une pause d’une seconde coude presque tendu, plaques toujours décollées."
+  ],
+  "content.cues": [
+    "Aisselles calées sur le pupitre",
+    "Coudes alignés avec l’axe",
+    "Coudes sur le pupitre, épaules basses",
+    "Jusqu’aux avant-bras verticaux, pas plus",
+    "3 s de descente, pause en bas",
+    "Pas de verrouillage en bas"
+  ],
+  "content.mistakes": [
+    "Siège à la mauvaise hauteur. Trop bas, les épaules montent pour passer par-dessus le pupitre ; trop haut, on se penche par-dessus et les coudes glissent au-delà de l’axe ; le régler pour que les aisselles reposent sur le bord supérieur.",
+    "Coudes décalés par rapport à l’axe. La poignée glisse dans les mains et la résistance ne correspond plus à l’angle du coude ; se décaler sur le siège jusqu’à aligner l’articulation des coudes avec l’axe.",
+    "Coudes qui décollent du pupitre en haut. C’est une flexion de l’épaule : les deltoïdes antérieurs aident et les avant-bras dépassent la verticale trop tôt ; garder l’arrière des bras sur le pupitre.",
+    "Épaules haussées ou buste penché en arrière pour finir une répétition. Les trapèzes supérieurs et le dos terminent la répétition à la place des fléchisseurs du coude ; alléger la charge et garder les épaules basses.",
+    "Bas de l’amplitude escamoté. Les demi-répétitions en haut manquent la partie étirée, celle où le bas du biceps a le plus progressé (Pedrosa 2023) ; descendre jusqu’au coude presque tendu à chaque répétition.",
+    "Descente lâchée jusqu’au coude verrouillé. Cela charge d’un coup l’articulation et le biceps étiré ; ralentir sur la fin et s’arrêter 5–10° avant le verrouillage."
+  ],
+  "content.breathing": "Inspirer pendant la descente et la pause en bas ; expirer pendant la montée.",
+  "content.notes": "Nom : c’est le curl au pupitre (Larry Scott) ; le « banc romain » est un autre appareil, le banc à lombaires. Intérêt : bras posés sur le pupitre, le bas de l’amplitude – le biceps au plus étiré – est la partie qui compte. Pedrosa 2023 a entraîné un bras sur la première moitié d’un curl au pupitre à l’haltère (0–68° depuis l’extension) et l’autre sur la seconde moitié (68–135°) : la première moitié a davantage développé le bas du biceps et fait plus progresser le 1RM sur l’amplitude complète. Kassiano 2025 a observé que le curl au pupitre développait davantage la partie basse (distale) des fléchisseurs du coude et le curl incliné la partie haute (proximale) – les deux se complètent. Courbe de résistance : avec des charges libres, le curl au pupitre est le plus dur près du bas et presque sans charge en haut (Oliveira 2009) ; sur machine, c’est la came qui fixe la courbe. Poignées : des poignées neutres, si la machine en a, retirent au biceps sa fonction de supination.",
+  "content.tempo": "3-1-1-1 : descente en 3 s en ralentissant près du bas ; pause de 1 s coude presque tendu, plaques décollées de la pile, pour que le biceps tienne la charge en position étirée et que la répétition suivante parte sans rebond ; montée en 1 s ; 1 s de maintien, avant-bras à peu près verticaux.",
+  "content.richCues.armpits-on-pad.text": "Siège réglé : aisselles calées sur le bord du pupitre",
+  "content.richCues.armpits-on-pad.detail": "Régler la hauteur du siège pour que, assis bien droit, les aisselles reposent sur le bord supérieur du pupitre, l’arrière des bras à plat sur sa longueur et la poitrine en léger appui. Un siège trop bas fait monter les épaules pour passer par-dessus le pupitre ; trop haut, il oblige à se pencher par-dessus et les coudes glissent au-delà de l’axe. Repère : les épaules restent loin des oreilles et l’arrière des bras touche le pupitre sur toute sa longueur ; noter le numéro du siège dans « Mes réglages ».",
+  "content.richCues.elbows-on-pivot.text": "Articulation du coude alignée avec l’axe de la machine",
+  "content.richCues.elbows-on-pivot.detail": "La poignée tourne autour d’un axe situé au bas du pupitre, en général signalé par un point ou un autocollant. Se décaler sur le siège jusqu’à aligner l’articulation des coudes avec cet axe : la poignée tourne alors avec les avant-bras, et la résistance de la machine correspond à l’angle du coude sur toute l’amplitude. Quand les coudes sont décalés par rapport à l’axe, la poignée glisse dans les mains et le coude est poussé ou tiré à chaque répétition. Repère : les mains ne glissent pas sur la poignée pendant la répétition.",
+  "content.richCues.underhand-grip.text": "Supination à largeur d’épaules, poignets droits",
+  "content.richCues.underhand-grip.detail": "Tenir la poignée paumes vers le haut, à environ la largeur des épaules, poignets droits dans l’alignement des avant-bras. En supination complète, le biceps remplit ses deux fonctions – fléchir le coude et tourner l’avant-bras – et travaille donc le plus (Coratella 2023). Enrouler les poignets en haut ou les casser vers l’arrière en bas reporte la charge sur les avant-bras et l’articulation du poignet. Repère : les jointures restent dans l’alignement des avant-bras du début à la fin.",
+  "content.richCues.arms-stay-on-pad.text": "Arrière des bras sur le pupitre, épaules basses",
+  "content.richCues.arms-stay-on-pad.detail": "Le pupitre maintient les bras, le coude est donc la seule articulation qui bouge : l’arrière des bras et les coudes restent sur le pupitre toute la série, épaules basses et omoplates immobiles. Des coudes qui décollent en haut, ou des épaules qui s’enroulent vers l’avant par-dessus le pupitre, c’est une flexion de l’épaule – les deltoïdes antérieurs aident et les avant-bras dépassent la verticale trop tôt ; hausser les épaules ou se pencher en arrière confie la fin du mouvement aux trapèzes et au dos. Repère : le pupitre ne perd jamais le contact avec les coudes, même à la dernière répétition.",
+  "content.richCues.start-long-not-locked.text": "Coude presque tendu en bas – sans verrouiller",
+  "content.richCues.start-long-not-locked.detail": "En bas, les coudes sont presque tendus, environ 5–10° avant le verrouillage complet, plaques toujours décollées de la pile. C’est la position étirée du biceps et la partie qui compte le plus : travailler la moitié basse d’un curl au pupitre a davantage développé le bas du biceps et fait plus progresser la force que travailler la moitié haute (Pedrosa 2023). Se laisser tomber vite jusqu’au verrouillage charge d’un coup l’articulation et le muscle étiré. Repère : si la position de départ est réglable, la régler pour atteindre cet angle plaques décollées.",
+  "content.richCues.curl-only-elbows.text": "Fléchir seulement les coudes, avant-bras à la verticale",
+  "content.richCues.curl-only-elbows.detail": "Monter la poignée vers le visage en un arc fluide, en ne bougeant que les coudes, et s’arrêter quand les avant-bras sont à peu près verticaux ; tenir une seconde à cet endroit. Aller au-delà décolle les coudes du pupitre ou enroule les épaules vers l’avant, sans ajouter de travail pour le biceps. Repère : si le haut ne peut être atteint qu’en lançant la charge ou en décollant du pupitre, la charge est trop lourde.",
+  "content.richCues.curl-only-elbows.diagram.label": "Arc autour de l’axe",
+  "content.richCues.slow-negative.text": "Descendre en 3 s, pause d’une seconde en bas",
+  "content.richCues.slow-negative.detail": "Laisser descendre la poignée sous contrôle en trois secondes environ, en inspirant, et ralentir près du bas. Y marquer une pause d’une seconde, plaques décollées, puis enchaîner la répétition suivante sans rebond : c’est ainsi le biceps, et non l’élan, qui tient la charge en position étirée. Repère : compter trois à la descente et un en bas, et expirer pendant la montée.",
+  "content.richCues.slow-negative.diagram.phases.0.label": "Montée",
+  "content.richCues.slow-negative.diagram.phases.1.label": "Maintien",
+  "content.richCues.slow-negative.diagram.phases.2.label": "Descente",
+  "content.richCues.slow-negative.diagram.phases.3.label": "Pause",
+  "content.setupCard.stance": "Pieds à plat au sol, genoux à environ 90°.",
+  "content.setupCard.position": "Assis bien droit, poitrine en léger appui sur le pupitre, aisselles sur son bord supérieur, épaules basses.",
+  "content.setupCard.machine.0.label": "Hauteur du siège",
+  "content.setupCard.machine.0.value": "Aisselles calées sur le bord supérieur du pupitre ; arrière des bras à plat dessus",
+  "content.setupCard.machine.1.label": "Coudes",
+  "content.setupCard.machine.1.value": "Alignés avec l’axe de la machine (en général un point signalé)",
+  "content.setupCard.machine.2.label": "Poignée",
+  "content.setupCard.machine.2.value": "Prise en supination, mains à environ la largeur des épaules",
+  "content.setupCard.machine.3.label": "Position de départ (si réglable)",
+  "content.setupCard.machine.3.value": "Coudes à environ 5–10° du verrouillage, plaques toujours décollées"
+}

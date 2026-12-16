@@ -114,7 +114,7 @@ final class LiveActivityNotifications {
             if (o.has("pausedAt")) pausedAt = o.isNull("pausedAt") ? null : (Long) o.optLong("pausedAt");
             if (o.has("pausedMs")) pausedMs = Math.max(0L, o.optLong("pausedMs", pausedMs));
             if (o.has("checkAt")) checkAt = o.optLong("checkAt", checkAt);
-            if (o.has("locale")) locale = "en".equals(o.optString("locale")) ? "en" : "he";
+            if (o.has("locale")) locale = WorkoutMirror.language(o.optString("locale"), WorkoutMirror.LANG_HE); // 'he' | 'en' | 'fr'
             if (o.has("notificationStyle")) {
                 String st = o.optString("notificationStyle", "auto");
                 notificationStyle = "card".equals(st) || "live".equals(st) ? st : "auto";
@@ -343,7 +343,7 @@ final class LiveActivityNotifications {
         long now = System.currentTimeMillis();
         WorkoutCopy.Strings s = strings(ctx, st.locale);
         ensureChannels(ctx, s);
-        boolean rtl = "he".equals(st.locale);
+        boolean rtl = WorkoutMirror.rtl(st.locale);
         String title = title(s, st);
         String text = text(s, st, now);
         WorkoutCopy.Action primary = st.paused()

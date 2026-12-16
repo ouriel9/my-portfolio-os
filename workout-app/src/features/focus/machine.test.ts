@@ -43,8 +43,8 @@ function set(id: string, seId: string, index: number, kind: SetKind = 'normal', 
   }
 }
 
-const NAMES: Record<string, { he: string; en: string }> = { bench: { he: 'לחיצה', en: 'Bench' }, fly: { he: 'פרפר', en: 'Fly' }, plank: { he: 'פלאנק', en: 'Plank' } }
-const lookup = (id: string) => ({ name: NAMES[id] ?? { he: id, en: id }, logType: id === 'plank' ? ('duration' as const) : ('weight_reps' as const), perHand: id === 'curl' })
+const NAMES: Record<string, { he: string; en: string; fr: string }> = { bench: { he: 'לחיצה', en: 'Bench', fr: 'Bench' }, fly: { he: 'פרפר', en: 'Fly', fr: 'Fly' }, plank: { he: 'פלאנק', en: 'Plank', fr: 'Plank' } }
+const lookup = (id: string) => ({ name: NAMES[id] ?? { he: id, en: id, fr: id }, logType: id === 'plank' ? ('duration' as const) : ('weight_reps' as const), perHand: id === 'curl' })
 
 function makePlan(exercises: SessionExercise[], sets: WorkoutSet[], ghosts: Record<string, Partial<FocusValues>> = {}): FocusPlan {
   const session: Pick<Session, 'id' | 'startedAt' | 'title' | 'exercises'> = { id: 's', startedAt: T0 - 60_000, title: 'A', exercises }

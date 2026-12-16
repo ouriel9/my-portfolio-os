@@ -6,7 +6,7 @@
  */
 import { useState } from 'react'
 import { setSettings } from '@/app/settings'
-import { formatNumber, parseDecimal } from '@/core/units'
+import { formatPlain, parseDecimal } from '@/core/units'
 import { useStrings } from '@/i18n'
 import { Button } from '@/ui/Button'
 import { ListGroup, ListRow } from '@/ui/List'
@@ -167,7 +167,7 @@ export function BarPickerSheet({
             label={t.otherBar}
             detail={isCustom ? <Num value={setup.bar} unit={unit} /> : undefined}
             selected={isCustom}
-            onClick={() => setCustom(isCustom ? formatNumber(setup.bar) : '')}
+            onClick={() => setCustom(isCustom ? formatPlain(setup.bar) : '')}
           />
         </ListGroup>
       ) : (

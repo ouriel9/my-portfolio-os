@@ -187,7 +187,7 @@ export const settingsStrings = defineStrings({
     workout: 'אימון',
     workoutSummary: 'מסך האימון, מסך דולק, מאמץ, מפות שרירים',
     muscleMaps: 'מפות שרירים',
-    timerSummary: 'מנוחה ברירת מחדל, הספירה, התראות',
+    timerSummary: 'ברירת מחדל למנוחה, הספירה, התראות',
     watchSummary: 'Garmin, שדות בשעון, כפתורי מוזיקה, ייבוא',
     platesSummary: 'המוט והפלטות שיש בחדר הכושר',
     stretchSummary: 'יד דומיננטית, בקהנד',
@@ -331,7 +331,175 @@ export const settingsStrings = defineStrings({
     licencesHelp: 'האפליקציה בנויה בעזרת פרויקטי הקוד הפתוח האלה וה‑SDK של Garmin Connect IQ.',
     demosCredit: 'ההדגמות של התרגילים משתמשות בבובת התלת־ממד של Spotter.',
   },
+  fr: {
+    title: 'Paramètres',
+
+    general: 'Général',
+    workout: 'Séance',
+    workoutSummary: 'Écran de séance, écran allumé, effort, cartes musculaires',
+    muscleMaps: 'Cartes musculaires',
+    timerSummary: 'Repos par défaut, compteur, alertes',
+    watchSummary: 'Garmin, champs de la montre, boutons multimédias, import',
+    platesSummary: 'La barre et les disques disponibles',
+    stretchSummary: 'Main dominante, revers',
+    profileSummary: 'Sexe, année de naissance, fréquence cardiaque',
+    dataSummary: 'Sauvegarde, restauration, export',
+    aboutSummary: 'Version, licences, confidentialité',
+    language: 'Langue',
+    units: 'Unité de poids',
+    unitsGroup: 'Unités',
+    weight: 'Poids',
+    unitsHelp: 'La barre et les disques passent à l’équipement standard de cette unité.',
+    unitNames: { kg: 'Kilogrammes (kg)', lb: 'Livres (lb)' },
+    unitShort: { kg: 'kg', lb: 'lb' },
+    theme: 'Apparence',
+    themeNames: { system: 'Selon le téléphone', dark: 'Sombre', light: 'Clair' },
+    weekStart: 'Premier jour de la semaine',
+    weekDays: { sun: 'Dimanche', mon: 'Lundi' },
+    weekAuto: 'Selon la langue',
+    weekAutoHelp: 'Dimanche en hébreu, lundi en anglais et en français',
+
+    rpe: 'Colonne RPE',
+    rpeHelp: 'Noter l’effort de chaque série. Facultatif.',
+    distance: 'Distance',
+    distanceNames: { km: 'Kilomètres (km)', mi: 'Miles (mi)' },
+    distanceShort: { km: 'km', mi: 'mi' },
+    treadmillSpeed: 'Vitesse sur tapis',
+    speedNames: { kmh: 'km/h', mph: 'mph' },
+    speedHelp: 'L’unité peut être changée à chaque saisie dans le formulaire. L’allure s’affiche à côté dans tous les cas.',
+    sessionEffort: 'Demander l’effort ressenti',
+    sessionEffortHelp: 'Une note de 0 à 10 en fin de séance, facultative. Elle alimente la charge d’entraînement de la semaine.',
+    profile: 'Profil',
+    sex: 'Sexe',
+    sexNames: { male: 'Homme', female: 'Femme', unset: 'Non renseigné' },
+    birthYear: 'Année de naissance',
+    restingHr: 'Fréquence cardiaque au repos',
+    maxHr: 'Fréquence cardiaque maximale',
+    bpm: 'bpm',
+    notSetProfile: 'Non renseigné',
+    profileFooter: 'Ces données servent uniquement à estimer les calories et les zones cardiaques. Elles restent sur ce téléphone et dans vos fichiers de sauvegarde, et ne sont jamais envoyées ailleurs.',
+    clearValue: 'Effacer',
+    invalidRange: (lo: number, hi: number) => `Un nombre entre ${lo} et ${hi}.`,
+
+    plates: 'Barre et disques',
+
+
+    data: 'Données',
+    exportBackup: 'Exporter une sauvegarde',
+    exportBackupHelp: 'Un seul fichier JSON avec toutes les données',
+    importBackup: 'Importer une sauvegarde',
+    importBackupHelp: 'Remplace les données de cet appareil',
+    importText: 'Importer depuis un texte',
+    importTextHelp: 'Coller une sauvegarde copiée sous forme de texte',
+    exportCsv: 'Exporter les séries en CSV',
+    exportCsvHelp: 'Pour les tableurs',
+    storage: 'Stockage sur cet appareil',
+    storageProtected: 'Protégé contre le nettoyage automatique',
+    storageUnprotected: 'Non protégé : le navigateur peut l’effacer s’il manque d’espace',
+    storageUnknown: 'Détails du stockage indisponibles ici',
+    protect: 'Protéger les données',
+    protectFailed: 'Le navigateur ne l’a pas autorisé. Installer Spotter sur l’écran d’accueil le permet en général.',
+    dataFooter: 'Exportez une sauvegarde de temps en temps et conservez-la ailleurs que sur ce téléphone.',
+
+    deleteAll: 'Supprimer toutes les données',
+    deleteAllTitle: 'Supprimer toutes les données ?',
+    deleteAllBody: 'Toutes les séances, séries, programmes et paramètres de cet appareil seront supprimés. Exportez d’abord une sauvegarde si vous risquez d’en avoir besoin.',
+    deleteAllDone: 'Toutes les données ont été supprimées',
+
+    exportTitle: 'Exporter une sauvegarde',
+    exportCsvTitle: 'Exporter les séries',
+    exportSummary: (sessions: number, sets: number) =>
+      `${sessions < 2 ? '{sessions} séance' : '{sessions} séances'} · ${sets < 2 ? '{sets} série' : '{sets} séries'} · {size}`,
+    exportCsvSummary: (sets: number) => `${sets < 2 ? '{sets} série' : '{sets} séries'} · {size}`,
+    saveFile: 'Enregistrer le fichier',
+    share: 'Partager',
+    copyText: 'Copier en texte',
+    saved: (name: string) => `Fichier enregistré : ${name}`,
+    saveFailed: 'Le fichier n’a pas été enregistré. Réessayez, ou utilisez « Copier en texte ».',
+    copied: 'Copié. Conservez-le dans une note ou un e-mail ; « Importer depuis un texte » permet de le restaurer.',
+    copiedCsv: 'Copié. Collez-le dans un tableur.',
+    copyFailed: 'La copie a échoué. Utilisez plutôt « Enregistrer le fichier ».',
+    shareFailed: 'Le partage a échoué. Utilisez plutôt « Enregistrer le fichier ».',
+    exportFailed: 'L’export n’a pas abouti. Réessayez.',
+    nativeHint: '« Enregistrer le fichier » vous demande où le conserver, par exemple dans Téléchargements ou un dossier dans le cloud.',
+
+    importTitle: 'Remplacer toutes les données par cette sauvegarde ?',
+    importBody: (sessions: number, sets: number, programs: number) =>
+      `Sauvegarde du {date} : ${sessions < 2 ? '{sessions} séance' : '{sessions} séances'}, ${sets < 2 ? '{sets} série' : '{sets} séries'}, ${programs < 2 ? '{programs} programme' : '{programs} programmes'}. Tout ce qui se trouve actuellement sur cet appareil sera remplacé.`,
+    importConfirm: 'Remplacer toutes les données',
+    importDropped: (n: number) =>
+      n < 2 ? 'Une série qui n’appartient à aucune séance du fichier sera ignorée.' : '{n} séries qui n’appartiennent à aucune séance du fichier seront ignorées.',
+    importActivities: (n: number) => (n < 2 ? 'Elle contient aussi une activité.' : 'Elle contient aussi {n} activités.'),
+    importRemovesActivities: (n: number) =>
+      n < 2
+        ? 'Une activité présente sur ce téléphone ne figure pas dans cette sauvegarde et sera supprimée.'
+        : '{n} activités présentes sur ce téléphone ne figurent pas dans cette sauvegarde et seront supprimées.',
+    importRemovesLive: 'Y compris l’activité en cours.',
+    importRemovesHeartRate: (n: number) =>
+      n < 2
+        ? 'Un enregistrement de fréquence cardiaque absent de cette sauvegarde sera aussi supprimé.'
+        : '{n} enregistrements de fréquence cardiaque absents de cette sauvegarde seront aussi supprimés.',
+    importRemovesRoutines: (n: number) =>
+      n < 2
+        ? 'Une routine d’étirements absente de cette sauvegarde sera aussi supprimée.'
+        : '{n} routines d’étirements absentes de cette sauvegarde seront aussi supprimées.',
+    importRepairs: {
+      duplicateActivities: (n: number) =>
+        n < 2
+          ? 'Une activité figure deux fois dans le fichier ; seule sa copie la plus récente sera importée.'
+          : '{n} activités figurent plusieurs fois dans le fichier ; seule la copie la plus récente de chacune sera importée.',
+      clearedActivityLinks: (n: number) =>
+        n < 2
+          ? 'Une activité faisait partie d’une séance absente du fichier ; elle sera importée séparément.'
+          : '{n} activités faisaient partie de séances absentes du fichier ; elles seront importées séparément.',
+      droppedHeartRate: (n: number) =>
+        n < 2
+          ? 'Un enregistrement de fréquence cardiaque ne se rattache à rien dans le fichier et sera ignoré.'
+          : '{n} enregistrements de fréquence cardiaque ne se rattachent à rien dans le fichier et seront ignorés.',
+      clearedAfterSession: (n: number) =>
+        n < 2
+          ? 'Une séance d’étirements suivait une séance absente du fichier ; elle sera importée séparément.'
+          : '{n} séances d’étirements suivaient des séances absentes du fichier ; elles seront importées séparément.',
+      droppedTennisFields: (n: number) =>
+        n < 2
+          ? 'Le détail du score d’un match de tennis est endommagé dans le fichier ; le match sera importé sans ce détail.'
+          : 'Le détail du score de {n} matchs de tennis est endommagé dans le fichier ; ils seront importés sans ce détail.',
+    },
+    importKeeps: 'Cet appareil conserve sa langue ({language}), ses unités ({units}) et son apparence.',
+    importTakesDisplay: 'La langue, les unités et l’apparence proviennent de la sauvegarde.',
+    importDone: 'Sauvegarde restaurée',
+    importUndone: 'Données précédentes rétablies',
+    restoredSummary: (sessions: number, sets: number) =>
+      `${sessions < 2 ? '{sessions} séance' : '{sessions} séances'} · ${sets < 2 ? '{sets} série' : '{sets} séries'}`,
+    importErrors: {
+      format: 'Ce fichier n’est pas une sauvegarde Spotter. Choisissez un fichier nommé {file}, ou {oldFile} provenant de Forma.',
+      version: 'Cette sauvegarde provient d’une version plus récente de Spotter. Mettez l’application à jour, puis importez-la de nouveau.',
+      damaged: 'Ce fichier de sauvegarde est endommagé et n’a pas pu être lu. Essayez une autre copie.',
+      read: 'Impossible d’ouvrir le fichier. Réessayez.',
+      write: 'La sauvegarde n’a pas pu être restaurée. Vos données n’ont pas été modifiées.',
+    },
+
+    importTextTitle: 'Importer une sauvegarde depuis un texte',
+    importTextLabel: 'Texte de la sauvegarde',
+    importTextHint: 'Collez la sauvegarde entière, exactement telle qu’elle a été copiée.',
+    pasteText: 'Coller depuis le presse-papiers',
+    importTextConfirm: 'Importer la sauvegarde',
+    importTextErrors: {
+      format: 'Ce texte n’est pas une sauvegarde Spotter. Copiez de nouveau la sauvegarde entière et collez-la ici.',
+      version: 'Cette sauvegarde provient d’une version plus récente de Spotter. Mettez l’application à jour, puis importez-la de nouveau.',
+      damaged: 'Ce texte de sauvegarde est incomplet ou endommagé. Copiez de nouveau la sauvegarde entière.',
+      read: 'Impossible de lire le presse-papiers. Appuyez de manière prolongée sur le champ pour coller.',
+      empty: 'Le presse-papiers est vide. Copiez d’abord le texte de la sauvegarde.',
+    },
+
+    about: 'À propos',
+    version: 'Version',
+    privacy: 'Vos données sont stockées uniquement sur cet appareil. Aucun compte, aucun suivi, et tout fonctionne hors connexion.',
+    licences: 'Licences et crédits',
+    licencesHelp: 'Spotter s’appuie sur ces projets open source et sur le SDK Connect IQ de Garmin.',
+    demosCredit: 'Les démonstrations d’exercices utilisent le mannequin 3D propre à Spotter.',
+  },
 })
 
 /** Language names are always shown in their own language. */
-export const LANGUAGE_NAMES = { he: 'עברית', en: 'English' } as const
+export { LANGUAGE_NAMES } from '@/i18n'

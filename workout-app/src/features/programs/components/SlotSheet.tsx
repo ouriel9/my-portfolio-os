@@ -9,7 +9,7 @@
  */
 import { useEffect, useRef, useState } from 'react'
 import type { ExerciseDef, ProgramExercise, ProgramWorkout } from '@/core/types'
-import { formatWeight, fromDisplayClean, parseDecimal, stepFor } from '@/core/units'
+import { formatWeightPlain, fromDisplayClean, parseDecimal, stepFor } from '@/core/units'
 import { useOverlay } from '@/app/overlays'
 import { BidiText } from '@/features/exercises/components/BidiText'
 import { exerciseCaption } from '@/features/exercises/text'
@@ -65,7 +65,7 @@ export function SlotSheet({ programId, workout, slotId, open, onOpenChange, look
     if (open) setTyped(null) // start from the stored value each time the sheet opens
   }
   const mine = slot && typed?.slotId === slot.id ? typed : null
-  const weight = mine ? mine.value : slot?.targetKg != null ? formatWeight(slot.targetKg, units) : ''
+  const weight = mine ? mine.value : slot?.targetKg != null ? formatWeightPlain(slot.targetKg, units) : ''
   const padOpen = open && !!live && !!mine?.editing
   const setPadOpen = (editing: boolean) => {
     if (slot) setTyped({ slotId: slot.id, value: weight, editing })

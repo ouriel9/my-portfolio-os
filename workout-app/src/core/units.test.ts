@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
+  decimalMark,
+  formatPlain,
+  formatWeightPlain,
+  localizeDecimal,
+  setNumberLocale,
+  thousandsMark,
   healIncrementKg,
   formatNumber,
   formatWeight,
@@ -125,5 +131,30 @@ describe('healIncrementKg: lb steps older builds stored as exact kg', () => {
   })
   it('leaves every increment the app stores today alone', () => {
     for (const v of [0.5, 1, 1.25, 2, 2.5, 5, 10]) expect(healIncrementKg(v)).toBe(v)
+  })
+})
+
+describe('number marks of the UI language (D74)', () => {
+  it('French writes a decimal comma; Hebrew and English a point', () => {
+    expect(formatNumber(82.5, 2, 'fr')).toBe('82,5')
+    expect(formatNumber(82.5, 2, 'he')).toBe('82.5')
+    expect(formatNumber(82.5, 2, 'en')).toBe('82.5')
+    expect(formatWeight(1.25, 'kg', 'fr')).toBe('1,25')
+    expect(formatNumber(80, 2, 'fr')).toBe('80')
+  })
+  it('an input value stays "." in every language, and a typed comma still parses', () => {
+    setNumberLocale('fr')
+    try {
+      expect(formatPlain(82.5)).toBe('82.5')
+      expect(formatWeightPlain(82.5, 'kg')).toBe('82.5')
+      expect(formatNumber(82.5)).toBe('82,5')
+      expect(localizeDecimal('0.5×')).toBe('0,5×')
+      expect(parseDecimal('82,5')).toBe(82.5)
+      expect(thousandsMark()).toBe('\u202f')
+      expect(decimalMark()).toBe(',')
+    } finally {
+      setNumberLocale('he')
+    }
+    expect(thousandsMark()).toBe(',')
   })
 })

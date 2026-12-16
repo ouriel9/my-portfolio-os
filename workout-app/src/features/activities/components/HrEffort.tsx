@@ -8,6 +8,7 @@
  *  - `HrZonesBar`: the share of the readings in zones 1–5 as one bar (the numbers are in its label
  *    and in the heart-rate group's zone rows below, so the bar is never the only way to read them).
  */
+import { percentText } from '@/core/units'
 import { useState, type ReactNode } from 'react'
 import { countedEffort, type HrEffortOk, type HrEffortResult } from '@/core/hrEffort'
 import { effortWord, effortWordNear, isEffort } from '@/core/effort'
@@ -69,7 +70,7 @@ function HowLine({ hr, racket }: { hr: HrEffortOk; racket: boolean }) {
     )
   const parts: ReactNode[] = [method]
   if (racket) parts.push(t.howWrist)
-  if (hr.notes.includes('gaps')) parts.push(<Interp text={t.howGaps} values={{ p: <Num value={`${Math.round((1 - hr.coverage) * 100)}%`} /> }} />)
+  if (hr.notes.includes('gaps')) parts.push(<Interp text={t.howGaps} values={{ p: <Num value={percentText(Math.round((1 - hr.coverage) * 100))} /> }} />)
   if (hr.notes.includes('sparse')) parts.push(t.howSparse)
   if (hr.notes.includes('max-exceeded')) parts.push(t.howMaxLow)
   parts.push(t.howRule)

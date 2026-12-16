@@ -26,4 +26,16 @@ export const chartStrings = defineStrings({
     axisFrom: (v: string) => `הציר מתחיל ב־${v}, לא ב־0.`,
     noData: 'עוד לא נרשם כלום בטווח הזה.',
   },
+  fr: {
+    keyboardHint: 'Utilisez les flèches gauche et droite pour passer d’un point à l’autre.',
+    date: 'Date',
+    value: 'Valeur',
+    pr: 'Record',
+    prLong: 'Record personnel',
+    lowConfidence: 'estimation d’après 11–12\u00a0répétitions',
+    onePoint: 'Encore une séance enregistrée et une courbe s’affichera.',
+    twoPoints: 'Deux séances pour l’instant. La tendance se précisera avec quelques séances de plus.',
+    axisFrom: (v: string) => `L’axe commence à ${v}, pas à 0.`,
+    noData: 'Rien d’enregistré sur cette période pour l’instant.',
+  },
 })

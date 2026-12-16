@@ -437,6 +437,8 @@ public class WorkoutWatchTest {
         assertEquals(new ArrayList<Integer>(), WorkoutWatch.state(p, m.state(), T0, 3).get("wf"));
         p.restDisplay = 0;
         p.watchFields = null;
+        // 3.2.0 (lane L1): lg, the watch's language, in every non-idle state
+        assertEquals("en", ready.get("lg"));
 
         // The pending load wins before the set; in rest the logged set's load
         m.state().pendingWeightKg = 42.5;
@@ -956,5 +958,72 @@ public class WorkoutWatchTest {
         WorkoutWatch.Message old = WorkoutWatch.parse(msg("t", "hello", "p", 1, "av", 3));
         assertNull(old.ws);
         assertNull(old.t0);
+    }
+
+    // ---- 3.2.0: the watch's language (lg) and French -----------------------------------------------
+
+    /** benchCurl with French names and labels on bench only (curl has none: an older JS build). */
+    static WorkoutMirror.Plan frenchBenchCurl(String watchLanguage) {
+        WorkoutMirror.Plan p = WorkoutMirrorTest.benchCurl();
+        p.locale = "fr";
+        p.watchLanguage = watchLanguage;
+        for (WorkoutMirror.Step st : p.steps) {
+            if (!"Bench".equals(st.exercise.en)) continue;
+            st.exercise = new WorkoutMirror.Text(st.exercise.he, st.exercise.en, "Développé couché");
+            st.weightLabel = new WorkoutMirror.Text(st.weightLabel.he, st.weightLabel.en, st.weightLabel.en.replace('.', ','));
+        }
+        return p;
+    }
+
+    @Test
+    public void everyNonIdleStateCarriesTheWatchLanguage() {
+        for (String lang : new String[] { "he", "en", "fr" }) {
+            WorkoutMirror.Plan p = frenchBenchCurl(lang);
+            WorkoutMirror m = WorkoutMirrorTest.started(p);
+            assertEquals(lang, WorkoutWatch.state(p, m.state(), T0, 1).get("lg"));
+            m.press(WorkoutMirror.C_START, null, T0, WorkoutMirror.SRC_WATCH);
+            assertEquals(lang, WorkoutWatch.state(p, m.state(), T0 + 1_000, 2).get("lg"));
+            m.press(WorkoutMirror.C_FINISH, null, T0 + 30_000, WorkoutMirror.SRC_WATCH);
+            Map<String, Object> rest = WorkoutWatch.state(p, m.state(), T0 + 31_000, 3);
+            assertEquals(lang, rest.get("lg"));
+            assertPlainValues(rest);
+            // the preview nn takes only its own keys
+            Object nn = rest.get("nn");
+            if (nn instanceof Map) assertFalse(((Map<?, ?>) nn).containsKey("lg"));
+        }
+        // without a session id too (every non-idle state), and an unknown language is English
+        WorkoutMirror.Plan p = frenchBenchCurl("de");
+        p.sessionId = "";
+        WorkoutMirror m = WorkoutMirrorTest.started(p);
+        Map<String, Object> w = WorkoutWatch.state(p, m.state(), T0, 1);
+        assertFalse(w.containsKey("sid"));
+        assertEquals("en", w.get("lg"));
+        // idle states have none: the watch keeps the last one
+        assertFalse(WorkoutWatch.idle(T0, 1).containsKey("lg"));
+        assertFalse(WorkoutWatch.idle(T0, 1, "s", "save").containsKey("lg"));
+        assertFalse(WorkoutWatch.idleSuspended(T0, 1, "s").containsKey("lg"));
+    }
+
+    @Test
+    public void aFrenchWatchGetsFrenchNamesAndEnglishWhereJsSentNone() {
+        WorkoutMirror.Plan p = frenchBenchCurl("fr");
+        WorkoutMirror m = WorkoutMirrorTest.started(p);
+        m.press(WorkoutMirror.C_START, null, T0, WorkoutMirror.SRC_WATCH);
+        m.press(WorkoutMirror.C_FINISH, null, T0 + 30_000, WorkoutMirror.SRC_WATCH);
+        Map<String, Object> rest = WorkoutWatch.state(p, m.state(), T0 + 60_000, 7);
+        assertEquals("fr", rest.get("lg"));
+        assertEquals("Développé couché", rest.get("ex"));
+        assertEquals("80 kg", rest.get("w"));
+        assertEquals("Développé couché · 80 kg × 8", rest.get("nx"));
+        // the curl has no French: its English name and label
+        WorkoutMirror.Step curl = p.steps.get(3);
+        assertEquals("Curl · 12.5 kg × 10", WorkoutWatch.nextLine(curl, "fr"));
+        // the same plan with "watch in English": English names, lg en
+        WorkoutMirror.Plan en = frenchBenchCurl("en");
+        WorkoutMirror me = WorkoutMirrorTest.started(en);
+        Map<String, Object> ready = WorkoutWatch.state(en, me.state(), T0, 1);
+        assertEquals("en", ready.get("lg"));
+        assertEquals("Bench", ready.get("ex"));
+        assertEquals("40 kg", ready.get("w"));
     }
 }

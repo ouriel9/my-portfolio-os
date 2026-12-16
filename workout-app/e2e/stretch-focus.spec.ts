@@ -102,7 +102,7 @@ test('a routine runs by itself: get-ready, hold, +10 s, pause and resume, skip, 
 
   // Row 35: the get-ready counts down by itself (no rest dock, no rest timer).
   await inState(page, 'prep')
-  await expect(itemName(page)).toHaveText('מתיחת כתף אחורית, יד חוצה')
+  await expect(itemName(page)).toHaveText('מתיחת כתף אחורית, יד לרוחב החזה')
   await expect(sideBadge(page)).toHaveText('ימין')
   await expect(page.locator('[data-exercise-block]')).toContainText('סט 1 מתוך 2')
   await expect(button(page, 'pause')).toBeVisible()
@@ -144,12 +144,12 @@ test('a routine runs by itself: get-ready, hold, +10 s, pause and resume, skip, 
   await waitOut(page)
   await inState(page, 'hold')
   // The last hold of the item says what comes next.
-  await expect(page.locator('[data-sub-line]')).toContainText('הבא: מתיחת מכופפי הירך')
+  await expect(page.locator('[data-sub-line]')).toContainText('הבא: מתיחת כופפי הירך')
   await waitOut(page)
 
   // A new item: the get-ready, then the right side, then the switch (words only), then the left.
   await inState(page, 'prep')
-  await expect(itemName(page)).toContainText('מכופפי הירך')
+  await expect(itemName(page)).toContainText('כופפי הירך')
   await waitOut(page)
   await inState(page, 'hold')
   await expect(sideBadge(page)).toHaveText('ימין')
@@ -189,7 +189,7 @@ test('hidden without the watch: the session pauses; back, the sheet continues fr
   // Row 40: continue from the item (the default), or jump.
   const sheet = page.locator('[data-resume-sheet]')
   await expect(sheet).toBeVisible()
-  await expect(sheet.locator('[data-resume="continue"]')).toContainText('המשך מ: מתיחת כתף אחורית, יד חוצה · ימין')
+  await expect(sheet.locator('[data-resume="continue"]')).toContainText('המשך מ: מתיחת כתף אחורית, יד לרוחב החזה · ימין')
   await expect(sheet.locator('[data-resume="continue"]')).toContainText('הושהה 1:30')
   await expect(sheet.locator('[data-resume="jump"]')).toContainText('מעבר למקום שבו התוכנית הייתה עכשיו')
   await sheet.locator('[data-resume="continue"]').click()
@@ -208,7 +208,7 @@ test('hidden without the watch: the session pauses; back, the sheet continues fr
   await sheet.locator('[data-resume="jump"]').click()
   await expect(sheet).toBeHidden()
   await expect.poll(async () => Number(await progress(page).getAttribute('aria-valuenow'))).toBeGreaterThanOrEqual(2)
-  await expect(itemName(page)).toContainText('מכופפי הירך')
+  await expect(itemName(page)).toContainText('כופפי הירך')
 
   // Closing the sheet keeps the pause.
   await setHidden(page, true)
@@ -404,7 +404,7 @@ for (const locale of ['he', 'en'] as const)
         await shot('6-again-or-switch')
         // Through to the hip flexor's PNF holds.
         for (let i = 0; i < 40; i++) {
-          if ((await itemName(page).innerText()).match(/מכופפי הירך|hip-flexor/i) && (await root(page).getAttribute('data-stretch-state')) === 'hold') break
+          if ((await itemName(page).innerText()).match(/כופפי הירך|hip-flexor/i) && (await root(page).getAttribute('data-stretch-state')) === 'hold') break
           await waitOut(page)
         }
         await tick(page, 2)

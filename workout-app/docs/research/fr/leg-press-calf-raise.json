@@ -1,0 +1,66 @@
+{
+  "id": "leg-press-calf-raise",
+  "aliases": [
+    "Mollets à la presse",
+    "Calf press",
+    "Extension des pieds à la presse"
+  ],
+  "content.setup": [
+    "Régler le dossier de sorte que le bas du dos reste en appui même jambes tendues (environ 45° par rapport au sol).",
+    "Poser l’avant-pied sur le bord inférieur de la plateforme, talons dans le vide, pieds écartés de la largeur des hanches, pointes droites.",
+    "Pousser le chariot jusqu’à genoux tendus (sans forcer en hyperextension) et déverrouiller les poignées de sécurité ; si la machine le permet, régler les butées de sécurité juste sous l’amplitude de travail.",
+    "Garder le dos en appui sur le dossier et les genoux à cet angle pendant toute la série."
+  ],
+  "content.execution": [
+    "Laisser la plateforme repousser l’avant-pied vers soi en 2 s environ, jusqu’à l’étirement complet des mollets, talons sous le bord.",
+    "Maintenir l’étirement 2 s – sans rebond.",
+    "Pousser par le gros orteil et le deuxième orteil en 1 s environ, jusqu’à l’extension complète des chevilles.",
+    "Tenir 1 s en haut, puis redescendre lentement dans l’étirement ; les genoux ne bougent jamais.",
+    "Après la dernière répétition, verrouiller les poignées de sécurité avant de retirer les pieds."
+  ],
+  "content.cues": [
+    "Genoux tendus et fixes",
+    "Avant-pied sur le bord",
+    "Étirement complet, 2 s, sans rebond",
+    "Monter jusqu’en haut, par le gros orteil",
+    "Verrouiller les sécurités avant de sortir"
+  ],
+  "content.mistakes": [
+    "Rebond en position basse. C’est l’élasticité du tendon d’Achille qui soulève la charge à la place du muscle, précisément dans la phase d’étirement ; marquer une pause de 1–2 s en étirement.",
+    "Des répétitions courtes et rapides dans la moitié haute seulement. C’est cette moitié qui a le moins développé le muscle ; descendre jusqu’à l’étirement complet à chaque répétition.",
+    "Genoux qui se fléchissent et se tendent. Les quadriceps déplacent le chariot pendant que le gastrocnémien se raccourcit et travaille moins ; garder le même angle de genou pendant toute la série et alléger la charge.",
+    "Seulement les orteils sur le bord. Sous la charge, le pied peut glisser et le chariot redescend ; placer l’avant-pied sur le bord et porter des chaussures qui accrochent.",
+    "Pieds retirés avant le verrouillage des sécurités. Le chariot déverrouillé redescend sur vous ; verrouiller les poignées de sécurité tant que les genoux sont encore tendus, puis sortir."
+  ],
+  "content.breathing": "Respirer en rythme : expirer en montant, inspirer à la descente et dans l’étirement ; ne pas bloquer la respiration pendant la série. Une crampe vive ou une douleur au tendon d’Achille impose d’arrêter la série.",
+  "content.notes": "Genoux tendus : le gastrocnémien croise aussi le genou. Les extensions des mollets debout (genou tendu) l’ont fait grossir plusieurs fois plus que les extensions assis genou à 90°, alors que le soléaire a progressé autant dans les deux cas (Kinoshita et al., 2023) – d’où cette version, genoux tendus.\nAmplitude : Kassiano et al. (2023) ont entraîné leurs sujets précisément sur une presse : la moitié basse, en étirement (de 25° d’étirement à la position neutre), a fait progresser le gastrocnémien médial de 15 %, contre environ 7 % en amplitude complète et 3 % pour la moitié haute. Faire des répétitions complètes avec une pause en étirement et, en fin de série, continuer par des répétitions partielles dans la moitié basse.\nAngle des pieds : les pointes vers l’extérieur ont favorisé le chef médial, les pointes vers l’intérieur le chef latéral (Nunes et al., 2020).\nSécurité : le chariot est déverrouillé pendant que les genoux sont tendus – une charge maîtrisée, des chaussures qui accrochent, et verrouiller les sécurités avant de sortir.",
+  "content.tempo": "2-2-1-1 : 2 s de descente jusqu’à l’étirement ; une pause de 2 s en bas supprime le rebond du tendon d’Achille, pour que ce soit le muscle qui lance la montée ; environ 1 s de montée ; 1 s de maintien en flexion plantaire complète.",
+  "content.richCues.balls-on-edge.text": "Avant-pied sur le bord bas, talons dans le vide",
+  "content.richCues.balls-on-edge.detail": "Placer l’avant-pied – la zone large et ferme juste derrière les orteils – sur le bord inférieur de la plateforme, talons dans le vide en dessous. Les chevilles ont ainsi la place de descendre jusqu’à l’étirement complet. Seulement les orteils sur le bord, c’est dangereux : sous la charge, le pied peut glisser et le chariot redescend d’un coup. Pour vérifier : avant de déverrouiller les sécurités, c’est l’avant-pied – pas seulement les orteils – qui est bien calé sur le bord.",
+  "content.richCues.feet-straight.text": "Pieds largeur des hanches, pointes droites",
+  "content.richCues.feet-straight.detail": "Placer les pieds parallèles, écartés de la largeur des hanches. Pointes légèrement vers l’extérieur, c’est le chef interne du mollet qui a le plus progressé ; légèrement vers l’intérieur, le chef externe ; droites, les deux travaillent et c’est la position la plus stable sous lourde charge. Pour vérifier : genou, cheville et deuxième orteil sont alignés.",
+  "content.richCues.knees-fixed.text": "Genoux tendus, et l’angle ne change jamais",
+  "content.richCues.knees-fixed.detail": "Le gastrocnémien croise aussi le genou : genou tendu, il reste long et travaille, alors que genou fléchi à 90°, il n’a presque pas progressé. Tendus – mais pas en hyperextension – et au même angle pendant toute la série ; fléchir et tendre les genoux fait bouger le chariot avec les quadriceps, et les mollets travaillent moins. Pour vérifier : seules les chevilles bougent, comme une charnière de porte.",
+  "content.richCues.safety-first.text": "Chariot déverrouillé : charge maîtrisée, pieds bien calés",
+  "content.richCues.safety-first.detail": "Dans cet exercice, les poignées de sécurité sont ouvertes pendant que les jambes sont tendues, et rien n’arrête le chariot si un pied glisse. Donc : des chaussures à semelle qui accroche, une charge parfaitement maîtrisée et – si la machine le permet – des butées de sécurité juste sous l’amplitude de travail. Si un pied bouge sur le bord en cours de série, s’arrêter, verrouiller les sécurités et se replacer. Pour vérifier : à la fin de chaque série, les sécurités sont verrouillées avant que les pieds ne quittent la plateforme.",
+  "content.richCues.deep-stretch.text": "Laisser descendre les talons, tenir 1–2 s en étirement",
+  "content.richCues.deep-stretch.detail": "En bas, laisser la plateforme repousser l’avant-pied vers vous jusqu’à ce que les talons passent sous le bord et que la cheville arrive en fin d’amplitude, puis tenir 1–2 s. Dans une étude menée sur une presse, travailler uniquement la moitié basse, en étirement, a fait progresser le chef interne du mollet plus du double de ce qu’a donné l’amplitude complète. La pause laisse l’élasticité du tendon d’Achille se dissiper : c’est le muscle – pas le tendon – qui lance la montée. L’erreur fréquente : des répétitions rapides et courtes dans la partie haute seulement.",
+  "content.richCues.big-toe-drive.text": "Pousser par le gros orteil et le deuxième orteil",
+  "content.richCues.big-toe-drive.detail": "À la montée, garder la pression sous la base du gros orteil et du deuxième orteil. Près du haut, le pied a tendance à rouler sur son bord externe et la cheville bascule vers l’extérieur sous la charge – c’est moins stable, et les talons partent sur le côté. Pour vérifier : les talons montent et descendent en ligne droite, et la pression reste sous le gros orteil.",
+  "content.richCues.full-point.text": "Monter au maximum sur l’avant-pied, tenir 1 s",
+  "content.richCues.full-point.detail": "Monter jusqu’à ce que la cheville ne puisse plus s’étendre – comme sur la pointe des pieds – et tenir une seconde. Ce maintien prouve que c’est le muscle qui a soulevé la charge, pas l’élan. Le haut compte moins que le bas : quand la force manque en fin de série, continuer par des répétitions partielles dans la moitié basse, pas dans la moitié haute. Pour vérifier : si vous ne pouvez pas tenir le haut une seconde, la charge est trop lourde.",
+  "content.richCues.tempo.text": "Descendre lentement en 2 secondes, sans rebond en bas",
+  "content.richCues.tempo.detail": "Une seconde de montée, une seconde de maintien en haut, deux secondes de descente et deux en étirement. Descendre vite et rebondir en bas laisse le tendon renvoyer la charge, et le muscle travaille moins ; mieux vaut une charge qui permet ce tempo qu’une charge lourde sur une amplitude courte. Pour vérifier : compter dans votre tête à chaque répétition.",
+  "content.richCues.tempo.diagram.phases.0.label": "Montée",
+  "content.richCues.tempo.diagram.phases.1.label": "Contraction",
+  "content.richCues.tempo.diagram.phases.2.label": "Descente",
+  "content.richCues.tempo.diagram.phases.3.label": "Étirement",
+  "content.richCues.breathing.text": "Expirer en montant, inspirer en descendant",
+  "content.richCues.breathing.detail": "Les séries de mollets comptent beaucoup de répétitions et le muscle brûle : on a tendance à bloquer sa respiration sans s’en rendre compte. Expirer en montant, inspirer en descendant et dans l’étirement ; une respiration régulière évite les vertiges et aide à garder le tempo. Pour vérifier : une forte brûlure dans le mollet est normale ; une crampe vive ou une douleur au tendon d’Achille impose d’arrêter la série.",
+  "content.setupCard.stance": "Avant-pied sur le bord inférieur de la plateforme, talons dans le vide, pieds écartés de la largeur des hanches, pointes droites. Genoux tendus et fixes.",
+  "content.setupCard.position": "Même machine que la presse à cuisses : hanches, dos et tête en appui, mains sur les poignées. Pousser le chariot jusqu’à genoux tendus, et seulement ensuite déverrouiller les sécurités.",
+  "content.setupCard.machine.0.label": "Dossier",
+  "content.setupCard.machine.0.value": "Un angle qui garde le bas du dos en appui même genoux tendus (environ 45° par rapport au sol dans l’animation). Si des ischio-jambiers raides décollent le bas du dos, l’incliner d’un cran de plus vers l’arrière",
+  "content.setupCard.machine.1.label": "Butées de sécurité",
+  "content.setupCard.machine.1.value": "Si la machine en a, juste sous l’amplitude de travail ; verrouiller les poignées de sécurité avant de retirer les pieds"
+}

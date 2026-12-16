@@ -3,7 +3,7 @@
  * first run. Rep ranges / rests follow docs/research/training-science.md.
  */
 import { uid } from '@/core/id'
-import type { LocalizedText, Program, ProgramExercise, ProgramWorkout } from '@/core/types'
+import type { Locale, LocalizedText, Program, ProgramExercise, ProgramWorkout } from '@/core/types'
 
 type Slot = [exerciseId: string, sets: number, repMin: number, repMax: number, restSec: number]
 
@@ -30,7 +30,7 @@ export interface ProgramTemplate {
   /** Number of distinct workouts in the rotation. */
   split: string
   /** A fresh program from this template, in `locale`; it records `templateId` (= this id). */
-  build: (locale: 'he' | 'en') => Program
+  build: (locale: Locale) => Program
 }
 
 const program = (name: string, workouts: ProgramWorkout[]): Program => {
@@ -59,19 +59,30 @@ const F = {
     lower: 'Lower body',
     full: 'Full body',
   },
+  fr: {
+    a: 'Pectoraux · Triceps · Épaules · Abdominaux',
+    b: 'Dos · Biceps · Jambes',
+    push: 'Pectoraux · Épaules · Triceps',
+    pull: 'Dos · Biceps · Deltoïdes postérieurs',
+    legs: 'Jambes · Sangle abdominale',
+    upper: 'Haut du corps',
+    lower: 'Bas du corps',
+    full: 'Corps entier',
+  },
 }
 
 const DEFS: ProgramTemplate[] = [
   {
     id: 'my-ab',
-    name: { he: 'התוכנית שלי · A/B', en: 'My program · A/B' },
+    name: { he: 'התוכנית שלי · A/B', en: 'My program · A/B', fr: 'Mon programme · A/B' },
     description: {
       he: 'חזה, יד אחורית, כתפיים ובטן מול גב, יד קדמית ורגליים. 4 סטים לתרגיל, מתח 8 סטים.',
       en: 'Chest, triceps, shoulders & abs vs. back, biceps & legs. 4 sets each, pull-ups 8 sets.',
+      fr: 'Pectoraux, triceps, épaules et abdominaux en alternance avec dos, biceps et jambes. 4 séries par exercice, 8 pour les tractions.',
     },
     split: 'A/B',
     build: (l) =>
-      program(l === 'he' ? 'התוכנית שלי' : 'My program', [
+      program({ he: 'התוכנית שלי', en: 'My program', fr: 'Mon programme' }[l], [
         workout('A', F[l].a, [
           ['barbell-bench-press', 4, 6, 10, 180],
           ['decline-barbell-bench-press', 4, 8, 12, 150],
@@ -101,15 +112,16 @@ const DEFS: ProgramTemplate[] = [
   },
   {
     id: 'ppl',
-    name: { he: 'דחיפה · משיכה · רגליים', en: 'Push · Pull · Legs' },
+    name: { he: 'דחיפה · משיכה · רגליים', en: 'Push · Pull · Legs', fr: 'Poussée · Tirage · Jambes' },
     description: {
       he: 'פיצול ABC קלאסי. מתאים ל־3 עד 6 אימונים בשבוע.',
       en: 'Classic ABC split. Run it 3–6 days a week.',
+      fr: 'Split ABC classique. De 3 à 6 séances par semaine.',
     },
     split: 'A/B/C',
     build: (l) =>
-      program(l === 'he' ? 'דחיפה · משיכה · רגליים' : 'Push · Pull · Legs', [
-        workout(l === 'he' ? 'דחיפה' : 'Push', F[l].push, [
+      program({ he: 'דחיפה · משיכה · רגליים', en: 'Push · Pull · Legs', fr: 'Poussée · Tirage · Jambes' }[l], [
+        workout({ he: 'דחיפה', en: 'Push', fr: 'Poussée' }[l], F[l].push, [
           ['barbell-bench-press', 4, 6, 10, 180],
           ['incline-dumbbell-press', 3, 8, 12, 120],
           ['standing-overhead-press', 3, 6, 10, 180],
@@ -117,7 +129,7 @@ const DEFS: ProgramTemplate[] = [
           ['rope-triceps-pushdown', 3, 10, 15, 90],
           ['overhead-cable-triceps-extension', 3, 10, 15, 90],
         ]),
-        workout(l === 'he' ? 'משיכה' : 'Pull', F[l].pull, [
+        workout({ he: 'משיכה', en: 'Pull', fr: 'Tirage' }[l], F[l].pull, [
           ['pull-up', 4, 5, 12, 120],
           ['barbell-bent-over-row', 3, 6, 10, 180],
           ['lat-pulldown', 3, 8, 12, 120],
@@ -125,7 +137,7 @@ const DEFS: ProgramTemplate[] = [
           ['barbell-curl', 3, 8, 12, 90],
           ['seated-hammer-curl', 3, 8, 12, 90],
         ]),
-        workout(l === 'he' ? 'רגליים' : 'Legs', F[l].legs, [
+        workout({ he: 'רגליים', en: 'Legs', fr: 'Jambes' }[l], F[l].legs, [
           ['barbell-back-squat', 4, 5, 8, 180],
           ['romanian-deadlift', 3, 6, 10, 180],
           ['leg-press', 3, 8, 12, 150],
@@ -137,15 +149,16 @@ const DEFS: ProgramTemplate[] = [
   },
   {
     id: 'upper-lower',
-    name: { he: 'עליון · תחתון', en: 'Upper · Lower' },
+    name: { he: 'עליון · תחתון', en: 'Upper · Lower', fr: 'Haut · Bas' },
     description: {
       he: 'פיצול A/B של פלג גוף עליון ותחתון. 4 אימונים בשבוע.',
       en: 'Upper/lower A/B split. Four days a week.',
+      fr: 'Split haut du corps / bas du corps en A/B. Quatre séances par semaine.',
     },
     split: 'A/B',
     build: (l) =>
-      program(l === 'he' ? 'עליון · תחתון' : 'Upper · Lower', [
-        workout(l === 'he' ? 'עליון' : 'Upper', F[l].upper, [
+      program({ he: 'עליון · תחתון', en: 'Upper · Lower', fr: 'Haut · Bas' }[l], [
+        workout({ he: 'עליון', en: 'Upper', fr: 'Haut du corps' }[l], F[l].upper, [
           ['barbell-bench-press', 4, 6, 10, 180],
           ['barbell-bent-over-row', 4, 6, 10, 180],
           ['seated-dumbbell-shoulder-press', 3, 8, 12, 120],
@@ -154,7 +167,7 @@ const DEFS: ProgramTemplate[] = [
           ['barbell-curl', 3, 8, 12, 90],
           ['lying-ez-bar-skull-crusher', 3, 8, 12, 90],
         ]),
-        workout(l === 'he' ? 'תחתון' : 'Lower', F[l].lower, [
+        workout({ he: 'תחתון', en: 'Lower', fr: 'Bas du corps' }[l], F[l].lower, [
           ['barbell-back-squat', 4, 5, 8, 180],
           ['romanian-deadlift', 3, 6, 10, 180],
           ['bulgarian-split-squat', 3, 8, 12, 90],
@@ -167,15 +180,16 @@ const DEFS: ProgramTemplate[] = [
   },
   {
     id: 'full-body',
-    name: { he: 'כל הגוף', en: 'Full body' },
+    name: { he: 'כל הגוף', en: 'Full body', fr: 'Corps entier' },
     description: {
       he: 'אימון אחד שחוזר על עצמו, 2 עד 3 פעמים בשבוע. מתאים למתחילים.',
       en: 'One repeating session, 2–3 days a week. Great for beginners.',
+      fr: 'Une seule séance qui se répète, 2 à 3 fois par semaine. Idéal pour débuter.',
     },
     split: 'A',
     build: (l) =>
-      program(l === 'he' ? 'כל הגוף' : 'Full body', [
-        workout(l === 'he' ? 'מלא' : 'Full', F[l].full, [
+      program({ he: 'כל הגוף', en: 'Full body', fr: 'Corps entier' }[l], [
+        workout({ he: 'מלא', en: 'Full', fr: 'Corps entier' }[l], F[l].full, [
           ['barbell-back-squat', 3, 5, 8, 180],
           ['barbell-bench-press', 3, 6, 10, 180],
           ['lat-pulldown', 3, 8, 12, 120],

@@ -9,18 +9,24 @@
  */
 
 export type ID = string
-export type Locale = 'he' | 'en'
+export type Locale = 'he' | 'en' | 'fr'
 export type Units = 'kg' | 'lb'
 export type ThemePref = 'system' | 'dark' | 'light'
 
-/** Text that exists in both supported languages. */
+/**
+ * Text in every supported language (3.2, D74). Bundled content has all three; a stored record made
+ * by an older build (a custom exercise's name, an imported label) may lack `fr` at run time, so
+ * read it through `pickText` / `useL().text` (src/i18n), never `t[locale]` alone.
+ */
 export interface LocalizedText {
   he: string
   en: string
+  fr: string
 }
 export interface LocalizedList {
   he: string[]
   en: string[]
+  fr: string[]
 }
 
 /* ───────────────────────── Muscles & equipment ───────────────────────── */
@@ -786,8 +792,16 @@ export interface Settings {
   watchMediaControl: boolean
   /** v2: talk to the Spotter Connect IQ watch app when Garmin Connect is installed. On by default. */
   garminEnabled: boolean
-  /** v2: language of exercise names sent to the watch (watch fonts may lack Hebrew). */
-  watchLanguage: Locale
+  /**
+   * v2: the language of the exercise names sent to the watch ('en' by default). Ignored since 3.2
+   * (D76): the watch follows `locale` unless `watchEnglish` is on. Kept for backups and older builds.
+   */
+  watchLanguage?: Locale
+  /**
+   * 3.2 (D76): the watch in English (its exercise names and its own words) whatever the app's
+   * language, for a watch on which Hebrew does not read well. Off: the watch follows `locale`.
+   */
+  watchEnglish: boolean
   /* ── v3 (defaults merged by repo.getSettings / withSettingsDefaults; nothing is migrated) ── */
   /** Distance and pace unit. Follows `units` (kg → km, lb → mi) until the lifter picks one. */
   distanceUnit: DistanceUnit

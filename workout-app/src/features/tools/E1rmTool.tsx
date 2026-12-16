@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { E1RM_CHART_MAX_REPS, estimate1RM, rpeToRir } from '@/core/lifting'
-import { parseDecimal } from '@/core/units'
+import { parseDecimal, percentText } from '@/core/units'
 import { useStrings } from '@/i18n'
 import { cn } from '@/ui/cn'
 import { ListGroup, ListRow } from '@/ui/List'
@@ -111,7 +111,7 @@ export function E1rmTool() {
                 rows={percentTable(e1rm, step).map((row) => ({
                   key: row.pct,
                   cells: [
-                    <Num value={`${row.pct}%`} />,
+                    <Num value={percentText(row.pct)} />,
                     <Num value={row.load} unit={unit} />,
                     row.reps == null ? <Num value={null} /> : <Num value={t.repsAbout(String(row.reps))} />,
                   ],

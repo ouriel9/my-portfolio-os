@@ -4,12 +4,13 @@
  * form for these words.
  */
 import type { Locale } from '@/core/types'
+import { INTL_LOCALE } from '@/i18n'
 
 const rules = new Map<Locale, Intl.PluralRules>()
 
 export function pluralCategory(locale: Locale, n: number): Intl.LDMLPluralRule {
   let r = rules.get(locale)
-  if (!r) rules.set(locale, (r = new Intl.PluralRules(locale === 'he' ? 'he-IL' : 'en-GB')))
+  if (!r) rules.set(locale, (r = new Intl.PluralRules(INTL_LOCALE[locale])))
   return r.select(Math.abs(n))
 }
 

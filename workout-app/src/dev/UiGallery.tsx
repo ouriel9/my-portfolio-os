@@ -238,7 +238,8 @@ const copy = {
 
 export default function UiGallery() {
   const locale = useLocale()
-  const g = copy[locale]
+  // A dev page: its own copy is he / en; French shows the English copy around the French components.
+  const g = copy[locale === 'he' ? 'he' : 'en']
   const c = common[locale]
   const [theme, setTheme] = useState<'dark' | 'light'>(
     document.documentElement.dataset.theme === 'light' ? 'light' : 'dark',
@@ -273,6 +274,7 @@ export default function UiGallery() {
           options={[
             { value: 'he', label: 'עברית' },
             { value: 'en', label: 'English' },
+            { value: 'fr', label: 'Français' },
           ]}
         />
       </div>

@@ -70,7 +70,7 @@ export const DEFAULT_SETTINGS: Settings = {
   defaultStartMode: 'focus',
   watchMediaControl: false,
   garminEnabled: true,
-  watchLanguage: 'en',
+  watchEnglish: false,
   // v3 (V3-SPEC §4.1). distanceUnit here is only the fallback: withSettingsDefaults derives it
   // from `units` until the lifter picks one.
   distanceUnit: 'km',
@@ -147,6 +147,7 @@ export function withSettingsDefaults(row?: Partial<Settings> | null): Settings {
   s.restShowTotal = bool(r.restShowTotal, DEFAULT_SETTINGS.restShowTotal)
   s.watchFields = watchFieldsOf(r.watchFields)
   s.watchRepCount = bool(r.watchRepCount, DEFAULT_SETTINGS.watchRepCount)
+  s.watchEnglish = bool(r.watchEnglish, DEFAULT_SETTINGS.watchEnglish)
   if (r.dominantHand !== 'right' && r.dominantHand !== 'left') delete s.dominantHand
   if (r.backhand !== 'one' && r.backhand !== 'two') delete s.backhand
   return s

@@ -140,7 +140,7 @@ test.describe('fixed training days', () => {
     await expect(dayRow(page, 'Tuesday', 'Workout B')).toBeVisible()
 
     // Reminder: a time per program (it fires in the Android app only).
-    await page.getByText('Reminder on training days').click()
+    await page.getByText('Reminders on training days').click()
     await expect(page.getByText('Reminders work in the Android app.')).toBeVisible()
     const time = page.getByLabel('Reminder time')
     await expect(time).toHaveValue('18:00')

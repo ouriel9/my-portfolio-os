@@ -1,8 +1,77 @@
+import Toybox.Application;
 import Toybox.Lang;
+import Toybox.System;
 import Toybox.WatchUi;
 
-// Every UI string, loaded once. English in resources/, Hebrew in resources-heb/
-// (picked by the watch language).
+// The language of the watch's own words (menus, labels, toasts; the exercise names come from the
+// phone): "en", "he" or "fr". Each non-idle `state` names the phone app's language (`lg`; "en" when
+// the lifter asked for the watch in English). The last one is kept, so the next start and tennis on
+// its own use it; before any, the language of the strings the watch's own language picked (LangCode:
+// resources-heb, resources-fre or the English base). Connect IQ picks those by the system language
+// only, so the words are read from a table per language instead (resources/txt, tools/gen-txt.mjs).
+module Words {
+    var code as String = "en";        // the language Txt and TennisTxt are built in now
+    var _kept as String or Null = null; // the `lg` in Storage
+
+    // At app start: the last `lg` the phone sent, else the watch's own language.
+    function atStart() as String {
+        var v = null;
+        try {
+            v = Application.Storage.getValue("lg");
+        } catch (e) {
+        }
+        if (v instanceof Lang.String) {
+            _kept = v;
+            code = fit(v);
+        } else {
+            code = fit(WatchUi.loadResource(Rez.Strings.LangCode) as String);
+        }
+        return code;
+    }
+
+    // A state's `lg`: kept when it is new; the language to show from now on.
+    function use(lg as String) as String {
+        var k = _kept;
+        if (k == null || !k.equals(lg)) {
+            _kept = lg;
+            try {
+                Application.Storage.setValue("lg", lg);
+            } catch (e) {
+            }
+        }
+        code = fit(lg);
+        return code;
+    }
+
+    // "he" and "fr" need the fonts the firmware ships for them. Every part number of the three
+    // devices draws them with one font set, shared by every system language except Chinese,
+    // Japanese, Korean and Thai (each its own font) and Vietnamese (its own font on the 47 mm);
+    // under those the watch's own words stay English (SDK Device_Reference, the fonts per language).
+    function fit(lg as String) as String {
+        if (!lg.equals("he") && !lg.equals("fr")) {
+            return "en";
+        }
+        var sl = System.getDeviceSettings().systemLanguage;
+        if (sl == System.LANGUAGE_CHS || sl == System.LANGUAGE_CHT || sl == System.LANGUAGE_JPN
+                || sl == System.LANGUAGE_KOR || sl == System.LANGUAGE_THA || sl == System.LANGUAGE_VIE) {
+            return "en";
+        }
+        return lg;
+    }
+
+    // The words of language `c`, by string id (the ids of resources/strings).
+    function table(c as String) as Dictionary {
+        var id = Rez.JsonData.TxtEn;
+        if (c.equals("he")) {
+            id = Rez.JsonData.TxtHe;
+        } else if (c.equals("fr")) {
+            id = Rez.JsonData.TxtFr;
+        }
+        return Application.loadResource(id) as Dictionary;
+    }
+}
+
+// Every UI string of the workout, loaded once per language from its table (Words).
 class Txt {
     var appName as String;
     var idle as String;
@@ -98,97 +167,100 @@ class Txt {
     var undoingWord as String;  // the undo toast, drawn with the waiting dots
     var prevLabel as String;    // the previous set field (D56): "Prev 80 kg × 8"
     var rtl as Boolean; // the strings read right to left (Hebrew)
+    var lang as String; // "en" | "he" | "fr": the table they came from (Words)
 
-    function initialize() {
-        appName = WatchUi.loadResource(Rez.Strings.AppName) as String;
-        idle = WatchUi.loadResource(Rez.Strings.Idle) as String;
-        connecting = WatchUi.loadResource(Rez.Strings.Connecting) as String;
-        noPhone = WatchUi.loadResource(Rez.Strings.NoPhone) as String;
-        noPhoneHint = WatchUi.loadResource(Rez.Strings.NoPhoneHint) as String;
-        updateTitle = WatchUi.loadResource(Rez.Strings.UpdateTitle) as String;
-        updateWatch = WatchUi.loadResource(Rez.Strings.UpdateWatch) as String;
-        updatePhone = WatchUi.loadResource(Rez.Strings.UpdatePhone) as String;
-        exerciseLabel = WatchUi.loadResource(Rez.Strings.Exercise) as String;
-        setLabel = WatchUi.loadResource(Rez.Strings.Set) as String;
-        restLabel = WatchUi.loadResource(Rez.Strings.Rest) as String;
-        overtime = WatchUi.loadResource(Rez.Strings.Overtime) as String;
-        repsUnit = WatchUi.loadResource(Rez.Strings.RepsUnit) as String;
-        secsUnit = WatchUi.loadResource(Rez.Strings.SecsUnit) as String;
-        nextLabel = WatchUi.loadResource(Rez.Strings.Next) as String;
-        doneTitle = WatchUi.loadResource(Rez.Strings.Done) as String;
-        setsLabel = WatchUi.loadResource(Rez.Strings.Sets) as String;
-        timeLabel = WatchUi.loadResource(Rez.Strings.Time) as String;
-        finishSave = WatchUi.loadResource(Rez.Strings.FinishSave) as String;
-        menuTitle = WatchUi.loadResource(Rez.Strings.MenuTitle) as String;
-        endRest = WatchUi.loadResource(Rez.Strings.EndRest) as String;
-        endWorkout = WatchUi.loadResource(Rez.Strings.EndWorkout) as String;
-        exitApp = WatchUi.loadResource(Rez.Strings.ExitApp) as String;
-        tennis = WatchUi.loadResource(Rez.Strings.TnTitle) as String;
-        dropSaved = WatchUi.loadResource(Rez.Strings.TnDropSaved) as String;
-        cfDropSaved = WatchUi.loadResource(Rez.Strings.TnCfDropSaved) as String;
-        deleteAct = WatchUi.loadResource(Rez.Strings.TnCfDeleteAct) as String;
-        confirmEnd = WatchUi.loadResource(Rez.Strings.ConfirmEnd) as String;
-        undoLabel = WatchUi.loadResource(Rez.Strings.Undo) as String;
-        nowLabel = WatchUi.loadResource(Rez.Strings.Now) as String;
-        loggedFmt = WatchUi.loadResource(Rez.Strings.LoggedFmt) as String;
-        lateFmt = WatchUi.loadResource(Rez.Strings.LateFmt) as String;
-        prLabel = WatchUi.loadResource(Rez.Strings.Pr) as String;
-        undoLast = WatchUi.loadResource(Rez.Strings.UndoLast) as String;
-        undoHint = WatchUi.loadResource(Rez.Strings.UndoHint) as String;
-        confirmExit = WatchUi.loadResource(Rez.Strings.ConfirmExit) as String;
-        startStart = WatchUi.loadResource(Rez.Strings.StartStart) as String;
-        startDone = WatchUi.loadResource(Rez.Strings.StartDone) as String;
-        startEndSet = WatchUi.loadResource(Rez.Strings.StartEndSet) as String;
-        startFinish = WatchUi.loadResource(Rez.Strings.StartFinish) as String;
-        pause = WatchUi.loadResource(Rez.Strings.Pause) as String;
-        resume = WatchUi.loadResource(Rez.Strings.Resume) as String;
-        goesOn = WatchUi.loadResource(Rez.Strings.GoesOn) as String;
-        exitNote = WatchUi.loadResource(Rez.Strings.ExitNote) as String;
-        left = WatchUi.loadResource(Rez.Strings.Left) as String;
-        right = WatchUi.loadResource(Rez.Strings.Right) as String;
-        switchSide = WatchUi.loadResource(Rez.Strings.SwitchSide) as String;
-        lastHold = WatchUi.loadResource(Rez.Strings.LastHold) as String;
-        paused = WatchUi.loadResource(Rez.Strings.Paused) as String;
-        alreadyDoneFmt = WatchUi.loadResource(Rez.Strings.AlreadyDoneFmt) as String;
-        cancelSetFmt = WatchUi.loadResource(Rez.Strings.CancelSetFmt) as String;
-        notNow = WatchUi.loadResource(Rez.Strings.NotNow) as String;
-        undoing = WatchUi.loadResource(Rez.Strings.Undoing) as String;
-        undone = WatchUi.loadResource(Rez.Strings.Undone) as String;
-        notUndone = WatchUi.loadResource(Rez.Strings.NotUndone) as String;
-        undoWaits = WatchUi.loadResource(Rez.Strings.UndoWaits) as String;
-        phoneFmt = WatchUi.loadResource(Rez.Strings.PhoneFmt) as String;
-        setDoneFmt = WatchUi.loadResource(Rez.Strings.SetDoneFmt) as String;
-        nextSet = WatchUi.loadResource(Rez.Strings.NextSet) as String;
-        noLink = WatchUi.loadResource(Rez.Strings.NoLink) as String;
-        tryAgain = WatchUi.loadResource(Rez.Strings.TryAgain) as String;
-        holdsLabel = WatchUi.loadResource(Rez.Strings.Holds) as String;
-        avgHr = WatchUi.loadResource(Rez.Strings.AvgHr) as String;
-        kcal = WatchUi.loadResource(Rez.Strings.Kcal) as String;
-        backToWorkout = WatchUi.loadResource(Rez.Strings.BackToWorkout) as String;
-        back = WatchUi.loadResource(Rez.Strings.Back) as String;
-        keys = WatchUi.loadResource(Rez.Strings.Keys) as String;
-        keysIdle = WatchUi.loadResource(Rez.Strings.KeysIdle) as String;
-        confirmEndRec = WatchUi.loadResource(Rez.Strings.ConfirmEndRec) as String;
-        confirmExitSub = WatchUi.loadResource(Rez.Strings.ConfirmExitSub) as String;
-        exitAct = WatchUi.loadResource(Rez.Strings.ExitAct) as String;
-        cancel = WatchUi.loadResource(Rez.Strings.Cancel) as String;
-        startSetFmt = WatchUi.loadResource(Rez.Strings.StartSetFmt) as String;
-        targetSecsFmt = WatchUi.loadResource(Rez.Strings.TargetSecsFmt) as String;
-        kept = WatchUi.loadResource(Rez.Strings.Kept) as String;
-        prepare = WatchUi.loadResource(Rez.Strings.Prepare) as String;
-        keyStartDone = WatchUi.loadResource(Rez.Strings.KeyStartDone) as String;
-        keyHoldMenu = WatchUi.loadResource(Rez.Strings.KeyHoldMenu) as String;
-        keyReps = WatchUi.loadResource(Rez.Strings.KeyReps) as String;
-        keyPauseResume = WatchUi.loadResource(Rez.Strings.KeyPauseResume) as String;
-        keyMore10 = WatchUi.loadResource(Rez.Strings.KeyMore10) as String;
-        keySkip = WatchUi.loadResource(Rez.Strings.KeySkip) as String;
-        keyStartEnd = WatchUi.loadResource(Rez.Strings.KeyStartEnd) as String;
-        keyInRest = WatchUi.loadResource(Rez.Strings.KeyInRest) as String;
-        keysNote = WatchUi.loadResource(Rez.Strings.KeysNote) as String;
-        undoLastHold = WatchUi.loadResource(Rez.Strings.UndoLastHold) as String;
-        repsLabel = WatchUi.loadResource(Rez.Strings.RepsLabel) as String;
-        undoingWord = WatchUi.loadResource(Rez.Strings.UndoingWord) as String;
-        prevLabel = WatchUi.loadResource(Rez.Strings.PrevLabel) as String;
-        rtl = (WatchUi.loadResource(Rez.Strings.Rtl) as String).equals("1");
+    function initialize(code as String) {
+        lang = code;
+        var d = Words.table(code);
+        appName = d["AppName"] as String;
+        idle = d["Idle"] as String;
+        connecting = d["Connecting"] as String;
+        noPhone = d["NoPhone"] as String;
+        noPhoneHint = d["NoPhoneHint"] as String;
+        updateTitle = d["UpdateTitle"] as String;
+        updateWatch = d["UpdateWatch"] as String;
+        updatePhone = d["UpdatePhone"] as String;
+        exerciseLabel = d["Exercise"] as String;
+        setLabel = d["Set"] as String;
+        restLabel = d["Rest"] as String;
+        overtime = d["Overtime"] as String;
+        repsUnit = d["RepsUnit"] as String;
+        secsUnit = d["SecsUnit"] as String;
+        nextLabel = d["Next"] as String;
+        doneTitle = d["Done"] as String;
+        setsLabel = d["Sets"] as String;
+        timeLabel = d["Time"] as String;
+        finishSave = d["FinishSave"] as String;
+        menuTitle = d["MenuTitle"] as String;
+        endRest = d["EndRest"] as String;
+        endWorkout = d["EndWorkout"] as String;
+        exitApp = d["ExitApp"] as String;
+        tennis = d["TnTitle"] as String;
+        dropSaved = d["TnDropSaved"] as String;
+        cfDropSaved = d["TnCfDropSaved"] as String;
+        deleteAct = d["TnCfDeleteAct"] as String;
+        confirmEnd = d["ConfirmEnd"] as String;
+        undoLabel = d["Undo"] as String;
+        nowLabel = d["Now"] as String;
+        loggedFmt = d["LoggedFmt"] as String;
+        lateFmt = d["LateFmt"] as String;
+        prLabel = d["Pr"] as String;
+        undoLast = d["UndoLast"] as String;
+        undoHint = d["UndoHint"] as String;
+        confirmExit = d["ConfirmExit"] as String;
+        startStart = d["StartStart"] as String;
+        startDone = d["StartDone"] as String;
+        startEndSet = d["StartEndSet"] as String;
+        startFinish = d["StartFinish"] as String;
+        pause = d["Pause"] as String;
+        resume = d["Resume"] as String;
+        goesOn = d["GoesOn"] as String;
+        exitNote = d["ExitNote"] as String;
+        left = d["Left"] as String;
+        right = d["Right"] as String;
+        switchSide = d["SwitchSide"] as String;
+        lastHold = d["LastHold"] as String;
+        paused = d["Paused"] as String;
+        alreadyDoneFmt = d["AlreadyDoneFmt"] as String;
+        cancelSetFmt = d["CancelSetFmt"] as String;
+        notNow = d["NotNow"] as String;
+        undoing = d["Undoing"] as String;
+        undone = d["Undone"] as String;
+        notUndone = d["NotUndone"] as String;
+        undoWaits = d["UndoWaits"] as String;
+        phoneFmt = d["PhoneFmt"] as String;
+        setDoneFmt = d["SetDoneFmt"] as String;
+        nextSet = d["NextSet"] as String;
+        noLink = d["NoLink"] as String;
+        tryAgain = d["TryAgain"] as String;
+        holdsLabel = d["Holds"] as String;
+        avgHr = d["AvgHr"] as String;
+        kcal = d["Kcal"] as String;
+        backToWorkout = d["BackToWorkout"] as String;
+        back = d["Back"] as String;
+        keys = d["Keys"] as String;
+        keysIdle = d["KeysIdle"] as String;
+        confirmEndRec = d["ConfirmEndRec"] as String;
+        confirmExitSub = d["ConfirmExitSub"] as String;
+        exitAct = d["ExitAct"] as String;
+        cancel = d["Cancel"] as String;
+        startSetFmt = d["StartSetFmt"] as String;
+        targetSecsFmt = d["TargetSecsFmt"] as String;
+        kept = d["Kept"] as String;
+        prepare = d["Prepare"] as String;
+        keyStartDone = d["KeyStartDone"] as String;
+        keyHoldMenu = d["KeyHoldMenu"] as String;
+        keyReps = d["KeyReps"] as String;
+        keyPauseResume = d["KeyPauseResume"] as String;
+        keyMore10 = d["KeyMore10"] as String;
+        keySkip = d["KeySkip"] as String;
+        keyStartEnd = d["KeyStartEnd"] as String;
+        keyInRest = d["KeyInRest"] as String;
+        keysNote = d["KeysNote"] as String;
+        undoLastHold = d["UndoLastHold"] as String;
+        repsLabel = d["RepsLabel"] as String;
+        undoingWord = d["UndoingWord"] as String;
+        prevLabel = d["PrevLabel"] as String;
+        rtl = code.equals("he");
     }
 }

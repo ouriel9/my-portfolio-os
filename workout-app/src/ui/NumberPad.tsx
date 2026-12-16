@@ -20,8 +20,8 @@
  *    The action key wraps at spaces only (never hyphenates); keep its label to one short word.
  */
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { formatNumber, parseDecimal } from '@/core/units'
-import { useStrings } from '@/i18n'
+import { formatPlain, parseDecimal } from '@/core/units'
+import { useLocale, useStrings } from '@/i18n'
 import { tap } from '@/native/haptics'
 import { cn } from './cn'
 import { BackspaceIcon } from './icons'
@@ -51,7 +51,7 @@ export interface NumberPadProps {
    */
   nextIcon?: ReactNode
   nextTone?: 'primary' | 'go'
-  /** Face of the decimal key ('.' default; ',' for comma locales). The value always uses '.'. */
+  /** Face of the decimal key: the language's mark by default (',' in French, D74). The value always uses '.'. */
   decimalKey?: '.' | ','
   /** Change to start a fresh edit (next key replaces the value), e.g. the active field id. */
   editKey?: string | number
@@ -80,7 +80,7 @@ export function NumberPad({
   doneLabel,
   nextIcon,
   nextTone = 'primary',
-  decimalKey = '.',
+  decimalKey,
   editKey,
   captureKeyboard,
   disabled,
@@ -88,6 +88,7 @@ export function NumberPad({
   className,
 }: NumberPadProps) {
   const t = useStrings(uiStrings)
+  const locale = useLocale()
   const [fresh, setFresh] = useState(true)
   const [lastKey, setLastKey] = useState(editKey)
   if (lastKey !== editKey) {
@@ -142,7 +143,7 @@ export function NumberPad({
     const n = parseDecimal(state.current.value) ?? 0
     const dp = Math.max((String(step).split('.')[1] ?? '').length, maxDecimals)
     const next = Math.min(max, Math.max(min, Number((n + dir * step).toFixed(dp))))
-    emit(formatNumber(next, maxDecimals))
+    emit(formatPlain(next, maxDecimals))
   }
 
   const action = onNext
@@ -214,7 +215,7 @@ export function NumberPad({
         <span className="row-span-2" aria-hidden />
       ) : null}
       <PadKey className={digit} onPress={typeDecimal} disabled={disabled || !allowDecimal} label={t.decimal}>
-        {allowDecimal ? decimalKey : ''}
+        {allowDecimal ? (decimalKey ?? (locale === 'fr' ? ',' : '.')) : ''}
       </PadKey>
       <PadKey className={digit} onPress={() => typeDigit('0')} disabled={disabled}>
         0

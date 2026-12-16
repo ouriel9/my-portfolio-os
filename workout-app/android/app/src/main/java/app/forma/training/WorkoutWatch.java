@@ -70,7 +70,7 @@ final class WorkoutWatch {
     /** {@code preview}: with {@code nn} (the preview's own state is built without one). */
     private static Map<String, Object> state(WorkoutMirror.Plan plan, WorkoutMirror.Snapshot snap, long now, long rv, boolean preview) {
         if (plan == null || snap == null) return idle(now, rv);
-        String l = plan.watchLanguage;
+        String l = lang(plan);
         WorkoutMirror.Step cur = snap.stepIndex >= 0 && snap.stepIndex < plan.steps.size() ? plan.steps.get(snap.stepIndex) : null;
         boolean rest = WorkoutMirror.REST.equals(snap.phase);
         // Stretch auto pace: a paused hold or countdown is frozen at the pause (pz, V3-CONTRACTS §14.3).
@@ -346,8 +346,12 @@ final class WorkoutWatch {
         return Math.max(0, r);
     }
 
-    /** sid, rec, hs, ak of a non-idle state (V3-SPEC §5.2); 3.2.0: rd and wf (D56, D57). */
+    /**
+     * sid, rec, hs, ak of a non-idle state (V3-SPEC §5.2); 3.2.0: rd and wf (D56, D57), and lg, the
+     * language of the watch's own words ({@link #lang}), in every non-idle state.
+     */
     private static void putSession(Map<String, Object> m, WorkoutMirror.Plan plan) {
+        m.put("lg", lang(plan));
         if (plan.sessionId == null || plan.sessionId.isEmpty()) return;
         m.put("sid", plan.sessionId);
         if (plan.garminRecord) m.put("rec", 1);
@@ -459,7 +463,16 @@ final class WorkoutWatch {
         return m;
     }
 
-    /** "Bench · 80 kg × 8" / "Plank · 45s" (same text as toWatchState's nx). */
+    /**
+     * {@code lg}: the plan's watchLanguage, 'he' | 'en' | 'fr' (the app's language, or 'en' when the
+     * lifter turned on "watch in English"). The names and labels of {@code ex w nx} are already in it;
+     * the watch shows its own words (titles, buttons, menus) in it too.
+     */
+    static String lang(WorkoutMirror.Plan plan) {
+        return WorkoutMirror.language(plan.watchLanguage, WorkoutMirror.LANG_EN);
+    }
+
+    /** "Bench · 80 kg × 8" / "Plank · 45s" (same text as toWatchState's nx; names and labels in {@code l}, French falling back to English). */
     static String nextLine(WorkoutMirror.Step s, String l) {
         String load = s.weightLabel.get(l);
         String what = s.durationSec != null ? s.durationSec + "s" : (s.reps != null ? String.valueOf(s.reps) : "");

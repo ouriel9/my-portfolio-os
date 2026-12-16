@@ -91,7 +91,7 @@ describe('backup', () => {
 })
 
 const ex = (id: string): import('./types').ExerciseDef => ({
-  id, name: { he: id, en: id }, equipment: 'dumbbell', category: 'compound', group: 'chest',
+  id, name: { he: id, en: id, fr: id }, equipment: 'dumbbell', category: 'compound', group: 'chest',
   primary: ['chest'], secondary: [], logType: 'weight_reps', repRange: [8, 12], restSec: 90, incrementKg: 2, animation: null,
 })
 

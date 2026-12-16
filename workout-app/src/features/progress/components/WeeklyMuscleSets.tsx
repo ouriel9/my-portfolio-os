@@ -12,7 +12,7 @@ import { useMemo, useState } from 'react'
 import { startOfWeek } from '@/core/dates'
 import { useSettings } from '@/app/settings'
 import { useExerciseLookup } from '@/data/library'
-import { useLocale, useStrings } from '@/i18n'
+import { INTL_LOCALE, useLocale, useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
 import { formatNumber } from '@/core/units'
 import { cn } from '@/ui/cn'
@@ -117,7 +117,7 @@ export function WeeklyMuscleSets({ bodyweights }: { bodyweights: BodyweightEntry
   const groups = groupByBand(rows)
   const max = Math.max(25, Math.ceil(Math.max(0, ...rows.map((r) => r.sets)) / 5) * 5)
   const pct = (v: number) => `${(Math.min(v, max) / max) * 100}%`
-  const range = new Intl.DateTimeFormat(locale === 'he' ? 'he-IL' : 'en-GB', { day: 'numeric', month: 'short' }).formatRange(
+  const range = new Intl.DateTimeFormat(INTL_LOCALE[locale], { day: 'numeric', month: 'short' }).formatRange(
     new Date(start),
     new Date(end - 864e5 / 2),
   )

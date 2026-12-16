@@ -11,13 +11,13 @@ import { useLocation } from 'wouter'
 import { useOverlay } from '@/app/overlays'
 import { ensureSeed } from '@/app/seed'
 import { setSettings, useSettings } from '@/app/settings'
-import type { Locale, Units } from '@/core/types'
+import type { Units } from '@/core/types'
 import { getBuiltinExercise } from '@/data/library'
 import { DEFAULT_TEMPLATE_ID, TEMPLATES } from '@/data/programs'
 import { BidiText } from '@/features/exercises/components/BidiText'
 import { defaultSetupKg } from '@/features/tools/plates'
 import { useTimerPermissions } from '@/features/timer/useTimerPermissions'
-import { getLocale, isRTL, useLocale, useStrings } from '@/i18n'
+import { dirOf, getLocale, isRTL, LANGUAGE_NAMES, LOCALES, useLocale, useStrings } from '@/i18n'
 import { select, success } from '@/native/haptics'
 import { Button } from '@/ui/Button'
 import { cn } from '@/ui/cn'
@@ -111,17 +111,28 @@ export default function OnboardingPage() {
           {step === 0 && (
             <Step
               title={t.languageTitle}
-              subtitle={<span lang={locale === 'he' ? 'en' : 'he'}>{t.languageOther}</span>}
+              subtitle={LOCALES.filter((l) => l !== locale).map((l, i) => (
+                <Fragment key={l}>
+                  {i > 0 && ' · '}
+                  <span lang={l} dir={dirOf(l)}>
+                    {onboardingStrings[l].languageTitle}
+                  </span>
+                </Fragment>
+              ))}
               headingRef={headingRef}
               intro={<Brand />}
             >
               <Options label={t.languageTitle}>
-                {(['he', 'en'] as Locale[]).map((l) => (
+                {LOCALES.map((l) => (
                   <Option
                     key={l}
                     selected={settings.locale === l}
                     onSelect={() => void setSettings({ locale: l })}
-                    label={<span lang={l}>{l === 'he' ? 'עברית' : 'English'}</span>}
+                    label={
+                      <span lang={l} dir={dirOf(l)}>
+                        {LANGUAGE_NAMES[l]}
+                      </span>
+                    }
                   />
                 ))}
               </Options>

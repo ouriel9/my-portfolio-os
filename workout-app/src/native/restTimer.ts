@@ -66,8 +66,8 @@ interface RestTimerCommon {
   /** Notification accent, "#RRGGBB". */
   accentColor?: string
   strings?: RestTimerStrings
-  /** v3: the app's language (native picks its own words for the card by it; without it it guesses). */
-  locale?: 'he' | 'en'
+  /** v3: the app's language (native picks its own words for the card by it; without it it guesses). 3.2: 'fr' too. */
+  locale?: 'he' | 'en' | 'fr'
   /** v3: Settings.notificationStyle (V3-WORKOUT-UX §4.2). */
   notificationStyle?: 'auto' | 'card' | 'live'
   /** v3: debug builds only, Settings.debugForceLive. */

@@ -7,6 +7,7 @@
 /* global window, document, FontFace */
 (() => {
   const T0 = 100000 // System.getTimer() at the start, as tools/watch-sim.mjs
+  const LANGUAGE_ENG = 8389355 // the simulator's system language (System.LANGUAGE_ENG)
   const EPOCH = 1_700_000_000
   const EXIT = { exit: true }
   const FAMILY = 'RC, NotoHeb'
@@ -192,7 +193,8 @@
 
   /**
    * Runs the gallery once. cfg: { w, h, round, fonts: [{ sym, id, height, weight, number }],
-   * strings, phDone, capture: [names] or null }. Returns { shots: [{ name, url }], contact, log }.
+   * lang (the gallery build's LangCode), tables (Rez.JsonData id -> words), phDone,
+   * capture: [names] or null }. Returns { shots: [{ name, url }], contact, log }.
    */
   window.watchRender = (cfg) => {
     const fonts = metrics(cfg.fonts)
@@ -214,9 +216,10 @@
     for (const f of fonts) Graphics[f.sym] = f.id
     const top = () => env.views[env.views.length - 1]
     const WatchUi = {
+      // Only LangCode is a string resource; the words come from the tables (Application).
       loadResource: (id) => {
-        if (!(id in cfg.strings)) throw new Error(`watch-render: no string ${id}`)
-        return cfg.strings[id]
+        if (id !== 'LangCode') throw new Error(`watch-render: no string ${id}`)
+        return cfg.lang
       },
       requestUpdate: () => { env.dirty = true },
       pushView: (v) => {
@@ -241,7 +244,10 @@
         const m = /^SHOT (\S+)/.exec(String(s))
         if (m) env.shot = m[1]
       },
-      getDeviceSettings: () => ({ phoneConnected: true, vibrateOn: true, tonesOn: false, is24Hour: true, screenWidth: cfg.w, screenHeight: cfg.h }),
+      getDeviceSettings: () => ({ phoneConnected: true, vibrateOn: true, tonesOn: false, is24Hour: true, screenWidth: cfg.w, screenHeight: cfg.h, systemLanguage: LANGUAGE_ENG }),
+      // System.LANGUAGE_* (the SDK's values): the fonts' rule in Words.fit.
+      LANGUAGE_ENG, LANGUAGE_HEB: 8389919, LANGUAGE_FRE: 8389357, LANGUAGE_CHS: 8389372, LANGUAGE_CHT: 8389371,
+      LANGUAGE_JPN: 8389373, LANGUAGE_KOR: 8389696, LANGUAGE_THA: 8389548, LANGUAGE_VIE: 8390206,
       // The time of day of every shot (the status row, D55): a fixed one, so shots compare.
       getClockTime: () => ({ hour: 18, min: 42, sec: 0 }),
       getSystemStats: () => ({ usedMemory: 0, totalMemory: 0, freeMemory: 0 }),
@@ -263,7 +269,14 @@
       setValue: (k, v) => { env.storage[k] = v },
       deleteValue: (k) => { delete env.storage[k] },
     }
-    const Application = { Storage: store, Properties: store }
+    const Application = {
+      Storage: store,
+      Properties: store,
+      loadResource: (id) => {
+        if (!(id in cfg.tables)) throw new Error(`watch-render: no resource ${id}`)
+        return cfg.tables[id]
+      },
+    }
     const Communications = {
       ConnectionListener: { initialize() {} },
       registerForPhoneAppMessages() {},
@@ -303,7 +316,7 @@
     const T = {
       Graphics, WatchUi, System, Time, Timer, Application, Communications, Feedback, Recorder,
       Activity: { getActivityInfo: () => ({ averageHeartRate: null, calories: null, currentHeartRate: null }) },
-      Math, Lang: {}, Rez: { Strings: new Proxy({}, { get: (_, k) => k }) }, View: { initialize() {} },
+      Math, Lang: {}, Rez: { Strings: new Proxy({}, { get: (_, k) => k }), JsonData: new Proxy({}, { get: (_, k) => k }) }, View: { initialize() {} },
       MenuDelegate: stand('menu'), EndConfirmDelegate: stand('end'), ExitConfirmDelegate: stand('exit'),
       Attention: { VibeProfile: class { constructor(d, ms) { this.d = d; this.ms = ms } }, vibrate() {} },
       BehaviorDelegate: class { initialize() {} },

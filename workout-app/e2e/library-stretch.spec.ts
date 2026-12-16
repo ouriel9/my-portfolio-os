@@ -8,7 +8,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { BENCH, onboard } from './support'
 
-const CROSS = 'מתיחת כתף אחורית, יד חוצה'
+const CROSS = 'מתיחת כתף אחורית, יד לרוחב החזה'
 const POGO = 'ניתורי פוגו'
 
 const openLibrary = async (page: Page, name = 'ספרייה') => {

@@ -463,8 +463,8 @@ describe('__fixtures__/liveView.json', () => {
     const want = fixtureText()
     const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {}
     if (env.UPDATE_FIXTURES) {
-      const fs = (await import(/* @vite-ignore */ 'node:fs' as string)) as { writeFileSync(path: string, data: string): void }
-      fs.writeFileSync(decodeURIComponent(FILE_URL.pathname), want)
+      const fs = (await import(/* @vite-ignore */ 'node:fs' as string)) as { writeFileSync(path: URL, data: string): void }
+      fs.writeFileSync(FILE_URL, want)
       return
     }
     const have = Object.values(FILES)[0]

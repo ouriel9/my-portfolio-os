@@ -91,7 +91,7 @@ describe('rankExercises', () => {
     const custom: ExerciseDef = {
       ...LIBRARY[0],
       id: 'custom-1',
-      name: { he: 'חתירה במכונת המר', en: 'חתירה במכונת המר' },
+      name: { he: 'חתירה במכונת המר', en: 'חתירה במכונת המר', fr: 'חתירה במכונת המר' },
       aliases: undefined,
       custom: true,
     }

@@ -28,7 +28,7 @@ export const anatomyStrings = defineStrings({
     volume: 'ספירת נפח לפי מפת העבודה',
     volumeHelp: 'הסטים לשריר לפי מפת העבודה: רמה 3 כסט מלא, רמה 2 כחצי סט',
     changes: 'מה משתנה',
-    changesCount: (changes: string, exercises: string) => `${changes} שינויים ‑${exercises} תרגילים`,
+    changesCount: (changes: string, exercises: string) => `${changes} שינויים ב‑${exercises} תרגילים`,
     splits: 'הצגת פיצולים משוערים',
     splitsHelp: 'הבדלים בתוך שריר שעוד לא נמדדו, בקווקו',
 
@@ -40,5 +40,23 @@ export const anatomyStrings = defineStrings({
     turnOn: 'הפעלה',
     turnOff: 'כיבוי',
     isOn: 'פועל.',
+  },
+  fr: {
+    volume: 'Compter le volume selon la carte d’effort',
+    volumeHelp: 'Séries par muscle selon la carte d’effort : le niveau 3 compte une série entière, le niveau 2 une demi-série',
+    changes: 'Ce qui change',
+    changesCount: (changes: string, exercises: string) =>
+      `${changes} changement${Number(changes) < 2 ? '' : 's'} dans ${exercises} exercice${Number(exercises) < 2 ? '' : 's'}`,
+    splits: 'Afficher les subdivisions hypothétiques',
+    splitsHelp: 'Différences au sein d’un muscle, pas encore mesurées, représentées en hachures',
+
+    sheetTitle: 'Volume selon la carte d’effort',
+    sheetHelp:
+      'Ces muscles changent de rôle dans le volume hebdomadaire une fois l’option activée. Les semaines passées sont recalculées de la même façon. Un muscle principal compte pour une série entière, un muscle secondaire pour une demi-série.',
+    roles: { primary: 'Principal', secondary: 'Secondaire', none: 'Non compté' },
+    roleChange: (from: string, to: string) => `${from}, selon la carte d’effort : ${to}`,
+    turnOn: 'Activer',
+    turnOff: 'Désactiver',
+    isOn: 'Option activée.',
   },
 })

@@ -28,9 +28,9 @@ const row = (id: string, seId: string, index: number, side?: 'left' | 'right'): 
   ...(side ? { side } : {}),
 })
 const DEFS: Record<string, Pick<ExerciseDef, 'name' | 'logType'> & Partial<Pick<ExerciseDef, 'perSide' | 'hold'>>> = {
-  calf: { name: { he: 'שוק', en: 'Calf' }, logType: 'duration', perSide: true, hold: { defaultSec: 30 } },
-  pec: { name: { he: 'חזה', en: 'Pec' }, logType: 'duration', hold: { defaultSec: 30 } },
-  ham: { name: { he: 'ירך אחורית', en: 'Hamstring' }, logType: 'duration', perSide: true, hold: { defaultSec: 30, pnf: { pushSec: 5, cue: { he: 'לדחוף', en: 'Push' } } } },
+  calf: { name: { he: 'שוק', en: 'Calf', fr: 'Calf' }, logType: 'duration', perSide: true, hold: { defaultSec: 30 } },
+  pec: { name: { he: 'חזה', en: 'Pec', fr: 'Pec' }, logType: 'duration', hold: { defaultSec: 30 } },
+  ham: { name: { he: 'ירך אחורית', en: 'Hamstring', fr: 'Hamstring' }, logType: 'duration', perSide: true, hold: { defaultSec: 30, pnf: { pushSec: 5, cue: { he: 'לדחוף', en: 'Push', fr: 'Push' } } } },
 }
 
 /** calf R, L (3 s between sides) · pec twice (3 s between rounds) · hamstring PNF R, L. Get-ready 5 s. */

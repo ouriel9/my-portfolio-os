@@ -227,6 +227,7 @@ public class NotificationLayoutsTest {
         float min = dp(byId(doc, "ws_btn2_label"), "android:autoSizeMinTextSize");
         WorkoutCopy.Strings he = WorkoutBidiTest.HE;
         WorkoutCopy.Strings en = WorkoutBidiTest.EN;
+        WorkoutCopy.Strings fr = WorkoutBidiTest.FR;
         // whole at full size: the owner's pair
         for (String l : new String[] { he.get("ws_action_more"), he.get("ws_action_reps", 2, 5) }) {
             assertTrue("\"" + l + "\" at 17 dp in " + text + " dp", labelDp(l, 17f) <= text);
@@ -234,7 +235,7 @@ public class NotificationLayoutsTest {
         // whole at the smallest size: every REST pair of a set 1-9 with up to 99 reps, both languages,
         // and the other secondary labels (log fewer, the intro's weight steps, the rest timer's)
         java.util.List<String> labels = new java.util.ArrayList<>();
-        for (WorkoutCopy.Strings s : new WorkoutCopy.Strings[] { he, en }) {
+        for (WorkoutCopy.Strings s : new WorkoutCopy.Strings[] { he, en, fr }) {
             labels.add(s.get("ws_action_more"));
             labels.add(s.get("ws_action_reps", 9, 99));
             labels.add(s.plural("ws_action_log_fewer", 99, 99));
@@ -242,6 +243,7 @@ public class NotificationLayoutsTest {
             labels.add(s.get("ws_action_weight_lb", "227.5"));
             labels.add(s.get("rt_action_more"));
             labels.add(s.get("rt_action_less"));
+            labels.add(s.get("rt_action_end")); // the rest timer's second row (3.2.0: French is the longest)
         }
         for (String l : labels) assertTrue("\"" + l + "\" at " + min + " dp in " + text + " dp", labelDp(l, min) <= text);
     }

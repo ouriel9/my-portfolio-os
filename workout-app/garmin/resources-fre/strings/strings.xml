@@ -1,0 +1,129 @@
+<strings>
+    <!-- French (the app's language "fr"; tools/gen-txt.mjs makes resources/txt/txt-fr.json from
+         this file and tennis.xml). The watch's fonts: Latin-1 letters and œ only, the straight
+         apostrophe ', no « » and no narrow space; a no-break space before ":" only where the
+         English has a colon (tools/check.mjs). -->
+    <string id="AppName">Spotter</string>
+    <string id="LangCode">fr</string>
+
+    <string id="Idle">Lancez une séance sur le téléphone</string>
+    <string id="Connecting">Connexion au téléphone</string>
+    <string id="NoPhone">Téléphone déconnecté</string>
+    <string id="NoPhoneHint">Ouvrez Spotter sur le téléphone</string>
+
+    <string id="UpdateTitle">Mise à jour requise</string>
+    <string id="UpdateWatch">Mettez à jour l'app de la montre</string>
+    <string id="UpdatePhone">Mettez à jour l'app du téléphone</string>
+
+    <string id="Exercise">Exercice</string>
+    <string id="Set">Série</string>
+    <string id="Rest">Repos</string>
+    <string id="Overtime">Dépassement</string>
+    <string id="RepsUnit">rép.</string>
+    <string id="SecsUnit">s</string>
+    <string id="Next">Suivant</string>
+
+    <string id="Done">Séance terminée</string>
+    <string id="Sets">Séries</string>
+    <string id="Time">Durée</string>
+    <string id="FinishSave">Terminer et enregistrer</string>
+
+    <string id="MenuTitle">Séance</string>
+    <string id="EndRest">Fin du repos</string>
+    <string id="EndWorkout">Terminer la séance</string>
+    <string id="ExitApp">Quitter l'app</string>
+    <string id="ConfirmEnd">Terminer et enregistrer la séance</string>
+    <string id="Undo">Annuler</string>
+
+    <string id="Now">C'est parti</string>
+    <string id="LoggedFmt"># rép.</string>
+    <string id="LateFmt">+#</string>
+    <string id="Pr">Record</string>
+    <string id="UndoLast">Annuler la dernière série</string>
+    <string id="UndoHint">Annuler : dans le menu</string>
+    <string id="ConfirmExit">Quitter l'app</string>
+
+    <!-- At most 8 characters (tools/menu-model.test.mjs). -->
+    <string id="StartStart">Lancer</string>
+    <string id="StartDone">Terminer</string>
+    <string id="StartEndSet">Arrêter</string>
+    <string id="StartFinish">Terminer</string>
+    <string id="Pause">Pause</string>
+    <string id="Resume">Reprise</string>
+    <string id="GoesOn">La séance continue sur le téléphone</string>
+    <string id="ExitNote">Le téléphone continue</string>
+
+    <string id="Left">Gauche</string>
+    <string id="Right">Droite</string>
+    <string id="SwitchSide">Changer de côté</string>
+    <string id="LastHold">Dernier maintien</string>
+    <string id="Paused">En pause</string>
+
+    <string id="AlreadyDoneFmt">Série # déjà terminée</string>
+    <string id="CancelSetFmt">Annuler la série #</string>
+    <string id="NotNow">Pas maintenant</string>
+    <string id="Undoing">Annulation...</string>
+    <string id="Undone">Annulé</string>
+    <string id="NotUndone">Non annulé</string>
+    <string id="UndoWaits">Annulation en attente</string>
+    <string id="PhoneFmt">Tél. : #</string>
+    <string id="SetDoneFmt">Série # terminée</string>
+    <string id="NextSet">Série suivante</string>
+
+    <string id="NoLink">Déconnecté</string>
+    <string id="TryAgain">Réessayer</string>
+    <string id="Holds">Maintiens</string>
+    <string id="AvgHr">FC moy.</string>
+    <string id="Kcal">kcal</string>
+    <string id="BackToWorkout">Retour à la séance</string>
+    <string id="Back">Retour</string>
+    <string id="Keys">Touches</string>
+    <string id="KeysIdle">Touches en séance</string>
+    <string id="ConfirmEndRec">Avec l'activité de la montre</string>
+    <string id="ConfirmExitSub">Activité enregistrée jusqu'ici</string>
+    <string id="ExitAct">Quitter</string>
+    <string id="Cancel">Annuler</string>
+    <string id="StartSetFmt">Lancer la série #</string>
+    <string id="TargetSecsFmt">Objectif # s</string>
+    <string id="Kept">Gardé sur la montre</string>
+    <string id="Prepare">Préparez-vous</string>
+    <string id="KeyStartDone">Lancer · Terminer</string>
+    <string id="KeyHoldMenu">Tenir : menu</string>
+    <string id="KeyReps">Rép.</string>
+    <string id="KeyPauseResume">Pause · Reprise</string>
+    <string id="KeyMore10">+10 s</string>
+    <string id="KeySkip">Passer</string>
+    <string id="KeyStartEnd">Lancer · Arrêter</string>
+    <string id="KeyInRest">Au repos</string>
+    <string id="KeysNote">Action dès l'appui</string>
+    <string id="UndoLastHold">Annuler le maintien</string>
+    <string id="RepsLabel">Rép.</string>
+    <string id="UndoingWord">Annulation</string>
+    <string id="PrevLabel">Préc.</string>
+
+    <!-- FIT labels (resources/fit_contributions): the English ASCII values, never translated (V3-SPEC §5.6). -->
+    <string id="FitExercise">Exercise</string>
+    <string id="FitSet">Set</string>
+    <string id="FitReps">Reps</string>
+    <string id="FitLoad">Load</string>
+    <string id="FitSeconds">Hold</string>
+    <string id="FitSets">Sets</string>
+    <string id="FitTotalReps">Total reps</string>
+    <string id="FitVolume">Volume</string>
+    <string id="FitUnitNumber">#</string>
+    <string id="FitUnitReps">reps</string>
+    <string id="FitUnitKg">kg</string>
+    <string id="FitUnitSec">s</string>
+    <string id="FitUnitSets">sets</string>
+    <string id="FitTnGamesMe">Games me</string>
+    <string id="FitTnGamesOpp">Games opp</string>
+    <string id="FitTnTbMe">Tiebreak me</string>
+    <string id="FitTnTbOpp">Tiebreak opp</string>
+    <string id="FitTnSetsMe">Sets me</string>
+    <string id="FitTnSetsOpp">Sets opp</string>
+    <string id="FitTnResult">Result</string>
+    <string id="FitTnPointsMe">Points me</string>
+    <string id="FitTnPointsOpp">Points opp</string>
+    <string id="FitTnMatchId">Match id</string>
+    <string id="FitTnFormat">Format</string>
+</strings>

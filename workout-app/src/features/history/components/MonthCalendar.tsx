@@ -14,7 +14,7 @@ import type { Session } from '@/core/types'
 import { activityIcon } from '@/features/activities/icons'
 import { activityTitle } from '@/features/activities/lib/stats'
 import type { DayMarks } from '../lib/timeline'
-import { fmtDate, useLocale, useStrings } from '@/i18n'
+import { fmtDate, fmtMonthYear, INTL_LOCALE, useLocale, useStrings } from '@/i18n'
 import { select } from '@/native/haptics'
 import { cn } from '@/ui/cn'
 import { dayTone } from '@/ui/DayTag'
@@ -73,16 +73,16 @@ export function MonthCalendar({
   const weekTitle =
     weekStart === thisWeek
       ? s.thisWeek
-      : new Intl.DateTimeFormat(locale === 'he' ? 'he-IL' : 'en-GB', { day: 'numeric', month: 'short' }).formatRange(
+      : new Intl.DateTimeFormat(INTL_LOCALE[locale], { day: 'numeric', month: 'short' }).formatRange(
           new Date(weekStart),
           new Date(addWeeks(weekStart, 1) - 864e5 / 2),
         )
-  const heading = isWeek ? weekTitle : fmtDate(first, locale, { month: 'long', year: 'numeric' })
+  const heading = isWeek ? weekTitle : fmtMonthYear(first, locale)
   const count = weeks.flat().reduce((n, d) => n + (d.inMonth ? (marks.get(d.key)?.lifting.length ?? 0) : 0), 0)
   const activityCount = weeks.flat().reduce((n, d) => n + (d.inMonth ? (marks.get(d.key)?.activities.length ?? 0) : 0), 0)
   // A month with glyphs gets their row in every cell, so the day numbers stay on one line.
   const glyphRow = weeks.flat().some((d) => d.inMonth && (marks.get(d.key)?.glyphs.length ?? 0) > 0)
-  const wd = new Intl.DateTimeFormat(locale === 'he' ? 'he-IL' : 'en-GB', { weekday: 'narrow' })
+  const wd = new Intl.DateTimeFormat(INTL_LOCALE[locale], { weekday: 'narrow' })
   // 2026-11-29 is a Sunday: weekday n = that date + n days.
   const weekdayName = (n: number) => wd.format(new Date(2026, 10, 29 + n))
 

@@ -1569,10 +1569,11 @@ module TennisRun {
         }
     }
 
+    // The tennis words, in the language of the watch's words now (Words: the phone's `lg`).
     function txt() as TennisTxt {
         var t = _txt;
-        if (t == null) {
-            t = new TennisTxt();
+        if (t == null || !t.lang.equals(Words.code)) {
+            t = new TennisTxt(Words.code);
             _txt = t;
         }
         return t;

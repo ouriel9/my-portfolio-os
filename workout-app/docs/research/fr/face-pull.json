@@ -1,0 +1,69 @@
+{
+  "id": "face-pull",
+  "aliases": [
+    "Face pull",
+    "Tirage visage à la corde",
+    "Face pull avec rotation externe"
+  ],
+  "content.setup": [
+    "Régler la poulie à hauteur du front ou des yeux, debout bien droit – nettement au-dessus des épaules – et y accrocher une corde.",
+    "Saisir la corde en pronation (paumes vers le bas, phalanges vers le haut), les mains juste avant les embouts.",
+    "Reculer jusqu’à ce que les bras soient tendus et que la charge décolle ; pieds écartés de la largeur des hanches ou décalés, buste droit, côtes basses.",
+    "Laisser la poulie tirer les bras vers l’avant pour que les omoplates s’écartent autour de la cage thoracique – et les garder ainsi pendant toute la série."
+  ],
+  "content.execution": [
+    "Tirer la corde vers le visage en menant avec les coudes, à hauteur des épaules, omoplates toujours écartées.",
+    "Sur les 20 derniers cm, écarter les extrémités de la corde jusqu’à ce que les coudes arrivent dans l’alignement du corps – pas derrière.",
+    "Faire pivoter les bras vers l’arrière pour finir poings à côté des tempes, au-dessus des coudes (comme une pose de double biceps).",
+    "Tenir une seconde sans serrer les omoplates ni hausser les épaules, puis revenir lentement bras tendus."
+  ],
+  "content.cues": [
+    "Omoplates écartées toute la série",
+    "Coudes à hauteur des épaules",
+    "Écarter la corde",
+    "S’arrêter coudes alignés avec le corps",
+    "Mains au-dessus des coudes à la fin",
+    "Ne pas se pencher en arrière"
+  ],
+  "content.mistakes": [
+    "Omoplates qui se resserrent en fin de mouvement. Une partie du mouvement passe aux muscles situés entre les omoplates, et les deltoïdes postérieurs se contractent moins ; garder les omoplates écartées et s’arrêter quand les coudes atteignent l’alignement du corps.",
+    "Poulie trop basse et coudes qui tombent. L’exercice devient un rowing pour le grand dorsal ; régler la poulie à hauteur du front et garder les coudes à hauteur des épaules.",
+    "Mains qui finissent sous les coudes. Sans la rotation externe, le travail de la coiffe des rotateurs est perdu ; finir poings à côté des tempes.",
+    "Haussement des épaules vers les oreilles. Le trapèze supérieur prend le relais ; garder les épaules basses et alléger la charge si besoin.",
+    "Buste penché en arrière pour tirer avec le poids du corps. Les épaules ne font qu’une partie du travail ; choisir une charge que vous pouvez tenir une seconde en fin de mouvement."
+  ],
+  "content.breathing": "Souffler en tirant vers le visage et inspirer quand les bras reviennent vers l’avant ; garder le tronc gainé dans les deux sens.",
+  "content.notes": "Muscles travaillés : les deltoïdes postérieurs, qui ramènent le bras vers l’arrière au niveau de l’articulation de l’épaule, et la partie postérieure de la coiffe des rotateurs (sous-épineux et petit rond) dans la rotation externe finale. Serrer fortement les omoplates en fin de mouvement relève d’un autre exercice – pour le haut du dos –, pas de celui-ci. Pourquoi cette fin de mouvement : le bras à hauteur d’épaule, ramené en arrière et tourné vers l’extérieur, ressemble à l’abduction horizontale à plat ventre avec rotation externe complète, l’exercice qui a donné la plus forte activité du deltoïde postérieur parmi les sept mesurés par Reinold et al. (2004). Alternative : l’oiseau à la poulie travaille les mêmes deltoïdes postérieurs bras presque tendus et sans rotation, tandis que le face pull ajoute la coiffe des rotateurs. Chacun est l’alternative de l’autre. Charge : modérée, 12–20 répétitions ; ajouter d’abord des répétitions, puis de la charge.",
+  "content.tempo": "2-0-1-1 : tirage en 1 s, 1 s de maintien en fin de mouvement, omoplates toujours écartées, et retour en 2 s. Le maintien montre que ce sont les deltoïdes postérieurs et les rotateurs externes qui ont fini la répétition, pas l’élan.",
+  "content.richCues.pulley-forehead.text": "Poulie à hauteur du front ou des yeux, debout bien droit",
+  "content.richCues.pulley-forehead.detail": "Régler la poulie pour que, debout bien droit, elle soit à hauteur du front ou des yeux – nettement au-dessus des épaules – et y accrocher une corde. Depuis cette hauteur, le câble monte légèrement des mains vers la poulie, et les coudes restent à hauteur des épaules pendant tout le tirage – la position dans laquelle les deltoïdes postérieurs ramènent le bras en arrière. Une poulie à hauteur de poitrine fait tomber les coudes le long du corps et transforme l’exercice en rowing pour le grand dorsal ; une poulie très au-dessus de la tête le transforme en tirage vertical. Enregistrer le numéro du cran dans « Mes réglages » pour cet exercice.",
+  "content.richCues.grip.text": "Prise en pronation, mains juste avant les embouts",
+  "content.richCues.grip.detail": "Tenir les deux extrémités de la corde en pronation – paumes vers le bas, phalanges vers le haut, pouces vers le mousqueton – les mains juste avant les embouts. Tenir la corde près des extrémités laisse assez de longueur pour l’écarter et amener les mains de chaque côté de la tête en fin de mouvement. Serrer fermement sans écraser : les mains ne sont que des crochets. Pour vérifier : en fin de mouvement, les mains sont à côté des tempes et le milieu de la corde est encore devant le front.",
+  "content.richCues.stance-tall.text": "Reculer bras tendus ; debout bien droit, côtes basses",
+  "content.richCues.stance-tall.detail": "Reculer d’environ deux pas, jusqu’à ce que les bras soient tendus vers la poulie et que la charge décolle. Pieds écartés de la largeur des hanches ou décalés, genoux souples, buste droit et abdominaux gainés pour que les côtes ne s’ouvrent pas. Un buste immobile garde tout le mouvement dans les épaules. Les pieds décalés aident quand la charge vous tire vers l’avant.",
+  "content.richCues.blades-forward.text": "Omoplates écartées – toute la série",
+  "content.richCues.blades-forward.detail": "Au départ, laisser la poulie tirer les bras vers l’avant pour que les omoplates s’écartent autour de la cage thoracique, et les garder ainsi à chaque répétition, fin de mouvement et maintien compris. Les deltoïdes postérieurs déplacent le bras autour d’une omoplate qui reste immobile : ils travaillent ainsi sur toute leur amplitude – un étirement à l’avant et une contraction complète à l’arrière –, tandis que les muscles situés entre les omoplates ne font que stabiliser. Serrer les omoplates confie une partie du mouvement à ces muscles et écourte le travail des deltoïdes postérieurs. Les épaules restent basses, loin des oreilles. Pour vérifier : l’écart entre les omoplates ne change pas pendant la répétition.",
+  "content.richCues.elbows-high.text": "Mener avec les coudes, à hauteur des épaules",
+  "content.richCues.elbows-high.detail": "Commencer le tirage par les coudes : ils reculent en s’écartant et restent à hauteur des épaules du début à la fin, les bras presque parallèles au sol. Dans cette position, ramener le bras en arrière est exactement l’action du deltoïde postérieur. Quand les coudes tombent le long du corps, l’exercice devient un rowing et le grand dorsal prend le relais. Pour vérifier : vu de face, les coudes sont au niveau des épaules.",
+  "content.richCues.pull-apart.text": "Près du visage, écarter les extrémités de la corde",
+  "content.richCues.pull-apart.detail": "Dans la première partie, les mains reculent dans l’axe du câble ; sur les 20 derniers cm, écarter les extrémités de la corde comme pour la déchirer. Cet écartement amène les mains de chaque côté de la tête et rend possible la rotation finale. Pour vérifier : en fin de mouvement, le milieu de la corde est à quelques centimètres devant le front et les mains sont écartées d’environ 50–60 cm.",
+  "content.richCues.elbows-in-line.text": "S’arrêter coudes dans l’alignement du corps",
+  "content.richCues.elbows-in-line.detail": "Le tirage se termine quand les bras arrivent dans l’alignement du buste – coudes écartés sur les côtés, pas derrière. Omoplates écartées, c’est aussi loin que les deltoïdes postérieurs peuvent amener le bras à eux seuls ; ramener les coudes plus en arrière oblige à serrer les omoplates, et c’est alors le milieu du dos qui travaille. Pour vérifier : vus d’en haut, les deux bras et les épaules forment une seule ligne droite.",
+  "content.richCues.hands-above-elbows.text": "Finir mains au-dessus des coudes, en double biceps",
+  "content.richCues.hands-above-elbows.detail": "En fin de tirage, faire pivoter les bras vers l’arrière pour que les poings montent et finissent à côté des tempes, au-dessus des coudes, avant-bras presque verticaux. Cette rotation externe fait travailler les muscles de la coiffe des rotateurs situés à l’arrière de l’épaule (sous-épineux et petit rond). Les omoplates restent écartées ici aussi : la rotation se fait dans l’articulation de l’épaule, pas en serrant les omoplates. Pour vérifier : en fin de mouvement, les poings sont plus hauts que les coudes et les coudes toujours à hauteur des épaules.",
+  "content.richCues.no-lean.text": "Buste immobile – ne pas se pencher en arrière pour tirer",
+  "content.richCues.no-lean.detail": "Le buste reste droit et immobile (pas plus d’environ 10° d’inclinaison en arrière), et seuls les bras bougent. Se pencher en arrière à chaque répétition déplace la charge avec le corps, pas avec les épaules. C’est un exercice de charge modérée et de contrôle. Pour vérifier : la tête reste à la même distance de la poulie pendant toute la série.",
+  "content.richCues.no-lean.diagram.good.label": "10° maximum",
+  "content.richCues.no-lean.diagram.bad.label": "30° en arrière",
+  "content.richCues.no-lean.diagram.goodLabel": "Buste fixe",
+  "content.richCues.no-lean.diagram.badLabel": "Élan du corps",
+  "content.richCues.tempo.text": "Tirage fluide, maintien 1 s, retour lent en 2 s",
+  "content.richCues.tempo.detail": "Tirer d’un seul mouvement fluide, tenir une seconde en fin de mouvement – omoplates écartées, mains au-dessus des coudes – puis laisser les mains revenir lentement vers l’avant jusqu’aux bras tendus. Souffler en tirant, inspirer au retour. Pour vérifier : si vous ne pouvez pas tenir la fin de mouvement une seconde, la charge est trop lourde.",
+  "content.richCues.tempo.diagram.phases.0.label": "Tirage",
+  "content.richCues.tempo.diagram.phases.1.label": "Maintien",
+  "content.richCues.tempo.diagram.phases.2.label": "Retour",
+  "content.setupCard.pulley.attachment": "Corde",
+  "content.setupCard.pulley.note": "À hauteur du front ou des yeux, debout bien droit – nettement au-dessus des épaules. Trop basse = un rowing ; très au-dessus de la tête = un tirage vertical.",
+  "content.setupCard.stance": "Pieds écartés de la largeur des hanches ou décalés, genoux souples, buste droit (pas plus de 10° d’inclinaison en arrière), abdominaux gainés.",
+  "content.setupCard.position": "Face à la poulie, à environ 1,2–1,5 m (à peu près deux grands pas en arrière après avoir pris la corde) – jusqu’à ce que les bras soient tendus vers la poulie et que la charge décolle."
+}

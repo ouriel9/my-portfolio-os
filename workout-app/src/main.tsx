@@ -10,7 +10,7 @@ import { Capacitor } from '@capacitor/core'
 import Dexie from 'dexie'
 import { openDatabase } from '@/core/db'
 import { getSettings } from '@/core/repo'
-import { applyDocumentLocale, getLocale } from '@/i18n'
+import { applyDocumentLocale, getLocale, isLocale, setLocale } from '@/i18n'
 import App from '@/app/App'
 import { shouldSkipOnboarding } from '@/app/onboardingGate'
 import { ensureSeed } from '@/app/seed'
@@ -76,6 +76,9 @@ async function bootstrap() {
     // A slow database must not hold the first paint for long.
     await Promise.race([ensureSeed(), new Promise((r) => setTimeout(r, 1500))])
     const s = await Promise.race([getSettings(), new Promise<null>((r) => setTimeout(() => r(null), 500))])
+    // The database is the source of truth for the language (D74): an install from before 3.2 whose
+    // first paint guessed (no stored choice) takes the language it already had.
+    if (s?.onboarded && isLocale(s.locale)) setLocale(s.locale)
     const path = '/' + location.hash.replace(/^#?\/?/, '')
     if (s && !s.onboarded && !shouldSkipOnboarding(path)) location.replace('#/onboarding')
   } catch (err) {

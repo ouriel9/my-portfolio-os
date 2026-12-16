@@ -119,14 +119,14 @@ const row = (id: string, seId: string, index: number, kind: WorkoutSet['kind'] =
 })
 const v = (weightKg: number | null, reps: number | null, durationSec: number | null = null): FocusValues => ({ weightKg, reps, durationSec })
 
-const NAMES: Record<string, { he: string; en: string }> = {
-  bench: { he: 'לחיצת חזה', en: 'Bench press' },
-  curl: { he: 'כפיפת מרפקים', en: 'Curl' },
-  press: { he: 'לחיצת כתפיים', en: 'Shoulder press' },
-  row: { he: 'חתירה', en: 'Row' },
-  fly: { he: 'פרפר', en: 'Fly' },
-  dip: { he: 'מקבילים', en: 'Dip' },
-  plank: { he: 'פלאנק', en: 'Plank' },
+const NAMES: Record<string, { he: string; en: string; fr: string }> = {
+  bench: { he: 'לחיצת חזה', en: 'Bench press', fr: 'Bench press' },
+  curl: { he: 'כפיפת מרפקים', en: 'Curl', fr: 'Curl' },
+  press: { he: 'לחיצת כתפיים', en: 'Shoulder press', fr: 'Shoulder press' },
+  row: { he: 'חתירה', en: 'Row', fr: 'Row' },
+  fly: { he: 'פרפר', en: 'Fly', fr: 'Fly' },
+  dip: { he: 'מקבילים', en: 'Dip', fr: 'Dip' },
+  plank: { he: 'פלאנק', en: 'Plank', fr: 'Plank' },
 }
 const LOG_TYPES: Record<string, 'weight_reps' | 'bodyweight_reps' | 'duration'> = { dip: 'bodyweight_reps', plank: 'duration' }
 
@@ -182,7 +182,7 @@ export const BASE_PLANS = {
       { ...row('s1', 'pecs', 0), durationSec: 30 },
     ],
     exercise: (x) => ({
-      name: x === 'calf' ? { he: 'מתיחת שוק', en: 'Calf stretch' } : { he: 'מתיחת חזה', en: 'Pec stretch' },
+      name: x === 'calf' ? { he: 'מתיחת שוק', en: 'Calf stretch', fr: 'Calf stretch' } : { he: 'מתיחת חזה', en: 'Pec stretch', fr: 'Pec stretch' },
       logType: 'duration' as const,
       perSide: x === 'calf',
       hold: { defaultSec: 30 },

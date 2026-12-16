@@ -1,0 +1,69 @@
+{
+  "id": "seated-dumbbell-curl",
+  "aliases": [
+    "Curl haltères assis (dossier à 65°)",
+    "Curl assis aux haltères",
+    "Curl biceps assis"
+  ],
+  "content.setup": [
+    "Régler le dossier à environ 65° par rapport au sol (environ 25° en arrière de la verticale) – sur la plupart des bancs, un ou deux crans sous la position droite.",
+    "Mettre l’assise au cran le plus bas et s’asseoir le bassin bien calé dans l’angle entre l’assise et le dossier, pieds à plat écartés de la largeur du bassin, genoux à environ 90°.",
+    "Ramasser les haltères au sol avant de s’adosser, puis appuyer contre le dossier le haut du dos, les omoplates – légèrement en arrière et abaissées – et l’arrière de la tête.",
+    "Laisser pendre les bras : bras verticaux par rapport au sol, environ 25° en arrière de la ligne du buste, coudes tendus, paumes vers l’avant."
+  ],
+  "content.execution": [
+    "Fléchir uniquement les coudes en continuant de tourner les paumes vers l’extérieur : en haut, elles font face aux épaules, côté petit doigt légèrement tourné vers le haut.",
+    "Les coudes restent pointés vers le sol : s’arrêter quand le coude est complètement fléchi (environ 135–145°) – les avant-bras sont encore en diagonale, pas verticaux, et c’est normal.",
+    "Tenir une seconde en haut, poignets droits, sans avancer les coudes ni décoller les épaules du dossier.",
+    "Descendre en 3 s environ jusqu’aux coudes complètement tendus, ralentir sur la fin et enchaîner la répétition suivante sans rebond."
+  ],
+  "content.cues": [
+    "Dossier à ≈65°, assise au plus bas",
+    "Omoplates et tête contre le dossier",
+    "Bras verticaux, coudes fixes",
+    "Paumes en supination complète",
+    "S’arrêter avant que les coudes n’avancent",
+    "3 s de descente jusqu’aux bras tendus"
+  ],
+  "content.mistakes": [
+    "Dossier trop incliné (45° ou moins). C’est un autre exercice, avec un étirement bien plus fort à l’avant de l’épaule ; le régler à environ 65°.",
+    "Épaules qui décollent du dossier. Les omoplates glissent vers l’avant et les bras suivent : les deltoïdes antérieurs aident et l’étirement de la longue portion est perdu ; garder les omoplates et la tête contre le dossier.",
+    "Coudes qui avancent. La flexion de l’épaule raccourcit la longue portion et fait intervenir les deltoïdes antérieurs ; garder les bras verticaux.",
+    "Paumes qui reviennent en prise marteau. Le biceps perd sa fonction de supination et travaille moins ; garder les paumes en supination complète jusqu’en haut.",
+    "Descente arrêtée à mi-chemin. On saute l’étirement, qui est la raison d’être du dossier incliné ; descendre jusqu’aux coudes tendus.",
+    "Poignets enroulés en haut. Cela rapproche l’haltère du coude et confie la fin du mouvement aux avant-bras ; garder les poignets droits."
+  ],
+  "content.breathing": "Inspirer à la descente et expirer pendant la montée, sans décoller la tête du dossier.",
+  "content.notes": "Angle du banc : buste incliné de 25° et bras pendant à la verticale, l’épaule se trouve en extension d’environ 25° ; la longue portion du biceps – qui prend naissance au-dessus de l’articulation de l’épaule et participe aussi à sa flexion – commence donc chaque répétition en position étirée, tandis que le dossier empêche le buste de balancer. Une inclinaison à 45° étire davantage, mais tire aussi plus sur l’avant de l’épaule ; 65° en est la version modérée. Études : Kassiano 2025 a observé que le curl incliné développait davantage la partie haute (proximale) des fléchisseurs du coude et le curl au pupitre la partie basse (distale) – les deux se complètent ; Oliveira 2009 a montré que le curl incliné fait travailler le biceps sur toute l’amplitude, comme le curl debout. Prise : la supination complète a donné environ 12 % d’activité du biceps en plus que la prise neutre chez des culturistes (Coratella 2023). Progression : l’incrément se fait par haltère ; si la paire suivante représente un saut trop important, ajouter d’abord des répétitions.",
+  "content.tempo": "3-0-1-1 : descente en 3 s jusqu’à l’étirement en bas, sans repos à cet endroit pour que le biceps reste sous charge, montée en 1 s et 1 s de maintien en haut – bras verticaux, les haltères tirent encore à ce stade, le maintien se fait donc sous charge.",
+  "content.richCues.backrest-65.text": "Dossier à environ 65°, à peine incliné",
+  "content.richCues.backrest-65.detail": "Incliner le dossier d’environ 25° en arrière de la verticale, soit environ 65° par rapport au sol – sur la plupart des bancs, un ou deux crans sous la position droite. Avec le buste incliné ainsi et les bras pendant à la verticale, l’épaule se trouve en extension d’environ 25° : la longue portion du biceps, qui prend naissance au-dessus de l’articulation de l’épaule, commence donc chaque répétition en position étirée. Une inclinaison profonde à 45° est un autre exercice, avec un étirement bien plus fort à l’avant de l’épaule. Repère : une appli d’inclinomètre posée sur le dossier ; noter le numéro du cran dans « Mes réglages ».",
+  "content.richCues.backrest-65.diagram.good.label": "≈65° du sol",
+  "content.richCues.backrest-65.diagram.bad.label": "45° : autre exercice",
+  "content.richCues.backrest-65.diagram.goodLabel": "Correct",
+  "content.richCues.backrest-65.diagram.badLabel": "À éviter",
+  "content.richCues.seat-low-sit-back.text": "Assise au plus bas, bassin calé, pieds à plat",
+  "content.richCues.seat-low-sit-back.detail": "Mettre l’assise au cran le plus bas et s’asseoir le bassin bien calé dans l’angle entre l’assise et le dossier, pieds à plat écartés de la largeur du bassin et genoux à environ 90°. Un bassin calé dans l’angle empêche le buste de balancer, et des pieds bien ancrés ne poussent pas le corps vers le haut du dossier. Ramasser les haltères au sol avant de s’adosser, un à la fois, dos droit. Repère : le bassin ne glisse pas vers l’avant, même à la dernière répétition.",
+  "content.richCues.back-head-on-pad.text": "Haut du dos, omoplates et tête contre le dossier",
+  "content.richCues.back-head-on-pad.detail": "Appuyer contre le dossier le haut du dos, les deux omoplates – légèrement en arrière et abaissées – et l’arrière de la tête, et les y garder jusqu’à la fin de la série. Quand les épaules décollent du dossier, l’omoplate glisse vers l’avant et le bras suit : les deltoïdes antérieurs aident à soulever et l’étirement de la longue portion est perdu. Repère : à chaque répétition, vous sentez le dossier sous les deux omoplates et l’arrière de la tête.",
+  "content.richCues.arms-hang-vertical.text": "Bras verticaux, en arrière de la ligne du buste",
+  "content.richCues.arms-hang-vertical.detail": "Relâcher les bras pour qu’ils pointent droit vers le sol, paumes vers l’avant. Comme le buste est incliné, un bras vertical se trouve environ 25° en arrière de la ligne du buste – l’extension de l’épaule qui étire la longue portion du biceps en bas. Ne pas avancer les coudes pour lancer le curl : ils restent pendants. Repère : en bas, vous sentez un léger étirement à l’avant du bras et de l’épaule – jamais de douleur.",
+  "content.richCues.pinky-up.text": "Supination complète – petit doigt vers le haut",
+  "content.richCues.pinky-up.detail": "Partir paumes vers l’avant et continuer de les tourner vers l’extérieur pendant toute la montée : en haut, elles font face aux épaules, côté petit doigt légèrement tourné vers le haut. Le biceps fléchit le coude et c’est aussi le supinateur le plus puissant de l’avant-bras : il travaille donc le plus en supination complète – environ 12 % de plus qu’en prise neutre (Coratella 2023). L’erreur classique : revenir en prise marteau, pouces vers le haut, quand la série devient dure.",
+  "content.richCues.elbows-point-down.text": "Coudes vers le sol – seuls les avant-bras bougent",
+  "content.richCues.elbows-point-down.detail": "Fléchir uniquement les coudes : les haltères montent en arc pendant que les bras restent pendants ; quelques centimètres tout en haut, c’est normal. Des coudes qui partent vers l’avant, c’est une flexion de l’épaule – les deltoïdes antérieurs entrent en jeu, et la longue portion se raccourcit au niveau de l’épaule et perd l’étirement que donne ce banc. Repère : imaginer un axe qui traverse les deux coudes et ne bouge pas.",
+  "content.richCues.elbows-point-down.diagram.label": "Arc, coudes fixes",
+  "content.richCues.squeeze-at-top.text": "Coude fléchi au maximum, une seconde de maintien",
+  "content.richCues.squeeze-at-top.detail": "Monter jusqu’à ce que le coude soit complètement fléchi (environ 135–145°), coudes toujours en place : les avant-bras pointent en diagonale vers le haut, à environ 35–45° de la verticale, et c’est normal. Ici, les haltères tirent encore le coude vers l’ouverture : la seconde de maintien fait donc travailler le biceps ; chaque centimètre de plus ne peut venir que d’une avancée des coudes. Repère : en haut, les poignets sont droits et les coudes pointent toujours vers le sol.",
+  "content.richCues.slow-to-straight-arms.text": "Descendre en 3 s jusqu’aux coudes tendus",
+  "content.richCues.slow-to-straight-arms.detail": "Descendre les haltères sous contrôle en trois secondes environ jusqu’aux coudes complètement tendus, en inspirant. En bas, bras en arrière du buste et coude tendu, le biceps est dans sa position la plus étirée – à l’épaule comme au coude –, et c’est la raison d’être du dossier incliné ; le curl incliné a davantage développé la partie haute des fléchisseurs du coude que le curl au pupitre (Kassiano 2025). Repère : ralentir sur les derniers centimètres, pour que le coude ne se tende pas d’un coup et que la répétition suivante parte sans rebond.",
+  "content.richCues.slow-to-straight-arms.diagram.phases.0.label": "Montée",
+  "content.richCues.slow-to-straight-arms.diagram.phases.1.label": "Maintien",
+  "content.richCues.slow-to-straight-arms.diagram.phases.2.label": "Descente",
+  "content.setupCard.stance": "Pieds à plat au sol, écartés de la largeur du bassin, genoux à environ 90°.",
+  "content.setupCard.position": "Bassin calé dans l’angle ; haut du dos, omoplates (légèrement en arrière et abaissées) et tête contre le dossier ; bras pendant à la verticale de chaque côté du banc, paumes vers l’avant.",
+  "content.setupCard.machine.0.label": "Dossier",
+  "content.setupCard.machine.0.value": "≈65° par rapport au sol (≈25° en arrière de la verticale) – en général un ou deux crans sous la position droite",
+  "content.setupCard.machine.1.label": "Assise",
+  "content.setupCard.machine.1.value": "Cran le plus bas"
+}

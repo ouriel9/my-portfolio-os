@@ -9,7 +9,7 @@
  * Text here is plain: callers put numbers, paces and units in an LTR run (`<bdi>` / `ltrRun`).
  */
 import type { DistanceUnit, Locale, SpeedUnit } from './types'
-import { formatNumber, parseDecimal } from './units'
+import { formatPlain, localizeDecimal, parseDecimal } from './units'
 
 export const M_PER_MI = 1609.344
 export const KM_PER_MI = 1.609344
@@ -58,15 +58,15 @@ export function paceOf(distanceM: number | null | undefined, durationSec: number
 export function formatDistance(m: number, unit: DistanceUnit): string {
   const v = toDisplayDistance(m, unit)
   if (!Number.isFinite(v)) return '–'
-  if (Math.abs(v) >= 10) return v.toFixed(1)
-  const s = formatNumber(v, 2)
-  return s.includes('.') ? s : `${s}.0`
+  if (Math.abs(v) >= 10) return localizeDecimal(v.toFixed(1))
+  const s = formatPlain(v, 2)
+  return localizeDecimal(s.includes('.') ? s : `${s}.0`)
 }
 
 /** A speed in the display unit, one decimal ("10.0"). */
 export function formatSpeed(kmh: number, unit: SpeedUnit): string {
   const v = toDisplaySpeed(kmh, unit)
-  return Number.isFinite(v) ? v.toFixed(1) : '–'
+  return Number.isFinite(v) ? localizeDecimal(v.toFixed(1)) : '–'
 }
 
 /** A pace as a clock, "5:38" (seconds rounded); "1:02:05" past an hour. */
@@ -81,12 +81,12 @@ export function formatPace(secPerUnit: number | null | undefined): string {
 
 /** Unit labels (§10 copy rules: ק״מ, קמ״ש). */
 export const DISTANCE_UNIT_LABEL: Record<DistanceUnit, Record<Locale, string>> = {
-  km: { he: 'ק״מ', en: 'km' },
-  mi: { he: 'מייל', en: 'mi' },
+  km: { he: 'ק״מ', en: 'km', fr: 'km' },
+  mi: { he: 'מייל', en: 'mi', fr: 'mi' },
 }
 export const SPEED_UNIT_LABEL: Record<SpeedUnit, Record<Locale, string>> = {
-  kmh: { he: 'קמ״ש', en: 'km/h' },
-  mph: { he: 'מייל לשעה', en: 'mph' },
+  kmh: { he: 'קמ״ש', en: 'km/h', fr: 'km/h' },
+  mph: { he: 'מייל לשעה', en: 'mph', fr: 'mph' },
 }
 
 /** "8.0 km" / "8.0 ק״מ". */

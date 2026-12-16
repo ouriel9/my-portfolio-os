@@ -1,0 +1,7 @@
+<!-- Made by tools/gen-txt.mjs from the strings XML: do not edit. One table of the watch's words
+     per language, loaded at run time in the phone app's language (source/Txt.mc, Words). -->
+<resources>
+    <jsonData id="TxtEn" filename="txt-en.json"/>
+    <jsonData id="TxtHe" filename="txt-he.json"/>
+    <jsonData id="TxtFr" filename="txt-fr.json"/>
+</resources>

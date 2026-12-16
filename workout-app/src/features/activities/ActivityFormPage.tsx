@@ -21,7 +21,7 @@ import { dayKey } from '@/core/dates'
 import { isImported } from '@/core/importDedupe'
 import { activityTypeOf, isActivityTypeId } from '@/core/kinds'
 import type { Activity, Session } from '@/core/types'
-import { formatNumber } from '@/core/units'
+import { formatNumber, percentText } from '@/core/units'
 import { fmtDate, useL, useStrings } from '@/i18n'
 import { success, warning as warnHaptic } from '@/native/haptics'
 import { getWatchMetrics } from '@/native/watchMetrics'
@@ -212,7 +212,7 @@ function ActivityForm({
           <Speed kmh={i.value} unit={speedUnit} /> (<Pace secPerKm={3600 / i.value} unit={settings.distanceUnit} />)
         </>
       ) : (
-        <bdi dir="ltr">{`${formatNumber(i.value, 1)}%`}</bdi>
+        <bdi dir="ltr">{percentText(formatNumber(i.value, 1))}</bdi>
       )
     return <Interp text={tpl} values={{ v }} />
   }
@@ -256,7 +256,7 @@ function ActivityForm({
   const yesterday = dayKey(Date.now() - 86_400_000)
   const startDay = dayKey(d.startedAt)
   const whenText =
-    startDay === today ? t.whenToday(time) : startDay === yesterday ? t.whenYesterday(time) : `${fmtDate(d.startedAt, locale, { weekday: 'short', day: 'numeric', month: 'short' })}, ${time}`
+    startDay === today ? t.whenToday(time) : startDay === yesterday ? t.whenYesterday(time) : t.whenDay(fmtDate(d.startedAt, locale, { weekday: 'short', day: 'numeric', month: 'short' }), time)
 
   const head = energy?.headline ?? null
   // End mode: when the entry will end as the form stands (start + duration + pauses).

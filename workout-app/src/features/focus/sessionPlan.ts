@@ -9,6 +9,7 @@ import { formatWeight } from '@/core/units'
 import type { ExerciseMemoItem, Locale, LocalizedText, LogType, NotificationStyle, Units } from '@/core/types'
 import { repMotion } from '@/data/repMotion'
 import { common } from '@/i18n/common'
+import { LOCALES } from '@/i18n'
 import {
   stepKey,
   type SessionPlan,
@@ -83,17 +84,17 @@ export function weekNumber(startedAt: number, weekStart: number, others: Readonl
   return 1 + others.filter((o) => o.id !== selfId && o.kind !== 'stretch' && o.startedAt >= weekStart && o.startedAt <= startedAt).length
 }
 
-const PER_HAND: LocalizedText = { he: 'לכל יד', en: '/hand' }
+const PER_HAND: LocalizedText = { he: 'לכל יד', en: '/hand', fr: '/main' }
 
-/** "80 kg" / "80 ק״ג", "12 kg/hand" / "12 ק״ג לכל יד", "+5 kg", "−10 kg" (assisted), "" for none. */
+/** "80 kg" / "80 ק״ג" / "82,5 kg", "12 kg/hand" / "12 ק״ג לכל יד", "+5 kg", "−10 kg" (assisted), "" for none. */
 export function weightLabel(kg: number | null, logType: LogType, perHand: boolean, units: Units): LocalizedText {
-  if (kg == null || (logType !== 'weight_reps' && kg === 0)) return { he: '', en: '' }
-  const n = formatWeight(Math.abs(kg), units)
+  if (kg == null || (logType !== 'weight_reps' && kg === 0)) return { he: '', en: '', fr: '' }
   const sign = logType === 'weight_reps' ? (kg < 0 ? '−' : '') : kg < 0 ? '−' : '+'
   const out = {} as LocalizedText
-  for (const l of ['he', 'en'] as const) {
+  for (const l of LOCALES) {
+    const n = formatWeight(Math.abs(kg), units, l)
     const unit = units === 'kg' ? common[l].kg : common[l].lb
-    const hand = perHand && logType === 'weight_reps' ? (l === 'he' ? ` ${PER_HAND.he}` : PER_HAND.en) : ''
+    const hand = perHand && logType === 'weight_reps' ? (l === 'he' ? ` ${PER_HAND.he}` : PER_HAND[l]) : ''
     // Rule B3 (V3-WORKOUT-UX §4.19): no signed number in Hebrew; an assisted / added load in words.
     out[l] = l === 'he' && sign ? `${sign === '−' ? 'סיוע' : 'תוספת'} ${n} ${unit}${hand}` : `${sign}${n} ${unit}${hand}`
   }
@@ -375,6 +376,8 @@ export function toWatchState(plan: SessionPlan, snap: SessionSnapshot, now: numb
     if (plan.restDisplay) base.rd = plan.restDisplay
     if (plan.watchFields) base.wf = [...plan.watchFields]
   }
+  // 3.2 (D76): the watch picks its own strings by this, not by the watch's system language.
+  base.lg = l
   const kg = loadKg(snap, cur)
   if (kg != null) base.wkg = kg
   if (auto && cur) putAuto(base, plan, snap, cur)

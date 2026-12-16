@@ -990,4 +990,71 @@ public class WorkoutMirrorTest {
         // a uk on anything but an undo is dropped
         assertNull(new WorkoutMirror.Command(WorkoutMirror.C_START, null, null, null, null, false, T0, 1, WorkoutMirror.SRC_WATCH, null, true, "start").uk);
     }
+
+    // ---- 3.2.0: French ---------------------------------------------------------------------------
+
+    @Test
+    public void aTextHasFrenchAndFallsBackToEnglish() {
+        WorkoutMirror.Text t = new WorkoutMirror.Text("לחיצת חזה", "Bench Press", "Développé couché");
+        assertEquals("לחיצת חזה", t.get("he"));
+        assertEquals("Bench Press", t.get("en"));
+        assertEquals("Développé couché", t.get("fr"));
+        assertEquals("an unknown language reads English", "Bench Press", t.get("de"));
+        // an older JS build sends he / en only: French shows the English
+        WorkoutMirror.Text old = new WorkoutMirror.Text("לחיצת חזה", "Bench Press");
+        assertEquals("Bench Press", old.get("fr"));
+        assertEquals("", old.fr);
+        assertFalse("fr counts in equality", t.equals(old));
+        assertEquals(new WorkoutMirror.Text("a", "b", "c"), new WorkoutMirror.Text("a", "b", "c"));
+        assertEquals(new WorkoutMirror.Text("a", "b", "c").hashCode(), new WorkoutMirror.Text("a", "b", "c").hashCode());
+        assertEquals("", WorkoutMirror.EMPTY.get("fr"));
+    }
+
+    @Test
+    public void languagesAreHebrewEnglishAndFrench() {
+        assertEquals("he", WorkoutMirror.language("he", "en"));
+        assertEquals("he", WorkoutMirror.language("iw-IL", "en"));
+        assertEquals("en", WorkoutMirror.language("en-GB", "he"));
+        assertEquals("fr", WorkoutMirror.language("fr", "en"));
+        assertEquals("fr", WorkoutMirror.language("FR-fr", "en"));
+        assertEquals("en", WorkoutMirror.language("de", "en"));
+        assertEquals("he", WorkoutMirror.language(null, "he"));
+        assertEquals("en", WorkoutMirror.language("", "en"));
+        assertTrue(WorkoutMirror.rtl("he"));
+        assertFalse(WorkoutMirror.rtl("en"));
+        assertFalse("French reads left to right", WorkoutMirror.rtl("fr"));
+    }
+
+    @Test
+    public void theJsonPlanCarriesFrench() throws Exception {
+        org.json.JSONObject step = new org.json.JSONObject()
+            .put("setId", "b1")
+            .put("exercise", new org.json.JSONObject().put("he", "לחיצת חזה").put("en", "Bench Press").put("fr", "Développé couché"))
+            .put("weightLabel", new org.json.JSONObject().put("he", "82.5 ק״ג").put("en", "82.5 kg").put("fr", "82,5 kg"))
+            .put("weightKg", 82.5)
+            .put("reps", 8);
+        org.json.JSONObject old = new org.json.JSONObject()
+            .put("setId", "c1")
+            .put("exercise", new org.json.JSONObject().put("he", "כפיפת מרפקים").put("en", "Curl"))
+            .put("weightLabel", new org.json.JSONObject().put("he", "12.5 ק״ג").put("en", "12.5 kg"));
+        org.json.JSONObject o = new org.json.JSONObject()
+            .put("sessionId", "s")
+            .put("locale", "fr")
+            .put("watchLanguage", "fr")
+            .put("steps", new org.json.JSONArray().put(step).put(old));
+        WorkoutMirror.Plan p = WorkoutSessionJson.plan(o);
+        assertNotNull(p);
+        assertEquals("fr", p.locale);
+        assertEquals("fr", p.watchLanguage);
+        assertEquals("Développé couché", p.steps.get(0).exercise.get("fr"));
+        assertEquals("82,5 kg", p.steps.get(0).weightLabel.get("fr"));
+        assertEquals("82.5 kg", p.steps.get(0).weightLabel.get("en"));
+        assertEquals("no fr from JS: the English", "Curl", p.steps.get(1).exercise.get("fr"));
+        assertEquals("12.5 kg", p.steps.get(1).weightLabel.get("fr"));
+        // the watch in English while the app is French; an unknown language is English
+        p = WorkoutSessionJson.plan(o.put("watchLanguage", "en").put("locale", "de"));
+        assertEquals("en", p.locale);
+        assertEquals("en", p.watchLanguage);
+        assertEquals("he", WorkoutSessionJson.plan(o.put("locale", "he")).locale);
+    }
 }

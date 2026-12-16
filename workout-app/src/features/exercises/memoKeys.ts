@@ -8,19 +8,19 @@ import type { ExerciseDef, ExerciseMemoItem, LocalizedText } from '@/core/types'
 export const MEMO_KEY_IDS = ['pulley', 'seat', 'backrest', 'pad', 'start', 'hooks'] as const
 export type MemoKeyId = (typeof MEMO_KEY_IDS)[number]
 
-/** Every spelling a suggested key may have been saved under (both languages + v1 presets). */
+/** Every spelling a suggested key may have been saved under (every language + v1 presets). */
 const KEY_PATTERNS: Record<MemoKeyId, RegExp> = {
-  pulley: /פולי|pulley|cable height/i,
-  seat: /מושב|seat/i,
-  backrest: /משענת|כרית גב|backrest|back pad/i,
-  pad: /רפיד|כרית|רולר|pad|roller/i,
+  pulley: /פולי|pulley|cable height|poulie/i,
+  seat: /מושב|seat|si[eè]ge/i,
+  backrest: /משענת|כרית גב|backrest|back pad|dossier/i,
+  pad: /רפיד|כרית|רולר|pad|roller|boudin|coussin|rouleau/i,
   // The range pin of a pec deck, leg extension or leg curl.
-  start: /נקודת (?:התחלה|פתיחה)|עמדת התחלה|בורר טווח|start position|range selector/i,
-  hooks: /ווים|מתלים|j-?hooks?|hooks?|rack/i,
+  start: /נקודת (?:התחלה|פתיחה)|עמדת התחלה|בורר טווח|start position|range selector|position de d[ée]part|but[ée]e d.amplitude/i,
+  hooks: /ווים|מתלים|j-?hooks?|hooks?|rack|supports?|crochets?/i,
 }
 
 /** A setup-card row about a pad or roller (not the back pad, which is the backrest). */
-const PAD_ROW = /רפיד|כרית|רולר|גליל|thigh.?pad|shin pad|pad height|roller/i
+const PAD_ROW = /רפיד|כרית|רולר|גליל|thigh.?pad|shin pad|pad height|roller|boudin|rouleau/i
 
 /** Which suggested key a saved key is (null for a custom one). */
 export function memoKeyId(key: string): MemoKeyId | null {
@@ -115,6 +115,7 @@ export function compactSummary(
   pulleyWords: string | null,
   items: readonly ExerciseMemoItem[],
   t: { pulleySummary: (h: string) => string; mineSummary: (v: string) => string },
+  colon = ': ',
 ): string[] {
   const parts: string[] = []
   const pulleyMemo = items.find((i) => isPulleyKey(i.key))
@@ -124,7 +125,7 @@ export function compactSummary(
   }
   for (const i of items) {
     if (pulleyWords && i === pulleyMemo) continue
-    parts.push(i.key ? `${i.key}: ${i.value}` : i.value)
+    parts.push(i.key ? `${i.key}${colon}${i.value}` : i.value)
   }
   return parts
 }

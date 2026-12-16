@@ -215,7 +215,7 @@ test.describe('tennis on the watch (phone)', () => {
     await expect(page.getByRole('main')).toContainText('שעון')
     await expect(detailRow(page, /^ניקוד/)).toContainText('6–4 3–6 10–8')
     await expect(detailRow(page, 'נקודות שזכיתי')).toContainText('78 מתוך 143 (55%)')
-    await expect(detailRow(page, 'פורמט')).toContainText(/2 מתוך 3.*יתרון.*שובר שוויון ב־6–6.*מכרעת עד 10/)
+    await expect(detailRow(page, 'פורמט')).toContainText(/2 מתוך 3.*יתרון.*שובר שוויון ב־6–6.*שובר שוויון מכריע עד 10/)
     const detailXs = await tokenXs(page, detailRow(page, /^ניקוד/))
     expect(detailXs[0].x).toBeLessThan(detailXs[2].x)
     await expectNoHorizontalScroll(page)

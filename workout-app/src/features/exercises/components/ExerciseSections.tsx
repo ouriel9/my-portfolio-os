@@ -17,7 +17,7 @@ import { useSettings } from '@/app/settings'
 import { hasClip } from '@/demo3d/clip-ids'
 import { ExerciseLoop } from '@/demo3d/still/ExerciseLoop'
 import { exerciseLoop } from '@/demo3d/still/exerciseLoops'
-import { useL, useLocale, useStrings } from '@/i18n'
+import { colonOf, useL, useLocale, useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
 import { Collapsible, CollapsibleGroup } from '@/ui/Collapsible'
 import { Duration } from '@/ui/Duration'
@@ -177,7 +177,7 @@ export function ExerciseSections({
 
   /* 3 · setup and my numbers */
   const pulley = card?.pulley
-  const setupParts = compactSummary(pulley ? d.pulleyShort[pulley.height] : null, memos.items, t)
+  const setupParts = compactSummary(pulley ? d.pulleyShort[pulley.height] : null, memos.items, t, colonOf(locale))
   rows.push({
     id: 'setup',
     title: card ? t.sections.setupCard : t.sections.myNumbers,

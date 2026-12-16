@@ -17,7 +17,7 @@ describe('French names (D66)', () => {
   })
 
   it('differs from the English name (a translation, not a copy), except the loan names', () => {
-    const LOANS = new Set(['worlds-greatest'])
+    const LOANS = new Set(['worlds-greatest', 'leg-extension'])
     const same = [...LIBRARY, ...STRETCH_ITEMS]
       .filter((e) => !LOANS.has(e.id) && NAMES_FR[e.id]?.toLowerCase() === e.name.en.toLowerCase())
       .map((e) => e.id)

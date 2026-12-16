@@ -16,7 +16,7 @@
  */
 import { useId, type ReactNode } from 'react'
 import type { SetupCard } from '@/core/types'
-import { useL, useStrings } from '@/i18n'
+import { colonOf, useL, useLocale, useStrings } from '@/i18n'
 import { cn } from '@/ui/cn'
 import { PulleyFigure } from '@/ui/diagrams/PulleyDiagram'
 import { diagramStrings } from '@/ui/diagrams/strings'
@@ -182,7 +182,8 @@ export function SetupSummary({ exerciseId, bare, className }: { exerciseId: stri
   const exercise = useExerciseById(exerciseId)
   const { items } = useExerciseMemos(exerciseId)
   const pulley = exercise?.content?.setupCard?.pulley
-  const parts = exercise ? compactSummary(pulley ? d.pulleyShort[pulley.height] : null, items, t) : []
+  const locale = useLocale()
+  const parts = exercise ? compactSummary(pulley ? d.pulleyShort[pulley.height] : null, items, t, colonOf(locale)) : []
   if (!parts.length) return null
   return (
     <p className={cn('flex items-center gap-3 text-body text-ink', !bare && 'rounded-lg bg-tonal px-3 py-2', className)}>
@@ -216,10 +217,11 @@ function CompactSetup({
   const t = useStrings(exStrings)
   const d = useStrings(diagramStrings)
   const { items } = useExerciseMemos(exerciseId)
+  const locale = useLocale()
   const pulleyWords = card?.pulley ? d.pulleyShort[card.pulley.height] : null
 
   if (!editable) {
-    const parts = compactSummary(pulleyWords, items, t)
+    const parts = compactSummary(pulleyWords, items, t, colonOf(locale))
     if (!parts.length) return null
     return (
       <p className={cn('text-body text-ink-2', className)}>

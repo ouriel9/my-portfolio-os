@@ -211,7 +211,7 @@ class Session {
     private var _tnMin as Number = -1; // the minute the tennis screen last showed
 
     function initialize() {
-        txt = new Txt();
+        txt = new Txt(Words.atStart());
         _link = new Link();
         _rec = new Recorder(_link);
         _reps = new RepSensor();
@@ -984,6 +984,12 @@ class Session {
             var f = Proto.nums(wf, 9);
             Ui.setFields(f != null ? f : [] as Array<Number>);
         }
+        // The phone app's language (`lg`): the watch's own words follow it (Words). A state without
+        // it (idle, an older phone) keeps the language shown.
+        var lg = d["lg"];
+        if (lg instanceof Lang.String) {
+            useLang(lg);
+        }
         _lastD = phase != Proto.PH_IDLE ? d : null;
         if (oneTap && !_hintSeen) {
             _hintSeen = true;
@@ -1022,6 +1028,15 @@ class Session {
         var hn = Proto.numOrNull(d["hn"]);
         if (hg != null && hn != null) {
             _rec.onAck(sid, hg, hn, now);
+        }
+    }
+
+    // A state's `lg`: in another language, the words are built again (the target line is made of them).
+    private function useLang(lg as String) as Void {
+        var c = Words.use(lg);
+        if (!c.equals(txt.lang)) {
+            txt = new Txt(c);
+            target = targetOf(load, reps, timed, secs);
         }
     }
 

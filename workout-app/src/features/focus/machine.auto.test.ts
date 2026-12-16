@@ -50,13 +50,13 @@ const row = (id: string, seId: string, index: number, side?: 'left' | 'right', d
 })
 
 const DEFS: Record<string, Pick<ExerciseDef, 'name' | 'logType'> & Partial<Pick<ExerciseDef, 'perSide' | 'hold'>>> = {
-  calf: { name: { he: 'שוק', en: 'Calf' }, logType: 'duration', perSide: true, hold: { defaultSec: 30 } },
-  pec: { name: { he: 'חזה', en: 'Pec' }, logType: 'duration', hold: { defaultSec: 30 } },
-  ham: { name: { he: 'ירך אחורית', en: 'Hamstring' }, logType: 'duration', perSide: true, hold: { defaultSec: 30, pnf: { pushSec: 5, cue: { he: 'לדחוף', en: 'Push' } } } },
-  court: { name: { he: 'מגרש', en: 'Court' }, logType: 'duration', hold: { defaultSec: 90 } },
-  bench: { name: { he: 'לחיצה', en: 'Bench' }, logType: 'weight_reps' },
+  calf: { name: { he: 'שוק', en: 'Calf', fr: 'Calf' }, logType: 'duration', perSide: true, hold: { defaultSec: 30 } },
+  pec: { name: { he: 'חזה', en: 'Pec', fr: 'Pec' }, logType: 'duration', hold: { defaultSec: 30 } },
+  ham: { name: { he: 'ירך אחורית', en: 'Hamstring', fr: 'Hamstring' }, logType: 'duration', perSide: true, hold: { defaultSec: 30, pnf: { pushSec: 5, cue: { he: 'לדחוף', en: 'Push', fr: 'Push' } } } },
+  court: { name: { he: 'מגרש', en: 'Court', fr: 'Court' }, logType: 'duration', hold: { defaultSec: 90 } },
+  bench: { name: { he: 'לחיצה', en: 'Bench', fr: 'Bench' }, logType: 'weight_reps' },
 }
-const lookup = (id: string) => DEFS[id] ?? { name: { he: id, en: id }, logType: 'weight_reps' as const }
+const lookup = (id: string) => DEFS[id] ?? { name: { he: id, en: id, fr: id }, logType: 'weight_reps' as const }
 
 /**
  * A guided routine: calf per side (R, L; 30 s, 3 s between sides, 5 s get-ready), pec (one 30 s

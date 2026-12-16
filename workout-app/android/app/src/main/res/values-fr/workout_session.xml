@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The workout card, the rest-end alert, the rest timer and the live activity, French
+     (docs/V3-WORKOUT-UX.md §4.20; the glossary of lane L1). Rules B1-B10 (§4.19) adapted to French:
+     left to right, no bidi controls in these strings, a no-break space between a number and its
+     unit and before ":", the exercise name always last. "one" covers 0 and 1, so its items use the
+     number, never a fixed "1". As short as the English: buttons, chips and the card have no room. -->
+<resources>
+    <!-- Channels -->
+    <string name="ws_ch_session">Séance en cours</string>
+    <string name="ws_ch_session_desc">La carte de la séance : repos, série suivante et boutons. Sans son.</string>
+    <string name="ws_channel_quiet">Fin du repos (application ouverte)</string>
+    <string name="ws_channel_quiet_desc">Un avis silencieux à la fin du repos quand l’application est à l’écran, pour qu’une montre connectée le reçoive aussi</string>
+
+    <!-- Expanded (LIVE and the CLASSIC expanded view) -->
+    <string name="ws_title_rest">Suivant : série %1$s · %2$s</string>
+    <string name="ws_title_rest_new">Suivant : %1$s</string>
+    <string name="ws_text_rest_new">%1$s · série %2$s</string>
+    <plurals name="ws_text_logged">
+        <item quantity="one">%1$d rép. enregistrée · %2$s</item>
+        <item quantity="many">%1$d rép. enregistrées · %2$s</item>
+        <item quantity="other">%1$d rép. enregistrées · %2$s</item>
+    </plurals>
+    <string name="ws_text_logged_time">%1$s enregistré · %2$s</string>
+    <string name="ws_text_pr">Nouveau record · %1$s · %2$s</string>
+    <plurals name="ws_text_more_reps">
+        <item quantity="one">%1$d rép. de plus que la dernière fois · %2$s</item>
+        <item quantity="many">%1$d rép. de plus que la dernière fois · %2$s</item>
+        <item quantity="other">%1$d rép. de plus que la dernière fois · %2$s</item>
+    </plurals>
+    <string name="ws_text_more_kg">%1$s kg de plus que la dernière fois · %2$s</string>
+    <string name="ws_title_go">Maintenant : série %1$s · %2$s</string>
+    <string name="ws_title_go_last">Maintenant : dernière série %1$s · %2$s</string>
+    <!-- 3.0.1: a set under way (GO · started), from "▶ Commencer la série" to "✓ Série terminée" -->
+    <string name="ws_title_in_set">Série %1$s en cours · %2$s</string>
+    <string name="ws_title_in_set_last">Dernière série %1$s en cours · %2$s</string>
+    <string name="ws_title_go_new">Maintenant : %1$s</string>
+    <string name="ws_text_go_late">Repos terminé · %1$s</string>
+    <string name="ws_text_go_since">depuis la fin du repos · %1$s</string>
+    <string name="ws_text_go_started_live">Série commencée · %1$s</string>
+    <string name="ws_text_go_superset">Superset · %1$s · sans repos · %2$s</string>
+    <string name="ws_text_go_drop">Série dégressive · sans repos · %1$s</string>
+    <string name="ws_text_intro">%1$s · série %2$s</string>
+    <string name="ws_superset_prefix">Superset · %1$s</string>
+    <string name="ws_title_hold_go">Maintenant : maintien %1$s · %2$s</string>
+    <string name="ws_title_hold_next">Suivant : maintien %1$s · %2$s</string>
+    <string name="ws_title_hold">Maintien %1$s · %2$s</string>
+    <string name="ws_text_hold">Objectif %1$s</string>
+    <string name="ws_text_next_side">Suivant : %1$s</string>
+    <string name="ws_title_done">Séance terminée · %1$d séries</string>
+    <string name="ws_title_done_pr1">Séance terminée · %1$d séries · 1 record</string>
+    <string name="ws_title_done_prn">Séance terminée · %1$d séries · %2$d records</string>
+    <string name="ws_title_done_skips">Fin de séance · %1$d sur %2$d séries</string>
+    <string name="ws_text_done_week">%1$s séance de la semaine · %2$s min</string>
+    <string name="ws_text_done_week_n">%1$de séance de la semaine · %2$s min</string>
+    <string name="ws_text_done_time">%1$s min</string>
+    <string name="ws_big_done">Appuyer pour enregistrer et noter l’effort</string>
+    <string name="ws_title_saved">Séance enregistrée · %1$s</string>
+    <string name="ws_saved_sets">%1$d séries</string>
+    <string name="ws_saved_sets_pr1">%1$d séries · 1 record</string>
+    <string name="ws_saved_sets_prn">%1$d séries · %2$d records</string>
+    <string name="ws_text_saved">Noter l’effort à la prochaine ouverture de Spotter</string>
+    <string name="ws_sub_progress">Exercice %1$s · %2$s séries</string>
+    <string name="ws_sub_hr">♥ %1$d · %2$s</string>
+    <string name="ws_sub_norec">La montre n’enregistre pas · %1$s</string>
+    <!-- "3e séance de la semaine": séance is feminine, so 1re -->
+    <string name="ws_ord_1">1re</string>
+    <string name="ws_ord_2">2e</string>
+    <string name="ws_ord_3">3e</string>
+    <string name="ws_ord_4">4e</string>
+    <string name="ws_ord_5">5e</string>
+    <string name="ws_ord_6">6e</string>
+    <string name="ws_ord_7">7e</string>
+
+    <!-- Loads -->
+    <string name="ws_load">%1$s × %2$s</string>
+    <string name="ws_bodyweight">Poids du corps</string>
+    <string name="ws_load_assist">\u2212%1$s</string>
+    <string name="ws_load_added">+%1$s</string>
+    <string name="ws_unit_kg">kg</string>
+    <string name="ws_unit_lb">lb</string>
+
+    <!-- Collapsed (the CLASSIC 48 dp row): the changing fact first -->
+    <string name="ws_c_rest_title">%1$s · série %2$s</string>
+    <string name="ws_c_logged">Série %1$d enregistrée · %2$d rép.</string>
+    <string name="ws_c_logged_one">Série %1$d enregistrée · 1 rép.</string>
+    <string name="ws_c_logged_time">Série %1$d enregistrée · %2$s</string>
+    <string name="ws_c_logged_pr">Série %1$d enregistrée · nouveau record</string>
+    <plurals name="ws_c_logged_more">
+        <item quantity="one">Série %1$d enregistrée · %2$d rép. de plus</item>
+        <item quantity="many">Série %1$d enregistrée · %2$d rép. de plus</item>
+        <item quantity="other">Série %1$d enregistrée · %2$d rép. de plus</item>
+    </plurals>
+    <string name="ws_c_logged_kg">Série %1$d enregistrée · %2$s kg de plus</string>
+    <string name="ws_c_norec">La montre n’enregistre pas</string>
+    <string name="ws_c_go_title">Série %1$s maintenant</string>
+    <string name="ws_c_go_since">depuis la fin du repos</string>
+    <string name="ws_c_superset">Superset · sans repos</string>
+    <string name="ws_c_drop">Série dégressive · sans repos</string>
+    <string name="ws_c_set">Série %1$s</string>
+    <string name="ws_c_in_set">Série %1$s en cours</string>
+
+    <!-- Pill, chip and actions (B6: no bidi controls). A half-width button holds about 14
+         characters at 360 dp, the pill about 10: "Maint." for the hold there. -->
+    <string name="ws_pill_log">✓ Série %1$d</string>
+    <string name="ws_pill_start">▶ Série %1$d</string>
+    <string name="ws_pill_hold_start">▶ Maint. %1$d</string>
+    <string name="ws_pill_hold_end">■ Fin</string>
+    <string name="ws_label_hold">Maintien</string>
+    <string name="ws_chip_go">Série %1$d</string>
+    <string name="ws_chip_hold">Maint. %1$d</string>
+    <string name="ws_action_start_set">▶ Commencer la série %1$d</string>
+    <string name="ws_action_log">✓ Série %1$d terminée</string>
+    <plurals name="ws_action_log_fewer">
+        <item quantity="one">✓ %1$d rép.</item>
+        <item quantity="many">✓ %1$d rép.</item>
+        <item quantity="other">✓ %1$d rép.</item>
+    </plurals>
+    <string name="ws_action_reps">Série %1$d : %2$d</string>
+    <string name="ws_action_weight">%1$s kg</string>
+    <string name="ws_action_weight_lb">%1$s lb</string>
+    <string name="ws_action_more">+30 s</string>
+    <string name="ws_action_hold_start">▶ Maintien %1$d</string>
+    <string name="ws_action_hold_end">■ Fin du maintien</string>
+    <!-- Stretch auto pace (V3-CONTRACTS §14.4) -->
+    <string name="ws_side_left">Gauche</string>
+    <string name="ws_side_right">Droite</string>
+    <string name="ws_auto_title">%1$s · %2$s</string>
+    <string name="ws_auto_last">Dernier maintien</string>
+    <string name="ws_auto_next_hold">Suivant : maintien %1$s</string>
+    <string name="ws_auto_switch">Changer de côté · %1$s</string>
+    <string name="ws_auto_len">Maintien %1$s</string>
+    <string name="ws_auto_paused">En pause · %1$s</string>
+    <string name="ws_sub_progress_stretch">Étirement %1$s · %2$s maintiens</string>
+    <string name="ws_action_pause">Pause</string>
+    <string name="ws_action_resume">Reprendre</string>
+    <string name="ws_action_skip">Passer</string>
+    <string name="ws_action_save">Enregistrer</string>
+    <string name="ws_action_undo_last">↶ Annuler la dernière série</string>
+    <string name="ws_alert_text">Repos terminé · %1$s</string>
+
+    <!-- Rest-timer tool (7301 / 7302) -->
+    <string name="rt_title">Repos · %1$s</string>
+    <string name="rt_title_plain">Repos</string>
+    <string name="rt_text">Suivant : série %1$s · %2$s</string>
+    <string name="rt_over_title">Repos terminé</string>
+    <string name="rt_over_text">Série %1$s · %2$s</string>
+    <string name="rt_action_more">+30 s</string>
+    <string name="rt_action_less">\u221215 s</string>
+    <string name="rt_action_end">Finir le repos</string>
+    <string name="rt_action_resume">Reprendre</string>
+    <string name="rt_pill_more">+30</string>
+    <string name="rt_paused">En pause</string>
+    <string name="rt_ch_countdown">Minuteur de repos</string>
+    <string name="rt_ch_countdown_desc">Le compte à rebours du repos et ses boutons. Sans son.</string>
+
+    <!-- Live activity (7404 / 7405) -->
+    <string name="la_title_paused">%1$s · En pause</string>
+    <string name="la_text_started">Début à %1$s</string>
+    <string name="la_text_active">Temps actif %1$s</string>
+    <string name="la_pill_pause">Pause</string>
+    <string name="la_pill_resume">Reprendre</string>
+    <string name="la_action_end">Terminer</string>
+    <string name="la_check_title">Toujours en cours ?</string>
+    <string name="la_check_text">%1$s · déjà %2$s</string>
+    <string name="la_dur_min">%1$d min</string>
+    <string name="la_dur_2h">2 h</string>
+    <string name="la_dur_h">%1$d h</string>
+    <string name="la_ch">Activité en cours</string>
+    <string name="la_ch_desc">La carte d’une activité en cours : temps actif, pause et fin. Sans son.</string>
+    <string name="la_ch_check">Vérification de l’activité</string>
+    <string name="la_ch_check_desc">Une seule question quand une activité dure bien plus longtemps que d’habitude</string>
+</resources>

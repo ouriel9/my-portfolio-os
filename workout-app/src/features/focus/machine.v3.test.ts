@@ -47,7 +47,7 @@ const row = (id: string, seId: string, index: number): WorkoutSet => ({
 const plan: FocusPlan = buildPlan({
   session: { id: 's', startedAt: T0 - 60_000, title: 'A', exercises: [se('bench', 120), se('curl', 90), se('plank', 60)] },
   sets: [row('b1', 'bench', 0), row('b2', 'bench', 1), row('b3', 'bench', 2), row('c1', 'curl', 0), row('p1', 'plank', 0)],
-  exercise: (id) => ({ name: { he: id, en: id }, logType: id === 'plank' ? 'duration' : 'weight_reps' }),
+  exercise: (id) => ({ name: { he: id, en: id, fr: id }, logType: id === 'plank' ? 'duration' : 'weight_reps' }),
   ghosts: {
     b1: { weightKg: 80, reps: 8, durationSec: null },
     b2: { weightKg: 80, reps: 8, durationSec: null },

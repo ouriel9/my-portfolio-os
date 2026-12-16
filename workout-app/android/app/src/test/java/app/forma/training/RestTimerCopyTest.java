@@ -12,6 +12,7 @@ public class RestTimerCopyTest {
 
     static final WorkoutBidiTest.XmlStrings HE = WorkoutBidiTest.HE;
     static final WorkoutBidiTest.XmlStrings EN = WorkoutBidiTest.EN;
+    static final WorkoutBidiTest.XmlStrings FR = WorkoutBidiTest.FR;
 
     @Test
     public void theLocaleComesFromThePatchElseFromTheText() {
@@ -23,6 +24,12 @@ public class RestTimerCopyTest {
         assertEquals("he", RestTimerNotifications.localeOf("", "מנוחה · סקוואט", ""));
         assertEquals("he", RestTimerNotifications.localeOf("", "", "הבא: סט 3"));
         assertEquals("en", RestTimerNotifications.localeOf("", "Rest · Squat", "Next: set 3 · 80 kg × 8"));
+        // 3.2.0: French
+        assertEquals("fr", RestTimerNotifications.normalizeLocale("fr"));
+        assertEquals("fr", RestTimerNotifications.normalizeLocale("fr-FR"));
+        assertEquals("en", RestTimerNotifications.normalizeLocale("de"));
+        assertEquals("fr", RestTimerNotifications.localeOf("fr", "Repos · Squat", ""));
+        assertEquals("he", RestTimerNotifications.localeOf("", "מנוחה · סקוואט", "Suivant : série 3"));
     }
 
     @Test
@@ -47,6 +54,12 @@ public class RestTimerCopyTest {
         assertEquals("המנוחה נגמרה", HE.get("rt_over_title"));
         assertEquals("+30\u00A0s", EN.get("rt_action_more"));
         assertEquals("End rest", EN.get("rt_action_end"));
+        assertEquals("+30\u00A0s", FR.get("rt_action_more"));
+        assertEquals("\u221215\u00A0s", FR.get("rt_action_less"));
+        assertEquals("Finir le repos", FR.get("rt_action_end"));
+        assertEquals("Reprendre", FR.get("rt_action_resume"));
+        assertEquals("+30", FR.get("rt_pill_more"));
+        assertEquals("Repos terminé", FR.get("rt_over_title"));
         assertEquals(30, RestTimerNotifications.MORE_SEC);
         assertEquals(15, RestTimerNotifications.LESS_SEC);
     }
@@ -58,6 +71,8 @@ public class RestTimerCopyTest {
             assertFalse(key + ": " + he, WorkoutBidi.hasSignedNumber(he));
             assertFalse(key, WorkoutBidi.strip(he).length() != he.length());
             assertFalse(key + " in English", EN.get(key).isEmpty());
+            assertFalse(key + " in French", FR.get(key).isEmpty());
+            assertFalse(key + " in French: no bidi control", WorkoutBidi.hasControl(FR.get(key)));
         }
     }
 
@@ -75,5 +90,10 @@ public class RestTimerCopyTest {
         assertEquals("בהשהיה · הבא: סט 3 · 80" + WorkoutBidi.NBSP + "ק״ג × 8", RestTimerNotifications.countdownText(HE, s));
         s.body = "";
         assertEquals("בהשהיה", RestTimerNotifications.countdownText(HE, s));
+        // French
+        assertEquals("Repos", RestTimerNotifications.countdownTitle(FR, s));
+        assertEquals("En pause", RestTimerNotifications.countdownText(FR, s));
+        s.body = "Suivant : série 3 · 80 kg × 8";
+        assertEquals("En pause · Suivant : série 3 · 80" + WorkoutBidi.NBSP + "kg × 8", RestTimerNotifications.countdownText(FR, s));
     }
 }

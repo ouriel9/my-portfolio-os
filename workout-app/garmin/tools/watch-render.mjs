@@ -6,9 +6,12 @@
 // clock, so every screen is the one the workflow photographs (tools/watch-shots.sh), in
 // seconds instead of minutes.
 //
-//   node workout-app/garmin/tools/watch-render.mjs [--device epix2pro51mm] [--lang en,he]
+//   node workout-app/garmin/tools/watch-render.mjs [--device epix2pro51mm] [--lang en,he,fr]
 //        [--steps 20-working,21] [--out DIR] [--log]
 //
+// Each language is the gallery built for it (shots.jungle, shots-he.jungle, shots-fr.jungle): its
+// LangCode string, and the words from the tables of resources/txt, as the app loads them (Words in
+// source/Txt.mc; the gallery's states carry that language as `lg`).
 // Writes <out>/<lang>-<step>.png for every step (or those named, by name or number prefix) and
 // <out>/contact-<lang>.png. Default out: %TEMP%/spotter-watch-render. --log prints what the app
 // printed (System.println).
@@ -46,7 +49,7 @@ const ORDER = ['FONT_XTINY', 'FONT_TINY', 'FONT_SMALL', 'FONT_MEDIUM', 'FONT_LAR
 const RC_URL = 'https://raw.githubusercontent.com/google/fonts/main/ofl/robotocondensed/RobotoCondensed%5Bwght%5D.ttf'
 
 function args(argv) {
-  const o = { device: 'epix2pro51mm', lang: ['en', 'he'], steps: null, out: join(tmpdir(), 'spotter-watch-render'), log: false }
+  const o = { device: 'epix2pro51mm', lang: ['en', 'he', 'fr'], steps: null, out: join(tmpdir(), 'spotter-watch-render'), log: false }
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--log') {
       o.log = true
@@ -60,7 +63,7 @@ function args(argv) {
     else if (k === '--out') o.out = v
     else throw new Error(`watch-render: unknown option ${k}`)
   }
-  for (const l of o.lang) if (l !== 'en' && l !== 'he') throw new Error(`watch-render: --lang takes en and he, not ${l}`)
+  for (const l of o.lang) if (!['en', 'he', 'fr'].includes(l)) throw new Error(`watch-render: --lang takes en, he and fr, not ${l}`)
   return o
 }
 
@@ -159,15 +162,10 @@ async function fonts() {
   return { rc: readFileSync(rc).toString('base64'), heb: readFileSync(heb).toString('base64') }
 }
 
-/** The app's strings: English, with resources-heb over them for Hebrew (shots-he.jungle). */
-function strings(lang) {
-  const out = {}
-  for (const dir of lang === 'he' ? ['resources', 'resources-heb'] : ['resources']) {
-    for (const m of ['strings', 'tennis'].map((n) => readFileSync(join(GARMIN, dir, 'strings', `${n}.xml`), 'utf8')).join('\n').matchAll(/<string id="(\w+)">([^<]*)<\/string>/g)) {
-      out[m[1]] = m[2].replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&')
-    }
-  }
-  return out
+/** The app's word tables (Rez.JsonData.TxtEn ...: resources/txt, made by tools/gen-txt.mjs). */
+function tables() {
+  return Object.fromEntries([['TxtEn', 'en'], ['TxtHe', 'he'], ['TxtFr', 'fr']]
+    .map(([id, code]) => [id, JSON.parse(readFileSync(join(GARMIN, 'resources', 'txt', `txt-${code}.json`), 'utf8'))]))
 }
 
 /**
@@ -200,6 +198,7 @@ const Sync = ${plain('source/Sync.mc', 'Sync', ['Clock'])};
 const Cycle = ${plain('source/Cycle.mc', 'Cycle', ['Proto', 'Sync', 'Clock'])};
 const Ui = ${translateModule('source/Ui.mc', 'Ui', div)};
 const Modal = ${translateModule('source/Menus.mc', 'Modal', div)};
+const Words = ${translateModule('source/Txt.mc', 'Words', div)};
 const Shots = ${translateModule('source/MainView.mc', 'Shots', div)};
 ${translateClass('source/Ui.mc', 'Row', div)}
 ${translateClass('source/Txt.mc', 'Txt', div)}
@@ -249,7 +248,7 @@ async function main() {
     const phDone = Number(/\bconst\s+PH_DONE\s*=\s*(\d+)/.exec(readFileSync(join(GARMIN, 'source', 'Protocol.mc'), 'utf8'))[1])
     for (const lang of o.lang) {
       const t = Date.now()
-      const cfg = { w: device.w, h: device.h, round: device.shape === 'round', fonts: device.fonts, strings: strings(lang), phDone, capture: o.steps }
+      const cfg = { w: device.w, h: device.h, round: device.shape === 'round', fonts: device.fonts, lang, tables: tables(), phDone, capture: o.steps }
       const r = await page.evaluate((c) => window.watchRender(c), cfg)
       const report = []
       for (const s of r.shots) {
