@@ -95,7 +95,7 @@ export const toolStrings = defineStrings({
     weight: 'משקל',
     reps: 'חזרות',
     rpe: 'RPE',
-    rpeNone: 'בלי',
+    rpeNone: 'ללא',
     rpeTitle: 'מאמץ (RPE)',
     rpeHelp: 'כמה קשה היה הסט. 10 אומר שלא נשארה אף חזרה. מתחת ל־7 לא נלקח בחשבון.',
     rir: (n: number) => (n === 0 ? 'לא נשארו חזרות' : n === 1 ? 'נשארה חזרה אחת' : `נשארו ${n} חזרות`),
@@ -210,7 +210,7 @@ export const plateSettingsStrings = defineStrings({
     saveBar: 'שמירת משקל המוט',
     barInvalid: 'יש להזין משקל מוט בין 0 ל־100, בקפיצות של 0.25.',
     plates: 'הפלטות בחדר הכושר',
-    fractional: 'פלטות שבר',
+    fractional: 'פלטות קטנות',
     footer: 'מחשבון הפלטות ותכנון החימום מעמיסים את המוט רק עם הפלטות האלה.',
   },
   fr: {

@@ -187,7 +187,7 @@ export const settingsStrings = defineStrings({
     workout: 'אימון',
     workoutSummary: 'מסך האימון, מסך דולק, מאמץ, מפות שרירים',
     muscleMaps: 'מפות שרירים',
-    timerSummary: 'מנוחה ברירת מחדל, הספירה, התראות',
+    timerSummary: 'ברירת מחדל למנוחה, הספירה, התראות',
     watchSummary: 'Garmin, שדות בשעון, כפתורי מוזיקה, ייבוא',
     platesSummary: 'המוט והפלטות שיש בחדר הכושר',
     stretchSummary: 'יד דומיננטית, בקהנד',

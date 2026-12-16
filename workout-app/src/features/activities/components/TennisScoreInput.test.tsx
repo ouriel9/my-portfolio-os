@@ -106,7 +106,7 @@ describe('TennisScoreInput', () => {
     root = null
     host.remove()
     await show('6-4')
-    await click(button('Type it'))
+    await click(button('Type score'))
     expect(host.querySelector('input')!.value).toBe('6-4')
     await click(button('By sets'))
     expect(button(/^Set 1, Opponent: 4$/)).toBeTruthy()

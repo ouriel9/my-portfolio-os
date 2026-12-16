@@ -196,7 +196,7 @@ export const timerStrings = defineStrings({
 
     settings: {
       title: 'טיימר מנוחה',
-      defaultRest: 'מנוחה ברירת מחדל',
+      defaultRest: 'ברירת מחדל למנוחה',
       defaultRestHint: 'חל על תרגילים שאין להם זמן מנוחה משלהם.',
       done: 'סיום',
       autoStart: 'הפעלת מנוחה אחרי כל סט',

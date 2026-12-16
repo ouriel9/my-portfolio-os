@@ -84,7 +84,7 @@ describe('tennisRows', () => {
   it('he: the same rows in Hebrew', () => {
     const rows = rowsOf(golden(), 'he')
     expect(rows.map((r) => r.label)).toEqual(['נקודות שזכיתי', 'פורמט'])
-    expect(formatFacts(formatFromArray(G.fmt)!, activityStrings.he)).toEqual(['2 מתוך 3', 'יתרון', 'שובר שוויון ב־6–6', 'מכרעת עד 10'])
+    expect(formatFacts(formatFromArray(G.fmt)!, activityStrings.he)).toEqual(['2 מתוך 3', 'יתרון', 'שובר שוויון ב־6–6', 'שובר שוויון מכריע עד 10'])
     expect(formatFacts({ sets: 1, ad: false, tb: false, mtb: false, first: 'me', doubles: false }, activityStrings.he)).toEqual(['מערכה אחת', 'נקודה מכרעת', 'בלי שובר שוויון'])
   })
 

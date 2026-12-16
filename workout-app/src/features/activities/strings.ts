@@ -29,8 +29,8 @@ export const activityStrings = defineStrings({
     openLiveHelp: 'Open the stopwatch',
     pickLog: 'Log activity',
     pickStart: 'Start activity',
-    pickCardio: 'Add cardio',
-    pickCardioHelp: 'Logged as part of this workout. Its minutes leave the workout’s calorie estimate.',
+    pickCardio: 'Add activity',
+    pickCardioHelp: 'Logged as part of this workout. Its minutes are taken out of the workout’s calorie estimate.',
     recentOther: 'Recent',
     startError: 'The stopwatch did not start. Try again.',
     /* Start: where to record, when Health Connect imports the type (V3-WORKOUT-UX §4.16). */
@@ -47,7 +47,7 @@ export const activityStrings = defineStrings({
     watchScoreTitle: 'Tennis on the watch',
     watchScoreSteps: 'On the watch: START → Tennis, then UP if you serve first or DOWN if your opponent does.',
     /* Week strip (row 6): the "+ n" clause and the day's accessible name. */
-    plusActivities: (n: number) => (n === 1 ? '+ 1 activity ({time})' : '+ {n} activities ({time})'),
+    plusActivities: (n: number) => (n === 1 ? '+1 activity ({time})' : '+{n} activities ({time})'),
     dayActivityLive: (name: string) => `${name}, in progress`,
     /* 3.2: an activity planned that day and not done yet (the strip's dimmed icon). */
     dayActivityPlanned: (name: string) => `${name}, planned`,
@@ -59,17 +59,17 @@ export const activityStrings = defineStrings({
       ({
         run: n === 1 ? '1 run' : `${n} runs`,
         treadmill: n === 1 ? '1 treadmill run' : `${n} treadmill runs`,
-        tennis: `${n} tennis`,
-        'jump-rope': `${n} jump rope`,
-        other: `${n} other`,
+        tennis: n === 1 ? '1 tennis session' : `${n} tennis sessions`,
+        'jump-rope': n === 1 ? '1 jump rope session' : `${n} jump rope sessions`,
+        other: n === 1 ? '1 other activity' : `${n} other activities`,
       })[type] ?? `${n} ${type}`,
 
     /* ── Log form (row 3) ── */
     newTitle: (name: string) => name,
-    editTitle: (name: string) => `Edit ${name.toLowerCase()}`,
+    editTitle: (name: string) => (name.toLowerCase() === 'tennis' ? 'Edit tennis session' : `Edit ${name.toLowerCase()}`),
     endTitle: (name: string) => name,
     formSubtitleNew: 'Log activity',
-    formSubtitleEnd: 'Ended now. Check the details and save.',
+    formSubtitleEnd: 'Just ended. Check the details and save.',
     when: 'When',
     whenNow: 'Ends now',
     /* End form (V3-WORKOUT-UX §4.16): when the live entry ended. */
@@ -120,7 +120,7 @@ export const activityStrings = defineStrings({
     addSetLabel: 'Add a set',
     addMatchTbLabel: 'Add a match tiebreak',
     removeScoreRow: (row: string) => `Remove ${row.toLowerCase()}`,
-    scoreTypeIt: 'Type it',
+    scoreTypeIt: 'Type score',
     scoreBySets: 'By sets',
     rounds: 'Rounds',
     skips: 'Skips',
@@ -148,7 +148,7 @@ export const activityStrings = defineStrings({
     notes: 'Notes',
     notesPlaceholder: 'How did it go?',
     linkSession: 'Part of today’s workout',
-    linkSessionHelp: (workout: string) => `A warm-up of ${workout}. Its minutes leave the workout’s calorie estimate.`,
+    linkSessionHelp: (workout: string) => `A warm-up of ${workout}. Its minutes are taken out of the workout’s calorie estimate.`,
     save: 'Save',
     saved: 'Activity saved',
     saveError: 'The activity was not saved. Try again.',
@@ -181,7 +181,7 @@ export const activityStrings = defineStrings({
     approximate: 'approximate',
     garminTotal: 'Garmin total, resting included',
     method: {
-      typed: 'typed',
+      typed: 'entered manually',
       device: 'Garmin, resting removed',
       pace: 'from pace',
       treadmill: 'from pace and incline',
@@ -233,7 +233,7 @@ export const activityStrings = defineStrings({
     openStopwatch: 'Open the stopwatch',
     details: 'Details',
     source: {
-      manual: 'Manual',
+      manual: 'Logged manually',
       phone: 'Phone stopwatch',
       watch: 'Watch',
       // v3 (§10.2 row 25): where an imported entry came from.
@@ -298,7 +298,7 @@ export const activityStrings = defineStrings({
     hoursUnit: 'h',
     perWeek: 'a week',
     oneEntry: 'One entry so far. Log one more to see a line.',
-    twoEntries: 'Two entries so far. The line takes shape with a few more.',
+    twoEntries: 'Two entries so far. Log a few more to see a trend.',
   },
   he: {
     addActivity: 'הוספת פעילות',
@@ -321,7 +321,7 @@ export const activityStrings = defineStrings({
     openLiveHelp: 'פתיחת הסטופר',
     pickLog: 'רישום פעילות',
     pickStart: 'התחלת פעילות',
-    pickCardio: 'הוספת אירובי',
+    pickCardio: 'הוספת פעילות',
     pickCardioHelp: 'נרשם כחלק מהאימון הזה. הדקות שלו יורדות מהערכת הקלוריות של האימון.',
     recentOther: 'אחרונים',
     startError: 'הסטופר לא התחיל. כדאי לנסות שוב.',
@@ -342,8 +342,8 @@ export const activityStrings = defineStrings({
     weekActivities: 'פעילויות: {list} · {time}',
     typeCount: (type: string, n: number): string =>
       n === 1
-        ? ({ run: 'ריצה אחת', treadmill: 'הליכון אחד', tennis: 'טניס אחד', 'jump-rope': 'קפיצה בחבל אחת', other: 'פעילות אחרת אחת' }[type] ?? type)
-        : `${n} ${{ run: 'ריצות', treadmill: 'אימוני הליכון', tennis: 'טניס', 'jump-rope': 'אימוני חבל', other: 'פעילויות אחרות' }[type] ?? type}`,
+        ? ({ run: 'ריצה אחת', treadmill: 'הליכון אחד', tennis: 'אימון טניס אחד', 'jump-rope': 'קפיצה בחבל אחת', other: 'פעילות אחרת אחת' }[type] ?? type)
+        : `${n} ${{ run: 'ריצות', treadmill: 'אימוני הליכון', tennis: 'אימוני טניס', 'jump-rope': 'אימוני חבל', other: 'פעילויות אחרות' }[type] ?? type}`,
 
     newTitle: (name: string) => name,
     editTitle: (name: string) => `עריכה: ${name}`,
@@ -540,7 +540,7 @@ export const activityStrings = defineStrings({
       noAd: 'נקודה מכרעת',
       tiebreak: 'שובר שוויון ב־6–6',
       noTiebreak: 'בלי שובר שוויון',
-      matchTiebreak: 'מכרעת עד 10',
+      matchTiebreak: 'שובר שוויון מכריע עד 10',
       fullSet: 'מערכה מכרעת מלאה',
     },
     recordedParts: (n: number) => (n === 2 ? 'הוקלט בשני חלקים' : `הוקלט ב־${n} חלקים`),
@@ -593,7 +593,7 @@ export const activityStrings = defineStrings({
     openLiveHelp: 'Ouvrir le chronomètre',
     pickLog: 'Saisir une activité',
     pickStart: 'Démarrer une activité',
-    pickCardio: 'Ajouter du cardio',
+    pickCardio: 'Ajouter une activité',
     pickCardioHelp: 'Compté dans cette séance. Ses minutes sont retirées de l’estimation des calories de la séance.',
     recentOther: 'Récentes',
     startError: 'Le chronomètre n’a pas démarré. Réessayez.',
@@ -616,7 +616,7 @@ export const activityStrings = defineStrings({
       ({
         run: `${n} course${n < 2 ? '' : 's'}`,
         treadmill: `${n} course${n < 2 ? '' : 's'} sur tapis`,
-        tennis: `${n} tennis`,
+        tennis: `${n} séance${n < 2 ? '' : 's'} de tennis`,
         'jump-rope': `${n} séance${n < 2 ? '' : 's'} de corde à sauter`,
         other: `${n} autre${n < 2 ? '' : 's'}`,
       })[type] ?? `${n} ${type}`,
@@ -692,7 +692,7 @@ export const activityStrings = defineStrings({
     bpm: 'bpm',
     calories: 'Calories',
     kcal: 'kcal',
-    kcalTyped: 'Kcal actives d’un appareil',
+    kcalTyped: 'Kcal actives (mesurées par un appareil)',
     kcalTypedHint: 'Un nombre saisi ici remplace l’estimation.',
     kcalPending: 'L’estimation s’affiche dès qu’une durée est saisie.',
     estimateOpen: 'Méthode d’estimation',
@@ -701,7 +701,7 @@ export const activityStrings = defineStrings({
     notes: 'Notes',
     notesPlaceholder: 'Comment ça s’est passé ?',
     linkSession: 'Fait partie de la séance du jour',
-    linkSessionHelp: (workout: string) => `Échauffement : ${workout}. Ses minutes sont retirées de l’estimation des calories de la séance.`,
+    linkSessionHelp: (workout: string) => `Échauffement de ${workout.replace(/^Séance /, 'la séance ')} : sa durée est déduite de l’estimation des calories de la séance.`,
     save: 'Enregistrer',
     saved: 'Activité enregistrée',
     saveError: 'L’activité n’a pas été enregistrée. Réessayez.',
@@ -786,7 +786,7 @@ export const activityStrings = defineStrings({
       manual: 'Saisie manuelle',
       phone: 'Chronomètre du téléphone',
       watch: 'Montre',
-      'health-connect': 'Depuis Garmin Connect via Santé Connect',
+      'health-connect': 'Depuis Garmin Connect via Santé Connect',
       fit: 'Depuis un fichier FIT Garmin',
     },
     avgSpeed: 'Vitesse moyenne',
@@ -845,6 +845,6 @@ export const activityStrings = defineStrings({
     hoursUnit: 'h',
     perWeek: 'par semaine',
     oneEntry: 'Une seule entrée pour l’instant. Encore une, et la courbe apparaît.',
-    twoEntries: 'Deux entrées pour l’instant. La courbe prend forme avec quelques-unes de plus.',
+    twoEntries: 'Seulement deux valeurs pour l’instant : la courbe se précisera avec quelques entrées de plus.',
   },
 })

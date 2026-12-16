@@ -381,7 +381,7 @@ export const progressStrings = defineStrings({
 
     bestE1rm: 'Meilleur 1RM estimé',
     heaviest: 'Charge la plus lourde',
-    bestVolume: 'Meilleur volume de séance',
+    bestVolume: 'Meilleur volume sur une séance',
     leastAssist: 'Assistance minimale',
     mostReps: 'Maximum de répétitions par série',
     repMaxTitle: 'Meilleure charge par nombre de répétitions',

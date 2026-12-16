@@ -52,7 +52,7 @@ const TX: Record<string, { en: string; fr: string }> = {
   דגשים: { en: 'Cues', fr: 'Consignes' },
   היסטוריה: { en: 'History', fr: 'Historique' },
   הדגמה: { en: 'Demo', fr: 'Démo' },
-  'כיוון והתמקמות': { en: 'Setup and position', fr: 'Installation et position' },
+  'כיוון והתמקמות': { en: 'Setup', fr: 'Réglages et position' },
   'הוספת תרגיל': { en: 'Add exercise', fr: 'Ajouter un exercice' },
   '^רק ב': { en: '^Only ', fr: '^Seulement le ' },
   הוספה: { en: 'Add', fr: 'Ajouter' },

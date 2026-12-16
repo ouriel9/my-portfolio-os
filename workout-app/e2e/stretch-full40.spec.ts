@@ -129,9 +129,9 @@ test('listed with its length and what to expect; a weekday; start → the first 
 
   // The cross-body shoulder: the dominant (right) side gets a second round after the left.
   await inState(page, 'prep')
-  await expect(itemName(page)).toHaveText('מתיחת כתף אחורית, יד חוצה')
+  await expect(itemName(page)).toHaveText('מתיחת כתף אחורית, יד לרוחב החזה')
   const sides: string[] = []
-  for (let i = 0; i < 12 && (await itemName(page).innerText()) === 'מתיחת כתף אחורית, יד חוצה'; i++) {
+  for (let i = 0; i < 12 && (await itemName(page).innerText()) === 'מתיחת כתף אחורית, יד לרוחב החזה'; i++) {
     if ((await root(page).getAttribute('data-stretch-state')) === 'hold') sides.push(await sideBadge(page).innerText())
     await waitOut(page)
   }
@@ -212,7 +212,7 @@ test('the opt-in sleeper, switched on before the Stretching screen is first open
   const texts = await page.getByTestId('stretch-routine').getByRole('button').allInnerTexts()
   const at = (name: string) => texts.findIndex((x) => x.includes(name))
   expect(at('מתיחת סליפר מותאמת')).toBe(at('סיבוב גו בשכיבה') + 1)
-  expect(at('מתיחת סליפר מותאמת')).toBeGreaterThan(at('מתיחת כתף אחורית, יד חוצה') + 1)
+  expect(at('מתיחת סליפר מותאמת')).toBeGreaterThan(at('מתיחת כתף אחורית, יד לרוחב החזה') + 1)
 })
 
 /* ───────────────────────── The gallery (STRETCH40_SHOTS=<dir>) ───────────────────────── */

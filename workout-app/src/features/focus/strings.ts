@@ -138,7 +138,7 @@ export const focusStrings = defineStrings({
     back: 'Back to the workout',
     technique: 'Technique',
     // The exercise page's name for the same card (its own heading is off here).
-    setup: 'Setup and position',
+    setup: 'Setup',
     sets: 'Sets',
     editSet: (label: string) => `Edit ${label.toLowerCase()}`,
     setStatusDone: 'Done',
@@ -704,7 +704,7 @@ export const focusStrings = defineStrings({
     detailsTitle: 'Détails de l’exercice',
     back: 'Retour à la séance',
     technique: 'Technique',
-    setup: 'Installation et position',
+    setup: 'Réglages et position',
     sets: 'Séries',
     editSet: (label: string) => {
       const l = label.toLowerCase()
@@ -743,7 +743,7 @@ export const focusStrings = defineStrings({
     primaryHoldEnd: 'Terminer le maintien',
     primaryStart: 'Lancer la série {n}',
     primaryStartWarmup: 'Lancer l’échauffement {n}',
-    primarySkipRest: 'Passer le repos · série {n}',
+    primarySkipRest: 'Passer à la série\u00a0{n}',
     primarySkipRestWarmup: 'Passer le repos · échauffement {n}',
     stateInSet: 'Série en cours',
     restLess: '−15\u00a0s',

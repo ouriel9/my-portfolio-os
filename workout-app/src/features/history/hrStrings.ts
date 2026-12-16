@@ -89,7 +89,7 @@ export const hrStrings = defineStrings({
     chartA11y: (avg: number, max: number, sets: number) =>
       `Graphique de fréquence cardiaque : moyenne ${avg}, maximum ${max}, ${sets} ${sets < 2 ? 'série marquée' : 'séries marquées'}. Les flèches du clavier passent d’une série à l’autre.`,
     sourceWatch: 'Depuis la montre : Spotter sur la Garmin',
-    sourceHealthConnect: 'Depuis Garmin Connect via Santé Connect',
+    sourceHealthConnect: 'Depuis Garmin Connect via Santé Connect',
     sourceFit: 'Depuis un fichier FIT',
     rowHr: (bpm: number) => `fréquence cardiaque moyenne ${bpm}`,
     kcalGarmin: 'Garmin (sans le repos)',
