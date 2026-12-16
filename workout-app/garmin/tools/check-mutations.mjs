@@ -204,7 +204,7 @@ const MUTATIONS = [
   ['source/Recorder.mc', 'ok = tryCreate(Activity.SPORT_TENNIS, Activity.SUB_SPORT_GENERIC, 8, 0, true);', 'ok = tryCreate(Activity.SPORT_TENIS, Activity.SUB_SPORT_GENERIC, 8, 0, true);'],
   ['source/Recorder.mc', 'const MATCH_NAME = "Spotter Tennis";', 'const MATCH_NAME = "Spotter טניס";'],
   ['source/Session.mc', '        TennisRun.onPhone(data); // tk', '        // tk'],
-  ['source/Session.mc', '        TennisRun.appStopping();\n        _rec.appStopping();\n        syncSave();\n        syncSaveTp();', '        _rec.appStopping();\n        syncSave();\n        syncSaveTp();'],
+  ['source/Session.mc', '        TennisRun.appStopping();\n        _rec.appStopping();\n        _reps.end();\n        syncSave();', '        _rec.appStopping();\n        _reps.end();\n        syncSave();'],
   ['source/Session.mc', '        if (TennisRun.onTop()) {\n            m.put("tn", 1);\n        }', ''],
   ['source/TennisRun.mc', '        d.put("ws", link.ws);', ''],
   ['source/TennisRun.mc', '        return _parts.size() < PARTS_MAX && Time.now().value() - _a <= SPAN_MAX_S - PART_MAX_S;', '        return true;'],
