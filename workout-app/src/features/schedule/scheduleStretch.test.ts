@@ -8,7 +8,7 @@ import { dayKey } from '@/core/dates'
 import type { Program, Session, StretchRoutine, WeekdayPlan } from '@/core/types'
 import { planFromRoutines } from '@/core/migrations'
 import { routinesOnDate, type PlanSource } from './plan'
-import { activityClause, missedWorkout, scheduleWeek, stretchDay, trainedOn, weekProgress } from './schedule'
+import { activityClause, dayPlanStates, missedWorkout, scheduleWeek, stretchDay, trainedOn, weekProgress } from './schedule'
 
 const at = (y: number, m: number, d: number, h = 10) => new Date(y, m - 1, d, h).getTime()
 // 2026-12-06 is a Sunday.
@@ -125,5 +125,22 @@ describe('stretch sessions in the week\'s "+ n" clause (§6.3 phase 4)', () => {
     const week = scheduleWeek(program, [stretchFor(TUE, 10), stretchFor(TUE + 3_600_000, 5), { ...stretchSession(WED), endedAt: null }], WED, 0, {}, undefined, planOf([]))
     expect(activityClause(week)).toEqual({ count: 2, totalSec: 15 * 60 })
     expect(activityClause(scheduleWeek(program, [], WED, 0, {}, undefined, planOf([])))).toEqual({ count: 0, totalSec: 0 })
+  })
+})
+
+describe('dayPlanStates (3.2, the weekly plan screen)', () => {
+  const plan = planOf([routine('r1', [2])])
+
+  it('closes the planned items and returns what closed nothing as extra', () => {
+    // Tuesday: no lifting day; r1 is planned. A workout was done anyway, and r1's session.
+    const out = dayPlanStates(program, dayKey(TUE), 2, plan, [session(TUE), { ...stretchSession(TUE + 1), routineId: 'r1' }], [])
+    expect(out.items.map((i) => [i.kind, i.status])).toEqual([['routine', 'done']])
+    expect(out.extra).toEqual([{ kind: 'lifting', id: expect.any(String), active: false }])
+  })
+
+  it('a lifting day closed by its workout has nothing extra', () => {
+    const out = dayPlanStates(program, dayKey(MON), 1, plan, [session(MON)], [])
+    expect(out.items.map((i) => [i.kind, i.status])).toEqual([['lifting', 'done']])
+    expect(out.extra).toEqual([])
   })
 })

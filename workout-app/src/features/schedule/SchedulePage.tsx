@@ -2,7 +2,8 @@
  * /schedule — the weekly plan (3.2, requests §0 and §6), the one home for "what is planned when".
  * Seven days of a calendar week (this week first; the arrows walk ahead for a one-off change), each
  * with what is planned on it in order: the strength workout, activities and stretch routines, a
- * check on what was done, and "This date only" on a date with its own list. A day opens the day
+ * check on what was done (and, after them, what was done without a plan: a workout on a rest day),
+ * and "This date only" on a date with its own list. A day opens the day
  * sheet (`DaySheet`). Below: how strength workouts are scheduled (rotation or fixed days), the
  * quick fill and the reminder (`ScheduleSection` without its day chips).
  * Reached from Today's week ("Weekly plan") and from the Library.
@@ -12,7 +13,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '@/core/db'
 import { addDays, dayKey, startOfDay, startOfWeek } from '@/core/dates'
 import { activitiesInRange } from '@/core/activities'
-import type { Program } from '@/core/types'
+import type { Program, Session } from '@/core/types'
 import { useActiveProgram } from '@/app/hooks'
 import { useSettings } from '@/app/settings'
 import { fmtDate, useL, useStrings } from '@/i18n'
@@ -25,9 +26,9 @@ import { DaySheet } from './components/DaySheet'
 import { PlanItemIcon, usePlanItemName } from './components/PlanItemParts'
 import { ScheduleSection } from './components/ScheduleSection'
 import { weekdayName } from './format'
-import { dayItemStates, isWeekdays, weekdayOf } from './schedule'
+import { dayPlanStates, isWeekdays, weekdayOf } from './schedule'
 import { usePlan } from './planData'
-import type { PlanSource } from './plan'
+import type { DayItem, ExtraDone, PlanSource } from './plan'
 import { planStrings } from './planStrings'
 
 /** How many weeks ahead the arrows go (a one-off change is rarely planned further out). */
@@ -130,8 +131,8 @@ function WeekList({
   program: Program | null | undefined
   routines: NonNullable<ReturnType<typeof useRoutines>>
   plan: PlanSource
-  sessions: Parameters<typeof dayItemStates>[4]
-  activities: Parameters<typeof dayItemStates>[5]
+  sessions: readonly Session[]
+  activities: Parameters<typeof dayPlanStates>[5]
   onOpen: (day: number) => void
 }) {
   const t = useStrings(planStrings)
@@ -145,11 +146,13 @@ function WeekList({
         {days.map((start) => {
           const day = dayKey(start)
           const weekday = weekdayOf(start)
-          const items = dayItemStates(program, day, weekday, plan, sessions, activities)
+          const { items, extra } = dayPlanStates(program, day, weekday, plan, sessions, activities)
+          const extras = extra.filter((e) => !e.active).map((e) => extraItem(e, sessions))
           const changed = !!plan.dates?.[day]
           const isToday = start === today
           const past = start < today
-          const names = items.map(nameOf).join(', ')
+          const extraName = (e: DayItem) => nameOf(e) || (e.kind === 'lifting' ? (sessions.find((s) => s.id === e.key)?.title ?? t.pickLifting) : e.kind === 'routine' ? t.pickStretch : '')
+          const names = [...items.map(nameOf), ...extras.map(extraName)].join(', ')
           const long = fmtDate(start, locale, { weekday: 'long', day: 'numeric', month: 'short' })
           return (
             <li
@@ -171,7 +174,7 @@ function WeekList({
                   <Num value={new Date(start).getDate()} className={cn('text-label', past ? 'text-ink-3' : 'text-ink')} />
                 </span>
                 <span aria-hidden className="flex min-w-0 flex-1 flex-col gap-1 pt-1">
-                  {items.length === 0 ? (
+                  {items.length + extras.length === 0 ? (
                     <span className="text-body text-ink-3">{t.rest}</span>
                   ) : (
                     <span className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
@@ -185,6 +188,13 @@ function WeekList({
                           </span>
                         )
                       })}
+                      {extras.map((e) => (
+                        <span key={e.key} className="inline-flex min-w-0 items-center gap-1.5 text-body text-ink-3">
+                          <PlanItemIcon item={e} program={program} size={20} className="opacity-60" />
+                          <bdi className="min-w-0 truncate">{extraName(e)}</bdi>
+                          <CheckIcon size={16} weight="bold" className="shrink-0 text-success" />
+                        </span>
+                      ))}
                     </span>
                   )}
                   {changed && <span className="text-caption text-ink-2">{t.changedMark}</span>}
@@ -197,4 +207,14 @@ function WeekList({
       <p className="px-4 pt-2 text-caption text-ink-3">{fixed ? t.liftingDaysNote : t.liftingRotationNote}</p>
     </>
   )
+}
+
+/** Something done that day that closed no planned item, as a day item (a lifting session names its workout). */
+function extraItem(e: ExtraDone, sessions: readonly Session[]): DayItem {
+  if (e.kind === 'lifting') {
+    const s = sessions.find((x) => x.id === e.id)
+    return { key: e.id, kind: 'lifting', ...(s?.workoutId ? { workoutId: s.workoutId } : {}) }
+  }
+  if (e.kind === 'routine') return { key: e.id, kind: 'routine', ...(e.routineId ? { routineId: e.routineId } : {}) }
+  return { key: e.id, kind: 'activity', type: e.type ?? 'other', ...(e.label ? { label: e.label } : {}) }
 }

@@ -30,7 +30,7 @@
 import { addDays, dayKey, startOfDay, startOfWeek } from '@/core/dates'
 import { activityTypeOf, isLifting, isStretch } from '@/core/kinds'
 import type { Activity, ActivityTypeId, ID, Program, ProgramSchedule, Session, WeekdayPlan } from '@/core/types'
-import { closeItems, itemsOn, liftingOnDate, routinesOnDate, type DayItemState, type PlanSource } from './plan'
+import { closeItems, itemsOn, liftingOnDate, routinesOnDate, type DayItemState, type ExtraDone, type PlanSource } from './plan'
 
 export type WeekdayIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6
 
@@ -556,23 +556,39 @@ export function scheduleWeek(
   })
 }
 
-/** 3.2: the plan of a date with each item closed by that day's sessions and activities (`closeItems`). */
-export function dayItemStates(
+type DaySessions = ReadonlyArray<Pick<Session, 'startedAt' | 'endedAt'> & Partial<Pick<Session, 'id' | 'kind' | 'routineId'>>>
+
+/**
+ * 3.2: the plan of a date with each item closed by that day's sessions and activities
+ * (`closeItems`), and what was done that day without closing anything (`extra`: a workout on a rest
+ * day, an unplanned match).
+ */
+export function dayPlanStates(
   program: ScheduleSource | null | undefined,
   day: string,
   weekday: WeekdayIndex,
   plan: PlanSource,
-  sessions: ReadonlyArray<Pick<Session, 'startedAt' | 'endedAt'> & Partial<Pick<Session, 'id' | 'kind' | 'routineId'>>>,
+  sessions: DaySessions,
   activities?: ReadonlyArray<ActivityLike>,
-): DayItemState[] {
+): { items: DayItemState[]; extra: ExtraDone[] } {
   const own = sessions.filter((s) => dayKey(s.startedAt) === day)
   const ref = (s: (typeof own)[number]) => ({ id: s.id ?? '', startedAt: s.startedAt, active: s.endedAt == null })
   return closeItems(itemsOn(program, day, weekday, plan), {
     lifting: own.filter(isLifting).map(ref),
     stretch: own.filter(isStretch).map((s) => ({ ...ref(s), ...(s.routineId ? { routineId: s.routineId } : {}) })),
     activities: activitiesOn(activities, day).map((a) => ({ id: a.id, type: a.type, label: a.label, startedAt: a.startedAt, live: a.live })),
-  }).items
+  })
 }
+
+/** The planned items of a date with their status (`dayPlanStates` without the extras). */
+export const dayItemStates = (
+  program: ScheduleSource | null | undefined,
+  day: string,
+  weekday: WeekdayIndex,
+  plan: PlanSource,
+  sessions: DaySessions,
+  activities?: ReadonlyArray<ActivityLike>,
+): DayItemState[] => dayPlanStates(program, day, weekday, plan, sessions, activities).items
 
 const withStretch = (stretch: StretchDay | undefined) => (stretch ? { stretch } : {})
 
