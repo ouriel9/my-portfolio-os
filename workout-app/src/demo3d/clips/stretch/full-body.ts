@@ -27,9 +27,9 @@ export const neckSide: StretchStillDef = {
   camera: { azimuthDeg: 152, elevationDeg: 14 },
   closeOn: ['lShoulder', 'rShoulder', 'lElbow', 'rElbow', 'rWrist', 'headPivot', 'neckBase', 'thorax', 'lumbar'],
   frames: () => {
-    // the left shoulder held down, the head tilted to the right (ear toward the right shoulder)
+    // the left shoulder held down, the head tilted to the right (ear toward the right shoulder), chin a little down, not turned
     const base: PoseSpec = {
-      ...stand({ spine: { flex: 0 }, neck: { flex: 6, lateral: -30, twist: -6 } }),
+      ...stand({ spine: { flex: 0 }, neck: { flex: 15, lateral: -30, twist: 0 } }),
       head: { lateral: -8 },
       scapula: { l: { elevation: -0.7 }, r: { elevation: 0 } },
     }
