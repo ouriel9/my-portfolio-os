@@ -284,6 +284,8 @@ test('the live activity card: start, a pause in the app, a Resume pressed on the
   await onboard(page)
   await (await activitySheet(page, 'start')).getByRole('button', { name: 'ריצה', exact: true }).click()
   await expect(page).toHaveURL(/#\/activity\/live$/)
+  // No Garmin companion on this phone: no Garmin line.
+  await expect(page.locator('[data-garmin-note]')).toHaveCount(0)
 
   await expect.poll(async () => (await calls(page)).filter((c) => c.m === 'start').length).toBe(1)
   const start = (await calls(page)).find((c) => c.m === 'start')!.a
@@ -305,6 +307,21 @@ test('the live activity card: start, a pause in the app, a Resume pressed on the
   await page.getByRole('button', { name: 'מחיקת הפעילות' }).click()
   await expect(page).toHaveURL(/#\/$/)
   await expect.poll(async () => (await calls(page)).at(-1)).toEqual({ m: 'stop', a: { sid } })
+})
+
+test('with Garmin, an activity on the phone says Garmin counts only what starts on the watch (D73)', async ({ page }) => {
+  await installWatchMock(page)
+  await installActivityMock(page)
+  await onboard(page)
+  const note = page.locator('[data-garmin-note]')
+  const line = 'רק פעילות שמתחילים בשעון נספרת ב‑Garmin.'
+  await (await activitySheet(page, 'log')).getByRole('button', { name: 'ריצה', exact: true }).click()
+  await expect(page).toHaveURL(/#\/activity\/new\/run/)
+  await expect(note).toHaveText(line)
+  await page.goto('./#/')
+  await (await activitySheet(page, 'start')).getByRole('button', { name: 'ריצה', exact: true }).click()
+  await expect(page).toHaveURL(/#\/activity\/live$/)
+  await expect(note).toHaveText(line)
 })
 
 test('Start for a type Health Connect imports defaults to the watch only; "Also on the phone" starts the stopwatch', async ({ page }) => {
