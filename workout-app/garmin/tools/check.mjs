@@ -102,6 +102,9 @@ const VERIFIED_API = new Set([
   'Math.PI', 'Math.sqrt',
   'Sensor.Info', 'Sensor.SENSOR_HEARTRATE', 'Sensor.SensorType', 'Sensor.getInfo',
   'Sensor.setEnabledSensors',
+  // The rep counter (RepSensor.mc, D71): API 2.3.0, guarded with `has`.
+  'Sensor.SensorData', 'Sensor.getMaxSampleRate', 'Sensor.registerSensorDataListener',
+  'Sensor.unregisterSensorDataListener',
   'System.exit', 'System.getClockTime', 'System.getDeviceSettings', 'System.getTimer',
   // The screenshot gallery only (source/Gallery.mc, :gallery; not in the app's build).
   'System.println', 'WatchUi.getCurrentView', 'System.getSystemStats',

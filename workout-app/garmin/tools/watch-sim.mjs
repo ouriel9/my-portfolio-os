@@ -49,6 +49,8 @@ function compile() {
       translateClass('source/Link.mc', 'Link'),
       translateClass('source/Link.mc', 'LinkListener'),
       translateClass('source/Link.mc', 'ByeListener'),
+      translateClass('source/RepCount.mc', 'RepCount', div),
+      translateClass('source/RepSensor.mc', 'RepSensor'),
       translateClass('source/Session.mc', 'Session'),
       // The workout screen's keys and touch (D53, D54), driven by mainKey() and touch().
       translateClass('source/MainDelegate.mc', 'MainDelegate', { extendsJs: 'BehaviorDelegate' }),
@@ -188,6 +190,19 @@ function build(env, { realRec = false } = {}) {
     SENSOR_HEARTRATE: 1,
     getInfo: () => ({ heartRate: env.bpm ?? 120 }),
     setEnabledSensors: (a) => { env.sensors.push(a.length) },
+    // The accelerometer (RepSensor, D71) when a test gives one (env.accel = {}): the listener
+    // registered, its options, how many times; env.accel.feed(x, y, z) delivers a batch.
+    ...(env.accel
+      ? {
+          registerSensorDataListener: (fn, o) => {
+            if (env.accel.refuse) throw new Error('watch-sim: too many listeners')
+            Object.assign(env.accel, { fn, opts: o, on: true, regs: (env.accel.regs ?? 0) + 1 })
+            env.accel.feed = (x, y, z) => env.accel.on && env.accel.fn({ accelerometerData: { x, y, z } })
+          },
+          unregisterSensorDataListener: () => { env.accel.on = false },
+          getMaxSampleRate: () => env.accel.max ?? 100,
+        }
+      : {}),
   }
   const UserProfile = { HR_ZONE_SPORT_GENERIC: 0, getHeartRateZones: () => [100, 120, 140, 160, 180, 200] }
   class BehaviorDelegate { initialize() {} }
@@ -242,8 +257,9 @@ return { Proto, Session, Link, Modal, TennisRun, TennisRec, TennisDelegate, Tenn
  * Communications.transmit behaves: "async" keeps the listener until deliver() or fail(),
  * "ok" completes inside transmit(), "error" fails inside it, "throw" throws from it.
  */
-export function makeSim({ tx = 'async', recorder = 'stand', storage = null, now = null, epochS = null } = {}) {
+export function makeSim({ tx = 'async', recorder = 'stand', storage = null, now = null, epochS = null, accel = null } = {}) {
   const env = newEnv(tx)
+  if (accel) env.accel = accel // an accelerometer (RepSensor): {}, or { max, refuse }
   if (storage) env.storage = storage // a watch that ran before: the next launch
   if (now != null) env.now = now
   if (epochS) env.epochS = epochS // Time.now(), when the test sets the date itself

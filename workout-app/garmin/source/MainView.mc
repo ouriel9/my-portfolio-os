@@ -651,13 +651,19 @@ class MainView extends WatchUi.View {
 
     // weight × reps (reps and their unit without a weight).
     private function addReps(row as Row, reps as Number, numCol as Number, unitCol as Number) as Void {
+        addRepsText(row, reps.toString(), numCol, unitCol, numCol);
+    }
+
+    // ... with the reps as text in their own colour: "8", or a counted set's "5/8" (D71).
+    private function addRepsText(row as Row, reps as String, numCol as Number, unitCol as Number,
+            repsCol as Number) as Void {
         var s = _s;
         if (s.load.length() > 0) {
             addLoad(row, s.load, numCol, unitCol);
             row.put("", Ui.T_TIMES, Ui.INK3);
-            row.put(reps.toString(), Ui.T_NUM, numCol);
+            row.put(reps, Ui.T_NUM, repsCol);
         } else {
-            row.put(reps.toString(), Ui.T_NUM, numCol).put(s.txt.repsUnit, Ui.T_UNIT, unitCol);
+            row.put(reps, Ui.T_NUM, repsCol).put(s.txt.repsUnit, Ui.T_UNIT, unitCol);
         }
     }
 
@@ -795,10 +801,18 @@ class MainView extends WatchUi.View {
             } else if (s.secs > 0) {
                 row.put(Ui.fill(t.targetSecsFmt, s.secs.toString()), Ui.T_TXT, Ui.INK2);
             }
-        } else if (s.reps > 0) {
-            addReps(row, s.reps, Ui.INK2, Ui.INK2);
         } else {
-            addLoad(row, s.load, Ui.INK2, Ui.INK2);
+            // A counted set (D71): the reps so far over the target, "80 kg × 5/8", once one counts;
+            // the live number in the ink of a value, the rest of the row stays grey.
+            var counted = s.repLive();
+            if (counted > 0) {
+                addRepsText(row, s.reps > 0 ? counted.toString() + "/" + s.reps.toString() : counted.toString(),
+                    Ui.INK2, Ui.INK2, Ui.INK);
+            } else if (s.reps > 0) {
+                addReps(row, s.reps, Ui.INK2, Ui.INK2);
+            } else {
+                addLoad(row, s.load, Ui.INK2, Ui.INK2);
+            }
         }
         Ui.flow(dc, y(0.725), row, _fBody, _fBody, _fBody, _r, _rtl);
     }
