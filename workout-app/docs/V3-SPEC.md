@@ -631,7 +631,7 @@ Every type has these fields:
 | pace / speed | any two of distance, time and pace fill the third | speed (km/h or mph, per entry) | – | – | – |
 | incline %, segments (speed × incline × min) | – | optional ("+ segment") | – | – | – |
 | variant | – | run / walk | **singles / doubles (required)** | – | – |
-| mode, result, score | – | – | match / practice; won / lost / unfinished; free-text score | – | – |
+| mode, result, score | – | – | match / practice; won / lost / unfinished; score by sets (below) | – | – |
 | rounds, total skips, work seconds, double-unders | – | – | – | optional | – |
 | label, intensity | – | – | – | – | **label required**; light / moderate / vigorous |
 
@@ -639,6 +639,18 @@ Every type has these fields:
   for kg and lb.
 - **Pace** shows as `m:ss /km`.
 - **Tennis duration** is court time.
+- **Tennis score (3.2.0, D62).** The form takes the score by sets, not as free text: a row per set with
+  my games and the opponent's, each picked on a keypad (0–7) in one tap, the keypad moving on to the
+  other side by itself. A 7–6 set adds a "שובר שוויון" line for the loser's points (0–15), under the
+  loser's games. "+ מערכה" adds a set (at most five) and, after level sets, "+ שובר שוויון מכריע" adds
+  the deciding match tiebreak, where picking the loser's points fills the winner's 10 (11 after 9). ✕
+  removes the last row. The score reads left to right, me first, as everywhere else. The score comes
+  before the result, and the result follows the score (`suggestResult`: won or lost when every row is
+  over and one side took more sets, otherwise unfinished) until the lifter picks one; a stored result
+  counts as picked. The stored text is unchanged ("6-4 7-6(5) 10-8", `parseScore` / `formatScoreRows`
+  in `core/tennisScore`) and is written only when a number changes, so a watch match or an old entry
+  opened and saved keeps its text. A score the rows cannot hold ("6-4 2-1 ret.") opens as the text
+  field; "הקלדה חופשית" switches to the text field at any time, and "לפי מערכות" back when it reads.
 - **Jump rope:** rest between rounds counts as zero active kcal.
 - **Other:** the last 5 labels used show up as chips [act §3.3].
 
