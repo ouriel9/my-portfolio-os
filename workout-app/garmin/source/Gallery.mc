@@ -259,7 +259,8 @@ class GallerySteps {
     private var _lang as String;  // the build's language: the `lg` of the gallery's states
     // The gallery's phone in French (shots-fr.jungle, watch-render --lang fr), by the English.
     private var _fr as Dictionary<String, String> = {
-        "Barbell bench press" => "Développé couché barre",
+        "Barbell bench press" => "Développé couché à la barre",
+        "Push-up" => "Pompes",
         "Single-arm dumbbell row on an incline bench" => "Rowing unilatéral haltère sur banc incliné",
         "Pull-up" => "Traction",
         "Plank" => "Gainage ventral",
