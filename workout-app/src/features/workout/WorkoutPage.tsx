@@ -61,6 +61,9 @@ import { Skeleton, SkeletonGroup } from '@/ui/Skeleton'
 import { toast, toastError, toastUndo } from '@/ui/Toaster'
 import { useUnitLabel, useUnits } from '@/ui/units'
 import { useStickyActionInset } from '@/ui/useStickyActionInset'
+import { MetaLine } from '@/features/progress/components/MetaLine'
+import { EndEstimate } from './components/EndEstimate'
+import { useWorkoutEnd } from './useWorkoutEnd'
 import { ExerciseBlock } from './components/ExerciseBlock'
 import { FinishSheet } from './components/FinishSheet'
 import { LoadText } from './components/LoadText'
@@ -132,6 +135,10 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
   const dayIndex = useWorkoutIndex(session)
   const program = useProgram(session.programId ?? null)
   const largeText = useLargeText()
+  // 3.2 (requests §17): the estimated end, quiet, under the title; the rest running now counts.
+  const restEndsAt = useTimer((x) => x.endsAt)
+  const restPausedLeftSec = useTimer((x) => x.pausedLeftSec)
+  const endsAt = useWorkoutEnd(session, { restEndsAt, restPausedLeftSec })
   useKeepAwake(true)
   // "Add exercise" / "Finish workout" sit in the page flow: near the bottom edge they keep Undo
   // toasts (exercise removed, set deleted) above them instead of under the lifter's thumb.
@@ -731,10 +738,21 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
             <>
               {focus && <>{focus} · </>}
               <Elapsed since={session.startedAt} label={t.elapsed} className="text-ink-2" />
+              {endsAt != null && (
+                <>
+                  {' · '}
+                  <EndEstimate at={endsAt} className="text-ink-3" />
+                </>
+              )}
             </>
-          ) : (
-            focus
-          )
+          ) : focus || endsAt != null ? (
+            <MetaLine>
+              {[
+                focus && <span key="f">{focus}</span>,
+                endsAt != null && <EndEstimate key="e" at={endsAt} className="text-caption text-ink-3" />,
+              ].filter(Boolean)}
+            </MetaLine>
+          ) : undefined
         }
         back="/"
         backLabel={t.leave}

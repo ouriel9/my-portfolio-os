@@ -73,7 +73,7 @@ export default function ProgramsPage() {
 
   return (
     <>
-      <PageHeader title={t.programs} back={routes.train} />
+      <PageHeader title={t.programs} back={routes.exercises} />
 
       {sorted === undefined ? (
         <SkeletonGroup className="border-y border-line">

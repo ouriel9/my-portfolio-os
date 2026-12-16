@@ -142,6 +142,10 @@ export const heartRateOk = (h: Rec) =>
   (h.owner == null || h.owner === 'session' || h.owner === 'activity') &&
   optStrOrNull(h.source)
 export const routineOk = withId((r) => str(r.role) && arrOf(r.exercises, slotOk) && (r.days == null || numArray(r.days)))
+/** 3.2: a plan item (`PlanItem`); an unknown kind from a newer build is kept and left out on read. */
+const planItemOk = withId((i) => str(i.kind) && optStrOrNull(i.workoutId) && optStrOrNull(i.routineId) && optStrOrNull(i.type) && optStrOrNull(i.label))
+export const weekPlanOk = (r: Rec) => num(r.weekday) && (r.weekday as number) >= 0 && (r.weekday as number) <= 6 && arrOf(r.items, planItemOk)
+export const dayPlanOk = (r: Rec) => str(r.day) && /^\d{4}-\d{2}-\d{2}$/.test(r.day as string) && arrOf(r.items, planItemOk)
 
 /** True when every record has the fields the app reads without a fallback. */
 export function backupShapeOk(d: Backup['data']): boolean {
@@ -158,7 +162,10 @@ export function backupShapeOk(d: Backup['data']): boolean {
     // v3: optional; a file made before v3 has none of them.
     (d.activities == null || (arrOf(d.activities, activityOk) && d.activities.filter((a) => a.endedAt === null).length <= 1)) &&
     (d.heartRate == null || arrOf(d.heartRate, heartRateOk)) &&
-    (d.routines == null || arrOf(d.routines, routineOk))
+    (d.routines == null || arrOf(d.routines, routineOk)) &&
+    // 3.2: optional; a file made before 3.2 has the routines' weekday slots instead (`importBackup`).
+    (d.weekPlan == null || arrOf(d.weekPlan, weekPlanOk)) &&
+    (d.dayPlans == null || arrOf(d.dayPlans, dayPlanOk))
   )
 }
 

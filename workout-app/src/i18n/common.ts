@@ -37,7 +37,7 @@ export const common = defineStrings({
     /** A duration under a minute (Duration format="minutes"). */
     underMinute: 'under a minute',
     sec: 'sec',
-    nav: { train: 'Train', history: 'History', progress: 'Progress', exercises: 'Exercises' },
+    nav: { train: 'Today', history: 'History', progress: 'Progress', exercises: 'Library' },
     groups: { chest: 'Chest', back: 'Back', shoulders: 'Shoulders', arms: 'Arms', legs: 'Legs', core: 'Core', mobility: 'Mobility' },
     muscles: {
       chest: 'Chest', 'upper-chest': 'Upper chest', 'front-delts': 'Front delts', 'side-delts': 'Side delts',
@@ -79,7 +79,7 @@ export const common = defineStrings({
     min: 'דק׳',
     underMinute: 'פחות מדקה',
     sec: 'שנ׳',
-    nav: { train: 'אימון', history: 'היסטוריה', progress: 'התקדמות', exercises: 'תרגילים' },
+    nav: { train: 'היום', history: 'היסטוריה', progress: 'התקדמות', exercises: 'ספרייה' },
     groups: { chest: 'חזה', back: 'גב', shoulders: 'כתפיים', arms: 'ידיים', legs: 'רגליים', core: 'בטן', mobility: 'ניידות' },
     muscles: {
       chest: 'חזה', 'upper-chest': 'חזה עליון', 'front-delts': 'כתף קדמית', 'side-delts': 'כתף אמצעית',

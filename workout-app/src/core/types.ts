@@ -494,7 +494,10 @@ export interface StretchRoutine {
   role: StretchRole
   /** Same slot shape as a lifting workout (pace, holdSec, sidePolicy…). */
   exercises: ProgramExercise[]
-  /** Its own weekday slot, independent of the lifting WeekdayPlan. */
+  /**
+   * Before 3.2: its own weekday slots. Dexie v4 moved them into the weekly plan (`WeekPlanDay`) and
+   * dropped the field; only a backup from before 3.2 still carries it (importBackup converts it).
+   */
   days?: WeekdayIndex[]
   /** Lifting ProgramWorkout ids whose done view offers this cool-down. */
   offerAfter?: ID[]
@@ -571,6 +574,45 @@ export interface HeartRateSeries {
   stepSec: number
   /** One value per step; 0 = no reading. */
   bpm: number[]
+  updatedAt: number
+}
+
+/* ───────────────────────── 3.2: the weekly plan and one-off days ───────────────────────── */
+
+/**
+ * One thing planned on a day (3.2, requests §6). `id` is stable inside its list (reorder, remove).
+ *  - lifting: in the weekly plan a POSITION only: which workout comes from the active program's
+ *    fixed days (`Program.schedule.days`), so each program keeps its own lifting days. On a date
+ *    (`DayPlan`) it names that date's workout. Rotation mode never plans lifting on a day.
+ *  - routine: a stretch routine (table `routines`).
+ *  - activity: a catalog activity type (`ACTIVITY_TYPES`, kept as a string like `Activity.type`),
+ *    with an optional label for 'other' ("Padel").
+ */
+export type PlanItem =
+  | { id: ID; kind: 'lifting'; workoutId?: ID }
+  | { id: ID; kind: 'routine'; routineId: ID }
+  | { id: ID; kind: 'activity'; type: string; label?: string }
+
+/**
+ * The weekly plan, one row per weekday (table `weekPlan`, key `weekday`, 0 = Sunday): the
+ * non-lifting items in their order, and where the day's lifting workout sits among them. A day
+ * with a lifting workout and no lifting item has its workout first.
+ */
+export interface WeekPlanDay {
+  weekday: WeekdayIndex
+  items: PlanItem[]
+  updatedAt: number
+}
+
+/**
+ * One date planned apart from the weekly plan (table `dayPlans`, key `day`): its whole list of
+ * items, replacing that weekday's for that date only. A weekly item missing from it was skipped; an
+ * item not in the weekly plan was added; `replaces` names the weekly item a swap stands in for.
+ */
+export interface DayPlan {
+  /** Local 'YYYY-MM-DD'. */
+  day: string
+  items: Array<PlanItem & { replaces?: ID }>
   updatedAt: number
 }
 

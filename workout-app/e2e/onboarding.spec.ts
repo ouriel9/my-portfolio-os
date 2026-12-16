@@ -61,7 +61,6 @@ test.describe('first run', () => {
     await expect(preview.getByRole('listitem').first()).toContainText(BENCH)
     await expect(preview.getByRole('listitem').first()).toContainText('6–10 × 4')
     await expect(page.getByRole('button', { name: 'התחלת אימון A', exact: true })).toBeVisible()
-    await expect(page.getByRole('link', { name: /התוכנית שלי/ })).toContainText('A/B')
     await expect(page.getByRole('navigation', { name: 'ניווט ראשי' }).getByRole('link')).toHaveCount(4)
     await expectNoHorizontalScroll(page)
 
@@ -69,6 +68,10 @@ test.describe('first run', () => {
     await page.reload()
     await expect(page).toHaveURL(/#\/$/)
     await expect(page.getByRole('heading', { level: 1, name: 'אימון A' })).toBeVisible()
+
+    // The program is the Library's (3.2): "My program", the A/B split.
+    await page.getByRole('navigation', { name: 'ניווט ראשי' }).getByRole('link', { name: 'ספרייה' }).click()
+    await expect(page.getByTestId('library-home').getByRole('link', { name: /^התוכנית שלי/ })).toContainText('A/B')
   })
 
 })

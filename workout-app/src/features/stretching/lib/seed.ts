@@ -55,7 +55,6 @@ export function routineFromTemplate(tpl: StretchTemplate, now: number, offerAfte
     templateId: tpl.id,
     role: tpl.role,
     exercises: slots.map((s) => slotFromTemplate(tpl, s)),
-    days: [],
     ...(offerAfter.length ? { offerAfter } : {}),
     record: tpl.record,
     createdAt: now,

@@ -157,12 +157,6 @@ export function setPnf(r: StretchRoutine, slotId: string, cycles: number, now = 
 /** True when the item of this slot has a PNF dose (so the editor offers the cycles). */
 export const hasPnf = (itemId: string): boolean => !!getStretchItem(itemId)?.hold?.pnf
 
-export function toggleDay(r: StretchRoutine, weekday: WeekdayIndex, now = Date.now()): StretchRoutine {
-  const days = r.days ?? []
-  const next = days.includes(weekday) ? days.filter((d) => d !== weekday) : [...days, weekday].sort((a, b) => a - b)
-  return { ...r, days: next as WeekdayIndex[], updatedAt: now }
-}
-
 /** The lifter's own name for a routine; an empty or unchanged name goes back to the bundled one. */
 export function renameRoutine(r: StretchRoutine, name: string, bundledName: string, now = Date.now()): StretchRoutine {
   const v = name.trim()
@@ -170,21 +164,20 @@ export function renameRoutine(r: StretchRoutine, name: string, bundledName: stri
   return v && v !== bundledName ? { ...rest, name: v, updatedAt: now } : { ...rest, updatedAt: now }
 }
 
-/** A new routine of the lifter's own: empty, no days, not offered after any workout. */
+/** A new routine of the lifter's own: empty, not offered after any workout (its days are the weekly plan's). */
 export function blankRoutine(name: string, role: StretchRole = 'mobility', now = Date.now()): StretchRoutine {
   return {
     id: uid(),
     name: name.trim(),
     role,
     exercises: [],
-    days: [],
     record: true,
     createdAt: now,
     updatedAt: now,
   }
 }
 
-/** A copy of a routine as the lifter's own (no template link, no days, never hidden). */
+/** A copy of a routine as the lifter's own (no template link, never hidden, on no day of the plan). */
 export function copyRoutine(r: StretchRoutine, name: string, now = Date.now()): StretchRoutine {
   return {
     id: uid(),
@@ -194,7 +187,6 @@ export function copyRoutine(r: StretchRoutine, name: string, now = Date.now()): 
       ...s,
       id: `custom:${s.exerciseId}:${uid()}`,
     })),
-    days: [],
     ...(r.record != null ? { record: r.record } : {}),
     createdAt: now,
     updatedAt: now,

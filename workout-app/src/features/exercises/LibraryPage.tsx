@@ -1,5 +1,7 @@
 /**
- * /exercises — the exercise library.
+ * /exercises — the Library tab (3.2, requests §0: "what do I have?"). On top, while browsing, the
+ * lifter's own things: the program, the weekly plan, stretching and the tools (`LibraryHome`);
+ * then the exercise library.
  *
  * Sticky search (he/en names + aliases, ranked) with filters in a sheet.
  * Browsing order: the active program's exercises by workout, then everything
@@ -25,6 +27,7 @@ import { PageHeader } from '@/ui/PageHeader'
 import { PersonSimpleTaiChiIcon } from '@/ui/icons'
 import { SkeletonGroup, SkeletonRow } from '@/ui/Skeleton'
 import { CustomExerciseSheet } from './components/CustomExerciseSheet'
+import { LibraryHome } from './components/LibraryHome'
 import { ExerciseRow } from './components/ExerciseRow'
 import { FilterSheet } from './components/FilterSheet'
 import { SearchBar } from './components/SearchBar'
@@ -112,7 +115,7 @@ export default function LibraryPage() {
   return (
     <>
       <PageHeader
-        title={t.title}
+        title={c.nav.exercises}
         actions={stretchOn ? undefined : <IconButton label={t.createExercise} icon={<PlusIcon />} onClick={() => setCreateOpen(true)} />}
       />
 
@@ -138,6 +141,10 @@ export default function LibraryPage() {
         </ChipGroup>
       </div>
 
+      {browsing && !stretchOn && program !== undefined && filters.groups.length === 0 && filters.equipment.length === 0 && (
+        <LibraryHome program={program} />
+      )}
+
       {stretchOn ? (
         <StretchList items={stretchList} searching={model.searching} onClear={() => setStretchGroups([])} />
       ) : program === undefined ? (
@@ -161,7 +168,7 @@ export default function LibraryPage() {
       ) : sections ? (
         <div className="flex flex-col">
           {sections.workouts.length > 0 && (
-            <section aria-label={t.inProgram} className="mt-3 flex flex-col gap-2">
+            <section aria-label={t.inProgram} className="mt-8 flex flex-col gap-2">
               <h2 className="px-4 text-title text-ink">{t.inProgram}</h2>
               {sections.workouts.map((w) => (
                 <ListGroup
@@ -179,7 +186,7 @@ export default function LibraryPage() {
             </section>
           )}
           {sections.groups.length > 0 && (
-            <section aria-label={c.nav.exercises} className="mt-10 flex flex-col gap-2 first:mt-3">
+            <section aria-label={sections.workouts.length > 0 ? t.allExercises : t.title} className="mt-10 flex flex-col gap-2 first:mt-8">
               {sections.workouts.length > 0 && <h2 className="px-4 text-title text-ink">{t.allExercises}</h2>}
               {sections.groups.map(({ group, items }) => (
                 <ListGroup key={group} title={c.groups[group]}>

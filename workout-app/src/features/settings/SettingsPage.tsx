@@ -9,8 +9,6 @@
  */
 import { useState } from 'react'
 import { resolveTheme, setSettings, useSettings } from '@/app/settings'
-import { useActiveProgram } from '@/app/hooks'
-import { routes } from '@/app/routes'
 import { WEEK_START, type DistanceUnit, type Locale, type SpeedUnit, type ThemePref, type Units, type WeekStartPref } from '@/core/types'
 import { BarAndPlatesGroup } from '@/features/tools/components/PlateSettings'
 import { defaultSetupKg } from '@/features/tools/plates'
@@ -23,7 +21,6 @@ import { timerStrings } from '@/features/timer/strings'
 import { stretchStrings } from '@/features/stretching/strings'
 import {
   BarbellIcon,
-  CalculatorIcon,
   CalendarBlankIcon,
   ChartBarIcon,
   ArchiveIcon,
@@ -72,7 +69,6 @@ export default function SettingsPage() {
   const t = useStrings(settingsStrings)
   const ps = useStrings(plateSettingsStrings)
   const s = useSettings()
-  const program = useActiveProgram()
   const [picker, setPicker] = useState<Picker>(null)
   const close = (open: boolean) => !open && setPicker(null)
   const dark = resolveTheme(s.theme) === 'dark'
@@ -143,8 +139,7 @@ export default function SettingsPage() {
 
         <Group icon={<NoteIcon />} title={t.training} summary={t.trainingSummary}>
           <ListGroup bare>
-            <ListRow icon={<NoteIcon />} label={t.programs} detail={program?.name ?? (program === null ? t.noProgram : undefined)} href={routes.programs} />
-            <ListRow icon={<CalculatorIcon />} label={t.tools} description={t.toolsHelp} href={routes.tools()} />
+            {/* 3.2 (requests §0): programs and tools have their one home in the Library. */}
             <AnatomySettings />
           </ListGroup>
         </Group>

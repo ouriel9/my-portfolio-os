@@ -1,7 +1,7 @@
 /**
  * /stretching/:id (and /stretching/:id/edit): one routine. Preview: its items in order with a
- * still and the dose of each (a tap opens the item), the weekday slots (its own, separate from
- * the lifting plan, never "missed"), the safety line and "Start". Edit: rename, hold, sides, PNF
+ * still and the dose of each (a tap opens the item), the days the weekly plan holds it (a row into
+ * the plan, 3.2: the plan is the one home of days), the safety line and "Start". Edit: rename, hold, sides, PNF
  * cycles, reorder, add and remove items; a bundled routine is hidden, never deleted.
  * V3-WORKOUT-UX §3.16: "Start · 40 min" stays at the bottom of the screen while the preview scrolls;
  * in the editor each item is one closed row ("60 s per side", ↑ ↓ and remove), and a tap opens its
@@ -19,10 +19,11 @@ import { tap } from '@/native/haptics'
 import { Interp } from '@/features/programs/components/Interp'
 import { weekStartFor } from '@/features/progress/lib/weeks'
 import { displayOrder } from '@/features/schedule/schedule'
+import { routineWeekdays } from '@/features/schedule/plan'
+import { usePlan } from '@/features/schedule/planData'
+import { planStrings } from '@/features/schedule/planStrings'
 import {
   Button,
-  Chip,
-  ChipGroup,
   ConfirmDialog,
   EmptyState,
   IconButton,
@@ -37,7 +38,7 @@ import {
   toast,
 } from '@/ui'
 import { cn } from '@/ui/cn'
-import { ArrowDownIcon, ArrowUpIcon, CaretDownIcon, CopyIcon, EyeIcon, InfoIcon, PlusIcon, TrashIcon } from '@/ui/icons'
+import { ArrowDownIcon, ArrowUpIcon, CalendarBlankIcon, CaretDownIcon, CopyIcon, EyeIcon, InfoIcon, PlusIcon, TrashIcon } from '@/ui/icons'
 import { StickyAction } from '@/features/home/components/TrainParts'
 import { ItemSheet } from './components/ItemSheet'
 import { useRoutines } from './hooks'
@@ -58,7 +59,6 @@ import {
   setPnf,
   setPolicy,
   slotDose,
-  toggleDay,
   visibleSlots,
 } from './lib/model'
 import { routineBlurb, routineExpect, routineName } from './lib/seed'
@@ -173,7 +173,6 @@ function Routine({ routine, edit }: { routine: StretchRoutine; edit: boolean }) 
                 {t.addItem}
               </Button>
             </div>
-            <DaysGroup routine={routine} dayNames={dayNames} onChange={save} />
             <ListGroup footer={routine.templateId ? t.hideNote : undefined}>
               <ListRow
                 icon={<CopyIcon />}
@@ -245,7 +244,7 @@ function Routine({ routine, edit }: { routine: StretchRoutine; edit: boolean }) 
                 <Interp text={t.startMin} values={{ n: <Num value={meta.min} /> }} />
               </Button>
             </StickyAction>
-            <DaysGroup routine={routine} dayNames={dayNames} onChange={save} />
+            <PlanDays routine={routine} dayNames={dayNames} />
           </>
         )}
       </div>
@@ -273,31 +272,28 @@ function NameField({ value, onCommit }: { value: string; onCommit: (v: string) =
   return <TextField label={t.rename} value={v} onValueChange={setV} onBlur={() => onCommit(v)} maxLength={40} />
 }
 
-function DaysGroup({
-  routine,
-  dayNames,
-  onChange,
-}: {
-  routine: StretchRoutine
-  dayNames: Record<number, string>
-  onChange: (r: StretchRoutine) => void
-}) {
+/** The days the weekly plan holds this routine, as one row into the plan (where days are changed). */
+function PlanDays({ routine, dayNames }: { routine: StretchRoutine; dayNames: Record<number, string> }) {
   const t = useStrings(stretchStrings)
+  const pt = useStrings(planStrings)
   const locale = useLocale()
   const settings = useSettings()
+  const plan = usePlan()
   const order = useMemo(() => displayOrder(weekStartFor(locale, settings.weekStartsOn)), [locale, settings.weekStartsOn])
+  if (!plan) return null
+  const on = routineWeekdays(plan.week, routine.id)
+  const names = order.filter((d) => on.includes(d)).map((d) => dayNames[d])
   return (
-    <section className="flex flex-col gap-2 px-4" data-testid="stretch-days">
-      <h2 className="text-label text-ink-2">{t.daysTitle}</h2>
-      <ChipGroup label={t.daysTitle}>
-        {order.map((d) => (
-          <Chip key={d} role="checkbox" selected={(routine.days ?? []).includes(d)} onToggle={() => onChange(toggleDay(routine, d))}>
-            {dayNames[d]}
-          </Chip>
-        ))}
-      </ChipGroup>
-      <p className="text-caption text-ink-3">{t.daysFooter}</p>
-    </section>
+    <div data-testid="stretch-days">
+      <ListGroup title={t.daysTitle}>
+        <ListRow
+          icon={<CalendarBlankIcon />}
+          label={pt.weekPlan}
+          description={names.length ? new Intl.ListFormat(locale, { type: 'conjunction' }).format(names) : pt.notInPlan}
+          href={routes.schedule}
+        />
+      </ListGroup>
+    </div>
   )
 }
 

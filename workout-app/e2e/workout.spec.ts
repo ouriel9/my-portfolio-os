@@ -253,7 +253,7 @@ test.describe('workout logging', () => {
     await expect(page).toHaveURL(/#\/workout$/)
     await finishWorkout(page, 'A')
     await page.waitForTimeout(400)
-    await tabs.getByRole('link', { name: 'אימון', exact: true }).click()
+    await tabs.getByRole('link', { name: 'היום', exact: true }).click()
     await expect(page).toHaveURL(/#\/$/)
   })
 
@@ -320,7 +320,7 @@ test.describe('workout logging — history-backed', () => {
     await page.goBack()
 
     // Exercise library → bench: the summary card shows the last session; one tap opens Progress.
-    await page.getByRole('navigation', { name: 'ניווט ראשי' }).getByRole('link', { name: 'תרגילים' }).click()
+    await page.getByRole('navigation', { name: 'ניווט ראשי' }).getByRole('link', { name: 'ספרייה' }).click()
     await page.getByRole('searchbox').or(page.getByRole('textbox')).first().fill('לחיצת חזה במוט')
     await page.getByRole('link', { name: new RegExp(BENCH) }).or(page.getByRole('button', { name: new RegExp(BENCH) })).first().click()
     await expect(page).toHaveURL(/#\/exercises\/barbell-bench-press/)

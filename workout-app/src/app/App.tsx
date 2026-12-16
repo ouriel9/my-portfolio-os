@@ -43,6 +43,7 @@ const ImportsPage = lazy(() => import('@/features/imports/ImportsPage'))
 const StretchingPage = lazy(() => import('@/features/stretching/StretchingPage'))
 const RoutinePage = lazy(() => import('@/features/stretching/RoutinePage'))
 const ToolsPage = lazy(() => import('@/features/tools/ToolsPage'))
+const SchedulePage = lazy(() => import('@/features/schedule/SchedulePage'))
 const OnboardingPage = lazy(() => import('@/features/onboarding/OnboardingPage'))
 const UiGallery = lazy(() => import('@/dev/UiGallery'))
 
@@ -100,6 +101,7 @@ function Routes() {
       <Route path="/stretching" component={StretchingPage} />
       <Route path="/stretching/:id/:mode?" component={RoutinePage} />
       <Route path="/tools/:tool?" component={ToolsPage} />
+      <Route path="/schedule" component={SchedulePage} />
       <Route path="/onboarding" component={OnboardingPage} />
       <Route path="/dev/ui" component={UiGallery} />
       <Route>

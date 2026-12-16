@@ -29,7 +29,8 @@
  */
 import { addDays, dayKey, startOfDay, startOfWeek } from '@/core/dates'
 import { activityTypeOf, isLifting, isStretch } from '@/core/kinds'
-import type { Activity, ActivityTypeId, ID, Program, ProgramSchedule, Session, StretchRoutine, WeekdayPlan } from '@/core/types'
+import type { Activity, ActivityTypeId, ID, Program, ProgramSchedule, Session, WeekdayPlan } from '@/core/types'
+import { closeItems, itemsOn, liftingOnDate, routinesOnDate, type DayItemState, type ExtraDone, type PlanSource } from './plan'
 
 export type WeekdayIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6
 
@@ -115,9 +116,6 @@ export const staleWeekdays = (program: ScheduleSource): WeekdayIndex[] =>
 export const trainingDayCount = (program: ScheduleSource): number =>
   isWeekdays(program) ? resolveDays(program).filter((d) => d.workoutId).length : 0
 
-function validWorkout(program: Pick<Program, 'workouts'>, id: ID | null | undefined): ID | null {
-  return id && program.workouts.some((w) => w.id === id) ? id : null
-}
 
 /* ───────────────────────── Editing ───────────────────────── */
 
@@ -215,11 +213,12 @@ export type TodayPlan =
       workoutId: ID | null
     }
 
-export function todayPlan(program: ScheduleSource, now: number = Date.now()): TodayPlan {
+export function todayPlan(program: ScheduleSource, now: number = Date.now(), plan?: PlanSource): TodayPlan {
   const s = scheduleOf(program)
   if (s.mode !== 'weekdays') return { mode: 'rotation' }
   const weekday = weekdayOf(now)
-  return { mode: 'weekdays', day: dayKey(now), weekday, workoutId: validWorkout(program, planDays(s)[weekday]) }
+  const day = dayKey(now)
+  return { mode: 'weekdays', day, weekday, workoutId: liftingOnDate(program, day, weekday, plan) }
 }
 
 export interface ScheduledDay {
@@ -238,21 +237,22 @@ export function nextTrainingDay(
   program: ScheduleSource,
   from: number = Date.now(),
   opts: { includeToday?: boolean } = {},
+  plan?: PlanSource,
 ): ScheduledDay | null {
   const s = scheduleOf(program)
   if (s.mode !== 'weekdays') return null
-  const days = planDays(s)
+  // 3.2: a date with its own list (a one-off skip, swap or addition) counts as that list says.
   for (let k = opts.includeToday === false ? 1 : 0; k <= 7; k++) {
     const t = addDays(from, k)
     const weekday = weekdayOf(t)
-    const workoutId = validWorkout(program, days[weekday])
+    const workoutId = liftingOnDate(program, dayKey(t), weekday, plan)
     if (workoutId) return { day: dayKey(t), weekday, workoutId, daysAway: k }
   }
   return null
 }
 
-type SessionLike = Pick<Session, 'programId' | 'workoutId' | 'startedAt' | 'endedAt'> & Partial<Pick<Session, 'kind'>>
-type Trainable = Pick<Session, 'startedAt' | 'endedAt'> & Partial<Pick<Session, 'kind'>>
+type SessionLike = Pick<Session, 'programId' | 'workoutId' | 'startedAt' | 'endedAt'> & Partial<Pick<Session, 'kind' | 'routineId'>>
+type Trainable = Pick<Session, 'startedAt' | 'endedAt'> & Partial<Pick<Session, 'kind' | 'routineId'>>
 
 /** Local day keys with at least one finished lifting session (any program). */
 export const trainedDays = (sessions: ReadonlyArray<Trainable>): Set<string> =>
@@ -269,9 +269,9 @@ export const trainedOn = (sessions: ReadonlyArray<Trainable>, day: string, kind:
 
 /* ───────────────────────── Stretch slots beside the plan (v3, §6.3) ───────────────────────── */
 
-/** A day's stretch routines (their own weekday slots) and whether a stretch session was finished that day. */
+/** A day's planned stretch routines and whether a stretch session was finished that day. */
 export interface StretchDay {
-  /** Visible routines whose `days` include this weekday. */
+  /** The routines the plan has on that date (3.2: the weekly plan or the date's own list). */
   routineIds: ID[]
   /** A finished stretch session started that day (by any routine, planned or not). Never "missed". */
   done: boolean
@@ -279,25 +279,13 @@ export interface StretchDay {
   doneSec?: number[]
 }
 
-type RoutineDays = Pick<StretchRoutine, 'id' | 'days' | 'hidden'>
-
-/** The routines planned on `weekday`, in table order (hidden ones are not planned). */
-export const routinesOnWeekday = (routines: ReadonlyArray<RoutineDays> | undefined, weekday: WeekdayIndex): ID[] =>
-  (routines ?? []).filter((r) => !r.hidden && (r.days ?? []).includes(weekday)).map((r) => r.id)
-
 /** The stretch mark of `day`, or undefined when nothing is planned and nothing was done. */
-export function stretchDay(
-  routines: ReadonlyArray<RoutineDays> | undefined,
-  sessions: ReadonlyArray<Trainable>,
-  day: string,
-  weekday: WeekdayIndex,
-): StretchDay | undefined {
-  const routineIds = routinesOnWeekday(routines, weekday)
+export function stretchDay(routineIds: readonly ID[], sessions: ReadonlyArray<Trainable>, day: string): StretchDay | undefined {
   const doneSec = sessions
     .filter((x) => x.endedAt != null && isStretch(x) && dayKey(x.startedAt) === day)
     .map((x) => Math.max(0, Math.round(((x.endedAt as number) - x.startedAt) / 1000)))
   const done = doneSec.length > 0
-  return routineIds.length || done ? { routineIds, done, ...(done ? { doneSec } : {}) } : undefined
+  return routineIds.length || done ? { routineIds: [...routineIds], done, ...(done ? { doneSec } : {}) } : undefined
 }
 
 /* ───────────────────────── Activities beside the plan (v3, §6.3) ───────────────────────── */
@@ -437,17 +425,18 @@ export function missedWorkout(
   now: number = Date.now(),
   lookbackDays = 1,
   history: PlanHistory = {},
+  plan?: PlanSource,
 ): ScheduledDay | null {
   const s = scheduleOf(program)
   if (s.mode !== 'weekdays') return null
-  const days = planDays(s)
   const trained = trainedDays(sessions)
   const since = history.since != null ? dayAfter(history.since) : -Infinity
   for (let k = 1; k <= lookbackDays; k++) {
     const t = addDays(now, -k)
     if (startOfDay(t) < since) return null
     const weekday = weekdayOf(t)
-    const workoutId = validWorkout(program, days[weekday])
+    // 3.2: a date skipped on its own list is never missed; a swapped one waits with its swap.
+    const workoutId = liftingOnDate(program, dayKey(t), weekday, plan)
     if (!workoutId || startOfDay(t) < judgedFrom(weekday, history)) continue
     // Trained on that day or any day since → nothing to make up.
     for (let j = k; j >= 0; j--) if (trained.has(dayKey(addDays(now, -j)))) return null
@@ -503,6 +492,11 @@ export interface ScheduleDay {
    * no routines were passed or nothing is planned or done.
    */
   stretch?: StretchDay
+  /**
+   * 3.2: everything planned that date, in order, each closed by what was done (`closeItems`).
+   * Present when a plan was passed.
+   */
+  items?: DayItemState[]
 }
 
 /**
@@ -517,7 +511,7 @@ export function scheduleWeek(
   weekStart: 0 | 1 = 0,
   history: PlanHistory = {},
   activities?: ReadonlyArray<ActivityLike>,
-  routines?: ReadonlyArray<RoutineDays>,
+  plan?: PlanSource,
 ): ScheduleDay[] {
   const resolved = resolveDays(program)
   const first = startOfWeek(now, weekStart)
@@ -528,8 +522,9 @@ export function scheduleWeek(
   return Array.from({ length: 7 }, (_, i) => {
     const start = addDays(first, i)
     const weekday = weekdayOf(start)
-    const { workoutId: planned, stale } = resolved[weekday]
     const day = dayKey(start)
+    const { stale } = resolved[weekday]
+    const planned = liftingOnDate(program, day, weekday, plan)
     const own = sorted
       .filter((s) => dayKey(s.startedAt) === day)
       .map((s) => ({ id: s.id, programId: s.programId, workoutId: s.workoutId, title: s.title, active: s.endedAt == null }))
@@ -555,10 +550,45 @@ export function scheduleWeek(
       sessions: own,
       inPlan: start >= planStart,
       activities: activitiesOn(activities, day),
-      ...(routines ? withStretch(stretchDay(routines, sessions, day, weekday)) : {}),
+      ...(plan ? withStretch(stretchDay(routinesOnDate(program, day, weekday, plan), sessions, day)) : {}),
+      ...(plan ? { items: dayItemStates(program, day, weekday, plan, sessions, activities) } : {}),
     }
   })
 }
+
+type DaySessions = ReadonlyArray<Pick<Session, 'startedAt' | 'endedAt'> & Partial<Pick<Session, 'id' | 'kind' | 'routineId'>>>
+
+/**
+ * 3.2: the plan of a date with each item closed by that day's sessions and activities
+ * (`closeItems`), and what was done that day without closing anything (`extra`: a workout on a rest
+ * day, an unplanned match).
+ */
+export function dayPlanStates(
+  program: ScheduleSource | null | undefined,
+  day: string,
+  weekday: WeekdayIndex,
+  plan: PlanSource,
+  sessions: DaySessions,
+  activities?: ReadonlyArray<ActivityLike>,
+): { items: DayItemState[]; extra: ExtraDone[] } {
+  const own = sessions.filter((s) => dayKey(s.startedAt) === day)
+  const ref = (s: (typeof own)[number]) => ({ id: s.id ?? '', startedAt: s.startedAt, active: s.endedAt == null })
+  return closeItems(itemsOn(program, day, weekday, plan), {
+    lifting: own.filter(isLifting).map(ref),
+    stretch: own.filter(isStretch).map((s) => ({ ...ref(s), ...(s.routineId ? { routineId: s.routineId } : {}) })),
+    activities: activitiesOn(activities, day).map((a) => ({ id: a.id, type: a.type, label: a.label, startedAt: a.startedAt, live: a.live })),
+  })
+}
+
+/** The planned items of a date with their status (`dayPlanStates` without the extras). */
+export const dayItemStates = (
+  program: ScheduleSource | null | undefined,
+  day: string,
+  weekday: WeekdayIndex,
+  plan: PlanSource,
+  sessions: DaySessions,
+  activities?: ReadonlyArray<ActivityLike>,
+): DayItemState[] => dayPlanStates(program, day, weekday, plan, sessions, activities).items
 
 const withStretch = (stretch: StretchDay | undefined) => (stretch ? { stretch } : {})
 

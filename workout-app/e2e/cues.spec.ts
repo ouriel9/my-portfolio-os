@@ -27,7 +27,7 @@ test('cue sheet with a diagram, and a setup memo that persists', async ({ page }
   page.on('pageerror', (e) => errors.push(e.message))
   await onboard(page)
   // Through the library, as a lifter gets there (search matches English names in the Hebrew UI).
-  await page.getByRole('navigation', { name: 'ניווט ראשי' }).getByRole('link', { name: 'תרגילים' }).click()
+  await page.getByRole('navigation', { name: 'ניווט ראשי' }).getByRole('link', { name: 'ספרייה' }).click()
   await page.getByRole('searchbox').or(page.getByRole('textbox')).first().fill('cable reverse fly')
   await page.getByRole('link', { name: new RegExp(NAME) }).or(page.getByRole('button', { name: new RegExp(NAME) })).first().click()
   await expect(page).toHaveURL(/#\/exercises\/cable-reverse-fly/)

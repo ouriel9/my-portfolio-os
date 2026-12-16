@@ -10,6 +10,8 @@ export const homeStrings = defineStrings({
     start: (name: string) => (name.trim().length <= 3 ? `Start workout ${name.trim()}` : `Start ${name.trim()}`),
     resume: (name: string) => (name.trim().length <= 3 ? `Resume workout ${name.trim()}` : `Resume ${name.trim()}`),
     resumeGeneric: 'Resume workout',
+    /** The title of a workout in progress that has no name of its own. */
+    workoutGeneric: 'Workout',
     pickAnother: 'Pick another workout',
     lastDoneRelative: (rel: string) => `Last done ${rel}`,
     lastDoneDate: (date: string) => `Last done on ${date}`,
@@ -63,6 +65,7 @@ export const homeStrings = defineStrings({
     start: (name: string) => `התחלת אימון ${name.trim()}`,
     resume: (name: string) => `המשך אימון ${name.trim()}`,
     resumeGeneric: 'המשך האימון',
+    workoutGeneric: 'אימון',
     pickAnother: 'בחירת אימון אחר',
     lastDoneRelative: (rel: string) => `בוצע לאחרונה ${rel}`,
     lastDoneDate: (date: string) => `בוצע לאחרונה ב־${date}`,

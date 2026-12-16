@@ -853,7 +853,7 @@ describe('review: upgrade from 3.0.1 (the same Dexie v3 schema)', () => {
 
     const d = new FormaDB(name)
     await d.open()
-    expect(d.verno).toBe(3)
+    expect(d.verno).toBe(4)
     expect(await d.activities.get('typed')).toEqual(typed)
     expect(await getHeartRateSegment('hc-row', 0, d)).toMatchObject({ bpm: [120, 121, 122] })
     expect(await dismissed(d)).toEqual(['hc:gone'])

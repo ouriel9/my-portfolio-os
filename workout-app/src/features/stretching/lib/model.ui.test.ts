@@ -18,7 +18,6 @@ import {
   setPolicy,
   shownRoutines,
   slotDose,
-  toggleDay,
   visibleSlots,
 } from './model'
 import { routineFromTemplate } from './seed'
@@ -157,13 +156,6 @@ describe('editor edits', () => {
     expect(setPnf(r, h, 9).exercises[1].pnfCycles).toBe(3)
     expect(setPnf(setPnf(r, h, 2), h, 0).exercises[1].pnfCycles).toBeUndefined()
   })
-  it('days toggle in weekday order', () => {
-    let r = blankRoutine('x')
-    r = toggleDay(r, 5)
-    r = toggleDay(r, 2)
-    expect(r.days).toEqual([2, 5])
-    expect(toggleDay(r, 2).days).toEqual([5])
-  })
   it("rename keeps the bundled name when emptied or unchanged; copy is the lifter's own", () => {
     const r = t3()
     expect(renameRoutine(r, 'My mobility', 'Bundled').name).toBe('My mobility')
@@ -171,7 +163,7 @@ describe('editor edits', () => {
     expect(renameRoutine(r, 'Bundled', 'Bundled').name).toBeUndefined()
     const c = copyRoutine({ ...r, days: [1] }, 'Copy')
     expect(c.templateId).toBeUndefined()
-    expect(c.days).toEqual([])
+    expect(c.days).toBeUndefined()
     expect(c.id).not.toBe(r.id)
     expect(new Set(c.exercises.map((s) => s.id)).size).toBe(c.exercises.length)
   })

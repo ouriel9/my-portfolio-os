@@ -15,6 +15,7 @@ import App from '@/app/App'
 import { shouldSkipOnboarding } from '@/app/onboardingGate'
 import { ensureSeed } from '@/app/seed'
 import { applyTheme } from '@/app/settings'
+import { firstScreenReady } from '@/app/launch'
 import { StorageUnavailable } from '@/app/StorageUnavailable'
 import { shellStrings } from '@/app/strings'
 import { updateHandlers } from '@/app/updatePrompt'
@@ -112,7 +113,8 @@ function setupNativeChrome() {
     sync()
     new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
   })
-  void import('@capacitor/splash-screen').then(({ SplashScreen }) => {
+  // 3.2: the splash leaves once Today has its content (no frame of skeleton), at most LAUNCH_MAX_MS.
+  void Promise.all([import('@capacitor/splash-screen'), firstScreenReady()]).then(([{ SplashScreen }]) => {
     requestAnimationFrame(() => SplashScreen.hide({ fadeOutDuration: 160 }).catch(() => undefined))
   })
 }

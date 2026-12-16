@@ -12,6 +12,20 @@ export const BENCH = 'לחיצת חזה במוט על ספסל שטוח'
 export const DECLINE = 'לחיצת חזה במוט בשיפוע שלילי'
 export const SQUAT = 'סקוואט עם מוט'
 
+/* ───────────────────────── The weekly plan (3.2) ───────────────────────── */
+
+/** Puts a stretch routine on today's weekday in the weekly plan (Weekly plan › today › Add). */
+export async function planRoutineToday(page: Page, name: string) {
+  await page.goto('./#/schedule')
+  await page.getByTestId('week-plan').locator('li[aria-current="date"] button').click()
+  const sheet = page.getByRole('dialog').first()
+  await sheet.getByRole('button', { name: /^(הוספה|Add)$/ }).click()
+  await sheet.getByRole('button', { name, exact: true }).click()
+  await expect(sheet.getByRole('button', { name: /^(הוספה|Add)$/ })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(sheet).toBeHidden()
+}
+
 /* ───────────────────────── Onboarding ───────────────────────── */
 
 const ONBOARDING = {
@@ -201,7 +215,7 @@ export function listRow(scope: Page | Locator, label: string) {
  */
 export async function leaveSummary(page: Page) {
   await expect(page.getByRole('button', { name: 'סיום', exact: true })).toHaveCount(0)
-  await page.getByRole('navigation', { name: 'ניווט ראשי' }).getByRole('link', { name: 'אימון', exact: true }).click()
+  await page.getByRole('navigation', { name: 'ניווט ראשי' }).getByRole('link', { name: 'היום', exact: true }).click()
   await expect(page).toHaveURL(/#\/$/)
   await page.waitForTimeout(450)
 }

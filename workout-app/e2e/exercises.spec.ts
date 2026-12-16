@@ -16,7 +16,7 @@ test('one page: summary card, closed sections, one tap opens; the demo section h
   page.on('pageerror', (e) => errors.push(e.message))
   await onboard(page)
 
-  await page.getByRole('navigation', { name: 'ניווט ראשי' }).getByRole('link', { name: 'תרגילים' }).click()
+  await page.getByRole('navigation', { name: 'ניווט ראשי' }).getByRole('link', { name: 'ספרייה' }).click()
   // Search matches Hebrew aliases (with a geresh) and English names in the Hebrew UI.
   const search = page.getByRole('searchbox').or(page.getByRole('textbox')).first()
   const result = page.getByRole('link', { name: new RegExp(BENCH) }).or(page.getByRole('button', { name: new RegExp(BENCH) })).first()

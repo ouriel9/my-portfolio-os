@@ -39,6 +39,8 @@ export const routes = {
   /** v3 (d): the Stretching screen and a routine's preview / editor. */
   stretching: '/stretching',
   stretchRoutine: (id: string, edit?: boolean) => `/stretching/${encodeURIComponent(id)}${edit ? '/edit' : ''}`,
+  /** 3.2 (requests §6): the weekly plan, the one home for what is planned when. */
+  schedule: '/schedule',
   tools: (tool?: ToolId) => `/tools${tool ? `/${tool}` : ''}`,
   onboarding: '/onboarding',
 } as const

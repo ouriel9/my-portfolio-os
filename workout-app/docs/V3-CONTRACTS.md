@@ -67,6 +67,22 @@ this.version(3).stores({
   filter in JS.
 - "Delete all data" (`wipeAllData`, clears `d.tables`) covers the new tables with no change (tested).
 
+**3.2: Dexie v4 (D48).**
+
+- The version adds `weekPlan: 'weekday'` (`WeekPlanDay`) and `dayPlans: 'day'` (`DayPlan`, key a
+  local `YYYY-MM-DD`). Both types are in `@/core/types`, `PlanItem` with them.
+- The upgrade is `migrateRoutineDaysToPlan` (`@/core/migrations`). It runs once, behind a `meta`
+  flag, and does two things:
+  - it writes each visible routine's `days` into `weekPlan`, warm-ups before a lifting position item
+    and the others after it, and skips a weekday that already has a row;
+  - it removes `days` from every routine.
+
+  Tested in `core/schemaV4.test.ts`.
+- Writes go through `@/features/schedule/planData`:
+  - `saveWeekday`;
+  - `saveWeekdayWithLifting`, which also sets the active program's fixed day;
+  - `saveDate(day, items | null)`, where null drops the date's own list.
+
 ## 3. Settings (`@/core/repo`)
 
 | Key | Type | Default | Notes |
@@ -191,6 +207,12 @@ assertSeriesOk(s) / HeartRateError ('watch-segment-0' | 'bad-series')
   file − 2 days or null, `dismissed` kept; no row written when there is nothing to keep).
 - A real Spotter 2.0 export, `src/core/fixtures/v2-backup.json` (written by the v2 code before any v3
   change), restores unchanged (`core/backupV3.test.ts`).
+- **3.2:**
+  - `Backup['data']` gains `weekPlan?: WeekPlanDay[]` and `dayPlans?: DayPlan[]`. `exportBackup`
+    writes both, and they are checked by `weekPlanOk` and `dayPlanOk`.
+  - `importBackup` clears and refills both tables. For a file without `weekPlan` (from before 3.2),
+    it builds the weekly plan from the routines' `days` (`planFromRoutines`) and stores the routines
+    without `days`.
 - **TODO (phase 2b, not code yet):** after a restore, pending native watch files
   (`files/watch/<sid>.jsonl`, V3-SPEC §7.4) whose session is not in the file must be deleted, so a
   later drain cannot attach heart rate to a session that no longer exists. Plan: the settings import

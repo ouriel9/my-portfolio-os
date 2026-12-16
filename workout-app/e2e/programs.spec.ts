@@ -22,10 +22,9 @@ test.describe('program editor', () => {
   test('add an exercise from the picker, reorder it, change its sets → Train and the workout follow', async ({ page }) => {
     await onboard(page)
 
-    // Train → program → workout A.
-    await page.getByRole('link', { name: /התוכנית שלי/ }).click()
-    await expect(page).toHaveURL(/#\/programs$/)
-    await page.getByRole('link', { name: /התוכנית שלי/ }).first().click()
+    // Library → my program → workout A.
+    await page.getByRole('navigation', { name: 'ניווט ראשי' }).getByRole('link', { name: 'ספרייה' }).click()
+    await page.getByTestId('library-home').getByRole('link', { name: /^התוכנית שלי/ }).click()
     await expect(page).toHaveURL(/#\/programs\/[^/]+$/)
     await page.getByRole('link', { name: /אימון A/ }).click()
     await expect(page).toHaveURL(/#\/programs\/[^/]+\/[^/]+$/)
@@ -86,7 +85,7 @@ test.describe('program editor', () => {
     await expect(rows.nth(2)).toContainText(BENCH)
 
     // Train preview reflects it: squat first, 5 sets, 9 exercises.
-    await page.getByRole('navigation', { name: 'ניווט ראשי' }).getByRole('link', { name: 'אימון' }).click()
+    await page.getByRole('navigation', { name: 'ניווט ראשי' }).getByRole('link', { name: 'היום' }).click()
     await expect(page).toHaveURL(/#\/$/)
     await expect(page.getByRole('heading', { level: 1, name: 'אימון A' })).toBeVisible()
     await expect(page.getByText('9 תרגילים')).toBeVisible()

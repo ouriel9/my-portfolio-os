@@ -1,8 +1,10 @@
 import Dexie, { type EntityTable, type Table } from 'dexie'
-import { migrateToV2, type MetaRow } from './migrations'
+import { uid } from './id'
+import { migrateRoutineDaysToPlan, migrateToV2, type MetaRow } from './migrations'
 import type {
   Activity,
   BodyweightEntry,
+  DayPlan,
   ExerciseDef,
   ExerciseMemo,
   ExercisePrefs,
@@ -11,6 +13,7 @@ import type {
   Session,
   Settings,
   StretchRoutine,
+  WeekPlanDay,
   WorkoutSet,
 } from './types'
 
@@ -38,6 +41,10 @@ export class FormaDB extends Dexie {
   heartRate!: Table<HeartRateSeries, [string, number]>
   /** v3 (d): stretch routines, independent of programs (phase 4 fills it). */
   routines!: EntityTable<StretchRoutine, 'id'>
+  /** 3.2: the weekly plan, one row per weekday (`WeekPlanDay`). Write through features/schedule/planData. */
+  weekPlan!: EntityTable<WeekPlanDay, 'weekday'>
+  /** 3.2: dates planned apart from the weekly plan (`DayPlan`, key 'YYYY-MM-DD'). */
+  dayPlans!: EntityTable<DayPlan, 'day'>
 
   constructor(name = 'forma') {
     super(name)
@@ -77,6 +84,20 @@ export class FormaDB extends Dexie {
       heartRate: '[ownerId+segment], ownerId',
       routines: 'id',
     })
+    // v4 (3.2, requests §6): the weekly plan (any activity, several a day, in order) and one-off
+    // dates. Upgrade: each routine's weekday slots move into the plan (core/migrations.ts); the
+    // lifting days stay on their programs, so every existing plan is kept as it was.
+    this.version(4)
+      .stores({
+        weekPlan: 'weekday',
+        dayPlans: 'day',
+      })
+      .upgrade((tx) =>
+        migrateRoutineDaysToPlan(
+          { routines: tx.table('routines'), weekPlan: tx.table('weekPlan'), meta: tx.table('meta') },
+          uid,
+        ),
+      )
   }
 }
 
