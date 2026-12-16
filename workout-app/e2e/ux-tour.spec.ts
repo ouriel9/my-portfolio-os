@@ -14,7 +14,9 @@
  * UX_TOUR_ONLY=<regex> runs only the steps whose name matches (onboarding and seeding still run, unshot):
  *   UX_TOUR_ONLY='^exercise' UX_TOUR=/tmp/tour … (the exercise page: closed, two sections open, old tab URLs)
  * UX_TOUR_SCHEME=light shoots the light theme (dark by default); UX_TOUR_WIDTH=360 shoots the whole
- * tour at 360 × 780 (the phone-390 project, resized).
+ * tour at 360 × 780 (the phone-390 project, resized). UX_TOUR_LANG=en|fr runs the whole tour in English
+ * or French (Hebrew by default, D74): onboarding picks the language, and every name the tour looks
+ * for comes from TX, the app's own strings in that language.
  */
 import { appendFileSync, mkdirSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
@@ -23,6 +25,71 @@ const DIR = process.env.UX_TOUR
 const ONLY = process.env.UX_TOUR_ONLY ? new RegExp(process.env.UX_TOUR_ONLY) : null
 const SMALL = { width: 360, height: 780 }
 const BASE = process.env.UX_TOUR_WIDTH === '360' ? SMALL : { width: 390, height: 844 }
+const LANG = (process.env.UX_TOUR_LANG ?? 'he') as 'he' | 'en' | 'fr'
+
+/**
+ * The names the tour looks for, in English and French (the app's own strings; a pattern by its
+ * source). Hebrew is the key, so the steps read as before.
+ */
+const TX: Record<string, { en: string; fr: string }> = {
+  המשך: { en: 'Continue', fr: 'Continuer' },
+  'סיום ההגדרה': { en: 'Finish setup', fr: 'Terminer la configuration' },
+  'לא עכשיו': { en: 'Not now', fr: 'Plus tard' },
+  'הוספת פעילות': { en: 'Add activity', fr: 'Ajouter une activité' },
+  טניס: { en: 'Tennis', fr: 'Tennis' },
+  ריצה: { en: 'Run', fr: 'Course à pied' },
+  'פרטים נוספים': { en: 'More details', fr: 'Plus de détails' },
+  'בחירת אימון אחר': { en: 'Pick another workout', fr: 'Choisir une autre séance' },
+  'בחירת אימון': { en: 'Pick a workout', fr: 'Choisir une séance' },
+  'ניידות|מתיח': { en: 'Mobility|Stretch', fr: 'Mobilité|Étirement' },
+  ניידות: { en: 'Mobility', fr: 'Mobilité' },
+  כתף: { en: 'shoulder', fr: 'épaule' },
+  '^סינון': { en: '^Filters', fr: '^Filtres' },
+  חזה: { en: 'Chest', fr: 'Pectoraux' },
+  '^הצגת': { en: '^Show', fr: '^Afficher' },
+  '^הסרת': { en: '^Remove', fr: '^Retirer' },
+  'יצירת תרגיל': { en: 'Create exercise', fr: 'Créer un exercice' },
+  דגשים: { en: 'Cues', fr: 'Consignes' },
+  היסטוריה: { en: 'History', fr: 'Historique' },
+  הדגמה: { en: 'Demo', fr: 'Démo' },
+  'כיוון והתמקמות': { en: 'Setup and position', fr: 'Installation et position' },
+  'הוספת תרגיל': { en: 'Add exercise', fr: 'Ajouter un exercice' },
+  '^רק ב': { en: '^Only ', fr: '^Seulement le ' },
+  הוספה: { en: 'Add', fr: 'Ajouter' },
+  'ספירת מנוחה עולה': { en: 'Count the rest up', fr: 'Afficher le repos écoulé' },
+  'הצגת אורך המנוחה': { en: 'Show the rest’s length', fr: 'Afficher la durée du repos' },
+  '^שדות בשעון': { en: '^Watch fields', fr: '^Champs de la montre' },
+  'שדות בשעון': { en: 'Watch fields', fr: 'Champs de la montre' },
+  '^ייצוא גיבוי': { en: '^Export backup', fr: '^Exporter une sauvegarde' },
+  'ייצוא גיבוי': { en: 'Export backup', fr: 'Exporter une sauvegarde' },
+  '^ייבוא מטקסט': { en: '^Import from text', fr: '^Importer depuis un texte' },
+  'ייבוא גיבוי מטקסט': { en: 'Import backup from text', fr: 'Importer une sauvegarde depuis un texte' },
+  'מחיקת כל הנתונים': { en: 'Delete all data', fr: 'Supprimer toutes les données' },
+  'נקודה עשרונית': { en: 'Decimal point', fr: 'Séparateur décimal' },
+  '^התחלת אימון': { en: '^Start (?:workout )?', fr: '^Commencer ' },
+  '^משקל בסט 2(?::|$)': { en: '^Set 2 weight(?::|$)', fr: '^Charge de la série 2(?::|$)' },
+  '^משקל בסט 3(?::|$)': { en: '^Set 3 weight(?::|$)', fr: '^Charge de la série 3(?::|$)' },
+  ', משקל$': { en: ', Weight$', fr: ', Charge$' },
+  ', חזרות$': { en: ', Reps$', fr: ', Répétitions$' },
+  הבא: { en: 'Next', fr: 'Suivant' },
+  רישום: { en: 'Log', fr: 'Valider' },
+  'טיימר מנוחה': { en: 'Rest timer', fr: 'Minuteur de repos' },
+  'סגירת המקלדת': { en: 'Close keypad', fr: 'Fermer le pavé numérique' },
+  'סימון סט 3 כבוצע': { en: 'Mark set 3 done', fr: 'Valider la série 3' },
+  'סיום אימון': { en: 'Finish workout', fr: 'Terminer la séance' },
+  '^סיום אימון': { en: '^Finish workout', fr: '^Terminer la séance' },
+  'כמה קשה היה האימון?': { en: 'How hard was the session?', fr: 'Quelle a été la difficulté de la séance\u202f?' },
+  'ניווט ראשי': { en: 'Main', fr: 'Navigation principale' },
+  היום: { en: 'Today', fr: 'Aujourd’hui' },
+  'עוד היום': { en: 'Also today', fr: 'Également aujourd’hui' },
+  '^התחלת ': { en: '^Start ', fr: '^Commencer ' },
+  'התחלה עכשיו': { en: 'Start now', fr: 'Démarrer' },
+  סיום: { en: 'End', fr: 'Terminer' },
+}
+/** A name in the tour's language. */
+const x = (he: string): string => (LANG === 'he' ? he : (TX[he]?.[LANG] ?? he))
+/** A pattern in the tour's language (TX by its source). */
+const rx = (he: RegExp): RegExp => (LANG === 'he' ? he : new RegExp(TX[he.source]?.[LANG] ?? he.source, he.flags))
 
 test.use({
   reducedMotion: 'reduce',
@@ -232,7 +299,7 @@ async function seed(page: Page, baseKg: Record<string, number | null>): Promise<
                 sessions.push({
                   id: sid,
                   // A bundled routine has no stored name; the app titles the session with the template's.
-                  title: routine.name ?? 'ניידות',
+                  title: routine.name ?? ({ en: 'Mobility', fr: 'Mobilité' } as Record<string, string>)[document.documentElement.lang] ?? 'ניידות',
                   kind: 'stretch',
                   routineId: routine.id,
                   templateId: routine.templateId,
@@ -510,7 +577,7 @@ function tour(page: Page, project: string) {
 test.describe('UX tour', () => {
   test.skip(!DIR, 'UX_TOUR=<dir> writes the tour screenshots')
 
-  test('every route and the key states, in Hebrew', async ({ page }, info) => {
+  test(`every route and the key states, in ${LANG}`, async ({ page }, info) => {
     test.setTimeout(900_000)
     mkdirSync(DIR!, { recursive: true })
     const { shot, step, go, small, log } = tour(page, info.project.name)
@@ -519,16 +586,19 @@ test.describe('UX tour', () => {
     /* Onboarding: each step, then finish with the defaults (the owner's A/B program). */
     await page.goto('./#/')
     await expect(page).toHaveURL(/#\/onboarding$/)
+    // A fresh install opens in Hebrew; the first step picks the tour's language.
+    if (LANG !== 'he') await page.getByRole('radio', { name: LANG === 'en' ? 'English' : 'Français' }).click()
+    const stepOf = (i: number) => (LANG === 'he' ? `שלב ${i} מתוך 4` : LANG === 'en' ? `Step ${i} of 4` : `Étape ${i} sur 4`)
     for (let i = 1; i <= 3; i++) {
-      await expect(page.getByRole('progressbar', { name: `שלב ${i} מתוך 4` })).toBeVisible()
+      await expect(page.getByRole('progressbar', { name: stepOf(i) })).toBeVisible()
       await shot(`onboarding-${i}`, { bottom: i === 3 })
-      await page.getByRole('button', { name: 'המשך', exact: true }).click()
+      await page.getByRole('button', { name: x('המשך'), exact: true }).click()
     }
-    await expect(page.getByRole('progressbar', { name: 'שלב 4 מתוך 4' })).toBeVisible()
+    await expect(page.getByRole('progressbar', { name: stepOf(4) })).toBeVisible()
     await shot('onboarding-4')
     await page
-      .getByRole('button', { name: 'סיום ההגדרה', exact: true })
-      .or(page.getByRole('button', { name: 'לא עכשיו', exact: true }))
+      .getByRole('button', { name: x('סיום ההגדרה'), exact: true })
+      .or(page.getByRole('button', { name: x('לא עכשיו'), exact: true }))
       .first()
       .click()
     await expect(page).toHaveURL(/#\/$/)
@@ -550,32 +620,32 @@ test.describe('UX tour', () => {
     })
     await step('add activity sheet', async () => {
       await go('/')
-      await page.getByRole('button', { name: 'הוספת פעילות', exact: true }).click()
-      await expect(dialog('הוספת פעילות')).toBeVisible()
+      await page.getByRole('button', { name: x('הוספת פעילות'), exact: true }).click()
+      await expect(dialog(x('הוספת פעילות'))).toBeVisible()
       await shot('add-activity-sheet')
       await small('add-activity-sheet', async () => {
         await go('/')
-        await page.getByRole('button', { name: 'הוספת פעילות', exact: true }).click()
-        await expect(dialog('הוספת פעילות')).toBeVisible()
+        await page.getByRole('button', { name: x('הוספת פעילות'), exact: true }).click()
+        await expect(dialog(x('הוספת פעילות'))).toBeVisible()
       })
       await go('/')
-      await page.getByRole('button', { name: 'הוספת פעילות', exact: true }).click()
-      await dialog('הוספת פעילות').getByRole('button', { name: 'טניס', exact: true }).click()
+      await page.getByRole('button', { name: x('הוספת פעילות'), exact: true }).click()
+      await dialog(x('הוספת פעילות')).getByRole('button', { name: x('טניס'), exact: true }).click()
       await expect(page).toHaveURL(/#\/activity\/new\/tennis/)
       await shot('activity-form-tennis-new', { bottom: true })
-      await page.getByRole('button', { name: 'פרטים נוספים', exact: true }).click()
+      await page.getByRole('button', { name: x('פרטים נוספים'), exact: true }).click()
       await shot('activity-form-tennis-more-details')
       // "Repeat last": the form filled with the last entry's choices and duration.
       await go('/')
-      await page.getByRole('button', { name: 'הוספת פעילות', exact: true }).click()
-      await dialog('הוספת פעילות').locator('[data-repeat-last]').click()
+      await page.getByRole('button', { name: x('הוספת פעילות'), exact: true }).click()
+      await dialog(x('הוספת פעילות')).locator('[data-repeat-last]').click()
       await expect(page).toHaveURL(/#\/activity\/new\//)
       await shot('activity-form-repeat-last')
     })
     await step('pick another workout', async () => {
       await go('/')
-      await page.getByRole('button', { name: 'בחירת אימון אחר' }).click()
-      await expect(dialog('בחירת אימון')).toBeVisible()
+      await page.getByRole('button', { name: x('בחירת אימון אחר') }).click()
+      await expect(dialog(x('בחירת אימון'))).toBeVisible()
       await shot('pick-workout-sheet')
     })
 
@@ -604,7 +674,7 @@ test.describe('UX tour', () => {
       const row = page
         .getByRole('main')
         .locator('a[href^="#/history/"]:not([href*="/activity/"])')
-        .filter({ hasText: /ניידות|מתיח/ })
+        .filter({ hasText: rx(/ניידות|מתיח/) })
         .first()
       await go((await row.getAttribute('href'))!.slice(1))
       await shot('session-detail-stretch', { bottom: true })
@@ -638,25 +708,25 @@ test.describe('UX tour', () => {
     // A search lists the exercises, then the stretch items that match; the filter sheet; no results.
     await step('library search', async () => {
       await go('/exercises')
-      await page.getByRole('searchbox').fill('כתף')
+      await page.getByRole('searchbox').fill(x('כתף'))
       await page.waitForTimeout(400)
       await shot('library-search', { bottom: true })
       await page.getByRole('searchbox').fill('')
-      await page.getByRole('button', { name: /^סינון/ }).click()
+      await page.getByRole('button', { name: rx(/^סינון/) }).click()
       await expect(page.getByRole('dialog')).toBeVisible()
       await shot('library-filter-sheet')
-      await page.getByRole('dialog').getByRole('button', { name: 'חזה', exact: true }).click()
+      await page.getByRole('dialog').getByRole('button', { name: x('חזה'), exact: true }).click()
       await page.waitForTimeout(300)
       await shot('library-filter-sheet-chest')
-      await page.getByRole('dialog').getByRole('button', { name: /^הצגת/ }).click()
+      await page.getByRole('dialog').getByRole('button', { name: rx(/^הצגת/) }).click()
       await page.waitForTimeout(400)
       await shot('library-filtered')
-      await page.getByRole('button', { name: /^הסרת/ }).first().click()
+      await page.getByRole('button', { name: rx(/^הסרת/) }).first().click()
       await page.getByRole('searchbox').fill('zzqx')
       await page.waitForTimeout(400)
       await shot('library-no-results')
       await page.getByRole('searchbox').fill('')
-      await page.getByRole('button', { name: 'יצירת תרגיל', exact: true }).first().click()
+      await page.getByRole('button', { name: x('יצירת תרגיל'), exact: true }).first().click()
       await expect(page.getByRole('dialog')).toBeVisible()
       await shot('custom-exercise-sheet', { bottom: true })
     })
@@ -665,7 +735,7 @@ test.describe('UX tour', () => {
       await go('/stretching/all')
       await shot('stretch-catalog', { bottom: true })
       await small('stretch-catalog', () => go('/stretching/all'))
-      await page.getByRole('button', { name: /^סינון/ }).click()
+      await page.getByRole('button', { name: rx(/^סינון/) }).click()
       await expect(page.getByRole('dialog')).toBeVisible()
       await shot('stretch-catalog-filter')
     })
@@ -684,8 +754,8 @@ test.describe('UX tour', () => {
     })
     const twoOpen = async () => {
       await fresh(bench)
-      await header('דגשים').click()
-      await header('היסטוריה').click()
+      await header(x('דגשים')).click()
+      await header(x('היסטוריה')).click()
       await page.waitForTimeout(500)
     }
     await step('exercise, two sections open', async () => {
@@ -698,7 +768,7 @@ test.describe('UX tour', () => {
     await step('exercise, demo open', async () => {
       const demo = async () => {
         await fresh(bench)
-        await header('הדגמה').click()
+        await header(x('הדגמה')).click()
         await page.waitForTimeout(2500) // the 3D viewer
       }
       await demo()
@@ -716,7 +786,7 @@ test.describe('UX tour', () => {
     await step('exercise, cable', async () => {
       await fresh('/exercises/cable-lateral-raise-bilateral')
       await shot('exercise-cable')
-      await header('כיוון והתמקמות').click()
+      await header(x('כיוון והתמקמות')).click()
       await page.waitForTimeout(400)
       await shot('exercise-cable-setup')
     })
@@ -742,7 +812,7 @@ test.describe('UX tour', () => {
       await small('program-editor', () => go(`/programs/${s.pid}`))
       await small('workout-editor', () => go(`/programs/${s.pid}/${s.wids[0]}`))
       await go(`/programs/${s.pid}/${s.wids[0]}`)
-      await page.getByRole('button', { name: 'הוספת תרגיל', exact: true }).click()
+      await page.getByRole('button', { name: x('הוספת תרגיל'), exact: true }).click()
       await expect(page.getByRole('dialog')).toBeVisible()
       await page.waitForTimeout(500)
       await shot('exercise-picker-sheet')
@@ -757,10 +827,10 @@ test.describe('UX tour', () => {
       await page.getByTestId('week-plan').locator('li[aria-current="date"] button').click()
       await page.waitForTimeout(500)
       await shot('schedule-day-sheet')
-      await page.getByRole('dialog').getByRole('button', { name: /^רק ב/ }).click()
+      await page.getByRole('dialog').getByRole('button', { name: rx(/^רק ב/) }).click()
       await page.waitForTimeout(300)
       await shot('schedule-day-sheet-date')
-      await page.getByRole('dialog').getByRole('button', { name: 'הוספה', exact: true }).click()
+      await page.getByRole('dialog').getByRole('button', { name: x('הוספה'), exact: true }).click()
       await page.waitForTimeout(400)
       await shot('schedule-add-picker', { bottom: true })
       // An empty day in the rotation: not a rest day.
@@ -805,7 +875,7 @@ test.describe('UX tour', () => {
       await page.getByTestId('week-plan').locator('li[aria-current="date"] button').click()
       await page.waitForTimeout(500)
       await shot('schedule-fixed-day-sheet')
-      await page.getByRole('dialog').getByRole('button', { name: 'הוספה', exact: true }).click()
+      await page.getByRole('dialog').getByRole('button', { name: x('הוספה'), exact: true }).click()
       await page.waitForTimeout(400)
       await shot('schedule-fixed-add-picker', { bottom: true })
       // Back to the rotation for the steps after this one.
@@ -887,8 +957,8 @@ test.describe('UX tour', () => {
       // §9: both rest-display switches on (the preview on the group's title reads "0:38 / 2:00"), then off again.
       await go('/settings/timer')
       const flip = async () => {
-        await page.getByRole('switch', { name: /ספירת מנוחה עולה/ }).click({ force: true })
-        await page.getByRole('switch', { name: /הצגת אורך המנוחה/ }).click({ force: true })
+        await page.getByRole('switch', { name: rx(/ספירת מנוחה עולה/) }).click({ force: true })
+        await page.getByRole('switch', { name: rx(/הצגת אורך המנוחה/) }).click({ force: true })
       }
       await flip()
       await page.getByTestId('rest-count-preview').scrollIntoViewIfNeeded()
@@ -896,25 +966,25 @@ test.describe('UX tour', () => {
       await flip()
       // §15: the watch fields sheet with its preview.
       await go('/settings/watch')
-      await page.getByRole('button', { name: /^שדות בשעון/ }).click()
-      await expect(dialog('שדות בשעון')).toBeVisible()
+      await page.getByRole('button', { name: rx(/^שדות בשעון/) }).click()
+      await expect(dialog(x('שדות בשעון'))).toBeVisible()
       await shot('settings-watch-fields', { bottom: true })
       await small('settings-watch-fields', async () => {
         await go('/settings/watch')
-        await page.getByRole('button', { name: /^שדות בשעון/ }).click()
-        await expect(dialog('שדות בשעון')).toBeVisible()
+        await page.getByRole('button', { name: rx(/^שדות בשעון/) }).click()
+        await expect(dialog(x('שדות בשעון'))).toBeVisible()
       })
       // Backup: export, import from text, delete everything.
       await go('/settings/data')
-      await page.getByRole('button', { name: /^ייצוא גיבוי/ }).click()
-      await expect(dialog('ייצוא גיבוי')).toBeVisible()
+      await page.getByRole('button', { name: rx(/^ייצוא גיבוי/) }).click()
+      await expect(dialog(x('ייצוא גיבוי'))).toBeVisible()
       await shot('settings-export-sheet')
       await go('/settings/data')
-      await page.getByRole('button', { name: /^ייבוא מטקסט/ }).click()
-      await expect(dialog('ייבוא גיבוי מטקסט')).toBeVisible()
+      await page.getByRole('button', { name: rx(/^ייבוא מטקסט/) }).click()
+      await expect(dialog(x('ייבוא גיבוי מטקסט'))).toBeVisible()
       await shot('settings-import-text-sheet')
       await go('/settings/data')
-      await page.getByRole('button', { name: 'מחיקת כל הנתונים', exact: true }).click()
+      await page.getByRole('button', { name: x('מחיקת כל הנתונים'), exact: true }).click()
       await shot('settings-delete-confirm')
       await page.keyboard.press('Escape')
       await go('/settings/imports')
@@ -947,7 +1017,7 @@ test.describe('UX tour', () => {
       }
       // With a weight typed: the plates on the bar.
       await go('/tools/plates')
-      for (const ch of '102.5') await page.getByRole('button', { name: ch === '.' ? 'נקודה עשרונית' : ch, exact: true }).first().click()
+      for (const ch of '102.5') await page.getByRole('button', { name: ch === '.' ? x('נקודה עשרונית') : ch, exact: true }).first().click()
       await page.waitForTimeout(400)
       await shot('tool-plates-typed')
       await small('tool-plates', async () => {})
@@ -957,7 +1027,7 @@ test.describe('UX tour', () => {
     await step('focus', async () => {
       await go('/')
       await page
-        .getByRole('button', { name: /^התחלת אימון/ })
+        .getByRole('button', { name: rx(/^התחלת אימון/) })
         .first()
         .click()
       await expect(page).toHaveURL(/#\/(focus|workout)$/)
@@ -982,57 +1052,57 @@ test.describe('UX tour', () => {
       await go('/workout')
       await shot('workout', { bottom: false })
       await small('workout', () => go('/workout'))
-      const weight2 = page.getByRole('button', { name: /^משקל בסט 2(?::|$)/ }).first()
+      const weight2 = page.getByRole('button', { name: rx(/^משקל בסט 2(?::|$)/) }).first()
       await weight2.scrollIntoViewIfNeeded()
       await weight2.click()
-      const wpad = page.getByRole('region', { name: /, משקל$/ })
+      const wpad = page.getByRole('region', { name: rx(/, משקל$/) })
       await expect(wpad).toBeVisible()
       await shot('workout-keypad-weight')
       await small('workout-keypad', async () => {})
       for (const ch of '72.5')
         await wpad
           .getByRole('button', {
-            name: ch === '.' ? 'נקודה עשרונית' : ch,
+            name: ch === '.' ? x('נקודה עשרונית') : ch,
             exact: true,
           })
           .click()
-      await wpad.getByRole('button', { name: 'הבא', exact: true }).click()
-      const rpad = page.getByRole('region', { name: /, חזרות$/ })
+      await wpad.getByRole('button', { name: x('הבא'), exact: true }).click()
+      const rpad = page.getByRole('region', { name: rx(/, חזרות$/) })
       for (const ch of '8') await rpad.getByRole('button', { name: ch, exact: true }).click()
       await shot('workout-keypad-reps')
       // "✓ רישום": saves, ticks set 2 and starts the rest in one tap (the keypad closes).
-      await rpad.getByRole('button', { name: 'רישום', exact: true }).click()
+      await rpad.getByRole('button', { name: x('רישום'), exact: true }).click()
       await expect(rpad).toBeHidden()
-      await expect(page.getByRole('region', { name: 'טיימר מנוחה', exact: true })).toBeVisible()
+      await expect(page.getByRole('region', { name: x('טיימר מנוחה'), exact: true })).toBeVisible()
       await shot('workout-set-done-rest-dock')
       // Typing during the rest: the dock is a slim strip under the keypad.
-      const weight3 = page.getByRole('button', { name: /^משקל בסט 3(?::|$)/ }).first()
+      const weight3 = page.getByRole('button', { name: rx(/^משקל בסט 3(?::|$)/) }).first()
       await weight3.click()
       await expect(wpad).toBeVisible()
       await shot('workout-keypad-resting')
       await small('workout-keypad-resting', async () => {})
-      await wpad.getByRole('button', { name: 'סגירת המקלדת' }).click()
+      await wpad.getByRole('button', { name: x('סגירת המקלדת') }).click()
       // One-tap ghost: set 3 ticked straight from its ghost values.
-      await page.getByRole('button', { name: 'סימון סט 3 כבוצע', exact: true }).first().click()
+      await page.getByRole('button', { name: x('סימון סט 3 כבוצע'), exact: true }).first().click()
       await shot('workout-ghost-ticked')
       await scrollToBottom(page)
       await shot('workout-bottom')
     })
     await step('finish', async () => {
       await go('/workout')
-      await page.getByRole('button', { name: 'סיום אימון', exact: true }).first().click()
-      const sheet = dialog(/^סיום אימון/)
+      await page.getByRole('button', { name: x('סיום אימון'), exact: true }).first().click()
+      const sheet = dialog(rx(/^סיום אימון/))
       await expect(sheet).toBeVisible()
       await shot('finish-sheet', { bottom: true })
       await small('finish-sheet', async () => {})
       // Two taps: a chip in the finish sheet saves the effort and finishes.
-      await sheet.getByRole('radiogroup', { name: 'כמה קשה היה האימון?' }).getByRole('radio', { name: /^7/ }).click()
+      await sheet.getByRole('radiogroup', { name: x('כמה קשה היה האימון?') }).getByRole('radio', { name: /^7/ }).click()
       await expect(page).toHaveURL(/#\/workout\/summary\/[^/]+$/)
       await page.waitForTimeout(600)
       await shot('summary', { bottom: true })
       await small('summary', async () => {})
       // No "Done": the Train tab goes back.
-      await page.getByRole('navigation', { name: 'ניווט ראשי' }).getByRole('link', { name: 'היום', exact: true }).click()
+      await page.getByRole('navigation', { name: x('ניווט ראשי') }).getByRole('link', { name: x('היום'), exact: true }).click()
       await expect(page).toHaveURL(/#\/$/)
       await page.waitForTimeout(500)
       await shot('train-after-workout')
@@ -1041,7 +1111,7 @@ test.describe('UX tour', () => {
     /* The weekly stretch, planned for today: Start from Train. */
     await step('stretch start', async () => {
       await go('/')
-      const start = page.getByRole('region', { name: 'עוד היום' }).getByRole('button', { name: /^התחלת / }).first()
+      const start = page.getByRole('region', { name: x('עוד היום') }).getByRole('button', { name: rx(/^התחלת /) }).first()
       await shot('train-stretch-card')
       await start.click()
       await page.waitForTimeout(1200)
@@ -1049,7 +1119,7 @@ test.describe('UX tour', () => {
       // The first stretch session asks for the dominant hand and the backhand once.
       const sheet = page.getByRole('dialog').first()
       if (await sheet.isVisible().catch(() => false)) {
-        await sheet.getByRole('button', { name: 'המשך', exact: true }).click()
+        await sheet.getByRole('button', { name: x('המשך'), exact: true }).click()
         await page.waitForTimeout(1200)
       }
       await shot('stretch-session')
@@ -1058,14 +1128,14 @@ test.describe('UX tour', () => {
     /* A live activity (last: it leaves a live card on Train). */
     await step('live activity', async () => {
       await go('/')
-      await page.getByRole('button', { name: 'הוספת פעילות', exact: true }).click()
-      await dialog('הוספת פעילות').getByRole('button', { name: 'התחלה עכשיו', exact: true }).click()
+      await page.getByRole('button', { name: x('הוספת פעילות'), exact: true }).click()
+      await dialog(x('הוספת פעילות')).getByRole('button', { name: x('התחלה עכשיו'), exact: true }).click()
       await shot('start-activity-picker')
-      await page.getByRole('dialog').getByRole('button', { name: 'ריצה', exact: true }).click()
+      await page.getByRole('dialog').getByRole('button', { name: x('ריצה'), exact: true }).click()
       await expect(page).toHaveURL(/#\/activity\/live/)
       await page.waitForTimeout(1500)
       await shot('activity-live')
-      await page.getByRole('button', { name: 'סיום', exact: true }).first().click()
+      await page.getByRole('button', { name: x('סיום'), exact: true }).first().click()
       await page.waitForTimeout(800)
       await shot('activity-live-end', { bottom: true })
     })
