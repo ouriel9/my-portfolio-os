@@ -140,6 +140,7 @@ function WeekList({
   const nameOf = usePlanItemName(program, routines)
   const today = startOfDay(Date.now())
   const fixed = isWeekdays(program)
+  const empty = fixed ? t.rest : t.nothingPlanned
   return (
     <>
       <ol role="list" className="border-y border-line" data-testid="week-plan">
@@ -163,8 +164,8 @@ function WeekList({
               <button
                 type="button"
                 onClick={() => onOpen(start)}
-                aria-label={t.dayRow(long, names || t.rest) + (changed ? `. ${t.changedMark}` : '')}
-                className="flex min-h-16 w-full select-none items-start gap-3 py-3 pe-4 ps-2 text-start outline-offset-[-2px] transition-colors duration-fast active:bg-press"
+                aria-label={t.dayRow(long, names || empty) + (changed ? `. ${t.changedMark}` : '')}
+                className="flex min-h-14 w-full select-none items-start gap-3 py-2 pe-4 ps-2 text-start outline-offset-[-2px] transition-colors duration-fast active:bg-press"
               >
                 <span
                   aria-hidden
@@ -173,9 +174,11 @@ function WeekList({
                   <span className={cn('text-caption', isToday ? 'font-semibold text-ink' : 'text-ink-2')}>{weekdayName(weekday, locale, 'short')}</span>
                   <Num value={new Date(start).getDate()} className={cn('text-label', past ? 'text-ink-3' : 'text-ink')} />
                 </span>
-                <span aria-hidden className="flex min-w-0 flex-1 flex-col gap-1 pt-1">
+                <span aria-hidden className="flex min-w-0 flex-1 flex-col gap-1 pt-2.5">
                   {items.length + extras.length === 0 ? (
-                    <span className="text-body text-ink-3">{t.rest}</span>
+                    // A rest day in fixed-days mode; in the rotation no day is a rest day (the next
+                    // workout waits on Today every day, and Today's strip marks none): a quiet dash.
+                    fixed ? <span className="text-body text-ink-3">{t.rest}</span> : <span className="text-body text-ink-3">—</span>
                   ) : (
                     <span className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
                       {items.map((item) => {
@@ -204,7 +207,8 @@ function WeekList({
           )
         })}
       </ol>
-      <p className="px-4 pt-2 text-caption text-ink-3">{fixed ? t.liftingDaysNote : t.liftingRotationNote}</p>
+      {/* One hint for both modes; the strength section below says what the rotation does. */}
+      <p className="px-4 pt-2 text-caption text-ink-3">{t.liftingDaysNote}</p>
     </>
   )
 }

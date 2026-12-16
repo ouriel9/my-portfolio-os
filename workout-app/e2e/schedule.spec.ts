@@ -160,7 +160,7 @@ test.describe('fixed training days', () => {
     // Back to the rotation: Today is the v1 screen again (next in rotation: A).
     await openPlan(page)
     await page.getByRole('button', { name: 'Rotation', exact: true }).click()
-    await expect(dayRow(page, 'Monday', 'Rest')).toBeVisible()
+    await expect(dayRow(page, 'Monday', 'Nothing planned')).toBeVisible()
     await backToTrain(page)
     await expect(page.getByRole('heading', { level: 1, name: 'Workout A' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'This week' })).toBeVisible()
@@ -268,7 +268,7 @@ test.describe('fixed training days', () => {
     await backToTrain(page)
     await openPlan(page)
     await page.getByRole('button', { name: 'סבב', exact: true }).click()
-    await expect(dayRow(page, 'יום שני', 'מנוחה')).toBeVisible()
+    await expect(dayRow(page, 'יום שני', 'לא מתוכנן כלום')).toBeVisible()
 
     // Tuesday 8 Dec: the copy becomes the active program. Monday's B was its plan, but the copy
     // was not the plan on Monday: no "still waiting", and Monday is not marked missed.

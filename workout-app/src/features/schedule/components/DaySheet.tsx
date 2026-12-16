@@ -116,7 +116,7 @@ export function DaySheet({
       {picking ? (
         <AddPicker program={fixed ? program : null} routines={routines} current={list} onPick={add} />
       ) : (
-        <div className="flex flex-col gap-5" data-day-sheet={day}>
+        <div className="flex flex-col gap-5 [&>[data-list-group]]:-mx-4" data-day-sheet={day}>
           {datable && (
             <SegmentedControl<DayScope>
               label={t.scopeLabel}
@@ -129,7 +129,7 @@ export function DaySheet({
             />
           )}
           {list.length === 0 && skipped.length === 0 ? (
-            <p className="text-body text-ink-2">{t.emptyDay}</p>
+            <p className="text-body text-ink-2">{fixed ? t.emptyDay : t.emptyDayRotation}</p>
           ) : (
             <ListGroup>
               {list.map((item, i) => (
@@ -198,7 +198,7 @@ function AddPicker({
   const lifting = current.find((i) => i.kind === 'lifting')?.workoutId
   const shown = routines.filter((r) => !r.hidden)
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 [&>[data-list-group]]:-mx-4">
       {program && program.workouts.length > 0 && (
         <ListGroup title={t.pickLifting} footer={lifting ? t.pickLiftingNote : undefined}>
           {program.workouts.map((w, i) => (

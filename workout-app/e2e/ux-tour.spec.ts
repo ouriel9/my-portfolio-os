@@ -633,6 +633,41 @@ test.describe('UX tour', () => {
     await step('library', async () => {
       await go('/exercises')
       await shot('library', { bottom: true })
+      await small('library', () => go('/exercises'))
+    })
+    // A search lists the exercises, then the stretch items that match; the filter sheet; no results.
+    await step('library search', async () => {
+      await go('/exercises')
+      await page.getByRole('searchbox').fill('כתף')
+      await page.waitForTimeout(400)
+      await shot('library-search', { bottom: true })
+      await page.getByRole('searchbox').fill('')
+      await page.getByRole('button', { name: /^סינון/ }).click()
+      await expect(page.getByRole('dialog')).toBeVisible()
+      await shot('library-filter-sheet')
+      await page.getByRole('dialog').getByRole('button', { name: 'חזה', exact: true }).click()
+      await page.waitForTimeout(300)
+      await shot('library-filter-sheet-chest')
+      await page.getByRole('dialog').getByRole('button', { name: /^הצגת/ }).click()
+      await page.waitForTimeout(400)
+      await shot('library-filtered')
+      await page.getByRole('button', { name: /^הסרת/ }).first().click()
+      await page.getByRole('searchbox').fill('zzqx')
+      await page.waitForTimeout(400)
+      await shot('library-no-results')
+      await page.getByRole('searchbox').fill('')
+      await page.getByRole('button', { name: 'יצירת תרגיל', exact: true }).first().click()
+      await expect(page.getByRole('dialog')).toBeVisible()
+      await shot('custom-exercise-sheet', { bottom: true })
+    })
+    // The stretch catalog: Library › מתיחות וניידות › כל המתיחות.
+    await step('stretch catalog', async () => {
+      await go('/stretching/all')
+      await shot('stretch-catalog', { bottom: true })
+      await small('stretch-catalog', () => go('/stretching/all'))
+      await page.getByRole('button', { name: /^סינון/ }).click()
+      await expect(page.getByRole('dialog')).toBeVisible()
+      await shot('stretch-catalog-filter')
     })
     // The exercise page: every section closed (the summary card on top), then two sections open.
     const bench = '/exercises/barbell-bench-press'
@@ -704,6 +739,13 @@ test.describe('UX tour', () => {
       await shot('program-editor', { bottom: true })
       await go(`/programs/${s.pid}/${s.wids[0]}`)
       await shot('workout-editor', { bottom: true })
+      await small('program-editor', () => go(`/programs/${s.pid}`))
+      await small('workout-editor', () => go(`/programs/${s.pid}/${s.wids[0]}`))
+      await go(`/programs/${s.pid}/${s.wids[0]}`)
+      await page.getByRole('button', { name: 'הוספת תרגיל', exact: true }).click()
+      await expect(page.getByRole('dialog')).toBeVisible()
+      await page.waitForTimeout(500)
+      await shot('exercise-picker-sheet')
     })
 
     /* The weekly plan (3.2). */
@@ -721,6 +763,72 @@ test.describe('UX tour', () => {
       await page.getByRole('dialog').getByRole('button', { name: 'הוספה', exact: true }).click()
       await page.waitForTimeout(400)
       await shot('schedule-add-picker', { bottom: true })
+      // An empty day in the rotation: not a rest day.
+      await go('/schedule')
+      await page.getByTestId('week-plan').locator('li').last().locator('button').click()
+      await page.waitForTimeout(500)
+      await shot('schedule-day-sheet-empty')
+    })
+    /* The weekly plan in fixed-days mode (A today and in three days, B tomorrow): the same days as Today's strip. */
+    await step('schedule fixed', async () => {
+      await page.evaluate(
+        ([pid, wids]) =>
+          new Promise<void>((resolve, reject) => {
+            const open = indexedDB.open('forma')
+            open.onerror = () => reject(open.error)
+            open.onsuccess = () => {
+              const idb = open.result
+              const tx = idb.transaction(['programs'], 'readwrite')
+              const store = tx.objectStore('programs')
+              store.get(pid).onsuccess = (e) => {
+                const p = (e.target as IDBRequest).result
+                const today = new Date().getDay()
+                const days = Array.from({ length: 7 }, (_, d) => ((d - today + 7) % 7 === 0 ? wids[0] : (d - today + 7) % 7 === 1 ? wids[1] : (d - today + 7) % 7 === 3 ? wids[0] : null))
+                store.put({ ...p, schedule: { mode: 'weekdays', days } })
+              }
+              tx.oncomplete = () => {
+                idb.close()
+                resolve()
+              }
+              tx.onerror = () => reject(tx.error)
+            }
+          }),
+        [s.pid, s.wids] as const,
+      )
+      await page.reload()
+      await go('/schedule')
+      await shot('schedule-fixed', { bottom: true })
+      await small('schedule-fixed', () => go('/schedule'))
+      await go('/')
+      await shot('schedule-fixed-today')
+      await go('/schedule')
+      await page.getByTestId('week-plan').locator('li[aria-current="date"] button').click()
+      await page.waitForTimeout(500)
+      await shot('schedule-fixed-day-sheet')
+      await page.getByRole('dialog').getByRole('button', { name: 'הוספה', exact: true }).click()
+      await page.waitForTimeout(400)
+      await shot('schedule-fixed-add-picker', { bottom: true })
+      // Back to the rotation for the steps after this one.
+      await page.evaluate(
+        (pid) =>
+          new Promise<void>((resolve, reject) => {
+            const open = indexedDB.open('forma')
+            open.onerror = () => reject(open.error)
+            open.onsuccess = () => {
+              const idb = open.result
+              const tx = idb.transaction(['programs'], 'readwrite')
+              const store = tx.objectStore('programs')
+              store.get(pid).onsuccess = (e) => store.put({ ...(e.target as IDBRequest).result, schedule: { mode: 'rotation' } })
+              tx.oncomplete = () => {
+                idb.close()
+                resolve()
+              }
+              tx.onerror = () => reject(tx.error)
+            }
+          }),
+        s.pid,
+      )
+      await page.reload()
     })
 
     /* Today on fixed days (3.2): a workout day with the rest of today, then a rest day that leads with tennis. */
@@ -789,6 +897,9 @@ test.describe('UX tour', () => {
       await go(`/stretching/${s.routineId}/edit`)
       await page.getByTestId('stretch-slots').locator('li').first().locator('button[aria-expanded]').click()
       await shot('routine-edit-item-open')
+      await small('stretching', () => go('/stretching'))
+      await small('routine', () => go(`/stretching/${s.routineId}`))
+      await small('routine-edit', () => go(`/stretching/${s.routineId}/edit`))
     })
 
     /* Tools. */
@@ -799,6 +910,12 @@ test.describe('UX tour', () => {
         await go(`/tools/${t}`)
         await shot(`tool-${t}`, { bottom: true })
       }
+      // With a weight typed: the plates on the bar.
+      await go('/tools/plates')
+      for (const ch of '102.5') await page.getByRole('button', { name: ch === '.' ? 'נקודה עשרונית' : ch, exact: true }).first().click()
+      await page.waitForTimeout(400)
+      await shot('tool-plates-typed')
+      await small('tool-plates', async () => {})
     })
 
     /* The workout: Start from Train (the default start mode: focus). */
