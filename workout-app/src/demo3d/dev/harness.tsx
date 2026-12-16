@@ -5,7 +5,8 @@
  *   /dev-demo.html?clip=<id>                 → live viewer (orbit, playing)
  *   /dev-demo.html?clip=<id>&t=0.5&az=30&el=15  → frozen frame at a fixed view
  *   /dev-demo.html?sheet=<id>                → contact sheet: t ∈ {0, .25, .5, .75} × front / side / back / 45° views
- *                                              (relative to the figure, as the presets: clip.camera.facingDeg / sideView)
+ *                                              (relative to the figure, as the presets: clip.camera.facingDeg / sideView);
+ *                                              ts=0,end,0.8 and views=front,side,back,top,3/4,hero,<az>[:<el>] pick others
  *   /dev-demo.html?stills[=<id>|content]     → pose-still gallery (dev/stills.tsx: reference set, one exercise's
  *                                              cue diagrams, or all of them; theme=, lang=, size=, cols=)
  *
@@ -244,17 +245,43 @@ function Single({ clipId }: { clipId: string }) {
 
 /* ───────────── contact sheet ───────────── */
 
-const SHEET_T = [0, 0.25, 0.5, 0.75]
+/**
+ * Sheet times: `ts=0,mid1,end,mid2,0.8` (`end` = the turnaround, phases[1]; `mid1` / `mid2` = the middle of the
+ * first / second moving segment); default 0, .25, .5, .75.
+ * Sheet views: `views=front,side,back,top,3/4,hero` or azimuths (`views=0,90,200:35` = az[:el]); `el=` sets the
+ * default elevation (10).
+ */
+function sheetTimes(clipId: string): number[] {
+  const raw = q.get('ts')
+  if (!raw) return [0, 0.25, 0.5, 0.75]
+  // symbolic times: end = the turnaround; mid1 / mid2 = the middle of the first / second moving segment
+  const ph = getClip(clipId)?.phases ?? []
+  const segs = ph.map((p, i) => ({ ...p, to: ph[i + 1]?.at ?? 1 }))
+  const moving = segs.filter((s) => s.kind !== 'pause')
+  const mid = (i: number) => (moving[i] ? (moving[i].at + moving[i].to) / 2 : 0.5)
+  const named: Record<string, number> = { end: ph[1]?.at ?? 0.5, mid1: mid(0), mid2: mid(1) }
+  return raw.split(',').map((x) => named[x] ?? Number(x))
+}
 /** The front / side / back presets of the clip (they turn with `camera.facingDeg`) + 45° off its front. */
 function sheetViews(clipId: string) {
   const cam = getClip(clipId)?.camera ?? { azimuthDeg: 45, elevationDeg: 10 }
   const az = (p: CameraPreset) => presetAngles(p, cam)!.azimuthDeg
-  return [
-    { az: az('front'), label: 'front' },
-    { az: az('side'), label: 'side' },
-    { az: az('back'), label: 'back' },
-    { az: (az('front') + 45) % 360, label: '3/4' },
-  ]
+  const el0 = num('el') ?? 10
+  const named: Record<string, { az: number; el: number }> = {
+    front: { az: az('front'), el: el0 },
+    side: { az: az('side'), el: el0 },
+    back: { az: az('back'), el: el0 },
+    '3/4': { az: (az('front') + 45) % 360, el: el0 },
+    top: { az: az('front'), el: 80 },
+    hero: { az: cam.azimuthDeg, el: cam.elevationDeg },
+  }
+  const raw = q.get('views')
+  if (!raw) return ['front', 'side', 'back', '3/4'].map((k) => ({ ...named[k], label: k }))
+  return raw.split(',').map((v) => {
+    if (named[v]) return { ...named[v], label: v }
+    const [a, e] = v.split(':').map(Number)
+    return { az: a, el: Number.isFinite(e) ? e : el0, label: `${a}°` }
+  })
 }
 
 function Grabber({ want, onShot }: { want: string; onShot: (key: string, url: string) => void }) {
@@ -293,7 +320,8 @@ function Sheet({ clipId }: { clipId: string }) {
   const bg = q.get('bg') ?? '#ece8e3'
   const views = useMemo(() => sheetViews(clipId), [clipId])
   const sheetMap = useMemo(() => clipWorkMap(clipId), [clipId])
-  const cells = useMemo(() => SHEET_T.flatMap((t) => views.map((v) => ({ t, ...v, key: `${t}|${v.az}` }))), [views])
+  const times = useMemo(() => sheetTimes(clipId), [clipId])
+  const cells = useMemo(() => times.flatMap((t) => views.map((v) => ({ t, ...v, key: `${t}|${v.az}|${v.el}` }))), [times, views])
   const [idx, setIdx] = useState(0)
   const [shots, setShots] = useState<Record<string, string>>({})
   const [ready, setReady] = useState(false)
@@ -321,7 +349,7 @@ function Sheet({ clipId }: { clipId: string }) {
             <figcaption
               style={{ position: 'absolute', left: 6, top: 4, font: '11px ui-monospace, monospace', color: '#555' }}
             >
-              t={c.t.toFixed(2)} · {c.label} ({c.az}°)
+              t={c.t.toFixed(2)} · {c.label} ({c.az}°{c.el !== 10 ? ` el ${c.el}` : ''})
             </figcaption>
           </figure>
         ))}
@@ -335,7 +363,7 @@ function Sheet({ clipId }: { clipId: string }) {
             clipId={clipId}
             playing={false}
             t={cur.t}
-            view={{ azimuthDeg: cur.az, elevationDeg: 10 }}
+            view={{ azimuthDeg: cur.az, elevationDeg: cur.el }}
             instantCamera
             interactive={false}
             background={bg}
