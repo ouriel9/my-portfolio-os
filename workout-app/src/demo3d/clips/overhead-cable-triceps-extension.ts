@@ -1,9 +1,13 @@
 /**
  * Overhead cable triceps extension (rope, back to the stack).
  *
- * Standing with the back to a cable tower (pulley a few notches below the
- * top), staggered stance, torso hinged ~30° forward with a braced neutral
- * spine. The upper arms sit beside the ears, elbows pointing forward and
+ * Standing with the back to a cable tower, pulley at chest height (1.25 m for
+ * this 1.78 m figure, D65), staggered stance, torso hinged ~30° forward with
+ * a braced neutral spine. From chest height the cable leaves the hands back
+ * and DOWN at the deep stretch, across the forearms, so it still resists the
+ * elbow there; from head height it ran along the forearms and the stretch
+ * was unloaded. The cable is shortest at the stretch and lengthens all the
+ * way to lockout. The upper arms sit beside the ears, elbows pointing forward and
  * about shoulder-width apart, and stay FIXED: only the elbows move.
  *
  * The arms drive the attachment: the arms are posed with FK relative to the
@@ -26,8 +30,9 @@ import { type V3, mix, scale } from './helpers'
 import { rep } from './timing'
 import { defineClip } from './types'
 
-// Tower BEHIND the figure: local +Z (the pulley side) faces the figure's back.
-const tower = new BentRopeTower({ position: [0, 0, -0.92], yaw: 0, pulleyHeight: 1.8, restCable: 0.68 })
+// Tower BEHIND the figure: local +Z (the pulley side) faces the figure's back. Pulley at chest height;
+// the rest length leaves the stack ~3 cm up at the deep stretch (the shortest cable of the rep).
+const tower = new BentRopeTower({ position: [0, 0, -0.92], yaw: 0, pulleyHeight: 1.25, restCable: 0.72 })
 
 const timing = rep({
   first: 'concentric',

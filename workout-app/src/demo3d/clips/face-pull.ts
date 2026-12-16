@@ -9,12 +9,18 @@
  *
  * Standing tall facing the tower, feet hip-width, knees soft. Overhand grip
  * on the rope (palms down, knuckles up, thumbs pointing in toward the
- * carabiner). Start: arms long toward the pulley, shoulder blades reaching
- * forward. Pull: the hands first travel straight back along the cable line
- * toward the face, then spread apart and rotate up and back (external
- * rotation) so they finish beside the temples, ABOVE the elbows, elbows high
- * and wide at shoulder height, shoulder blades squeezed — the "double biceps"
- * finish, with the rope's midpoint just in front of the forehead.
+ * carabiner), hands ~18 cm apart. Start: arms long toward the pulley, the
+ * shoulder blades spread forward around the ribcage (protracted). They STAY
+ * there for the whole set, the finish and the hold included (D65): the rear
+ * delts move the arm around a still shoulder blade, the muscles between the
+ * blades only hold it. Pull: the hands first travel straight back along the
+ * cable line toward the face, then spread apart and rotate up and back
+ * (external rotation) so they finish beside the temples, ABOVE the elbows,
+ * ~56 cm apart; the elbows stop at shoulder height IN the line of the torso
+ * (seen from above), not behind it — the "double biceps" finish, with the
+ * rope's midpoint just in front of the forehead. With the hands beside the
+ * temples and the elbows out in the frontal plane, the forearms lean in
+ * (elbows ~125°); seen from the side they stand about vertical.
  *
  * The hands drive the attachment: the rope ends follow the hand path, the
  * arms reach them with IK and an outward (elbows-wide) pole.
@@ -31,8 +37,8 @@
  */
 import { BentRopeTower } from '../props/bent-rope-tower'
 import { type GripArmSpec, type PoseSpec, type Side, solvePose } from '../rig/pose'
-import { clamp01, smoothstep } from '../rig/math'
-import { type V3, add, addScaled, cross, mix, normalize, scale } from './helpers'
+import { clamp01, dirToLocal, smoothstep } from '../rig/math'
+import { type V3, cross, lerp, mix, normalize, rejectFrom, scale, solve1d, sub } from './helpers'
 import { rep } from './timing'
 import { defineClip } from './types'
 
@@ -48,12 +54,15 @@ const timing = rep({
   labels: { concentric: 'pull', bottom: 'squeeze', eccentric: 'forward', top: 'stretch' },
 })
 
-/** Torso stays tall; only the shoulder blades travel (reach → squeeze, no shrug). */
-function body(p: number): PoseSpec {
-  const sc = { elevation: mix(0.05, -0.2, p), protraction: mix(0.55, -0.85, smoothstep(clamp01((p - 0.1) / 0.9))) }
+/** Shoulder blades protracted and a little down for the whole set (no squeeze, no shrug). */
+export const FACE_PULL_SCAPULA = { elevation: -0.1, protraction: 0.5 }
+
+/** Torso, pelvis, legs, head and shoulder blades stay still; only the arms move. */
+function body(): PoseSpec {
+  const sc = FACE_PULL_SCAPULA
   return {
     root: { pos: [0, 0.928, -0.02], pitch: -3 },
-    spine: { flex: mix(1, -2, p) },
+    spine: { flex: -1 },
     neck: { flex: 2 },
     scapula: { l: sc, r: sc },
     legs: {
@@ -63,13 +72,41 @@ function body(p: number): PoseSpec {
   }
 }
 
-const head1 = solvePose(body(1)).frames.head
+/**
+ * Finish, set by the joints: upper arm out to the side in the frontal plane of the (protracted)
+ * shoulders and about horizontal, ~80° of external rotation, elbow ~125° so the fist sits beside the
+ * temple (hands ~56 cm apart). The fist's position becomes the path's end and the elbow's plane the
+ * end pole, so the grip IK lands on the same arm.
+ */
+const FIN = solvePose({ ...body(), arms: { l: { fk: { flex: 3, abduct: 92, rotate: -80, elbow: 128 }, pronation: 0, hand: 'grip' } } })
+const END: V3 = FIN.joints.lGrip
+const POLE_END: V3 = (() => {
+  const sh = FIN.joints.lShoulder
+  const w = normalize(rejectFrom(sub(FIN.joints.lElbow, sh), normalize(sub(END, sh))))
+  return normalize(dirToLocal(FIN.frames.thorax, w))
+})()
 
-/** Hand path (left hand; mirror x for the right). */
-const START: V3 = [0.14, 1.58, 0.646]
-// finish: beside the temple, in front of the ear, rope pulled apart
-const END: V3 = addScaled(add(head1.o, [0.285, 0.12, 0]), head1.z, 0.1)
+/**
+ * Both arms at left-hand target `L`: pass 1 finds the forearms, pass 2 sets the thumbs for the
+ * wanted palm direction (the grip offset moves the wrist with the thumb, so the elbow needs both).
+ */
+function armsAt(L: V3, p: number) {
+  const R: V3 = [-L[0], L[1], L[2]]
+  const base = body()
+  const s1 = solvePose({ ...base, arms: { l: grip(L, 'l', p, null), r: grip(R, 'r', p, null) } })
+  const l = grip(L, 'l', p, s1.frames.lForearm.y)
+  const r = grip(R, 'r', p, s1.frames.rForearm.y)
+  return { l, r, R, pose: { ...base, arms: { l, r } } as PoseSpec }
+}
 
+/**
+ * Hand path (left hand; mirror x for the right). Start: hands ~18 cm apart at eye height, the depth
+ * solved for elbows ~8° short of straight.
+ */
+const START: V3 = (() => {
+  const at = (z: number): V3 => [0.09, 1.58, z]
+  return at(solve1d((z) => solvePose(armsAt(at(z), 0).pose).angles.lElbow - 8, 0.45, 0.75))
+})()
 function handL(p: number): V3 {
   // straight back along the cable line first, then (last ~20 cm) apart, up and back
   const spread = smoothstep(clamp01((p - 0.55) / 0.45))
@@ -92,7 +129,7 @@ function grip(at: V3, side: Side, p: number, fore: V3 | null): GripArmSpec {
   return {
     grip: at,
     thumb: fore ? thumbFor(fore, palm, side) : [-sx, 0, 0.2],
-    pole: [1, mix(-0.5, -0.4, p), mix(0.05, -0.25, p)],
+    pole: normalize(lerp([1, -0.5, 0.05], POLE_END, p)),
     poleSpace: 'body',
     wristFlex: mix(2, -6, p),
   }
@@ -104,10 +141,11 @@ export const facePull = defineClip({
     { joint: 'elbowFlex', at: 'start', min: 0, max: 15, source: ['cues'], note: 'arms straight toward the pulley at the start' },
     { joint: 'trunkIncline', at: 'all', min: 0, max: 10, source: ['cues'], note: 'torso upright, no more than 10° of lean back' },
     { joint: 'upperArmIncline', at: 'end', min: 80, max: 95, source: ['cues'], note: 'finish: upper arms almost parallel to the floor' },
-    { joint: 'shoulderHoriz', at: 'end', min: 80, max: 100, source: ['cues'], note: 'finish: upper arms in line with the shoulders' },
+    { joint: 'shoulderHoriz', at: 'end', min: 80, max: 90, source: ['cues'], note: 'finish: upper arms in line with the shoulders, not behind the torso' },
     { joint: 'shoulderRotation', at: 'end', min: 80, max: 100, source: ['cues'], note: 'finish: fists beside the ears above the elbows (double-biceps pose), forearms about vertical = about 90° of external rotation' },
-    { joint: 'clavicleProtraction', at: 'start', min: 5, max: 20, source: ['cues', 'scJoint'], note: 'stretch: arms straight and the shoulder blades open slightly (protraction, of about 15–20° available)' },
-    { joint: 'clavicleProtraction', at: 'end', min: -20, max: -10, source: ['cues', 'scJoint'], note: 'finish: shoulder blades pulled back (retraction, of about 15–20° available)' },
+    { joint: 'clavicleProtraction', at: 'start', min: 5, max: 20, source: ['cues', 'scJoint'], note: 'stretch: arms straight and the shoulder blades spread forward (protraction, of about 15–20° available)' },
+    { joint: 'clavicleProtraction', at: 'end', min: 5, max: 20, source: ['cues', 'scJoint'], note: 'finish: the shoulder blades still forward, not squeezed together (D65)' },
+    { joint: 'clavicleProtraction', at: 'range', min: 0, max: 1, source: ['cues'], note: 'the gap between the shoulder blades does not change during the rep (D65)' },
   ],
   title: 'Face pull',
   durationSec: timing.durationSec,
@@ -122,14 +160,9 @@ export const facePull = defineClip({
   frame(t) {
     const p = timing.progress(t) // 0 = arms long toward the pulley, 1 = hands beside the temples
     const L = handL(p)
-    const R: V3 = [-L[0], L[1], L[2]]
-    const base = body(p)
-    // pass 1 finds the forearms; pass 2 sets the thumbs for the wanted palm direction
-    const s1 = solvePose({ ...base, arms: { l: grip(L, 'l', p, null), r: grip(R, 'r', p, null) } })
-    const armL = grip(L, 'l', p, s1.frames.lForearm.y)
-    const armR = grip(R, 'r', p, s1.frames.rForearm.y)
+    const { l: armL, r: armR, R, pose } = armsAt(L, p)
     return {
-      pose: { ...base, arms: { l: armL, r: armR } },
+      pose,
       // rope ends leave the fists on the little-finger side
       props: { tower: { left: L, right: R, exitL: scale(armL.thumb, -1), exitR: scale(armR.thumb, -1) } },
       effort: timing.effort(t),

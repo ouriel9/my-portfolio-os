@@ -51,14 +51,28 @@ describe('pulley heights (spec §2, relative to the body)', () => {
     const [p] = pulleys(clip('rope-triceps-pushdown'))
     expect(p[1]).toBeGreaterThan(2.05)
   })
-  it('overhead cable triceps extension: about the top of the head, back to the tower', () => {
+  it('overhead cable triceps extension: chest height (1.20–1.30 m at 1.78 m, D65), back to the tower', () => {
     const c = clip('overhead-cable-triceps-extension')
     const [p] = pulleys(c)
-    expect(p[1]).toBeGreaterThan(HEIGHT - 0.08)
-    expect(p[1]).toBeLessThan(HEIGHT + 0.08)
+    expect(p[1]).toBeGreaterThan(0.67 * HEIGHT)
+    expect(p[1]).toBeLessThan(0.74 * HEIGHT)
     // the tower is behind the lifter (the chest faces away from it)
     const s = evaluateClip(c, 0).solved
     expect(dot(sub(p, s.joints.thorax), s.frames.thorax.z)).toBeLessThan(0)
+    // the cable resists the elbow all the way: it is shortest at the deep stretch (t = 0) and
+    // lengthens through the extension to lockout, so the stack never drops while the elbow opens
+    const tower = c.props.tower as { anchors(s: unknown): Record<string, { p: V3 }> }
+    const cable = (t: number) => {
+      const a = tower.anchors(evaluateClip(c, t).propStates.tower)
+      return len(sub(a.connect.p, a.pulley.p))
+    }
+    const end = c.phases[1].at
+    let prev = cable(0)
+    for (let i = 1; i <= 12; i++) {
+      const now = cable((end * i) / 12)
+      expect(now).toBeGreaterThan(prev - 1e-4)
+      prev = now
+    }
   })
   it('cable lateral raise: both pulleys at the floor', () => {
     const ps = pulleys(clip('cable-lateral-raise-bilateral'))
@@ -107,7 +121,9 @@ describe('cable reverse fly (spec §0, §1.4)', () => {
     const hold = c.phases[1].at + (c.phases[2].at - c.phases[1].at) / 2
     const T = evaluateClip(c, hold).solved.joints
     expect(T.lGrip[0] - T.lShoulder[0]).toBeGreaterThan(0.55) // arm out to the side
-    expect(Math.abs(T.lGrip[2] - T.lShoulder[2])).toBeLessThan(0.08) // in the frontal plane
+    expect(Math.abs(T.lElbow[2] - T.lShoulder[2])).toBeLessThan(0.02) // upper arm in the frontal plane, not behind it
+    expect(T.lGrip[2] - T.lShoulder[2]).toBeGreaterThan(0) // the hand past the soft elbow, in front of the plane
+    expect(T.lGrip[2] - T.lShoulder[2]).toBeLessThan(0.1)
     const X = evaluateClip(c, 0).solved.joints
     expect(X.lGrip[0]).toBeLessThan(0) // the left hand crosses past the midline
     expect(X.rGrip[0]).toBeGreaterThan(0)
