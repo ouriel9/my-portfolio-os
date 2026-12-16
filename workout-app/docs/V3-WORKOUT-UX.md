@@ -709,8 +709,11 @@ guards cannot drop it. A hello waits behind a press and replaces a queued hello.
   the START label, `tools/menu-model.test.mjs`), `Session.mc` and `Link.mc` (run as JavaScript by
   `tools/session.test.mjs` and `tools/link.test.mjs`), `Feedback.mc` (the haptics).
 
-**Watch screens.** The UI strings follow the watch's own language (`resources-heb`); the exercise names
-follow `watchLanguage` (English by default until D15, P4). The set is always "סט 3/4" / "Set 3/4", and the
+**Watch screens.** The UI strings follow the phone app's language: each non-idle state names it (`lg`:
+"he", "en" or "fr"; "en" when "Watch in English" is on), and the watch keeps the last one for its next
+start. Before any `lg`, and with an older phone, they follow the watch's own language (`resources-heb`,
+`resources-fre`, else English); under a Chinese, Japanese, Korean, Thai or Vietnamese system language
+they stay English (the fonts there have no Hebrew). The exercise names come in the same language (D76). The set is always "סט 3/4" / "Set 3/4", and the
 load is the compact "80×8", the same as the card's collapsed hero.
 
 | State | he | en | Vibration |

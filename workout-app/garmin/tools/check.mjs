@@ -7,9 +7,13 @@
 //      products / permission / languages as expected.
 //   2. monkey.jungle: every path it names exists.
 //   3. Resources: well-formed XML; every Rez.* id used in source and every @Strings /
-//      @Drawables id in the manifest exists; the Hebrew strings cover every English
-//      one (and avoid second-person pronouns); bitmaps exist; the launcher icon is
-//      60 x 60.
+//      @Drawables id in the manifest exists; the Hebrew and French strings cover every
+//      English one (Hebrew: no second-person pronouns, the bidi lint; French: the watch
+//      fonts' letters, no curly apostrophe, guillemet or narrow no-break space, a no-break
+//      space only before ":" or "?" where the English has that sign); each language names
+//      itself (LangCode) and keeps the English "#" count; the string tables
+//      (resources/txt, tools/gen-txt.mjs) match the strings XML, and every d["Id"] Txt.mc /
+//      TennisTxt.mc reads is in them; bitmaps exist; the launcher icon is 60 x 60.
 //   4. Source: every .mc file balances at bracket / string / comment level, and no local
 //      variable carries an explicit type (monkeyc rejects it; class members may).
 //   5. Symbols: calls into this app's own modules and classes name members that
@@ -47,7 +51,9 @@
 //      and Session.mc as JavaScript (tools/mc-class.mjs, tools/watch-sim.mjs) against a
 //      stand-in phone, clock and transmit (decision D38: presses, guards, the link pump);
 //      tools/watch-cases.test.mjs replays the shared fixture's watch cases
-//      (src/features/focus/__fixtures__/liveView.json) through the real Session and Link.
+//      (src/features/focus/__fixtures__/liveView.json) through the real Session and Link;
+//      tools/lang.test.mjs runs the language of the watch's words (Txt.mc, Words: the
+//      phone's `lg`, kept for the next start, the fonts' fallback to English).
 //
 // Usage: node workout-app/garmin/tools/check.mjs   (exit code 1 on any error)
 // Its own regression test: node workout-app/garmin/tools/check-mutations.mjs
@@ -70,7 +76,9 @@ const EXPECTED_PRODUCTS = ['epix2pro51mm']
 // Communications for the phone; Fit, FitContributor, Sensor and UserProfile for the
 // recording, its fields, the heart rate and the zones (V3-SPEC §5.6).
 const EXPECTED_PERMISSIONS = ['Communications', 'Fit', 'FitContributor', 'Sensor', 'UserProfile']
-const EXPECTED_LANGUAGES = ['eng']
+const EXPECTED_LANGUAGES = ['eng', 'heb', 'fre']
+// The code each strings folder names itself with (LangCode; source/Txt.mc, Words), by jungle language.
+const LANG_CODES = { base: 'en', heb: 'he', fre: 'fr' }
 
 // Toybox symbols used by the app, each checked against the Connect IQ API docs
 // (SDK 9.2.0, the version CI builds with). Adding a new API call? Check it in the
@@ -81,6 +89,8 @@ const VERIFIED_API = new Set([
   'Activity.SUB_SPORT_STRENGTH_TRAINING', 'Activity.SUB_SPORT_YOGA', 'Activity.getActivityInfo',
   'ActivityRecording.Session', 'ActivityRecording.createSession',
   'Application.AppBase', 'Application.Storage',
+  // The string tables (Rez.JsonData, a Dictionary; API 3.1.0, minApiLevel is 3.2.0).
+  'Application.loadResource',
   'Attention.TONE_INTERVAL_ALERT', 'Attention.VibeProfile', 'Attention.backlight',
   'Attention.playTone', 'Attention.vibrate',
   'Communications.ConnectionListener', 'Communications.PhoneAppMessage',
@@ -101,6 +111,9 @@ const VERIFIED_API = new Set([
   'Sensor.Info', 'Sensor.SENSOR_HEARTRATE', 'Sensor.SensorType', 'Sensor.getInfo',
   'Sensor.setEnabledSensors',
   'System.exit', 'System.getClockTime', 'System.getDeviceSettings', 'System.getTimer',
+  // The system languages whose fonts lack Hebrew or French (Words.fit; API 3.1.0).
+  'System.LANGUAGE_CHS', 'System.LANGUAGE_CHT', 'System.LANGUAGE_JPN', 'System.LANGUAGE_KOR',
+  'System.LANGUAGE_THA', 'System.LANGUAGE_VIE',
   // The screenshot gallery only (source/Gallery.mc, :gallery; not in the app's build).
   'System.println', 'WatchUi.getCurrentView', 'System.getSystemStats',
   'Time.now',
@@ -130,7 +143,7 @@ const TOYBOX_MEMBERS = {
   'WatchUi.MenuItem': ['getId', 'getLabel', 'getSubLabel'],
   'WatchUi.Menu2': ['addItem', 'setFocus'],
   'Timer.Timer': ['start', 'stop'],
-  'System.DeviceSettings': ['is24Hour', 'phoneConnected', 'tonesOn', 'vibrateOn'],
+  'System.DeviceSettings': ['is24Hour', 'phoneConnected', 'systemLanguage', 'tonesOn', 'vibrateOn'],
   'System.ClockTime': ['hour', 'min'],
   'System.Stats': ['freeMemory', 'totalMemory', 'usedMemory'],
   'Communications.PhoneAppMessage': ['data'],
@@ -309,7 +322,7 @@ for (const { lang, dirs } of langResDirs) {
     // ends with a sign shows it on the wrong side. Each "#" string is checked with a number,
     // and a set number's also with the "#" taken out as Ui.fillSetNo does when it is unknown.
     for (const [id, text] of over.Strings) {
-      if (id === 'AppName' || id === 'Rtl' || /^Fit/.test(id)) continue
+      if (id === 'AppName' || id === 'LangCode' || /^Fit/.test(id)) continue
       const forms = [text.replace(/#/g, '3')]
       if (SET_NO_FMTS.includes(id)) forms.push(text.replace(/# | #|#/, ''))
       for (const f of forms) {
@@ -323,7 +336,79 @@ for (const { lang, dirs } of langResDirs) {
       }
     }
   }
+  if (lang === 'fre') {
+    // The watch fonts draw French with the Roboto set the firmware ships for it (Latin-1 and
+    // œ): any other non-ASCII sign only if the English already uses it (·, ×, …). The
+    // fr-glossary's typography, as the fonts allow: an ASCII apostrophe, no « », and a
+    // no-break space (U+00A0, never the narrow U+202F) before ":" and "?" alone, where the
+    // English has that sign, so a line never breaks before it.
+    const baseSigns = new Set([...res.Strings.values()].join('').replace(/[\x20-\x7e]/g, ''))
+    for (const [id, text] of over.Strings) {
+      if (/^Fit/.test(id)) continue
+      const en = res.Strings.get(id) ?? ''
+      const bad = []
+      for (const c of new Set(text.replace(/[\x20-\x7e]/g, ''))) {
+        if (c === '’' || c === '«' || c === '»' || c === ' ') continue // below
+        if (!(c >= ' ' && c <= 'ÿ') && c !== 'œ' && c !== 'Œ' && !baseSigns.has(c)) {
+          bad.push(`has U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')} (not in the watch fonts' Latin-1 + œ, nor in the English)`)
+        }
+      }
+      if (text.includes('’')) bad.push("has a curly apostrophe (use ')")
+      if (/[«»]/.test(text)) bad.push('has a guillemet')
+      if (text.includes(' ')) bad.push('has a narrow no-break space (the fonts may lack it: U+00A0)')
+      if (/^\s|\s$/.test(text)) bad.push('starts or ends with a space')
+      if (/ {2}/.test(text)) bad.push('has a doubled space')
+      for (const m of text.matchAll(/ /g)) {
+        const next = text[m.index + 1]
+        if (next !== ':' && next !== '?') bad.push('has a no-break space that is not before ":" or "?"')
+        else if (!en.includes(next)) bad.push(`has a no-break space before "${next}", which the English does not have`)
+      }
+      for (const m of text.matchAll(/[:?]/g)) {
+        if (text[m.index - 1] !== ' ') bad.push(`"${m[0]}" without a no-break space before it`)
+      }
+      if (bad.length) err('fre strings', `${id} "${text}" ${[...new Set(bad)].join(', ')} (fr-glossary, the watch fonts)`)
+    }
+  }
+  // Each language names itself (Words.atStart picks the default language by it), and keeps
+  // the English "#" count (Ui.fill puts one value per "#").
+  if (LANG_CODES[lang] && over.Strings.get('LangCode') !== LANG_CODES[lang]) {
+    err(`${lang} strings`, `LangCode must be "${LANG_CODES[lang]}", not "${over.Strings.get('LangCode')}"`)
+  }
+  for (const [id, text] of over.Strings) {
+    const n = (s) => (s.match(/#/g) || []).length
+    if (res.Strings.has(id) && n(text) !== n(res.Strings.get(id))) err(`${lang} strings`, `${id} "${text}" has ${n(text)} "#", the English ${n(res.Strings.get(id))}`)
+  }
   notes.push(`${lang}: ${over.Strings.size}/${res.Strings.size} strings`)
+}
+if (res.Strings.get('LangCode') !== LANG_CODES.base) err('strings', `LangCode must be "${LANG_CODES.base}" in the base strings`)
+for (const l of EXPECTED_LANGUAGES.filter((x) => x !== 'eng')) {
+  if (!langResDirs.some((d) => d.lang === l)) err('monkey.jungle', `no base.lang.${l}`)
+}
+
+// The string tables the watch reads its words from (source/Txt.mc, Words): made from the
+// strings XML by tools/gen-txt.mjs, committed, and never stale.
+{
+  let made = null
+  try {
+    made = (await import('./gen-txt.mjs')).outputs(GARMIN)
+  } catch (e) {
+    err('resources/txt', e.message)
+  }
+  if (made) {
+    for (const [p, text] of Object.entries(made)) {
+      const file = join(GARMIN, p)
+      if (!existsSync(file)) err(p, 'missing: run node workout-app/garmin/tools/gen-txt.mjs')
+      else if (read(file).replace(/\r\n/g, '\n') !== text) err(p, 'stale: run node workout-app/garmin/tools/gen-txt.mjs')
+    }
+    const ids = new Set(Object.keys(JSON.parse(made['resources/txt/txt-en.json'])))
+    for (const f of ['source/Txt.mc', 'source/TennisTxt.mc']) {
+      const text = read(join(GARMIN, f))
+      for (const m of text.matchAll(/\bd\["(\w+)"\]/g)) {
+        if (!ids.has(m[1])) err(f, `d["${m[1]}"] is not in the string tables (resources/txt)`)
+      }
+    }
+    notes.push(`string tables: ${Object.keys(made).length - 1} languages, ${ids.size} ids each`)
+  }
 }
 
 // ---- 4 + 5. source -----------------------------------------------------------
@@ -729,7 +814,7 @@ const ascii = (t) => /^[\x20-\x7e]*$/.test(t)
 for (const [test, file] of [['tools/button-map.test.mjs', 'ButtonMap.mc'], ['tools/menu-model.test.mjs', 'MenuModel.mc'], ['tools/auto-edge.test.mjs', 'AutoEdge.mc'],
   ['tools/clock.test.mjs', 'Clock.mc'], ['tools/sync.test.mjs', 'Sync.mc'], ['tools/cycle.test.mjs', 'Cycle.mc'],
   ['tools/link.test.mjs', 'Link.mc'], ['tools/session.test.mjs', 'Session.mc'], ['tools/watch-cases.test.mjs', 'Session.mc'],
-  ['tools/main-delegate.test.mjs', 'MainDelegate.mc'],
+  ['tools/main-delegate.test.mjs', 'MainDelegate.mc'], ['tools/lang.test.mjs', 'Txt.mc'],
   ['tools/tennis.test.mjs', 'Tennis.mc'], ['tools/tennis-map.test.mjs', 'TennisMap.mc'], ['tools/tennis-run.test.mjs', 'TennisRun.mc']]) {
   const r = spawnSync(process.execPath, [join(GARMIN, test)], { encoding: 'utf8' })
   if (r.status !== 0) {

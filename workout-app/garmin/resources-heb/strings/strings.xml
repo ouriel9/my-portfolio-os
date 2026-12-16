@@ -1,6 +1,6 @@
 <strings>
     <string id="AppName">Spotter</string>
-    <string id="Rtl">1</string>
+    <string id="LangCode">he</string>
 
     <string id="Idle">אפשר להתחיל אימון בטלפון</string>
     <string id="Connecting">מתחבר לטלפון</string>

@@ -242,9 +242,9 @@ for (let n = 0; n <= MAX_ROWS; n++) {
   walk(-1)
 }
 
-// ---- The words: at most 8 characters per START label, in both languages ---------------
+// ---- The words: at most 8 characters per START label, in every language --------------
 const LABEL_IDS = ['StartStart', 'StartDone', 'StartEndSet', 'StartFinish', 'Pause', 'Resume']
-for (const dir of ['resources', 'resources-heb']) {
+for (const dir of ['resources', 'resources-heb', 'resources-fre']) {
   const xml = read(`${dir}/strings/strings.xml`)
   for (const id of LABEL_IDS) {
     checked++

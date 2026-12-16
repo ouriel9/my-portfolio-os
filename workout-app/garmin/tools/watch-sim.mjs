@@ -1,7 +1,7 @@
 // A phone, a clock and buttons around source/Session.mc and source/Link.mc, run as JavaScript
 // (tools/mc-class.mjs), for tools/session.test.mjs, tools/link.test.mjs and
-// tools/tennis-run.test.mjs. Protocol.mc, ButtonMap.mc, MenuModel.mc, AutoEdge.mc, Txt.mc,
-// Ui.fill and tennis (TennisRun, TennisRec, TennisTxt, TennisDelegate, Tennis, TennisMap) are
+// tools/tennis-run.test.mjs. Protocol.mc, ButtonMap.mc, MenuModel.mc, AutoEdge.mc, Txt.mc (Txt and
+// Words, over the string tables of resources/txt), Ui.fill and tennis (TennisRun, TennisRec, TennisTxt, TennisDelegate, Tennis, TennisMap) are
 // the real ones; the watch's own services (vibration, timer, storage, menus, the recorder) are
 // stand-ins that log what they were asked to do. With `recorder: 'real'` Recorder.mc is the
 // real one too, over stand-ins of ActivityRecording, FitContributor, Sensor and Activity that
@@ -15,10 +15,12 @@ import { installLib, translateClass, translateModule } from './mc-class.mjs'
 const T0 = 100000 // System.getTimer() at the start: any value, the code only takes differences
 const EPOCH = 1_700_000_000
 
-const strings = {}
-for (const m of ['strings', 'tennis'].map((n) => readFileSync(join(GARMIN, `resources/strings/${n}.xml`), 'utf8')).join('\n').matchAll(/<string id="(\w+)">([^<]*)<\/string>/g)) {
-  strings[m[1]] = m[2].replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
-}
+// The watch's words, as the app loads them: a table per language (Rez.JsonData.TxtEn ...,
+// resources/txt, made by tools/gen-txt.mjs).
+const TABLES = Object.fromEntries([['TxtEn', 'en'], ['TxtHe', 'he'], ['TxtFr', 'fr']]
+  .map(([id, code]) => [id, JSON.parse(readFileSync(join(GARMIN, `resources/txt/txt-${code}.json`), 'utf8'))]))
+/** System.LANGUAGE_* (the SDK's values), for makeSim({ systemLanguage }). */
+export const LANGUAGE = { ENG: 8389355, HEB: 8389919, FRE: 8389357, CHS: 8389372, CHT: 8389371, JPN: 8389373, KOR: 8389696, THA: 8389548, VIE: 8390206 }
 
 let compiled = null
 
@@ -44,6 +46,8 @@ function compile() {
     Ui: translateModule('source/Ui.mc', 'Ui', { only: ['fill', 'absN', 'fields', 'forceH12', 'fieldOn', 'setFields', 'loadFields', 'inList', 'minuteNow', 'timeOfDay'] }),
     // The drawn menu and confirm (Menus.mc), driven the way MainDelegate drives them.
     Modal: translateModule('source/Menus.mc', 'Modal'),
+    // The language of the watch's words (Txt.mc).
+    Words: translateModule('source/Txt.mc', 'Words'),
     classes: [
       translateClass('source/Txt.mc', 'Txt'),
       translateClass('source/Link.mc', 'Link'),
@@ -68,15 +72,19 @@ function compile() {
 
 // seq: the vibrations, redraw requests and transmits in the order they happened ("vib:start",
 // "draw", "tx:cmd"), so a test can tell that a press buzzed and drew before it sent.
-const newEnv = (tx) => ({ now: T0, sent: [], pending: [], vib: [], views: [], dels: [], storage: {}, tx, updates: 0, fit: [], sensors: [], seq: [] })
+// langCode: the LangCode of the strings the watch's own language picked; systemLanguage: its
+// System.LANGUAGE_*.
+const newEnv = (tx) => ({ now: T0, sent: [], pending: [], vib: [], views: [], dels: [], storage: {}, tx, updates: 0, fit: [], sensors: [], seq: [],
+  langCode: 'en', systemLanguage: LANGUAGE.ENG })
 
 /** The classes, run against the stand-ins of `env`; `realRec`: Recorder.mc itself. */
 function build(env, { realRec = false } = {}) {
   const { P, ButtonMap, MenuModel, AutoEdge, Clock, Sync, Cycle, Tennis, TennisMap, sources } = compile()
   const WatchUi = {
+    // Only LangCode is a string resource now; the words come from the tables (Application).
     loadResource: (id) => {
-      if (!(id in strings)) throw new Error(`watch-sim: no string ${id}`)
-      return strings[id]
+      if (id !== 'LangCode') throw new Error(`watch-sim: no string ${id}`)
+      return env.langCode
     },
     requestUpdate: () => {
       env.updates++
@@ -101,10 +109,11 @@ function build(env, { realRec = false } = {}) {
     Confirmation: class { constructor(t) { this.text = t } },
     SLIDE_UP: 0, SLIDE_DOWN: 1, SLIDE_IMMEDIATE: 2,
   }
-  const Rez = { Strings: new Proxy({}, { get: (_, k) => k }) }
+  const Rez = { Strings: new Proxy({}, { get: (_, k) => k }), JsonData: new Proxy({}, { get: (_, k) => k }) }
   const System = {
     getTimer: () => env.now,
-    getDeviceSettings: () => ({ phoneConnected: env.connected !== false, vibrateOn: true, tonesOn: false, is24Hour: env.h24 !== false }),
+    getDeviceSettings: () => ({ phoneConnected: env.connected !== false, vibrateOn: true, tonesOn: false, is24Hour: env.h24 !== false, systemLanguage: env.systemLanguage }),
+    ...Object.fromEntries(Object.entries(LANGUAGE).map(([k, v]) => [`LANGUAGE_${k}`, v])),
     // The time of day (D55): from the test's clock (env.clockMin, minutes into the day) or 9:41.
     getClockTime: () => { const m = env.clockMin ?? 581; return { hour: Math.floor(m / 60) % 24, min: m % 60, sec: 0 } },
     exit: () => { env.exited = true },
@@ -112,6 +121,10 @@ function build(env, { realRec = false } = {}) {
   const Time = { now: () => ({ value: () => (env.epochS ? env.epochS() : EPOCH + Math.floor((env.now - T0) / 1000)) }) }
   const Timer = { Timer: class { start() {} stop() {} } }
   const Application = {
+    loadResource: (id) => {
+      if (!(id in TABLES)) throw new Error(`watch-sim: no resource ${id}`)
+      return TABLES[id]
+    },
     Storage: {
       getValue: (k) => env.storage[k] ?? null,
       setValue: (k, v) => {
@@ -223,6 +236,7 @@ const __div = (a, b) => {
 const Proto = ${sources.Proto};
 const Ui = ${sources.Ui};
 const Recorder = ${realRec ? `(${sources.Recorder})` : 'RecorderStand'};
+const Words = ${sources.Words};
 ${sources.classes}
 const Modal = ${sources.Modal};
 ${sources.tennis}
@@ -233,7 +247,7 @@ class TennisView {
   onHide() { TennisRun.shownChanged(false) }
 }
 setOnTop(() => TennisRun.onTop());
-return { Proto, Session, Link, Modal, TennisRun, TennisRec, TennisDelegate, TennisView, Recorder, MainDelegate };`)
+return { Proto, Session, Link, Modal, TennisRun, TennisRec, TennisDelegate, TennisView, Recorder, MainDelegate, Words };`)
   return { P, ButtonMap, MenuModel, Clock, Sync, Cycle, Tennis, TennisMap, ...make(...Object.values(scope)) }
 }
 
@@ -242,13 +256,15 @@ return { Proto, Session, Link, Modal, TennisRun, TennisRec, TennisDelegate, Tenn
  * Communications.transmit behaves: "async" keeps the listener until deliver() or fail(),
  * "ok" completes inside transmit(), "error" fails inside it, "throw" throws from it.
  */
-export function makeSim({ tx = 'async', recorder = 'stand', storage = null, now = null, epochS = null } = {}) {
+export function makeSim({ tx = 'async', recorder = 'stand', storage = null, now = null, epochS = null, langCode = null, systemLanguage = null } = {}) {
   const env = newEnv(tx)
   if (storage) env.storage = storage // a watch that ran before: the next launch
+  if (langCode) env.langCode = langCode // the watch's own language picked resources-heb ("he") ...
+  if (systemLanguage) env.systemLanguage = systemLanguage
   if (now != null) env.now = now
   if (epochS) env.epochS = epochS // Time.now(), when the test sets the date itself
   const x = build(env, { realRec: recorder === 'real' })
-  const { P, ButtonMap, MenuModel, Clock, Sync, Cycle, Proto, Session, Modal, TennisRun, Tennis, TennisMap, MainDelegate } = x
+  const { P, ButtonMap, MenuModel, Clock, Sync, Cycle, Proto, Session, Modal, TennisRun, Tennis, TennisMap, MainDelegate, Words } = x
   const s = new Session()
   s.viewVisible = true
   s.start()
@@ -257,7 +273,7 @@ export function makeSim({ tx = 'async', recorder = 'stand', storage = null, now 
   const ts = () => EPOCH + Math.floor((env.now - T0) / 1000)
   const KEYS = { UP: 13, DOWN: 8, START: 4, BACK: 5 }
   const sim = {
-    env, s, P, Proto, ButtonMap, MenuModel, Clock, Sync, Cycle, Modal, TennisRun, Tennis, TennisMap,
+    env, s, P, Proto, ButtonMap, MenuModel, Clock, Sync, Cycle, Modal, TennisRun, Tennis, TennisMap, Words,
     get link() { return s._link },
     get rec() { return s._rec },
     /** The delegate of the top view (TennisDelegate while tennis shows). */

@@ -23,6 +23,7 @@
         <iq:languages>
             <iq:language>eng</iq:language>
             <iq:language>heb</iq:language>
+            <iq:language>fre</iq:language>
         </iq:languages>
         <iq:barrels/>
     </iq:application>

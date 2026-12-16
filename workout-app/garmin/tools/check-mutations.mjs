@@ -41,7 +41,7 @@ const MUTATIONS = [
   ['source/MainView.mc', 's.reps.toString()', 's.reps.toStrin()'],
   // This app's members, classes and resources
   ['source/MainDelegate.mc', '_s.escKey()', '_s.escKeyy()'],
-  ['source/Txt.mc', 'Rez.Strings.Rtl', 'Rez.Strings.RTL'],
+  ['source/Txt.mc', 'Rez.Strings.LangCode', 'Rez.Strings.LANGCODE'],
   ['source/Link.mc', 'new LinkListener(self, seq)', 'new LinkListenr(self, seq)'],
   ['source/MainView.mc', 's.txt.rtl', 's.txt.rtll'],
   ['source/MainView.mc', 'Ui.lines(', 'Ui.linez('],
@@ -209,6 +209,26 @@ const MUTATIONS = [
   ['source/TennisRun.mc', '        d.put("ws", link.ws);', ''],
   ['source/TennisRun.mc', '        return _parts.size() < PARTS_MAX && Time.now().value() - _a <= SPAN_MAX_S - PART_MAX_S;', '        return true;'],
   ['source/TennisRun.mc', '            rec().ack(m, Proto.num(tk[2], -1), Proto.num(tk[3], -1));', ''],
+  // The watch's words in the phone's language (`lg`): the tables, the French typography and
+  // fonts, the language kept and rebuilt, the fonts' fallback (tools/lang.test.mjs).
+  ['resources/txt/txt-fr.json', '"Rest": "Repos"', '"Rest": "Repo"'],
+  ['source/Txt.mc', 'd["Rest"]', 'd["Rests"]'],
+  ['resources-fre/strings/strings.xml', "<string id=\"ExitApp\">Quitter l'app</string>", '<string id="ExitApp">Quitter l\u2019app</string>'],
+  ['resources-fre/strings/tennis.xml', '<string id="TnTitle">Tennis</string>', '<string id="TnTitle">\u00abTennis\u00bb</string>'],
+  ['resources-fre/strings/tennis.xml', '<string id="TnTitle">Tennis</string>', '<string id="TnTitle">Tennis \u2605</string>'],
+  ['resources-fre/strings/tennis.xml', 'Qui sert\u00a0?', 'Qui sert\u202f?'],
+  ['resources-fre/strings/strings.xml', 'Tenir\u00a0: menu', 'Tenir : menu'],
+  ['resources-fre/strings/strings.xml', '<string id="NotNow">Pas maintenant</string>', '<string id="NotNow">Pas\u00a0maintenant</string>'],
+  ['resources-fre/strings/strings.xml', '<string id="NotNow">Pas maintenant</string>', ''],
+  ['resources-fre/strings/strings.xml', '<string id="SetDoneFmt">S\u00e9rie # termin\u00e9e</string>', '<string id="SetDoneFmt">S\u00e9rie termin\u00e9e</string>'],
+  ['resources-fre/strings/strings.xml', '<string id="LangCode">fr</string>', '<string id="LangCode">en</string>'],
+  ['resources-fre/strings/strings.xml', '<string id="Resume">Reprise</string>', '<string id="Resume">Reprendre</string>'],
+  ['manifest.xml', '<iq:language>fre</iq:language>', ''],
+  ['monkey.jungle', 'base.lang.fre = resources-fre', ''],
+  ['source/Session.mc', '            useLang(lg);\n', ''],
+  ['source/Txt.mc', 'Application.Storage.setValue("lg", lg);', ''],
+  ['source/Txt.mc', ' || sl == System.LANGUAGE_VIE', ''],
+  ['source/TennisRun.mc', 'if (t == null || !t.lang.equals(Words.code)) {', 'if (t == null) {'],
   // Resources, manifest, brackets
   ['resources-heb/strings/strings.xml', '<string id="SecsUnit">', '<string id="SecUnit">'],
   // The bidi lint (redesign spec §8.5): a sign at the end, a digit at the start, an unknown set
@@ -263,6 +283,9 @@ for (const [file, from, to] of MUTATIONS) {
       continue
     }
     writeFileSync(path, text.replace(from, to))
+    // A strings XML changed: the tables follow it (tools/gen-txt.mjs), so the rule the mutation
+    // is about catches it, not the stale-table rule. A gen-txt that fails is left to the check.
+    if (/^resources[^/]*\/strings\//.test(file)) spawnSync(process.execPath, [join(root, 'garmin/tools/gen-txt.mjs')], { encoding: 'utf8' })
     const { ok, first } = check(root)
     if (ok) {
       console.error(`MISSED  ${file}: ${JSON.stringify(from)} -> ${JSON.stringify(to)}`)

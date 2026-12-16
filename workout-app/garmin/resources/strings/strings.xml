@@ -1,7 +1,9 @@
 <strings>
     <string id="AppName">Spotter</string>
-    <!-- 1 when these strings read right to left: lines drawn in pieces put them in that order. -->
-    <string id="Rtl">0</string>
+    <!-- The language of these strings, "en" | "he" | "fr": the folder the watch's own language
+         picked. The app shows its words in the phone's `lg` when it has one, else in this one
+         (source/Txt.mc, Words). The words themselves are read from resources/txt (tools/gen-txt.mjs). -->
+    <string id="LangCode">en</string>
 
     <string id="Idle">Start a workout on the phone</string>
     <string id="Connecting">Connecting to phone</string>
