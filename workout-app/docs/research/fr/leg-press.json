@@ -1,0 +1,68 @@
+{
+  "id": "leg-press",
+  "aliases": [
+    "Presse à 45°",
+    "Leg press à 45°",
+    "Presse inclinée",
+    "Leg press"
+  ],
+  "content.setup": [
+    "Répartir les disques de façon égale des deux côtés ; si le dossier se règle, le placer de façon que le bassin reste en appui en bas du mouvement.",
+    "S’asseoir bien au fond du siège, coccyx et bas du dos contre le dossier, tête sur l’appui-tête.",
+    "Poser les pieds à plat au milieu de la plateforme, talons écartés de 25–35 cm, pointes de pied tournées vers l’extérieur de 10–30°.",
+    "Pousser légèrement la plateforme, déverrouiller les poignées de sécurité et saisir les poignées latérales ; départ genoux à environ 10° de l’extension complète."
+  ],
+  "content.execution": [
+    "Descendre le chariot en 3 s environ en fléchissant genoux et hanches ensemble, les genoux dans l’axe des 2e–3e orteils.",
+    "S’arrêter vers 90–100° de flexion du genou, ou juste avant que le coccyx ne décolle du dossier – selon ce qui arrive en premier –, talons à plat.",
+    "Marquer une pause de 1 s en bas, sans rebond.",
+    "Pousser par le talon et le milieu du pied jusqu’à environ 10° du verrouillage, puis enchaîner la répétition suivante.",
+    "Après la dernière répétition, verrouiller les poignées de sécurité avant de retirer les pieds de la plateforme."
+  ],
+  "content.cues": [
+    "Bassin et bas du dos plaqués au dossier",
+    "Genoux dans l’axe des orteils",
+    "Descendre à 90–100°, bassin toujours en appui",
+    "Pousser par le talon et le milieu du pied",
+    "S’arrêter juste avant le verrouillage"
+  ],
+  "content.mistakes": [
+    "Descendre jusqu’à ce que le bassin décolle du dossier. Les hanches arrivent en fin d’amplitude, le bassin bascule en rétroversion et le bas du dos s’arrondit sous toute la charge du chariot ; s’arrêter juste avant – des pieds un peu plus écartés, pointes ouvertes, ou un dossier plus incliné donnent plus de marge aux hanches.",
+    "Verrouiller ou claquer les genoux en haut. Le chariot repose alors sur l’articulation, et un verrouillage brutal sous une lourde charge peut pousser le genou en hyperextension ; s’arrêter à environ 10° du verrouillage.",
+    "Laisser les genoux rentrer pendant la poussée. Le genou subit alors une torsion ; alléger la charge et pousser genoux dans l’axe des orteils.",
+    "Décoller les talons en bas. La pression passe sur l’avant-pied et le genou part vers l’avant ; placer les pieds un peu plus haut sur la plateforme ou réduire l’amplitude.",
+    "Pousser sur les genoux avec les mains. Ce sont les mains qui finissent la répétition à la place des jambes, en appuyant de façon inégale sur les genoux ; garder les mains sur les poignées – si vous avez besoin d’aide, la série est terminée."
+  ],
+  "content.breathing": "En haut, inspirer dans le ventre et gainer, bloquer pendant la descente et la pause en bas, puis expirer progressivement une fois passé le point dur de la poussée ; reprendre de l’air à chaque répétition. La presse génère des pressions thoraciques parmi les plus élevées de tous les exercices : en cas d’hypertension, expirer lentement pendant toute la poussée au lieu de bloquer la respiration.",
+  "content.notes": "Placement des pieds : plus haut sur la plateforme = plus de flexion de hanche, plus de travail pour les fessiers ; plus bas = plus de flexion et d’avancée du genou, plus de travail pour les quadriceps. Les différences à l’EMG sont faibles et inconstantes (Escamilla et al., 2001 ; Da Silva et al., 2008) : choisir la position qui permet d’atteindre environ 90° avec le bassin en appui et les talons à plat.\nAmplitude : chez des pratiquants entraînés, descendre à environ 100° de flexion du genou a développé les quadriceps autant que leur amplitude maximale (Larsen et al., 2025) – inutile de descendre jusqu’à ce que le bassin s’enroule.\nSes limites : la presse ne développe presque pas le droit fémoral, mais bien les fessiers et le grand adducteur (Kinoshita et al., 2026) – la compléter par l’extension des jambes.\nSaisie : charge = disques ajoutés, sans le chariot (souvent 40–70 kg) ; les machines diffèrent, donc toujours enregistrer sur la même machine.",
+  "content.tempo": "3-1-1-0 : 3 s de descente ; une pause de 1 s en bas, qui supprime le rebond et garde le bassin en appui ; poussée en 1 s environ ; pas d’arrêt en haut, pour que la charge ne repose jamais sur des genoux verrouillés.",
+  "content.richCues.back-on-pad.text": "Coccyx, bas du dos et tête restent en appui",
+  "content.richCues.back-on-pad.detail": "S’asseoir bien au fond du siège : coccyx et bas du dos contre le dossier, tête sur l’appui-tête. Tant que le bassin reste en appui, le bas du dos est neutre et toute la charge porte sur les cuisses et les fessiers ; un bassin qui décolle fait s’arrondir le bas du dos sous le poids du chariot – le principal risque de cet exercice. Pour vérifier : pendant toute la répétition, le bas du dos appuie contre le dossier avec la même pression.",
+  "content.richCues.foot-placement.text": "Pieds au milieu, écart hanches-épaules, pointes ouvertes",
+  "content.richCues.foot-placement.detail": "Poser les pieds entiers au milieu de la plateforme, talons écartés de 25–35 cm, pointes tournées vers l’extérieur de 10–30°. La hauteur change la répartition du travail : pieds plus hauts, les hanches fléchissent davantage et les genoux moins, plus de travail pour les fessiers ; plus bas, les genoux fléchissent et avancent davantage, plus de travail pour les quadriceps – jusqu’à ce que les talons décollent. Pour vérifier : en bas, les talons restent sur la plateforme et les genoux au-dessus des orteils.",
+  "content.richCues.hands-on-handles.text": "Mains sur les poignées, jamais sur les genoux",
+  "content.richCues.hands-on-handles.detail": "Saisir les poignées de chaque côté du siège et tirer légèrement dessus : cela plaque le bassin dans le siège en bas du mouvement. Pousser sur les genoux avec les mains pour finir une répétition retire du travail aux jambes et appuie de façon inégale sur les genoux. Pour vérifier : si vous avez besoin des mains pour remonter, la charge est trop lourde ou la série est terminée.",
+  "content.richCues.slow-descent.text": "Descendre le chariot en 3 s, pause de 1 s en bas",
+  "content.richCues.slow-descent.detail": "Fléchir hanches et genoux ensemble et laisser le chariot descendre lentement, puis marquer une pause d’une seconde en bas avant de pousser. La pause supprime le rebond : ce sont les muscles – et non l’élasticité des tissus – qui lancent la poussée ; et un chariot qui descend lentement ne décolle pas le bassin du dossier. Pour vérifier : compter trois à la descente et un en bas.",
+  "content.richCues.slow-descent.diagram.phases.0.label": "Descente",
+  "content.richCues.slow-descent.diagram.phases.1.label": "Pause",
+  "content.richCues.slow-descent.diagram.phases.2.label": "Poussée",
+  "content.richCues.knees-over-toes.text": "Genoux dans l’axe des 2e–3e orteils, sans rentrer",
+  "content.richCues.knees-over-toes.detail": "Les genoux suivent la direction des pointes de pied, au-dessus des 2e et 3e orteils – à la descente et surtout pendant la poussée. Des genoux qui rentrent subissent une torsion pour laquelle l’articulation n’est pas faite. Pour garder l’alignement, pousser de façon égale avec les deux jambes et penser « genoux légèrement vers l’extérieur ». Pour vérifier : regarder les genoux pendant la poussée ; s’ils rentrent, alléger la charge.",
+  "content.richCues.depth-pelvis-down.text": "Jusqu’à 90–100°, tant que le bassin reste en appui",
+  "content.richCues.depth-pelvis-down.detail": "Descendre jusqu’à environ 90–100° de flexion des genoux, ou juste avant que le coccyx ne commence à décoller du dossier – selon ce qui arrive en premier. Au-delà, les hanches sont en fin d’amplitude : le bassin bascule et le bas du dos s’arrondit sous toute la charge du chariot. Descendre plus bas n’a pas non plus développé davantage les quadriceps : chez des pratiquants entraînés, environ 100° a donné les mêmes résultats que leur amplitude maximale. Pour vérifier : avec une charge légère, repérer le moment où les fesses « veulent » décoller, et s’arrêter quelques centimètres avant.",
+  "content.richCues.whole-foot-drive.text": "Pousser par le talon et le milieu du pied",
+  "content.richCues.whole-foot-drive.detail": "Pendant la poussée, répartir la pression sur tout le pied, en appuyant surtout par le talon et le milieu du pied. Pousser par l’avant-pied fait décoller les talons et envoie le genou vers l’avant, ce qui augmente la contrainte sur l’articulation. Pour vérifier : en bas, vous pouvez bouger les orteils dans vos chaussures – signe que la charge ne repose pas dessus.",
+  "content.richCues.soft-knees-top.text": "En haut, s’arrêter à 10° environ du verrouillage",
+  "content.richCues.soft-knees-top.detail": "Pousser jusqu’à ce que les jambes soient presque tendues et s’arrêter environ 10° avant le verrouillage. Genoux verrouillés, le chariot repose sur l’articulation plutôt que sur les muscles, et un verrouillage brutal sous une lourde charge peut pousser le genou en hyperextension – c’est rare, mais c’est une blessure grave. Pour vérifier : en haut, le genou garde une légère flexion visible et la charge se sent toujours dans les cuisses.",
+  "content.richCues.breathing.text": "Gainer avant la descente, expirer après le point dur",
+  "content.richCues.breathing.detail": "En haut, inspirer profondément dans le ventre et gainer, bloquer pendant la descente et en bas, puis expirer progressivement une fois passé le point dur de la poussée. Un ventre gainé stabilise le bassin et le bas du dos au moment précis où la charge est la plus forte ; reprendre de l’air à chaque répétition plutôt que de garder la même inspiration sur plusieurs. La presse génère des pressions thoraciques parmi les plus élevées de tous les exercices – en cas d’hypertension, expirer lentement pendant toute la poussée.",
+  "content.setupCard.stance": "Pieds entiers à plat au milieu de la plateforme, talons écartés de 25–35 cm (de la largeur des hanches à celle des épaules), pointes ouvertes de 10–30°.",
+  "content.setupCard.position": "Assis bien au fond : coccyx et bas du dos contre le dossier, tête sur l’appui-tête, mains sur les poignées de chaque côté du siège.",
+  "content.setupCard.machine.0.label": "Dossier",
+  "content.setupCard.machine.0.value": "35–45° par rapport au sol. Un dossier plus incliné ouvre la hanche et permet de descendre plus bas avant que le bassin ne décolle",
+  "content.setupCard.machine.1.label": "Poignées de sécurité",
+  "content.setupCard.machine.1.value": "Les déverrouiller après avoir légèrement poussé le chariot ; les verrouiller avant de retirer les pieds en fin de série",
+  "content.setupCard.machine.2.label": "Chargement",
+  "content.setupCard.machine.2.value": "Disques identiques des deux côtés ; n’enregistrer que les disques ajoutés (pas le poids propre du chariot)"
+}

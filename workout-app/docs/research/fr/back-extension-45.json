@@ -1,0 +1,69 @@
+{
+  "id": "back-extension-45",
+  "aliases": [
+    "Hyperextension à 45°",
+    "Lombaires au banc à 45°",
+    "Extension à la chaise romaine",
+    "Back extension"
+  ],
+  "content.setup": [
+    "Régler le coussin d’appui des cuisses pour que son bord supérieur arrive juste sous le pli de l’aine, les os saillants à l’avant du bassin bien dégagés au-dessus.",
+    "Pieds à plat sur la plateforme, écartés de la largeur du bassin ; le rouleau bloque le bas des mollets juste au-dessus des talons ; genoux tendus.",
+    "Croiser les bras sur la poitrine, ou serrer un disque contre le sternum.",
+    "Partir le corps aligné des talons à la tête sur la pente à 45°, menton légèrement rentré."
+  ],
+  "content.execution": [
+    "Inspirer, puis descendre le buste en deux secondes environ en fléchissant uniquement à la hanche – le dos garde sa forme.",
+    "S’arrêter quand le bassin cesse de basculer par-dessus le coussin, avant que le bas du dos ne s’arrondisse – pour la plupart des gens, environ 80–90° de flexion de hanche, le buste orienté en diagonale vers le sol ; marquer une pause d’une seconde.",
+    "Remonter en poussant les hanches contre le coussin – les fessiers et les ischio-jambiers étendent la hanche et le buste remonte d’un bloc.",
+    "S’arrêter dans l’alignement et tenir une seconde, sans cambrer au-delà ; expirer en arrivant dans l’alignement."
+  ],
+  "content.cues": [
+    "Coussin juste sous le pli de l’aine",
+    "Pivoter à la hanche, le dos reste fixe",
+    "S’arrêter avant que le dos ne s’arrondisse",
+    "Remonter en poussant les hanches dans le coussin",
+    "En haut, corps droit, pas en banane",
+    "Menton rentré, regard au sol"
+  ],
+  "content.mistakes": [
+    "Coussin trop haut (sur le ventre ou les os du bassin). La hanche est bloquée et le mouvement ne peut venir que de la flexion de la colonne – les lombaires déplacent la charge et les fessiers et ischio-jambiers perdent de l’amplitude ; descendre le coussin juste sous le pli de l’aine.",
+    "Dos qui s’arrondit en bas. Au-delà de la limite des ischio-jambiers, la profondeur supplémentaire vient de la flexion de la colonne, pas de celle de la hanche ; s’arrêter quand le bassin cesse de basculer.",
+    "Cambrer au-delà de l’alignement en haut. La hanche y est déjà en extension complète : monter plus haut, c’est une hyperextension lombaire qui comprime les petites articulations entre les vertèbres ; s’arrêter à l’alignement.",
+    "Prendre de l’élan. Rebondir en bas et remonter d’un coup charge la colonne aux deux extrémités du mouvement ; garder un tempo régulier, avec une pause en bas et un maintien en haut.",
+    "Relever la tête pour regarder devant. La nuque se cambre et entraîne généralement le bas du dos dans la même cambrure ; garder le menton légèrement rentré et le regard au sol."
+  ],
+  "content.breathing": "Inspirer dans l’alignement avant de descendre, garder un gainage léger pendant la descente et le début de la remontée, et expirer en arrivant dans l’alignement.",
+  "content.notes": "Ce que travaille l’exercice : ici, une extension de hanche à colonne neutre – les fessiers et les ischio-jambiers déplacent la charge, et les lombaires maintiennent la colonne sans changer de longueur. Exécuté ainsi, le banc à 45° a davantage sollicité les fessiers qu’une machine à lombaires assise, et le biceps fémoral davantage que le soulevé de terre roumain (Andersen 2021) ; 10 semaines de ce travail, avec charge, ont davantage développé la longue portion du biceps fémoral que le nordic curl (Bourne 2017). Autre exercice, à ne pas confondre : enrouler puis dérouler la colonne au-dessus d’un coussin placé plus haut fait travailler les lombaires sur toute leur amplitude, avec des charges légères. Pieds : les tourner vers l’extérieur a réduit l’activité des lombaires, et une cambrure lombaire exagérée l’a augmentée (Mayer 2002). Charge : un disque tenu contre la poitrine (à noter en lest, +kg) ; les mains derrière la tête rendent l’exercice plus difficile sans charge. À 15 répétitions propres, ajouter 2,5 kg.",
+  "content.tempo": "2-1-1-1 : descente en 2 s, pause de 1 s en bas (sans rebond), montée en 1 s environ et maintien de 1 s dans l’alignement – ce maintien montre qu’on s’est arrêté à l’alignement au lieu de le dépasser sur l’élan.",
+  "content.richCues.pad-height.text": "Bord haut du coussin juste sous le pli de l’aine",
+  "content.richCues.pad-height.detail": "Le bord supérieur du coussin d’appui des cuisses arrive juste sous le pli de l’aine, les os saillants à l’avant du bassin dégagés au-dessus. La hanche devient ainsi le pivot : le bassin bascule vers l’avant par-dessus le coussin, et ce sont les fessiers et les ischio-jambiers qui travaillent. Un coussin placé sur le ventre ou sur les os du bassin bloque la hanche, et le mouvement ne peut plus venir que de la flexion du bas du dos. Pour vérifier : à la descente, le bassin bascule librement par-dessus le coussin, qui ne s’enfonce pas dans le ventre.",
+  "content.richCues.feet-and-roller.text": "Jambes tendues, rouleau juste au-dessus des talons",
+  "content.richCues.feet-and-roller.detail": "Pieds à plat sur la plateforme, écartés de la largeur du bassin, le rouleau bloquant le bas des mollets juste au-dessus des talons. Les jambes restent tendues pendant tout l’exercice : elles sont l’ancrage autour duquel pivote le buste, et un genou tendu garde les ischio-jambiers étirés et actifs. Des genoux fléchis raccourcissent leur étirement et leur retirent du travail. Pour vérifier : en repoussant légèrement les talons vers l’arrière contre le rouleau, on est parfaitement stable.",
+  "content.richCues.arms-crossed.text": "Bras croisés sur la poitrine, ou disque contre le sternum",
+  "content.richCues.arms-crossed.detail": "Croiser les bras sur la poitrine, mains sur les épaules opposées, omoplates relâchées – ni serrées ni haussées. Quand l’exercice devient facile, serrer un disque ou un haltère contre le sternum et le noter en lest (kg) ; les mains derrière la tête rendent aussi l’exercice plus difficile sans charge, car le poids des bras s’éloigne du pivot. Une charge tenue serrée contre la poitrine ne se balance pas et ne fait pas sortir de l’alignement. Ne jamais tirer sur la tête avec les mains.",
+  "content.richCues.hinge-not-fold.text": "Pivoter aux hanches – le dos reste d’un seul bloc",
+  "content.richCues.hinge-not-fold.detail": "Le buste et le bassin tournent ensemble autour de l’articulation de la hanche, et la colonne garde la même forme. C’est ce qui définit l’exercice ici : les fessiers et les ischio-jambiers déplacent la charge, et les lombaires travaillent sans changer de longueur pour garder le dos droit. Quand le dos s’enroule à chaque répétition, ce sont les muscles du dos qui deviennent moteurs, et la charge se reporte sur les vertèbres et les disques. Pour vérifier : un bâton posé le long du dos reste en contact avec la tête, le milieu des omoplates et le sacrum pendant tout le mouvement.",
+  "content.richCues.lower-to-stretch.text": "Descendre tant que le bassin bascule, sans arrondir le dos",
+  "content.richCues.lower-to-stretch.detail": "Descendre le buste en deux secondes environ, tant que le bassin continue de basculer par-dessus le coussin. Le point bas, c’est le moment où le bassin s’arrête : au-delà, la descente vient de l’arrondi du bas du dos, et non plus de la hanche. Pour la plupart des gens, cela correspond à environ 80–90° de flexion de hanche, le buste orienté en diagonale vers le sol. Marquer une pause d’une seconde à ce point, avec un net étirement à l’arrière des cuisses. L’erreur fréquente : se laisser tomber et rebondir pour remonter.",
+  "content.richCues.glutes-drive.text": "Remonter en poussant les hanches dans le coussin",
+  "content.richCues.glutes-drive.detail": "Pour remonter, pousser l’avant des hanches contre le coussin et contracter les fessiers – la hanche s’étend et le buste remonte d’un bloc. Penser aux hanches, et non à lever la poitrine, garde le travail dans les fessiers et les ischio-jambiers ; mener avec la poitrine fait cambrer le bas du dos. Pour vérifier : près de l’alignement, les fessiers se contractent fort et le bas du dos ne fait que maintenir. Si c’est surtout le bas du dos qui travaille, revérifier la hauteur du coussin.",
+  "content.richCues.straight-line-top.text": "S’arrêter dans l’alignement, sans cambrer au-delà",
+  "content.richCues.straight-line-top.detail": "En haut, talons, hanches, épaules et tête forment une seule ligne droite sur la pente à 45° : s’arrêter là et tenir une seconde. Dans cet alignement, la hanche est en extension complète ; aller au-delà n’ajoute aucun travail pour les fessiers – c’est une hyperextension lombaire qui comprime les petites articulations entre les vertèbres. Pour vérifier : en haut, le corps forme une planche, pas une banane. S’il faut de l’élan pour atteindre l’alignement, la charge est trop lourde.",
+  "content.richCues.neck-neutral.text": "Menton rentré, regard au sol – nuque dans l’axe",
+  "content.richCues.neck-neutral.detail": "La tête reste dans l’axe du dos pendant tout le mouvement : menton légèrement rentré, regard au sol. Relever la tête pour regarder devant cambre la nuque, et entraîne généralement le bas du dos dans la même cambrure. Pour vérifier : en haut, le regard se pose sur le sol juste devant le banc, pas sur le mur.",
+  "content.richCues.tempo.text": "Descendre en 2 s, 1 s en étirement, remonter, 1 s aligné",
+  "content.richCues.tempo.detail": "La descente lente garde les ischio-jambiers et les fessiers sous tension, la pause en bas supprime le rebond, et le maintien en haut montre qu’on s’est arrêté à l’alignement au lieu de le dépasser sur l’élan. L’élan charge la colonne précisément aux extrémités du mouvement. Pour vérifier : compter le tempo à chaque répétition ; si l’alignement ne tient pas une seconde, la charge est trop lourde.",
+  "content.richCues.tempo.diagram.phases.0.label": "Descente",
+  "content.richCues.tempo.diagram.phases.1.label": "Étirement",
+  "content.richCues.tempo.diagram.phases.2.label": "Montée",
+  "content.richCues.tempo.diagram.phases.3.label": "Maintien aligné",
+  "content.setupCard.stance": "Jambes tendues, pieds à plat sur la plateforme, écartés de la largeur du bassin, bas des mollets bloqué sous le rouleau juste au-dessus des talons.",
+  "content.setupCard.position": "Avant des cuisses sur le coussin, son bord supérieur juste sous le pli de l’aine ; bras croisés sur la poitrine. Départ : corps aligné sur la pente à 45°.",
+  "content.setupCard.machine.0.label": "Hauteur du coussin",
+  "content.setupCard.machine.0.value": "Bord supérieur juste sous le pli de l’aine ; les os saillants à l’avant du bassin dégagés au-dessus",
+  "content.setupCard.machine.1.label": "Rouleau des chevilles",
+  "content.setupCard.machine.1.value": "Derrière le bas des mollets, juste au-dessus des talons",
+  "content.setupCard.machine.2.label": "Lest",
+  "content.setupCard.machine.2.value": "Disque ou haltère tenu contre la poitrine ; à noter en +kg"
+}

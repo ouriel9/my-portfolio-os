@@ -50,7 +50,7 @@ describe('Hebrew exercise content', () => {
 })
 
 /**
- * D65 (3.2 cue review): every library exercise carries every coaching field in both languages, and
+ * D65 (3.2 cue review): every library exercise carries every coaching field in every language, and
  * the lines a lifter reads mid-set stay short. A rich cue's line fits two lines of the cue row at
  * 360 px (the character caps are the proxy; `node scripts/cue-lines.mjs` measures it in the app
  * font), a v1 key cue one short line, and each mistake opens with a lead the page can bold.
@@ -60,29 +60,31 @@ describe('exercise coaching content is complete and short', () => {
   const TEXTS = ['breathing', 'notes', 'tempo'] as const
   const len = (s: string) => [...s].length
 
-  it('every exercise has every field in he and en, lists of the same length', () => {
+  it('every exercise has every field in he, en and fr, lists of the same length (D74)', () => {
     const bad: string[] = []
     for (const ex of GENERATED_EXERCISES) {
       const c = ex.content
+      if (!ex.name.fr?.trim() || ex.name.fr === ex.name.en) bad.push(`${ex.id}.name: no French name`)
       for (const k of LISTS) {
         const he = c[k]?.he ?? []
         const en = c[k]?.en ?? []
-        if (!he.length || he.length !== en.length) bad.push(`${ex.id}.${k}: ${he.length} he / ${en.length} en`)
-        if ([...he, ...en].some((s) => !s.trim())) bad.push(`${ex.id}.${k}: an empty item`)
+        const fr = c[k]?.fr ?? []
+        if (!he.length || he.length !== en.length || fr.length !== en.length) bad.push(`${ex.id}.${k}: ${he.length} he / ${en.length} en / ${fr.length} fr`)
+        if ([...he, ...en, ...fr].some((s) => !s.trim())) bad.push(`${ex.id}.${k}: an empty item`)
       }
-      for (const k of TEXTS) if (!c[k]?.he?.trim() || !c[k]?.en?.trim()) bad.push(`${ex.id}.${k}: missing in he or en`)
+      for (const k of TEXTS) if (!c[k]?.he?.trim() || !c[k]?.en?.trim() || !c[k]?.fr?.trim()) bad.push(`${ex.id}.${k}: missing in he, en or fr`)
       if (!c.sources?.length) bad.push(`${ex.id}.sources: none`)
     }
     expect(bad).toEqual([])
   })
 
-  it('the tempo code is the same in both languages (a timed hold has none)', () => {
+  it('the tempo code is the same in every language (a timed hold has none)', () => {
     const code = (s?: string) => /^\s*(\d{1,2}-\d{1,2}-\d{1,2}-\d{1,2})\s*:/.exec(s ?? '')?.[1]
     const timed = (id: string) => EXERCISE_META[id]?.logType === 'duration'
     const bad = GENERATED_EXERCISES.filter((ex) =>
       timed(ex.id)
-        ? !!code(ex.content.tempo?.en) || !!code(ex.content.tempo?.he)
-        : !code(ex.content.tempo?.en) || code(ex.content.tempo?.en) !== code(ex.content.tempo?.he),
+        ? !!code(ex.content.tempo?.en) || !!code(ex.content.tempo?.he) || !!code(ex.content.tempo?.fr)
+        : !code(ex.content.tempo?.en) || code(ex.content.tempo?.en) !== code(ex.content.tempo?.he) || code(ex.content.tempo?.en) !== code(ex.content.tempo?.fr),
     )
     expect(bad.map((ex) => ex.id)).toEqual([])
   })
@@ -93,6 +95,7 @@ describe('exercise coaching content is complete and short', () => {
       for (const r of ex.content.richCues ?? []) {
         if (len(r.text.he) > 56) long.push(`${ex.id}.${r.id}.he (${len(r.text.he)})`)
         if (len(r.text.en) > 60) long.push(`${ex.id}.${r.id}.en (${len(r.text.en)})`)
+        if (len(r.text.fr) > 64) long.push(`${ex.id}.${r.id}.fr (${len(r.text.fr)})`)
       }
       for (const s of ex.content.cues.he) if (len(s) > 40) long.push(`${ex.id} key cue he: ${s}`)
       for (const s of ex.content.cues.en) if (len(s) > 45) long.push(`${ex.id} key cue en: ${s}`)

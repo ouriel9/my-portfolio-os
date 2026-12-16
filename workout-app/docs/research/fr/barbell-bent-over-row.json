@@ -1,0 +1,69 @@
+{
+  "id": "barbell-bent-over-row",
+  "aliases": [
+    "Rowing barre",
+    "Rowing buste penché",
+    "Barbell row",
+    "Bent-over row"
+  ],
+  "content.setup": [
+    "Soulever la barre du sol comme un soulevé de terre ou la prendre dans un rack : pieds écartés de la largeur des hanches, prise en pronation un peu plus large que les épaules, pouces refermés.",
+    "Déverrouiller les genoux (environ 15–25°, tibias presque verticaux) et fléchir les hanches en reculant les fesses jusqu’à ce que le buste soit incliné de 45–60° par rapport à la verticale.",
+    "Inspirer et gainer, colonne neutre, tête dans l’alignement ; la barre pend bras tendus sous les épaules, juste devant les genoux."
+  ],
+  "content.execution": [
+    "Laisser les omoplates s’écarter en bas, puis tirer les coudes vers l’arrière et vers le haut, à environ 45° des flancs.",
+    "Tirer la barre selon une trajectoire presque verticale vers le haut de l’abdomen, jusqu’à ce que les coudes dépassent la ligne du dos.",
+    "Rapprocher les omoplates de la colonne et tenir 1 s – sans hausser les épaules.",
+    "Redescendre sous contrôle en 2 s environ jusqu’aux bras tendus et aux omoplates écartées, sans changer l’inclinaison du buste."
+  ],
+  "content.cues": [
+    "Buste à 45–60° de la verticale, colonne neutre",
+    "En bas : laisser les omoplates s’écarter",
+    "Coudes en arrière, à environ 45° du corps",
+    "Barre vers le haut de l’abdomen",
+    "Omoplates serrées, pas haussées",
+    "Angle du buste fixe, sans coup de hanches"
+  ],
+  "content.mistakes": [
+    "Se redresser et donner un coup de hanches à chaque répétition. L’extension de hanche soulève la barre à la place du dos, et le buste plus droit raccourcit le tirage ; verrouiller l’angle du buste, et si c’est impossible, alléger la charge.",
+    "Arrondir le bas du dos. De tous les rowings, le rowing buste penché est celui qui charge le plus la colonne lombaire, et arrondir le dos transfère cette charge aux disques et aux ligaments ; gainer et garder le dos neutre, et si le bas du dos lâche en premier, passer à un rowing buste en appui.",
+    "Tirer uniquement avec les bras. Les coudes s’arrêtent à côté du buste, les omoplates ne bougent pas et le dos ne travaille sur aucune amplitude ; les coudes continuent jusqu’à dépasser la ligne du dos.",
+    "Hausser la barre vers le cou. Élever les omoplates fait travailler le trapèze supérieur au lieu de les rapprocher ; les omoplates reculent, elles ne montent pas.",
+    "Relever la tête vers le miroir. La nuque part en extension sous charge ; garder la tête dans l’alignement du dos, regard au sol environ un mètre devant."
+  ],
+  "content.breathing": "En bas, inspirer dans le ventre et gainer tout le tronc ; bloquer l’air pendant le tirage et souffler quand la barre arrive au corps ou au début de la descente ; inspirer de nouveau en bas. Le gainage ne se relâche pas en cours de série.",
+  "content.notes": "Inclinaison du buste : proche de l’horizontale (le rowing Pendlay, barre reposée au sol à chaque répétition), le dos gagne en amplitude et le bas du dos en charge. Un buste plus droit que 45° par rapport à la verticale raccourcit le tirage et le transforme en partie en haussement d’épaules. Coudes et prise : des coudes serrés et une prise serrée ou en supination sollicitent davantage le grand dorsal et les biceps ; une prise large, coudes ouverts, sollicite davantage le haut du dos et les deltoïdes postérieurs. Bas du dos : dans une comparaison de rowings, le rowing buste penché faisait travailler le dos fortement et de façon homogène, mais chargeait le plus la colonne lombaire, et les rowings à deux bras avec poids libres augmentaient l’activité des érecteurs du rachis. Si le bas du dos vous limite, utiliser un rowing buste en appui ou le rowing unilatéral à l’haltère sur banc.",
+  "content.tempo": "2-0-1-1 : descente en 2 s jusqu’aux bras tendus et aux omoplates écartées, sans pause en bas, tirage vif en 1 s, et 1 s de maintien barre contre l’abdomen – sans rebond.",
+  "content.richCues.stance-grip.text": "Pieds sous les hanches, mains à l’extérieur des épaules",
+  "content.richCues.stance-grip.detail": "Soulever la barre du sol comme un soulevé de terre ou la prendre dans un rack à mi-cuisse ; pieds écartés de la largeur des hanches, prise en pronation un peu plus large que les épaules, pouces refermés. À cette largeur, les coudes reculent à environ 45° du corps et la barre arrive sur le haut de l’abdomen. Une prise très large ouvre les coudes et déplace le tirage vers la poitrine – plus de haut du dos et de deltoïdes postérieurs, moins d’amplitude. Pour vérifier : barre suspendue, les bras sont verticaux et les mains juste à l’extérieur des épaules.",
+  "content.richCues.hinge-angle.text": "Genoux souples, buste penché à 45–60° de la verticale",
+  "content.richCues.hinge-angle.detail": "Déverrouiller les genoux (tibias presque verticaux) et reculer les hanches jusqu’à ce que le buste soit incliné de 45–60° par rapport à la verticale. L’angle définit l’exercice : plus le buste est proche de l’horizontale, plus les bras partent loin devant le corps et plus l’amplitude du dos est grande – mais plus la charge sur le bas du dos augmente. Un buste plus droit raccourcit le tirage et le rapproche d’un haussement d’épaules. Pour vérifier : la barre pend juste devant les genoux, le poids du corps sur le milieu du pied.",
+  "content.richCues.hinge-angle.diagram.label": "Inclinaison avant",
+  "content.richCues.flat-back.text": "Colonne neutre des hanches à la tête, regard au sol",
+  "content.richCues.flat-back.detail": "Une colonne longue et neutre – ni arrondie, ni trop cambrée – avec la tête dans le prolongement du dos, regard au sol environ un mètre devant. De tous les rowings, le rowing buste penché impose la plus forte charge à la colonne lombaire : le dos doit donc garder sa forme pendant toute la série. Relever la tête vers le miroir met la nuque en extension. Pour vérifier : un bâton posé le long du dos toucherait le sacrum, le haut du dos et l’arrière de la tête.",
+  "content.richCues.brace-breathe.text": "Inspirer et gainer avant chaque répétition",
+  "content.richCues.brace-breathe.detail": "Barre suspendue, inspirer dans le ventre et contracter tout le tronc ; garder le gainage pendant le tirage, souffler quand la barre arrive au corps ou au début de la descente, et inspirer de nouveau en bas. Un tronc gainé maintient le dos neutre en position penchée. Pour vérifier : l’angle du buste ne change pas au moment où vous commencez à tirer. L’erreur fréquente : vider tout l’air dès le début du tirage.",
+  "content.richCues.squeeze-blades.text": "Omoplates écartées en bas, serrées en haut",
+  "content.richCues.squeeze-blades.detail": "En bas, bras tendus, laisser les omoplates s’écarter vers le sol ; en haut, les rapprocher de la colonne et tenir une seconde. C’est cette course complète des omoplates qui fait travailler le trapèze moyen et les rhomboïdes. Elles reculent, elles ne montent pas – hausser la barre vers le cou fait travailler le trapèze supérieur. Pour vérifier : en haut, la nuque est longue et les épaules loin des oreilles.",
+  "content.richCues.elbows-back.text": "Coudes vers l’arrière et le haut, à environ 45° du corps",
+  "content.richCues.elbows-back.detail": "Les mains sont des crochets ; les coudes mènent vers l’arrière et vers le haut, à environ 45° des flancs – entre serrés et ouverts. À cet angle, le grand dorsal (extension de l’épaule) et les muscles du haut du dos (rapprochement des omoplates) travaillent ensemble. Des coudes serrés vers les hanches mettent l’accent sur le grand dorsal ; des coudes ouverts à 90° tirent vers la poitrine et transfèrent le travail aux deltoïdes postérieurs. Pour vérifier : en haut, les coudes dépassent la ligne du dos.",
+  "content.richCues.pull-to-belly.text": "Barre vers le haut de l’abdomen, sous le sternum",
+  "content.richCues.pull-to-belly.detail": "La barre touche, ou presque, le haut de l’abdomen – là où finissent les côtes. Les avant-bras restent presque verticaux pendant le tirage ; quand la barre arrive au corps, les coudes dépassent le buste et les avant-bras s’inclinent. Tirer haut vers la poitrine ouvre les coudes et envoie la barre vers l’avant, hors de l’aplomb du milieu du pied. Pour vérifier : la barre touche le même endroit à chaque répétition. L’erreur fréquente : s’arrêter à quelques centimètres du corps.",
+  "content.richCues.bar-path.text": "Barre presque verticale, à l’aplomb du milieu du pied",
+  "content.richCues.bar-path.detail": "La barre pend sous les épaules, juste devant les genoux, et monte selon une trajectoire presque verticale jusqu’à l’abdomen – légèrement inclinée vers le corps, en restant à l’aplomb du milieu du pied. Une barre qui part vers l’avant entraîne le corps avec elle : le poids du corps passe sur les orteils et la charge sur le bas du dos augmente. Pour vérifier : le poids du corps reste sur le milieu du pied, et la barre ne touche pas les genoux. L’erreur fréquente : balancer la barre en arc de cercle vers l’avant et vers le haut.",
+  "content.richCues.bar-path.diagram.label": "Trajectoire verticale",
+  "content.richCues.no-heaving.text": "Buste fixe – ni redressement, ni coup de hanches",
+  "content.richCues.no-heaving.detail": "L’angle du buste est le même de la première à la dernière répétition ; seuls les bras et les omoplates bougent. Quand vous vous redressez un peu à chaque répétition, l’extension de hanche soulève la barre à la place du dos, le buste plus droit raccourcit le tirage et le bas du dos subit un à-coup. Si le rowing est impossible sans coup de hanches, alléger la charge ou passer à un rowing buste en appui. Pour vérifier : la tête reste à la même hauteur pendant toute la répétition.",
+  "content.richCues.tempo.text": "Tirer en 1 s, tenir 1 s, descendre en 2 s",
+  "content.richCues.tempo.detail": "Tirer vivement en une seconde environ, tenir la contraction une seconde, et redescendre sous contrôle en deux secondes environ jusqu’aux bras tendus et aux omoplates écartées. Une descente contrôlée garde le buste en place ; une barre qui tombe arrache le dos de sa position. L’erreur fréquente : laisser tomber la barre et la faire rebondir directement dans la répétition suivante.",
+  "content.richCues.tempo.diagram.phases.0.label": "Tirage",
+  "content.richCues.tempo.diagram.phases.1.label": "Contraction",
+  "content.richCues.tempo.diagram.phases.2.label": "Descente",
+  "content.setupCard.stance": "Pieds écartés de la largeur des hanches, pointes légèrement ouvertes ; genoux légèrement fléchis, tibias presque verticaux.",
+  "content.setupCard.position": "Buste incliné vers l’avant d’environ 45–60° par rapport à la verticale, dos neutre ; la barre pend bras tendus sous les épaules, juste devant les genoux.",
+  "content.setupCard.machine.0.label": "Supports du rack",
+  "content.setupCard.machine.0.value": "À mi-cuisse – ou soulever la barre du sol comme un soulevé de terre",
+  "content.setupCard.machine.1.label": "Prise",
+  "content.setupCard.machine.1.value": "Pronation, un peu plus large que les épaules, pouces refermés"
+}

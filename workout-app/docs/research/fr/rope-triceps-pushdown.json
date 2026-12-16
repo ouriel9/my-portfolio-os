@@ -1,0 +1,65 @@
+{
+  "id": "rope-triceps-pushdown",
+  "aliases": [
+    "Pushdown à la corde",
+    "Extension triceps à la corde",
+    "Rope pushdown"
+  ],
+  "content.setup": [
+    "Fixer une corde à la poulie réglée au cran le plus haut et la saisir en prise neutre (paumes face à face), les mains juste au-dessus des embouts en caoutchouc.",
+    "Se placer face à la poulie, la pointe des pieds à 40–60 cm de celle-ci, pieds écartés de la largeur du bassin, genoux déverrouillés.",
+    "Incliner le buste de 10–15° en fléchissant les hanches, gainer les abdominaux et placer les épaules légèrement en arrière et vers le bas – sans les enrouler au-dessus de la corde.",
+    "Plaquer les coudes contre les côtes, bras verticaux, et partir avec les avant-bras juste au-dessus de l’horizontale (environ 90–100° au coude), la charge déjà décollée de la pile."
+  ],
+  "content.execution": [
+    "Tendre les coudes pour pousser la corde vers le bas en arc de cercle autour du coude ; seuls les avant-bras bougent.",
+    "Sur la fin du mouvement, écarter les extrémités de la corde de chaque côté des cuisses, poignets droits.",
+    "Tendre complètement les bras et tenir une seconde.",
+    "Laisser remonter les avant-bras lentement, en 2 s environ, jusqu’à juste au-dessus de l’horizontale – les coudes ne partent ni vers l’avant ni sur les côtés."
+  ],
+  "content.cues": [
+    "Coudes collés aux côtes, pas écartés",
+    "Bras verticaux – seuls les avant-bras bougent",
+    "Écarter la corde à côté des cuisses",
+    "Bras tendus, une seconde de maintien",
+    "Remontée lente, juste au-dessus de l’horizontale",
+    "Légère inclinaison fixe, sans se pencher"
+  ],
+  "content.mistakes": [
+    "Coudes qui avancent à la remontée et reviennent contre les côtes à la poussée. C’est une extension de l’épaule : le grand dorsal et le grand rond prennent une partie du travail et le triceps perd de la charge ; garder les coudes fixes et arrêter la remontée avant qu’ils ne bougent.",
+    "Coudes qui s’écartent. À la poussée, ils se resserrent : c’est une adduction de l’épaule, aidée par le grand dorsal et les pectoraux ; plaquer les coudes contre les côtes.",
+    "Se pencher au-dessus de la corde. Le buste et le poids du corps poussent, et les épaules s’enroulent vers l’avant ; garder une inclinaison fixe de 10–15° et la poitrine ouverte.",
+    "Répétitions partielles, sans extension complète. Le triceps n’atteint jamais sa contraction maximale ; tendre complètement les bras à chaque répétition.",
+    "Casser les poignets pour écarter la corde. La charge passe sur les poignets ; c’est tout l’avant-bras qui s’oriente vers l’extérieur, poignets droits.",
+    "Laisser les mains remonter jusqu’au visage. Plus haut, le câble tire de plus en plus dans l’axe de l’avant-bras : la charge s’efface et les coudes sont entraînés vers l’avant ; s’arrêter juste au-dessus de l’horizontale."
+  ],
+  "content.breathing": "Expirer en poussant la corde jusqu’à l’extension complète et inspirer pendant la remontée des avant-bras, abdominaux gainés tout au long de la série.",
+  "content.notes": "Longue portion : elle croise aussi l’épaule et en assure l’extension (Landin 2018) ; bras le long du corps, elle travaille donc en position raccourcie. Les extensions au-dessus de la tête, qui l’étirent, ont entraîné une hypertrophie du triceps environ 1,4 fois plus importante que les extensions à la poulie haute sur 12 semaines (Maeo 2023) ; même à la poulie haute, la longue portion est celle des trois chefs qui a le plus progressé, d’où l’intérêt de garder les deux exercices dans le programme. Pourquoi les coudes restent fixes : dès que le bras bouge, des muscles de l’épaule (grand dorsal, grand rond) participent à la poussée. Corde ou barre : la corde permet de finir les mains à côté des cuisses, pour une extension complète ; une barre droite permet en général de charger un peu plus. Résistance : le câble sollicite le plus le coude quand les avant-bras sont proches de l’horizontale, et moins bras tendus ; le maintien en bas vise donc l’extension complète, pas la charge. Si les sauts de charge de la pile sont trop grands, ajouter d’abord des répétitions ou utiliser le poids d’appoint (demi-plaque).",
+  "content.tempo": "2-0-1-1 : remontée en 2 s, coudes immobiles, sans pause en haut, poussée en 1 s et 1 s de maintien bras tendus. La remontée lente empêche le câble de tirer les coudes vers l’avant, et le maintien garantit une extension complète à chaque répétition.",
+  "content.richCues.rope-on-top-pulley.text": "Corde fixée à la poulie, au cran le plus haut",
+  "content.richCues.rope-on-top-pulley.detail": "Régler la poulie tout en haut de l’appareil et y fixer une corde. De là, le câble descend presque à la verticale jusqu’aux mains et s’oppose à l’extension des coudes sur toute l’amplitude – surtout quand les avant-bras sont à peu près parallèles au sol. Une poulie plus basse tire les mains vers l’appareil et pousse à se pencher. Tenir la corde pouces vers le haut, les mains juste au-dessus des embouts en caoutchouc, pour avoir la place de l’écarter en bas.",
+  "content.richCues.stance-slight-lean.text": "Un petit pas de la poulie, buste incliné de 10–15°",
+  "content.richCues.stance-slight-lean.detail": "Se placer face à la poulie, la pointe des pieds à 40–60 cm, pieds écartés de la largeur du bassin et genoux déverrouillés. Incliner le buste de 10–15° depuis les hanches, gainer les abdominaux et garder le dos neutre. Cette légère inclinaison laisse les bras pendre à la verticale le long du corps tandis que le câble reste devant. L’erreur classique : s’incliner davantage, ce qui transforme la répétition en poussée avec le poids du corps.",
+  "content.richCues.stance-slight-lean.diagram.label": "Inclinaison ≈10–15°",
+  "content.richCues.elbows-pinned.text": "Coudes collés aux côtes – ni devant, ni écartés",
+  "content.richCues.elbows-pinned.detail": "Les bras pendent à la verticale, les coudes touchent les flancs et y restent toute la série : le coude devient une charnière fixe. Des coudes qui avancent puis reviennent contre les côtes à la poussée, c’est une extension de l’épaule – le grand dorsal et le grand rond prennent une partie du travail. Des coudes qui s’écartent puis se resserrent, c’est une adduction, avec le grand dorsal et les pectoraux. Repère : une petite serviette coincée entre le coude et les côtes ne tombe pas.",
+  "content.richCues.start-at-90.text": "Au départ, avant-bras à peine relevés (≈90–100°)",
+  "content.richCues.start-at-90.detail": "En haut, les avant-bras sont juste au-dessus de l’horizontale, les mains à hauteur du bas de la poitrine, la charge toujours décollée. Ici, le câble tire presque à angle droit par rapport à l’avant-bras : c’est la plus grande amplitude sur laquelle le triceps travaille à pleine charge, coudes collés. Plus haut, le câble tire davantage dans l’axe de l’avant-bras, la charge diminue et les coudes sont entraînés vers l’avant. Repère : l’arrière du bras est déjà sous tension avant même de pousser.",
+  "content.richCues.only-forearms-move.text": "Tendre les coudes – seuls les avant-bras bougent",
+  "content.richCues.only-forearms-move.detail": "Chaque avant-bras tourne autour du coude comme l’aiguille d’une horloge : les mains décrivent un arc vers le bas et vers l’arrière jusque devant les cuisses. Les épaules, les bras et le buste restent en place. Repère : en fin de poussée, les mains arrivent à côté de l’avant des cuisses – si elles finissent loin devant vous, les coudes ont avancé. Expirer pendant la poussée.",
+  "content.richCues.spread-the-rope.text": "En bas, écarter la corde de chaque côté des cuisses",
+  "content.richCues.spread-the-rope.detail": "Sur la fin de la poussée, écarter les extrémités de la corde pour que les mains finissent à côté de l’avant des cuisses, à environ 30 cm l’une de l’autre. Bras vertical et coude tendu, c’est exactement là que la main doit arriver – la corde le permet, l’extension est donc complète ; une barre droite garde les mains rapprochées. Les poignets restent droits ; c’est tout l’avant-bras qui s’oriente légèrement vers l’extérieur. L’erreur classique : s’arrêter les mains encore jointes devant le ventre.",
+  "content.richCues.lockout-squeeze.text": "Tendre complètement les bras, tenir une seconde",
+  "content.richCues.lockout-squeeze.detail": "En bas, tendre complètement les coudes – sous contrôle, sans les claquer – et tenir environ une seconde, l’arrière des bras contracté. En extension complète, le triceps est raccourci au maximum, et cette pause garantit que chaque répétition utilise toute l’amplitude. Le câble tire encore à ce stade, même si c’est moins qu’à mi-amplitude – aucune raison de s’en priver. L’erreur classique : des demi-répétitions qui s’arrêtent avant l’extension complète.",
+  "content.richCues.slow-return.text": "Remonter lentement, en 2 s – coudes immobiles",
+  "content.richCues.slow-return.detail": "Contrôler la corde à la remontée pendant environ deux secondes, jusqu’à ce que les avant-bras soient juste au-dessus de l’horizontale, en inspirant. Cette phase excentrique, où le triceps s’allonge sous charge, développe aussi le muscle, et un retour lent empêche le câble de tirer les coudes vers l’avant et vers le haut. Les plaques ne retombent pas sur la pile entre les répétitions. Repère : si les coudes commencent à glisser vers l’avant, arrêter la remontée un peu plus bas.",
+  "content.richCues.slow-return.diagram.phases.0.label": "Poussée",
+  "content.richCues.slow-return.diagram.phases.1.label": "Contraction",
+  "content.richCues.slow-return.diagram.phases.2.label": "Remontée",
+  "content.richCues.no-body-swing.text": "Inclinaison fixe, poitrine ouverte – sans se pencher",
+  "content.richCues.no-body-swing.detail": "Le buste garde la même légère inclinaison de la première à la dernière répétition, abdominaux gainés, épaules légèrement en arrière et vers le bas. Quand la charge devient lourde, on a tendance à plier le buste et à enrouler les épaules au-dessus de la corde – le poids du corps pousse et le triceps travaille moins. Si une répétition ne peut plus être terminée sans balancer le corps, la série est finie ou la charge est trop lourde. Repère : de profil dans un miroir, seuls les avant-bras bougent.",
+  "content.setupCard.pulley.attachment": "Corde",
+  "content.setupCard.pulley.note": "Cran le plus haut – le câble descend presque à la verticale jusqu’aux mains.",
+  "content.setupCard.stance": "Pieds écartés de la largeur du bassin, genoux déverrouillés, buste incliné d’environ 10–15° depuis les hanches, abdominaux gainés, épaules légèrement en arrière et vers le bas.",
+  "content.setupCard.position": "Face à la poulie, la pointe des pieds à environ 40–60 cm (un petit pas)."
+}

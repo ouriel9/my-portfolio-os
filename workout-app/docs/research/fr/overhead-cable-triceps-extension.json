@@ -1,0 +1,63 @@
+{
+  "id": "overhead-cable-triceps-extension",
+  "aliases": [
+    "Extension nuque à la corde",
+    "Extension verticale à la poulie",
+    "Overhead extension"
+  ],
+  "content.setup": [
+    "Régler la poulie à hauteur de poitrine (debout, bien droit) – beaucoup plus bas que pour l’extension à la poulie haute – et y fixer une corde.",
+    "Saisir la corde en prise neutre, se tourner dos à la poulie et passer la corde par-dessus la tête pour avoir les mains derrière celle-ci, puis faire un grand pas en avant (pied arrière à environ 60 cm devant la poulie).",
+    "Se placer pieds décalés, un pied 60–70 cm devant l’autre, genou avant légèrement fléchi, talon arrière libre de se décoller. Incliner le buste d’environ 30° vers l’avant depuis les hanches, abdominaux gainés et côtes basses.",
+    "Amener les bras à côté des oreilles, coudes pointés vers l’avant, écartés de la largeur des épaules et bien fléchis, mains derrière la tête et charge toujours décollée de la pile."
+  ],
+  "content.execution": [
+    "Depuis la position d’étirement, mains derrière la tête, tendre les coudes pour pousser la corde vers l’avant et vers le haut jusqu’à ce que les bras soient tendus.",
+    "Garder les bras immobiles à côté de la tête ; seuls les avant-bras bougent.",
+    "Bras tendus, écarter légèrement la corde et tenir un instant.",
+    "Revenir lentement, en 2–3 s, jusqu’à ce que les mains soient derrière la tête, à peu près à la base du crâne, marquer une brève pause en étirement et enchaîner."
+  ],
+  "content.cues": [
+    "Poulie à hauteur de poitrine",
+    "Coudes vers l’avant, largeur d’épaules",
+    "Bras à côté des oreilles",
+    "Côtes basses, sans cambrer",
+    "Mains jusqu’à la base du crâne",
+    "Seuls les avant-bras bougent"
+  ],
+  "content.mistakes": [
+    "Poulie à hauteur de tête ou plus haut. En étirement, le câble tire presque dans l’axe des avant-bras : la partie basse – la raison d’être de l’exercice – est à peine chargée ; régler la poulie à hauteur de poitrine.",
+    "Coudes qui s’écartent. Les bras sortent de l’alignement au-dessus de la tête, la longue portion se raccourcit et l’épaule entre dans le mouvement ; coudes vers l’avant, écartés de la largeur des épaules.",
+    "Bouger les bras comme dans un pull-over. C’est une extension de l’épaule, et le grand dorsal prend le relais ; garder les bras fixes pour que seuls les avant-bras bougent.",
+    "Cambrer le bas du dos, côtes ouvertes. Le dos remplace la flexion de l’épaule, la longue portion se raccourcit et la contrainte passe sur la colonne ; gainer les abdominaux et garder les côtes basses.",
+    "Écourter l’étirement. S’arrêter les mains encore au-dessus de la tête fait sauter la zone où le triceps est le plus étiré ; descendre les mains jusqu’à la base du crâne."
+  ],
+  "content.breathing": "Inspirer en descendant vers l’étirement et expirer en tendant les bras jusqu’au verrouillage, abdominaux gainés et côtes basses tout au long du mouvement.",
+  "content.notes": "Pourquoi au-dessus de la tête : la longue portion du triceps prend naissance sur l’omoplate et assure aussi l’extension de l’épaule (Landin 2018) ; lever le bras au-dessus de la tête l’étire donc. Sur 12 semaines, l’extension au-dessus de la tête à la poulie a développé la longue portion environ 1,5 fois plus et l’ensemble du triceps environ 1,4 fois plus que l’extension à la poulie haute (Maeo 2023). Hauteur de la poulie : le câble sollicite le plus le coude là où il croise l’avant-bras à angle droit. Depuis la hauteur de poitrine, la charge reste présente jusqu’en position d’étirement, mains derrière la tête ; depuis la hauteur de tête, elle s’efface au-delà d’environ 110° de flexion du coude et disparaît presque en bas. Si le câble touche la tête bras tendus, s’éloigner encore un peu. Confort de l’épaule : si la flexion complète au-dessus de la tête provoque un pincement, laisser les coudes un peu plus bas, devant le front ; la longue portion reste bien plus étirée qu’à la poulie haute.",
+  "content.tempo": "3-1-1-0 : retour lent en 3 s jusqu’en position d’étirement, 1 s de pause à cet endroit, puis extension fluide en 1 s. Le temps est consacré à la zone où la longue portion est la plus étirée et où le câble la charge encore (Maeo 2023).",
+  "content.richCues.pulley-chest-height.text": "Poulie à hauteur de poitrine – pas tout en haut",
+  "content.richCues.pulley-chest-height.detail": "Régler la poulie à hauteur de poitrine (debout, bien droit) et y fixer une corde. Le câble s’oppose le plus à l’extension des coudes quand il croise l’avant-bras à angle droit : depuis la hauteur de poitrine, la charge reste présente jusqu’en étirement, mains derrière la tête et triceps allongé. Depuis la hauteur de tête, le câble tire presque dans l’axe des avant-bras en étirement : la partie basse est alors à peine chargée. Repère : si le câble touche la tête bras tendus, s’éloigner encore un peu.",
+  "content.richCues.back-to-tower-step-out.text": "Dos à la poulie, corde par-dessus la tête, grand pas",
+  "content.richCues.back-to-tower-step-out.detail": "Saisir la corde à deux mains, pouces vers le haut, se tourner dos à la poulie et passer la corde par-dessus la tête pour avoir les mains derrière. Faire un grand pas en avant, assez loin pour que la charge reste décollée même au point d’étirement le plus profond. Repère : laisser une fois les mains descendre complètement – si les plaques touchent la pile, s’éloigner encore. Se mettre en place lentement : pivoter sous charge, bras au-dessus de la tête, sollicite fortement l’épaule.",
+  "content.richCues.stagger-and-lean.text": "Pieds décalés, buste incliné à ≈30°, côtes basses",
+  "content.richCues.stagger-and-lean.detail": "Un pied 60–70 cm devant l’autre, genou avant légèrement fléchi, buste incliné d’environ 30° depuis les hanches, abdominaux gainés et côtes basses. Le câble vous tire vers l’arrière, et les pieds décalés donnent une base stable. Cambrer le bas du dos donne l’illusion d’avoir les mains au-dessus de la tête, sans réelle flexion de l’épaule – la longue portion se raccourcit et la contrainte passe sur la colonne. Repère : le buste ne bouge pas entre l’étirement et l’extension complète, et les côtes ne s’ouvrent pas vers l’avant.",
+  "content.richCues.stagger-and-lean.diagram.label": "Inclinaison ≈30°",
+  "content.richCues.arms-by-ears.text": "Bras aux oreilles, coudes devant, largeur d’épaules",
+  "content.richCues.arms-by-ears.detail": "Lever les bras jusqu’à côté des oreilles – environ 160–170° de flexion de l’épaule par rapport au buste – et pointer les coudes vers l’avant, écartés de la largeur des épaules. La longue portion du triceps prend naissance sur l’omoplate et assure l’extension de l’épaule : elle est donc la plus étirée bras au-dessus de la tête. Des coudes qui s’écartent sortent en général de l’alignement au-dessus de la tête, ce qui la raccourcit. Repère : les coudes restent dans un tube imaginaire devant le visage.",
+  "content.richCues.deep-stretch-pause.text": "Mains derrière la tête, étirement profond, brève pause",
+  "content.richCues.deep-stretch-pause.detail": "Fléchir les coudes jusqu’à ce que les mains soient derrière la tête, à peu près à la base du crâne (130–140° au coude), et y marquer une brève pause sans rebond. Les trois chefs sont alors étirés, la longue portion plus que les autres. S’entraîner dans cette position, bras au-dessus de la tête, a développé le triceps environ 1,4 fois plus qu’avec les bras le long du corps (Maeo et coll., 2023). Descendre seulement jusqu’à un étirement marqué – jamais jusqu’à une douleur vive au coude ou à l’épaule.",
+  "content.richCues.upper-arms-still.text": "Bras immobiles – seuls les avant-bras bougent",
+  "content.richCues.upper-arms-still.detail": "Les coudes sont la charnière : ils restent au même endroit à côté de la tête pendant que les mains décrivent un arc vers l’avant et vers le haut autour d’eux. Si les bras s’abaissent pendant l’extension, c’est une extension de l’épaule – comme dans un pull-over – et le grand dorsal prend une partie du travail. La cause habituelle : une charge trop lourde. Repère : les coudes pointent vers le même endroit du mur d’en face pendant toute la série.",
+  "content.richCues.extend-and-squeeze.text": "Tendre vers l’avant et le haut, en écartant la corde",
+  "content.richCues.extend-and-squeeze.detail": "Tendre complètement les coudes pour que les avant-bras prolongent la ligne des bras, en écartant légèrement les extrémités de la corde en fin de mouvement. Tenir un instant, l’arrière des bras contracté, en expirant pendant l’extension. Une poussée fluide, pas un lancer : ralentir en fin de course garde la tension dans le triceps plutôt que sur l’articulation du coude verrouillée. Repère : bras tendus, les mains pointent vers un point haut du mur et les coudes ne sont pas descendus.",
+  "content.richCues.slow-return-to-stretch.text": "Revenir lentement, en 2–3 s, jusqu’à l’étirement",
+  "content.richCues.slow-return-to-stretch.detail": "Laisser les mains revenir lentement derrière la tête en résistant au câble sur tout le trajet, et inspirer pendant la descente. Cette phase – le triceps qui s’allonge sous charge jusqu’à sa position la plus étirée – est le cœur de l’exercice. Un retour lent empêche aussi le câble de déplacer les coudes. Si le retour n’est pas contrôlé, alléger la charge.",
+  "content.richCues.slow-return-to-stretch.diagram.phases.0.label": "Extension",
+  "content.richCues.slow-return-to-stretch.diagram.phases.1.label": "Contraction",
+  "content.richCues.slow-return-to-stretch.diagram.phases.2.label": "Retour",
+  "content.richCues.slow-return-to-stretch.diagram.phases.3.label": "Étirement",
+  "content.setupCard.pulley.attachment": "Corde",
+  "content.setupCard.pulley.note": "À hauteur de poitrine, debout bien droit – bien plus bas que pour l’extension à la poulie haute. En étirement, le câble part des mains vers l’arrière et vers le bas ; bras tendus, il passe juste au-dessus et derrière la tête.",
+  "content.setupCard.stance": "Pieds décalés : un pied environ 60–70 cm devant, genou avant légèrement fléchi, talon arrière libre de se décoller ; buste incliné d’environ 30° vers l’avant, abdominaux gainés, côtes basses.",
+  "content.setupCard.position": "Dos à la poulie, un grand pas en avant (pied arrière à environ 60 cm devant elle), pour que la charge reste décollée même au point d’étirement le plus profond."
+}

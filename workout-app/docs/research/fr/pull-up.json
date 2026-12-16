@@ -1,0 +1,69 @@
+{
+  "id": "pull-up",
+  "aliases": [
+    "Traction à la barre fixe",
+    "Pull-up",
+    "Traction lestée",
+    "Traction assistée"
+  ],
+  "content.setup": [
+    "Saisir la barre en pronation (paumes vers l’avant), mains écartées d’environ 55–65 cm, soit 1,2–1,5 × la largeur des épaules, pouces refermés autour de la barre.",
+    "Se suspendre coudes complètement tendus : les épaules montent vers les oreilles et les omoplates pivotent vers le haut – c’est l’étirement du grand dorsal.",
+    "Jambes jointes et légèrement en avant du corps, ou genoux fléchis et chevilles croisées ; fessiers serrés, abdominaux gainés, côtes basses.",
+    "Version lestée : un disque ou un haltère suspendu à une ceinture de lest entre les cuisses, ou un gilet lesté. Version assistée : genoux sur le coussin de la machine d’assistance, ou un pied dans un élastique."
+  ],
+  "content.execution": [
+    "Depuis une suspension immobile, bras tendus, abaisser les omoplates, loin des oreilles – le corps s’élève de 3–5 cm.",
+    "Fléchir les coudes et les tirer vers le bas, le long des côtes, en direction des hanches – les mains ne font que tenir la barre.",
+    "Dans la seconde moitié, sortir la poitrine et se pencher en arrière d’environ 10–15°, omoplates abaissées et serrées, jusqu’à ce que le menton passe au-dessus de la barre et que la barre se trouve devant la gorge.",
+    "Marquer 1 s de pause en haut, la tête dans l’alignement du tronc.",
+    "Redescendre en 2 s environ jusqu’aux coudes tendus, laisser les omoplates remonter en suspension et y rester 1 s."
+  ],
+  "content.cues": [
+    "Suspension complète à chaque répétition",
+    "Omoplates abaissées avant de plier les coudes",
+    "Coudes vers les côtes",
+    "Poitrine vers la barre, menton au-dessus",
+    "Nuque neutre, jambes immobiles"
+  ],
+  "content.mistakes": [
+    "Demi-répétitions en bas ou en haut. Sans suspension complète, le grand dorsal saute la partie étirée de l’amplitude, et sans le menton au-dessus de la barre, c’est la fin de l’amplitude qui manque ; démarrer chaque répétition depuis une suspension immobile et la terminer menton au-dessus de la barre.",
+    "Kipping, battements de jambes ou balancement. Le mouvement des hanches et des jambes crée un élan qui soulève le corps à la place du dos ; garder les angles des hanches et des genoux fixes, et ajouter de l’assistance si une répétition exige de se balancer.",
+    "Tendre le menton vers la barre. Le menton passe la barre sans que le corps monte, et la nuque part en extension sous charge ; garder la tête dans l’alignement du tronc et amener la poitrine vers la barre.",
+    "Épaules aux oreilles pendant toute la traction. Les omoplates ne s’abaissent jamais, les coudes n’atteignent jamais les côtes et le haut de l’amplitude est perdu ; commencer chaque répétition en abaissant les omoplates.",
+    "Une prise très large. Elle réduit l’amplitude, et dans une étude cinématique, les tractions prise large faisaient bouger l’omoplate selon un schéma associé au risque de conflit sous-acromial ; revenir à 1,2–1,5 × la largeur des épaules."
+  ],
+  "content.breathing": "En suspension, inspirer dans le ventre et gainer ; bloquer l’air pendant la montée et souffler quand le menton approche de la barre ; inspirer de nouveau à la descente. En cas d’hypertension ou de vertiges, souffler lentement pendant toute la montée plutôt que de bloquer la respiration.",
+  "content.notes": "Prise : au tirage vertical, des prises de 1 à 2 × la largeur des épaules ont donné une activité similaire du grand dorsal, et c’est avec la plus large que la force était la plus faible. La traction en supination (paumes vers soi) sollicite davantage les biceps et les pectoraux ; la traction en pronation sollicite davantage le trapèze inférieur. Progression et saisie : en dessous de 5 répétitions propres, utiliser la machine d’assistance ou un élastique et noter l’assistance en kg négatifs (20 kg d’assistance = −20). Le poids du corps seul se note 0. Quand chaque série atteint 8–10 répétitions propres, ajouter 1,25–2,5 kg à la ceinture de lest (noté en kg positifs), redescendre à environ 5 répétitions et remonter progressivement. Tenir le poids du corps à jour dans l’application : la charge réelle est le poids du corps plus le lest (ou moins l’assistance). Huit séries : arrêter chaque série à 1–2 répétitions de l’échec ; il est normal que le nombre de répétitions baisse d’une série à l’autre.",
+  "content.tempo": "2-1-1-1 : descente en 2 s jusqu’aux coudes tendus, 1 s immobile en suspension complète (supprime le balancement et l’élan), montée en 1 s environ, et 1 s menton au-dessus de la barre, omoplates abaissées.",
+  "content.richCues.grip-width.text": "Prise en pronation, 1,2–1,5 × la largeur des épaules",
+  "content.richCues.grip-width.detail": "Prendre la barre en pronation, mains écartées d’environ 55–65 cm, pouces refermés autour de la barre. À cette largeur, les coudes peuvent descendre jusque contre les côtes – toute l’amplitude du rapprochement du bras vers le corps, qui est le rôle du grand dorsal. Une prise très large réduit cette amplitude, et dans une étude cinématique, les tractions prise large faisaient bouger l’omoplate selon un schéma associé au risque de conflit sous-acromial. Pour vérifier : en haut, vu de face, les avant-bras sont presque verticaux.",
+  "content.richCues.dead-hang.text": "Partir de la suspension complète, coudes tendus",
+  "content.richCues.dead-hang.detail": "En bas, les coudes se tendent complètement, les épaules montent vers les oreilles et les omoplates pivotent vers le haut. C’est la position la plus allongée du grand dorsal, et une répétition qui démarre coudes fléchis saute la partie étirée de l’amplitude. Pour vérifier : une seconde immobile en suspension entre les répétitions, sans balancement. L’erreur fréquente : enchaîner la répétition suivante avant que les coudes soient tendus.",
+  "content.richCues.scapular-set.text": "D’abord abaisser les omoplates, bras encore tendus",
+  "content.richCues.scapular-set.detail": "La répétition commence par les omoplates : bras tendus, les abaisser, loin des oreilles, et le corps s’élève de 3–5 cm. Ce sont le grand dorsal et le trapèze inférieur qui assurent ce mouvement, et il place l’épaule pour la traction – ce n’est qu’ensuite que les coudes se fléchissent. Pour vérifier : lors de quelques tractions scapulaires, le corps monte un peu sans que les coudes plient. L’erreur fréquente : tirer avec les bras alors que les épaules sont encore remontées vers les oreilles.",
+  "content.richCues.body-tight.text": "Fessiers et abdos serrés, jambes jointes et immobiles",
+  "content.richCues.body-tight.detail": "Jambes jointes et légèrement en avant (ou genoux fléchis, chevilles croisées), fessiers contractés, abdominaux gainés, côtes basses. Un corps relâché se balance, et tout mouvement des hanches ou des jambes ajoute un élan qui soulève le corps à la place du grand dorsal. Pour vérifier : les angles des hanches et des genoux ne changent pas pendant la répétition ; si le corps se balance, marquer une pause en suspension jusqu’à ce qu’il se stabilise.",
+  "content.richCues.elbows-to-pockets.text": "Tirer les coudes vers les côtes, en direction des hanches",
+  "content.richCues.elbows-to-pockets.detail": "Les mains ne font que tenir ; ce sont les coudes qui mènent – vers le bas et légèrement en arrière, jusqu’à se placer à côté des côtes basses. C’est l’adduction et l’extension de l’épaule, l’action principale du grand dorsal, dont les fibres descendent du bras vers le bassin et le bas du dos. Pour vérifier : en haut, les coudes sont sous les mains, près des côtes, avant-bras presque verticaux. L’erreur fréquente : les coudes s’arrêtent haut et loin du corps, et l’amplitude du grand dorsal s’arrête trop tôt.",
+  "content.richCues.chest-to-bar.text": "En haut : poitrine à la barre, omoplates basses et serrées",
+  "content.richCues.chest-to-bar.detail": "Dans la seconde moitié de la traction, sortir la poitrine et se pencher en arrière d’environ 10–15° en étendant légèrement le haut du dos, pour que la barre passe devant le visage et que le haut de la poitrine vienne à elle. Les omoplates peuvent ainsi finir abaissées et serrées (trapèze inférieur et moyen, rhomboïdes) et les coudes atteindre les côtes. La répétition compte quand le menton passe au-dessus de la barre. Pour vérifier : en haut, la barre est à environ 5–10 cm devant la gorge et les épaules sont loin des oreilles.",
+  "content.richCues.neck-neutral.text": "Nuque neutre – ne pas chercher la barre avec le menton",
+  "content.richCues.neck-neutral.detail": "La tête reste dans l’alignement du tronc, regard devant. Tendre le menton vers l’avant et vers le haut le fait passer au-dessus de la barre sans que le corps monte – la répétition a l’air complète, mais ce n’est pas le dos qui l’a terminée, et la nuque part en extension sous charge. Pour vérifier : si le menton ne passe la barre qu’en tendant le cou, la répétition est incomplète – ajouter de l’assistance ou retirer du lest.",
+  "content.richCues.slow-lowering.text": "Redescendre en 2 s environ jusqu’à la suspension complète",
+  "content.richCues.slow-lowering.detail": "La descente est un travail excentrique des mêmes muscles : les coudes se tendent progressivement, et à la fin les omoplates remontent en position suspendue. Se laisser tomber en suspension donne un à-coup aux coudes et aux épaules, surtout avec du lest. Pour vérifier : compter deux secondes à la descente, une seconde immobile en suspension, puis la répétition suivante.",
+  "content.richCues.slow-lowering.diagram.phases.0.label": "Tirage",
+  "content.richCues.slow-lowering.diagram.phases.1.label": "Pause en haut",
+  "content.richCues.slow-lowering.diagram.phases.2.label": "Descente",
+  "content.richCues.slow-lowering.diagram.phases.3.label": "Suspension",
+  "content.richCues.breathing.text": "Inspirer et gainer en bas, souffler près de la barre",
+  "content.richCues.breathing.detail": "En suspension, inspirer dans le ventre et gainer – un tronc gainé ne se balance pas. Bloquer l’air pendant la montée, souffler quand le menton approche de la barre, et inspirer de nouveau à la descente. En cas d’hypertension ou de vertiges, souffler lentement pendant toute la montée plutôt que de bloquer la respiration.",
+  "content.setupCard.stance": "En suspension, jambes jointes, légèrement en avant du corps, genoux souples – ou genoux fléchis, chevilles croisées derrière. Corps vertical et immobile.",
+  "content.setupCard.position": "Se placer juste sous la barre, qui doit se trouver au-dessus des épaules. Monter sur un support ou sauter légèrement pour la saisir – et ne commencer la première répétition qu’à partir d’une suspension immobile, pas dans l’élan du saut.",
+  "content.setupCard.machine.0.label": "Largeur de prise",
+  "content.setupCard.machine.0.value": "1,2–1,5 × la largeur des épaules (environ 55–65 cm entre les mains), pronation, pouces refermés",
+  "content.setupCard.machine.1.label": "Machine assistée",
+  "content.setupCard.machine.1.value": "Genoux sur le coussin ; noter l’assistance en kg négatifs (20 kg d’assistance = −20 kg)",
+  "content.setupCard.machine.2.label": "Lest",
+  "content.setupCard.machine.2.value": "Ceinture de lest avec la charge entre les cuisses, ou gilet lesté ; noter en kg positifs"
+}

@@ -1,0 +1,65 @@
+{
+  "id": "one-arm-dumbbell-row",
+  "aliases": [
+    "Rowing haltère à un bras",
+    "Rowing unilatéral sur banc",
+    "Dumbbell row"
+  ],
+  "content.setup": [
+    "Pour tirer du bras droit : genou gauche et main gauche sur un banc plat, bras d’appui tendu, main sous l’épaule ; pied droit au sol, un peu écarté sur le côté et en arrière.",
+    "Buste presque parallèle au sol, dos plat, épaules et hanches à niveau, regard vers le sol.",
+    "Saisir l’haltère en prise neutre (paume vers l’intérieur) et le laisser pendre à la verticale sous l’épaule qui travaille."
+  ],
+  "content.execution": [
+    "En bas, bras tendu, laisser l’omoplate glisser vers le sol – étirement sous l’aisselle.",
+    "Tirer le coude vers le haut et vers l’arrière le long des côtes, en arc de cercle vers la hanche ; l’avant-bras reste vertical.",
+    "S’arrêter quand le coude dépasse juste la ligne du dos et que l’omoplate s’est rapprochée de la colonne ; tenir 1 s – la poitrine reste face au sol.",
+    "Redescendre sous contrôle en 2 s environ jusqu’au bras tendu et à l’omoplate écartée. Faire toutes les répétitions, puis changer de côté."
+  ],
+  "content.cues": [
+    "Dos plat, épaules et hanches à niveau",
+    "En bas : laisser l’omoplate descendre vers le sol",
+    "Coude près du corps, en arc vers la hanche",
+    "En haut : omoplate serrée, pas haussée vers l’oreille",
+    "Poitrine face au sol, sans rotation"
+  ],
+  "content.mistakes": [
+    "Ouvrir le buste en rotation pour hisser l’haltère. L’haltère monte par la rotation du tronc et non par l’extension de l’épaule, et le bas du dos subit une torsion ; garder la poitrine face au sol et prendre plus léger.",
+    "Tirer droit vers la poitrine, coude ouvert. Le bras travaille en abduction horizontale et le travail passe au haut du dos et au deltoïde postérieur ; garder le coude près des côtes et le déplacer en arc vers la hanche.",
+    "Une amplitude réduite en bas. Sans bras tendu ni omoplate qui descend vers le sol, le grand dorsal n’atteint jamais son étirement ; aller jusqu’au bras tendu à chaque répétition et tenir l’étirement une seconde.",
+    "Dos arrondi ou hanches qui s’affaissent. La colonne quitte sa position neutre et l’appui en trois points se relâche ; garder le bras d’appui tendu sous l’épaule et les abdominaux gainés.",
+    "Épaule qui monte vers l’oreille en fin de tirage. L’omoplate s’élève au lieu de se rapprocher de la colonne, et le trapèze supérieur finit le mouvement ; s’arrêter quand le coude dépasse juste le buste."
+  ],
+  "content.breathing": "Inspirer en bas, dans l’étirement, et gainer ; souffler pendant le tirage ou pendant le maintien en haut ; inspirer de nouveau à la descente. Garder les abdominaux gainés pour que le tronc ne tourne pas.",
+  "content.notes": "La trajectoire du coude détermine l’accent : un coude près du corps, qui décrit un arc vers la hanche, sollicite davantage le grand dorsal ; un coude ouvert à 45–90° et tiré vers la poitrine sollicite davantage le haut du dos et le deltoïde postérieur. Les deux sont valables, mais ce rowing vise le grand dorsal. Appui sur le banc : il décharge l’essentiel du bas du dos, ce qui en fait un bon rowing pour travailler lourd et pour ceux que le bas du dos limite au rowing barre. Les rowings à un bras sollicitent davantage les obliques que les rowings à deux bras – le tronc résiste à la rotation. Saisie : noter la charge de l’haltère et les répétitions par côté ; commencer par le bras le plus faible et faire le même nombre de répétitions avec l’autre.",
+  "content.tempo": "2-1-1-1 : descente en 2 s jusqu’au bras tendu, 1 s dans l’étirement omoplate écartée, tirage en 1 s, et 1 s en haut omoplate serrée – les deux pauses suppriment l’élan.",
+  "content.richCues.knee-hand-on-bench.text": "Genou et main sur le banc, main sous l’épaule",
+  "content.richCues.knee-hand-on-bench.detail": "Genou et main du côté qui ne travaille pas sur un banc plat (pour tirer du bras droit : genou et main gauches), l’autre pied au sol, un peu écarté sur le côté et en arrière. Le bras d’appui est tendu, la main sous l’épaule ou juste devant – un pilier qui soutient le haut du corps. Cet appui en trois points décharge le bas du dos. Pour vérifier : le bras qui travaille bouge, le buste ne bouge pas du tout.",
+  "content.richCues.flat-back-square.text": "Dos plat, épaules et hanches à niveau",
+  "content.richCues.flat-back-square.detail": "Le dos est droit du sacrum à la tête et presque parallèle au sol, côté tête légèrement plus haut, regard au sol environ un demi-mètre devant. Les deux épaules et les deux hanches sont à niveau. La colonne reste ainsi neutre, et ce sont les muscles du dos – pas une rotation du tronc – qui déplacent l’haltère. Pour vérifier : la ligne des épaules reste horizontale même en haut de la répétition.",
+  "content.richCues.hang-and-stretch.text": "En bas : bras tendu, l’omoplate descend vers le sol",
+  "content.richCues.hang-and-stretch.detail": "En bas, le bras pend tendu et l’omoplate glisse vers l’avant autour de la cage thoracique, vers le sol, jusqu’à sentir un étirement sous l’aisselle et sur le côté du dos. Le grand dorsal, le trapèze moyen et les rhomboïdes sont alors dans leur position la plus allongée. Seule l’omoplate bouge – la poitrine reste face au sol et le buste ne tourne pas. Pour vérifier : une seconde d’étirement à chaque répétition, et le tirage suivant part sans élan.",
+  "content.richCues.elbow-to-hip.text": "Coude près des côtes, en arc vers la hanche",
+  "content.richCues.elbow-to-hip.detail": "Le coude monte et recule le long des côtes, à environ un poing de distance, vers la hanche, et l’haltère suit un léger arc vers l’arrière – pas droit vers le haut. C’est l’extension de l’épaule bras près du corps, dans l’axe des fibres du grand dorsal, qui descendent du bras vers le bas du dos et le bassin. Un coude ouvert et un tirage vers la poitrine relèvent de l’abduction horizontale – le travail passe au haut du dos et au deltoïde postérieur. Pour vérifier : vous sentez le travail sur le côté du dos, sous l’aisselle.",
+  "content.richCues.elbow-to-hip.diagram.label": "Vers la hanche",
+  "content.richCues.hand-is-hook.text": "Avant-bras vertical, poignet droit – un crochet",
+  "content.richCues.hand-is-hook.detail": "Serrer fermement sans écraser, et laisser l’avant-bras pendre à peu près à la verticale pendant tout le tirage. Avant-bras vertical, la main n’est qu’un crochet entre l’haltère et le coude, et c’est le dos qui tire, au lieu que le biceps fasse monter la charge en curl. Poignet droit – pas enroulé. Pour vérifier : en haut, l’haltère est juste sous le coude, pas devant.",
+  "content.richCues.top-position.text": "En haut : coude juste derrière le buste, omoplate serrée",
+  "content.richCues.top-position.detail": "S’arrêter quand le coude dépasse juste la ligne du dos (bras à environ 20° derrière le buste) et que l’omoplate s’est rapprochée de la colonne – sans monter vers l’oreille. Le grand dorsal et le haut du dos sont alors raccourcis ; au-delà, l’haltère ne monte plus qu’en tournant le buste ou en haussant l’épaule. Pour vérifier : l’haltère est à côté des côtes basses et l’épaule loin de l’oreille.",
+  "content.richCues.no-twist.text": "Poitrine face au sol – ne pas ouvrir le buste",
+  "content.richCues.no-twist.detail": "Pendant tout le tirage, la poitrine reste face au sol ; seuls l’épaule, l’omoplate et le coude bougent. Tourner le tronc fait monter l’haltère plus haut sans extension de l’épaule – l’amplitude du grand dorsal diminue et le bas du dos subit une torsion. Dans les rowings à un bras, les obliques travaillent davantage pour empêcher cette rotation. Si vous devez tourner le buste pour finir une répétition, l’haltère est trop lourd.",
+  "content.richCues.pause-and-lower.text": "Tenir une seconde en haut, descendre en 2 s",
+  "content.richCues.pause-and-lower.detail": "Tirer en une seconde environ, tenir la position haute une seconde, et redescendre lentement en deux secondes environ jusqu’au bras tendu et à l’omoplate écartée – puis une seconde d’étirement. La pause montre que la charge est contrôlée, pas lancée, et la descente lente garde le dos sous tension. Souffler au tirage, inspirer à la descente, abdominaux gainés. Si vous ne pouvez pas marquer la pause en haut, la charge est trop lourde.",
+  "content.richCues.pause-and-lower.diagram.phases.0.label": "Tirage",
+  "content.richCues.pause-and-lower.diagram.phases.1.label": "Maintien",
+  "content.richCues.pause-and-lower.diagram.phases.2.label": "Descente",
+  "content.richCues.pause-and-lower.diagram.phases.3.label": "Étirement",
+  "content.setupCard.stance": "Pour tirer du bras droit : genou gauche et main gauche sur le banc, pied droit au sol un peu écarté sur le côté et en arrière, genou souple. Inverser pour le bras gauche.",
+  "content.setupCard.position": "À côté d’un banc plat, buste presque parallèle au sol. Bras d’appui tendu, main sous l’épaule ou juste devant. L’haltère pend à la verticale sous l’épaule qui travaille.",
+  "content.setupCard.machine.0.label": "Banc",
+  "content.setupCard.machine.0.value": "Plat (0°), hauteur standard (~45 cm)",
+  "content.setupCard.machine.1.label": "Genou sur le banc",
+  "content.setupCard.machine.1.value": "Sous la hanche, tibia à plat sur le coussin",
+  "content.setupCard.machine.2.label": "Prise",
+  "content.setupCard.machine.2.value": "Neutre – paume vers l’intérieur, poignée parallèle au banc"
+}

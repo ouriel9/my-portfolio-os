@@ -1,0 +1,67 @@
+{
+  "id": "romanian-deadlift",
+  "aliases": [
+    "RDL",
+    "Romanian deadlift",
+    "SDT roumain"
+  ],
+  "content.setup": [
+    "Partir debout : décrocher la barre de supports réglés à mi-cuisse, ou la soulever une fois du sol en soulevé de terre.",
+    "Pieds largeur de hanches, pointes droites ou légèrement ouvertes ; prise en pronation juste en dehors des cuisses, bras tendus.",
+    "Déverrouiller les genoux à environ 15–20° de flexion et garder cet angle pendant toute la série.",
+    "Dos neutre, côtes au-dessus du bassin, omoplates abaissées et non serrées ; barre contre les cuisses."
+  ],
+  "content.execution": [
+    "Inspirer et se gainer, puis envoyer les hanches droit vers l’arrière ; le buste bascule vers l’avant d’un seul bloc autour de l’articulation de la hanche.",
+    "La barre glisse le long des cuisses à la verticale du milieu du pied ; les tibias restent presque verticaux et l’angle du genou ne change pas.",
+    "S’arrêter avant que le bassin ne passe en rétroversion et que le bas du dos ne s’arrondisse – pour la plupart des gens, barre à mi-tibia ou juste sous le genou ; marquer un arrêt d’environ une seconde.",
+    "Pousser les hanches vers l’avant, vers la barre, jusqu’à être debout, hanches tendues – sans partir en arrière ni hausser les épaules."
+  ],
+  "content.cues": [
+    "Hanches en arrière, pas vers le bas",
+    "Genoux déverrouillés, angle fixe",
+    "Barre qui glisse le long des jambes",
+    "Dos neutre du début à la fin",
+    "S’arrêter avant la rétroversion du bassin",
+    "Hanches vers l’avant pour se relever"
+  ],
+  "content.mistakes": [
+    "Genoux qui se fléchissent davantage à la descente. Le mouvement devient un squat partiel : les quadriceps prennent le relais et les ischio-jambiers se relâchent au niveau du genou et perdent leur étirement ; fixer l’angle du genou et envoyer les hanches en arrière.",
+    "Chercher à toucher le sol. Au-delà du point où le bassin cesse de basculer, la profondeur supplémentaire vient de l’arrondi du bas du dos – les ischio-jambiers ne s’étirent pas davantage et la charge passe sur la colonne ; s’arrêter là où le bassin s’arrête.",
+    "Barre qui s’éloigne des jambes. Les bras pendent vers l’avant et le bras de levier sur les lombaires s’allonge ; engager les grands dorsaux et faire glisser la barre le long des cuisses.",
+    "Se plier à la taille au lieu d’envoyer les hanches en arrière. Les hanches restent au-dessus des talons, le poids passe sur les orteils et c’est le dos qui se plie au lieu de la hanche ; commencer chaque répétition en envoyant les hanches en arrière.",
+    "Partir en arrière ou hausser les épaules en haut. C’est une extension du bas du dos, pas une extension de hanche ; finir épaules au-dessus des hanches."
+  ],
+  "content.breathing": "Inspirer dans le ventre et se gainer debout, bloquer l’air pendant la descente et la pause en bas, et expirer une fois que la barre a dépassé les genoux à la remontée ; reprendre de l’air en haut avant chaque répétition.",
+  "content.notes": "RDL ou soulevé de terre : le RDL part du haut, le genou reste presque fixe (environ 15–20°) et la barre ne touche jamais le sol, si bien que les ischio-jambiers sont étirés sous charge à chaque répétition. Sur quatre exercices pour les ischio-jambiers, c’est le RDL qui a montré la plus forte activité des ischio-jambiers à la descente (McAllister 2014) ; le soulevé de terre conventionnel a davantage sollicité les fessiers et le droit fémoral (Lee 2018). Profondeur : c’est le bassin qui la fixe, pas la barre – avec des ischio-jambiers courts, l’arrêt se fait près du genou, et c’est très bien ainsi. Angle du genou : verrouillé, il laisse moins d’amplitude avant que le dos ne s’arrondisse ; plus fléchi, il déplace le travail vers les fessiers et les quadriceps. Prise : les sangles sont tout à fait acceptables – ce n’est pas la prise qui doit mettre fin à la série. Progression : atteindre le haut de la fourchette (10 répétitions), puis ajouter 2,5 kg.",
+  "content.tempo": "3-1-1-0 : une descente lente de 3 s garde les ischio-jambiers sous charge jusqu’au bout de l’étirement ; un arrêt d’environ 1 s en bas supprime le rebond ; montée en 1 s ; pas de maintien en haut.",
+  "content.richCues.start-standing.text": "Partir debout, barre décrochée à mi-cuisse",
+  "content.richCues.start-standing.detail": "Le soulevé de terre roumain part du haut : régler les supports à mi-cuisse, décrocher la barre et reculer d’un ou deux pas – ou la soulever une fois du sol en soulevé de terre. Chaque répétition commence alors par la descente vers l’étirement, et les disques ne touchent pas le sol avant la fin de la série, si bien que les ischio-jambiers n’ont aucun répit en bas. L’erreur fréquente : reposer la barre à chaque répétition – c’est alors un soulevé de terre classique.",
+  "content.richCues.soft-knees.text": "Genoux déverrouillés, 15–20° – et l’angle reste fixe",
+  "content.richCues.soft-knees.detail": "Déverrouiller les genoux à environ 15–20° de flexion et garder cet angle à la descente comme à la montée. Presque tout le mouvement se fait alors à la hanche, et les ischio-jambiers – qui passent aussi en arrière du genou – sont étirés par le haut. Un genou qui continue de fléchir à la descente relâche les ischio-jambiers au niveau du genou et transfère le travail aux quadriceps ; un genou complètement verrouillé réduit l’amplitude avant que le dos ne s’arrondisse. Pour vérifier : les tibias restent proches de la verticale et les genoux n’avancent pas pendant la descente.",
+  "content.richCues.soft-knees.diagram.label": "Genou fléchi de 15–20° (160–165°)",
+  "content.richCues.brace-breathe.text": "Inspirer et se gainer en haut, expirer après les genoux",
+  "content.richCues.brace-breathe.detail": "Avant chaque répétition, debout : inspirer dans le ventre et contracter les abdominaux, puis garder l’air et le gainage pendant la descente et la pause en bas. Expirer une fois que la barre a dépassé les genoux à la remontée, et reprendre de l’air en haut. La pression dans le tronc rigidifie la colonne, pour que le dos reste neutre pendant que les hanches se fléchissent. L’erreur fréquente : relâcher l’air en bas, précisément là où le dos est le plus chargé.",
+  "content.richCues.hips-back.text": "Envoyer les hanches droit en arrière, pas vers le bas",
+  "content.richCues.hips-back.detail": "Chaque répétition commence en envoyant les hanches en arrière, comme pour fermer une portière de voiture avec les fesses. Les hanches reculent et le buste bascule vers l’avant en même temps, comme une bascule qui pivote autour de l’articulation de la hanche – c’est cette flexion de hanche qui étire les ischio-jambiers et les fessiers sous charge. S’asseoir à la place déplace le travail vers les quadriceps. Pour vérifier : le poids se déplace légèrement vers les talons, et en bas, les hanches se trouvent en arrière des talons. L’erreur fréquente : se plier à la taille alors que les hanches restent au-dessus des talons.",
+  "content.richCues.bar-slides.text": "Faire glisser la barre le long des cuisses",
+  "content.richCues.bar-slides.detail": "La barre glisse sur l’avant des cuisses et, sous les genoux, reste à moins d’un centimètre des tibias, à la verticale du milieu du pied. Plus la barre est proche, plus le bras de levier sur les lombaires est court et plus c’est la hanche qui travaille. Ce sont les grands dorsaux qui s’en chargent : pousser la barre vers les jambes bras tendus, omoplates abaissées – ni serrées, ni tombant vers l’avant. Pour vérifier : la barre ne part jamais en avant des genoux.",
+  "content.richCues.bar-slides.diagram.label": "Contre les jambes, à la verticale du milieu du pied",
+  "content.richCues.long-spine.text": "Dos neutre, nuque dans son prolongement",
+  "content.richCues.long-spine.detail": "Du coccyx à l’arrière de la tête, la colonne garde la même forme – le buste s’incline, mais il ne se plie pas. Laisser le regard descendre vers le sol, un ou deux mètres devant, au lieu de relever la tête vers le miroir. Si le bas du dos s’arrondit, le bassin cesse de basculer vers l’avant, les ischio-jambiers cessent de s’étirer et la charge passe sur les vertèbres et les disques. Pour vérifier : un bâton posé le long du dos reste au contact de la tête, du milieu des omoplates et du coccyx pendant toute la descente.",
+  "content.richCues.stretch-depth.text": "Descendre jusqu’à l’arrêt du bassin – pas jusqu’au sol",
+  "content.richCues.stretch-depth.detail": "Ne descendre que tant que le bassin continue de reculer et de basculer vers l’avant, dos neutre. Le point où le bassin s’arrête et commence à passer en rétroversion marque le bas du mouvement – pour la plupart des gens, barre à mi-tibia ou juste sous le genou. Au-delà, chaque centimètre vient de l’arrondi du dos, pas de l’étirement des ischio-jambiers. Vous devez sentir un net étirement de l’arrière des genoux jusqu’aux ischions. L’erreur fréquente : chercher à toucher le sol.",
+  "content.richCues.slow-lower.text": "Descendre en 3 secondes, puis marquer une courte pause",
+  "content.richCues.slow-lower.detail": "Trois secondes de descente et un arrêt d’environ une seconde en bas, sans rebond. La descente lente garde les ischio-jambiers sous charge jusqu’au bout de l’étirement et laisse le temps de s’arrêter à la bonne profondeur ; l’arrêt supprime l’effet ressort de l’étirement, si bien que ce sont les muscles, et non l’élan, qui lancent la remontée. Puis se relever en une seconde environ. L’erreur fréquente : se laisser tomber en bas et rebondir pour remonter.",
+  "content.richCues.slow-lower.diagram.phases.0.label": "Descente",
+  "content.richCues.slow-lower.diagram.phases.1.label": "Pause",
+  "content.richCues.slow-lower.diagram.phases.2.label": "Montée",
+  "content.richCues.hips-forward.text": "Pousser les hanches vers l’avant, sans partir en arrière",
+  "content.richCues.hips-forward.detail": "Remonter en poussant les hanches vers l’avant, vers la barre : le buste se redresse parce que la hanche s’étend – la bascule de la descente, en sens inverse – et non en tirant les épaules en arrière avec les lombaires. Finir hanches tendues et épaules au-dessus des hanches ; les fessiers assurent la dernière partie. Partir en arrière ou hausser les épaules n’ajoute aucune extension de hanche, cela ne fait que cambrer le bas du dos. Pour vérifier : en haut, la position est exactement la même que debout sans barre.",
+  "content.setupCard.stance": "Pieds largeur de hanches, pointes droites ou légèrement ouvertes ; genoux déverrouillés (environ 15–20°), angle fixe pendant toute la série.",
+  "content.setupCard.position": "Partir debout, barre contre les cuisses ; mains juste en dehors des cuisses, en double pronation ; omoplates abaissées, non serrées.",
+  "content.setupCard.machine.0.label": "Supports",
+  "content.setupCard.machine.0.value": "Environ à mi-cuisse – décrocher en fléchissant légèrement les genoux, puis reculer de 1–2 pas",
+  "content.setupCard.machine.1.label": "Prise",
+  "content.setupCard.machine.1.value": "Pronation, juste en dehors des cuisses ; des sangles si la prise lâche avant les jambes"
+}

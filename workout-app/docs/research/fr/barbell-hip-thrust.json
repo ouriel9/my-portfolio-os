@@ -1,0 +1,65 @@
+{
+  "id": "barbell-hip-thrust",
+  "aliases": [
+    "Hip thrust",
+    "Pont fessier sur banc",
+    "Relevé de bassin sur banc"
+  ],
+  "content.setup": [
+    "S’asseoir au sol, dos contre le grand côté d’un banc plat d’environ 40–45 cm de haut, le bord juste sous la pointe inférieure des omoplates ; le banc est calé contre un mur ou un rack.",
+    "Faire rouler une barre munie d’un manchon de protection sur les jambes jusqu’au pli de la hanche, juste sous les reliefs osseux à l’avant du bassin (épines iliaques antérieures).",
+    "Pieds à plat, écartés entre la largeur des hanches et celle des épaules, pointes ouvertes d’environ 15°, placés de façon à avoir les tibias verticaux en haut.",
+    "Tenir la barre à deux mains juste en dehors des hanches, uniquement pour l’empêcher de rouler."
+  ],
+  "content.execution": [
+    "Inspirer et se gainer ; rentrer légèrement le menton et regarder devant soi, pas le plafond.",
+    "Pousser avec les talons et le milieu du pied, genoux dans l’axe des orteils, et monter les hanches ; le buste pivote sur le bord du banc et la tête suit le mouvement.",
+    "S’arrêter quand épaules, hanches et genoux forment une ligne droite parallèle au sol : côtes basses et légère rétroversion du bassin, pour que la fin du mouvement vienne de la hanche et non d’une cambrure lombaire ; tenir 2 secondes.",
+    "Redescendre en deux secondes environ jusqu’à ce que les hanches soient environ 30 cm plus bas et les disques juste au-dessus du sol, puis enchaîner sans les poser."
+  ],
+  "content.cues": [
+    "Bord du banc sous les omoplates",
+    "Tibias verticaux en haut",
+    "Menton rentré, regard devant",
+    "Pousser avec les talons",
+    "Côtes basses, légère rétroversion en haut",
+    "S’arrêter à la ligne droite, pas au-delà"
+  ],
+  "content.mistakes": [
+    "Cambrer le bas du dos en haut. Les côtes s’ouvrent et la fin du mouvement vient d’une extension lombaire au lieu de la hanche – les fessiers manquent la position la plus chargée et la colonne est comprimée ; côtes basses, menton rentré et légère rétroversion du bassin.",
+    "Pieds trop loin ou trop près. Trop loin, le genou est plus tendu et les ischio-jambiers travaillent davantage ; trop près, la poussée passe sur les orteils et les quadriceps ; les placer de façon à avoir les tibias verticaux en haut.",
+    "Banc trop haut dans le dos. Prendre appui sur la nuque ou le haut des épaules fait glisser et charge la nuque ; le bord doit se trouver juste sous la pointe inférieure des omoplates.",
+    "S’arrêter avant l’extension complète de la hanche. C’est en haut que cet exercice charge le plus les fessiers, donc une répétition écourtée passe à côté ; monter jusqu’à la ligne droite et tenir.",
+    "Genoux qui rentrent. Les fessiers font aussi tourner la cuisse vers l’extérieur, donc laisser les genoux rentrer leur retire du travail et met le genou en contrainte ; garder les genoux dans l’axe des orteils."
+  ],
+  "content.breathing": "Inspirer et se gainer en bas, bloquer la respiration pendant la poussée et le maintien de 2 s en haut, et expirer à la descente ; reprendre de l’air en bas.",
+  "content.notes": "Où se situe l’effort : le hip thrust est le plus difficile en haut, en extension complète de hanche avec le genou fléchi à 90° – les ischio-jambiers, qui croisent aussi le genou, y sont relâchés, si bien que les fessiers assurent l’essentiel de l’extension de hanche. Il a davantage activé les fessiers que le squat arrière (Contreras 2015), pourtant neuf semaines de l’un ou de l’autre ont développé les fessiers de façon identique, et le squat a en plus davantage développé les quadriceps et les adducteurs (Plotkin 2023) : plus d’activité EMG ne veut pas dire plus d’hypertrophie. Pieds : plus éloignés, ils déplacent le travail vers les ischio-jambiers et le retirent aux quadriceps (Krause Neto 2019). Matériel : un banc d’environ 40 cm de haut, un manchon de barre épais et des disques de 45 cm pour que la barre passe au-dessus des hanches en bas. Progression : ajouter 5 kg dès que chaque série atteint 12 répétitions avec un maintien complet de 2 s.",
+  "content.tempo": "2-0-1-2 : descente en 2 s, pas de pause en bas (les disques ne touchent pas le sol), poussée en 1 s et maintien de 2 s en extension complète de hanche – c’est en haut que les fessiers travaillent le plus dans cet exercice.",
+  "content.richCues.bench-contact.text": "Bord du banc juste sous la pointe des omoplates",
+  "content.richCues.bench-contact.detail": "S’asseoir de façon à avoir le bord du banc juste sous la pointe inférieure des omoplates, à peu près à hauteur de la bande du soutien-gorge. C’est le pivot : le buste tourne autour pendant que les hanches montent, et les omoplates reposent tranquillement sur le banc – sans remonter vers les oreilles. Un banc sous la nuque ou le haut des épaules fait glisser et charge la nuque. Caler le banc contre un mur ou un rack lourd pour qu’il ne bouge pas. Pour vérifier : en haut, le haut du dos repose de façon stable et la nuque est libre.",
+  "content.richCues.bar-in-crease.text": "Barre protégée au pli de hanche ; les mains la stabilisent",
+  "content.richCues.bar-in-crease.detail": "Faire rouler la barre sur les jambes jusqu’à ce qu’elle se loge dans le pli entre les cuisses et le ventre, juste sous les reliefs osseux à l’avant des hanches. Utiliser un manchon épais ou une serviette pliée – la barre appuie sur l’os et peut laisser des bleus. Les mains la tiennent juste en dehors des hanches uniquement pour l’empêcher de rouler ; elles ne soulèvent pas. Avec des charges lourdes, des disques de taille standard (45 cm) permettent à la barre de passer au-dessus des hanches en bas.",
+  "content.richCues.feet-shins-vertical.text": "Placer les pieds : tibias verticaux en haut",
+  "content.richCues.feet-shins-vertical.detail": "Faire une répétition d’essai et regarder les tibias en haut : ils doivent être proches de la verticale, genoux fléchis à environ 90°. Les ischio-jambiers, qui croisent aussi l’arrière du genou, sont alors relativement relâchés, et les fessiers assurent l’essentiel de l’extension de hanche. Des pieds plus éloignés tendent davantage le genou et déplacent le travail vers les ischio-jambiers ; des pieds plus rapprochés envoient la poussée sur les orteils et les quadriceps. Ajuster de quelques centimètres à la fois.",
+  "content.richCues.chin-tuck.text": "Menton rentré, regard devant vers les genoux",
+  "content.richCues.chin-tuck.detail": "Rentrer légèrement le menton et regarder devant soi pendant toute la répétition, pour que la tête suive le buste – en haut, le regard est sur les genoux, pas au plafond. La tête vers l’avant, les côtes restent basses et le buste pivote autour du banc d’un seul bloc. Rejeter la tête en arrière soulève les côtes et entraîne le bas du dos dans une cambrure, précisément en haut. Pour vérifier : le menton reste à la même distance de la poitrine pendant toute la répétition.",
+  "content.richCues.drive-heels.text": "Pousser talons et milieu du pied, genoux ouverts",
+  "content.richCues.drive-heels.detail": "Appuyer dans le sol avec les talons et le milieu du pied, toute la plante au sol. Pousser avec les orteils déplace le travail vers les quadriceps et peut faire décoller les talons. Genoux dans l’axe des orteils, légèrement ouverts : les fessiers font aussi tourner la cuisse vers l’extérieur, donc des genoux qui rentrent leur retirent du travail et mettent le genou en contrainte. Pour vérifier : même en haut, les orteils peuvent bouger librement dans les chaussures.",
+  "content.richCues.hips-full-extension.text": "Monter jusqu’à aligner épaules, hanches et genoux",
+  "content.richCues.hips-full-extension.detail": "Pousser les hanches vers le haut jusqu’à ce qu’épaules, hanches et genoux soient alignés, à peu près parallèles au sol – extension complète de la hanche. C’est là que les fessiers travaillent le plus dans cet exercice, donc une répétition qui s’arrête avant passe à côté de l’essentiel. Ne pas monter au-dessus de la ligne : tout ce qui dépasse vient d’une cambrure lombaire, pas de la hanche. Pour vérifier : de profil, le corps est plat comme un dessus de table des épaules aux genoux.",
+  "content.richCues.ribs-down-tuck.text": "Côtes basses et légère rétroversion du bassin en haut",
+  "content.richCues.ribs-down-tuck.detail": "En haut, garder les côtes basses et basculer légèrement le bassin vers l’arrière, comme pour rapprocher la boucle de ceinture du menton. La rétroversion du bassin est une extension de hanche, donc la fin du mouvement vient des fessiers – et non d’une cambrure lombaire qui ne fait que donner l’illusion de monter plus haut. Le changement est minime : quelques centimètres, pas un enroulement du dos. L’erreur fréquente : sentir l’effort dans les lombaires plutôt que dans les fessiers – signe que le dos se cambre.",
+  "content.richCues.squeeze-and-lower.text": "Tenir 2 secondes en haut, descendre en 2 secondes",
+  "content.richCues.squeeze-and-lower.detail": "Monter en une seconde environ, tenir la ligne droite 2 secondes, puis redescendre en deux secondes environ jusqu’à ce que les disques touchent presque le sol – et enchaîner directement la répétition suivante, sans les poser. Le maintien garantit que la hanche a vraiment atteint l’extension complète, et la descente contrôlée garde les fessiers sous charge. Inspirer et se gainer en bas, bloquer la respiration pendant la poussée et le maintien, et expirer à la descente.",
+  "content.richCues.squeeze-and-lower.diagram.phases.0.label": "Montée",
+  "content.richCues.squeeze-and-lower.diagram.phases.1.label": "Maintien",
+  "content.richCues.squeeze-and-lower.diagram.phases.2.label": "Descente",
+  "content.setupCard.stance": "Pieds à plat, entre largeur de hanches et largeur d’épaules, pointes légèrement ouvertes (~15°) ; placés de façon qu’en haut les tibias soient verticaux et les genoux fléchis à environ 90°.",
+  "content.setupCard.position": "Assis au sol, dos contre le grand côté d’un banc plat, le bord juste sous la pointe inférieure des omoplates. Faire rouler la barre protégée sur les jambes jusqu’au pli de la hanche.",
+  "content.setupCard.machine.0.label": "Hauteur du banc",
+  "content.setupCard.machine.0.value": "~40–45 cm (environ hauteur de genou) ; contre un mur ou un rack pour qu’il ne glisse pas",
+  "content.setupCard.machine.1.label": "Point d’appui",
+  "content.setupCard.machine.1.value": "Bord du banc juste sous la pointe inférieure des omoplates",
+  "content.setupCard.machine.2.label": "Barre",
+  "content.setupCard.machine.2.value": "Manchon épais ou serviette pliée ; disques de taille standard (45 cm) pour que la barre passe au-dessus des hanches"
+}

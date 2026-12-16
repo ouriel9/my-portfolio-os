@@ -1,0 +1,72 @@
+{
+  "id": "seated-cable-row",
+  "aliases": [
+    "Rowing assis à la poulie basse",
+    "Tirage au triangle",
+    "Seated row"
+  ],
+  "content.setup": [
+    "Accrocher une poignée triangle (prise serrée, neutre) à la poulie basse et régler la charge.",
+    "S’asseoir, les pieds entiers sur les cale-pieds, genoux fléchis d’environ 20–30° – pas verrouillés.",
+    "Saisir la poignée et reculer jusqu’à ce que les bras soient tendus et que la charge décolle de la pile.",
+    "S’asseoir bien droit sur les ischions : poitrine sortie, cambrure naturelle du bas du dos, épaules loin des oreilles."
+  ],
+  "content.execution": [
+    "Partir de l’étirement : bras tendus dans l’axe du câble, omoplates glissées vers l’avant, buste droit ou incliné jusqu’à 10–15° vers l’avant à partir des hanches – colonne allongée.",
+    "Ramener le buste à la verticale dès le début du tirage et tirer les coudes droit vers l’arrière, près des côtes.",
+    "Finir poignée contre le haut de l’abdomen, coudes juste derrière le buste, omoplates serrées et abaissées ; tenir 1 s.",
+    "Revenir en 2 s environ : les bras se tendent, et ce n’est qu’à la fin que les omoplates glissent vers l’avant dans l’étirement ; 1 s dans cette position."
+  ],
+  "content.cues": [
+    "Colonne allongée, poitrine sortie",
+    "Étirement : omoplates en avant, dos non arrondi",
+    "Coudes en arrière, près du corps",
+    "Poignée vers le haut de l’abdomen",
+    "Omoplates serrées et basses, pas haussées",
+    "Buste presque immobile, jamais en arrière"
+  ],
+  "content.mistakes": [
+    "Balancer le buste et se coucher en arrière. L’élan venu des hanches déplace la charge à la place du dos, et le bas du dos encaisse ; le buste revient à la verticale et pas au-delà, et si une répétition oblige à se pencher en arrière, alléger la charge.",
+    "Arrondir le bas du dos pour aller chercher plus loin. L’étirement passe des muscles à la colonne, tirée en flexion sous charge ; l’allonge vient des omoplates, sans que le dos se courbe.",
+    "Épaules qui montent aux oreilles pendant le tirage. Les omoplates s’élèvent au lieu de reculer, et le trapèze supérieur prend une partie du travail ; finir omoplates serrées et abaissées.",
+    "Bras jamais tendus à l’avant. Sans étirement complet, les omoplates ne glissent jamais vers l’avant et le grand dorsal n’atteint jamais sa position allongée ; revenir bras tendus et omoplates en avant à chaque répétition.",
+    "Tirer haut vers la poitrine, coudes ouverts. Le bras travaille en abduction horizontale et le travail passe aux deltoïdes postérieurs et aux trapèzes ; avec le triangle, tirer vers le haut de l’abdomen, coudes près du corps."
+  ],
+  "content.breathing": "Inspirer dans l’étirement et gainer avant de tirer ; souffler quand la poignée arrive à l’abdomen ; inspirer de nouveau en revenant vers l’avant. Garder les abdominaux gainés en soufflant pour que le buste ne bascule pas.",
+  "content.notes": "Poignée et écartement : avec le triangle, les coudes restent près du corps et le bras travaille en extension de l’épaule – l’accent est mis sur le grand dorsal. Une barre large en pronation ouvre les coudes : dans une étude, la prise serrée activait davantage le grand dorsal, et la prise large davantage le trapèze supérieur et moyen. Omoplates mobiles ou fixes : on peut aussi garder les omoplates serrées toute la série et ne bouger que les bras ; l’activité musculaire est similaire, donc choisir selon l’objectif – des omoplates mobiles entraînent les muscles scapulaires sur toute leur amplitude. Tirage horizontal ou vertical : le tirage horizontal sollicite le grand dorsal à peu près autant, et davantage le trapèze moyen et les rhomboïdes. Le bas du dos fatigue en premier ? Garder le buste parfaitement droit et immobile. Paliers de 5–7 kg sur la pile : ajouter d’abord des répétitions.",
+  "content.tempo": "2-1-1-1 : retour vers l’avant en 2 s, 1 s dans l’étirement omoplates en avant, tirage en 1 s, et 1 s omoplates serrées et abaissées – les deux pauses suppriment le balancement.",
+  "content.richCues.soft-knees.text": "Pieds sur les cale-pieds, genoux fléchis à 20–30°",
+  "content.richCues.soft-knees.detail": "Pieds entiers sur les cale-pieds, écartés de la largeur des hanches, genoux fléchis d’environ 20–30° et sans changement pendant la série. Des genoux verrouillés mettent les ischio-jambiers en tension, ce qui fait basculer le bassin en arrière et arrondit le bas du dos précisément dans l’étirement. Pour vérifier : en position étirée, vous pouvez encore vous tenir droit, avec une légère cambrure naturelle du bas du dos.",
+  "content.richCues.sit-tall.text": "Assis bien droit sur les ischions, poitrine sortie",
+  "content.richCues.sit-tall.detail": "S’asseoir sur les ischions, sortir la poitrine et garder une légère cambrure naturelle du bas du dos pendant toute la série. Une colonne neutre donne aux muscles du dos une base stable pour tirer, alors qu’un dos qui s’arrondit sous charge est tiré en flexion par la pile. Pour vérifier : une main posée sur le bas du dos sent un léger creux – ni plat, ni arrondi.",
+  "content.richCues.reach-stretch.text": "Étirement : omoplates en avant, colonne allongée",
+  "content.richCues.reach-stretch.detail": "Au début de chaque répétition, les bras sont tendus dans l’axe du câble et les omoplates glissent vers l’avant autour de la cage thoracique. Cela étire le trapèze moyen et les rhomboïdes et place le grand dorsal dans sa position la plus allongée de l’exercice. L’allonge vient des omoplates, pas de la flexion de la colonne : arrondir le dos pour aller plus loin déplace l’étirement des muscles vers la colonne. Pour vérifier : la distance entre la poitrine et le bassin ne change pas – seules les épaules avancent.",
+  "content.richCues.torso-15.text": "Buste presque immobile : 10–15° vers l’avant au plus",
+  "content.richCues.torso-15.detail": "Dans l’étirement, une légère inclinaison vers l’avant à partir des hanches, jusqu’à 10–15° environ, colonne allongée, est acceptable ; le buste revient à la verticale tôt dans le tirage et ne la dépasse jamais. L’inclinaison ajoute un peu d’étirement, mais ce n’est pas le moteur : se coucher en arrière et balancer le buste transforment la répétition en coup de hanches, et le bas du dos encaisse. Pour vérifier : en fin de tirage, le buste est droit, au plus 5° en arrière. Si vous ne pouvez pas finir une répétition sans vous pencher en arrière, la charge est trop lourde.",
+  "content.richCues.torso-15.diagram.good.label": "~15°",
+  "content.richCues.torso-15.diagram.bad.label": "45° – balancement",
+  "content.richCues.torso-15.diagram.goodLabel": "Légère inclinaison",
+  "content.richCues.torso-15.diagram.badLabel": "Buste balancé",
+  "content.richCues.pull-with-elbows.text": "Coudes en arrière près du corps, mains en crochet",
+  "content.richCues.pull-with-elbows.detail": "Les coudes reculent droit le long des côtes, les bras près du corps, les avant-bras dans l’axe du câble. C’est l’extension de l’épaule – l’action du grand dorsal dans cette direction. Des coudes qui s’ouvrent transfèrent le travail vers les trapèzes : dans une étude, la prise serrée activait davantage le grand dorsal, et la prise large davantage le trapèze supérieur et moyen. L’erreur fréquente : enrouler les poignets et tirer avec les mains.",
+  "content.richCues.handle-to-ribs.text": "Poignée vers le haut de l’abdomen, coudes derrière",
+  "content.richCues.handle-to-ribs.detail": "Tirer le triangle vers le haut de l’abdomen, juste sous le sternum, jusqu’à ce que les coudes passent légèrement derrière la ligne du dos. Le bras est alors en extension au-delà du corps et le grand dorsal est raccourci. Tirer haut vers la poitrine soulève et ouvre les coudes – le travail passe aux deltoïdes postérieurs et aux trapèzes. Pour vérifier : en fin de tirage, les poings touchent le haut de l’abdomen et les avant-bras longent les flancs.",
+  "content.richCues.squeeze-no-shrug.text": "Fin : omoplates serrées et basses 1 s, sans hausser",
+  "content.richCues.squeeze-no-shrug.detail": "Poignée à l’abdomen, rapprocher les omoplates de la colonne en les abaissant légèrement, et tenir une seconde. C’est la part du trapèze moyen et des rhomboïdes, et le maintien montre que c’est le dos, et non l’élan, qui contrôle la charge. Hausser les épaules vers les oreilles fait travailler le trapèze supérieur au lieu de reculer les omoplates. Pour vérifier : pendant le maintien, la nuque est longue et les épaules loin des oreilles.",
+  "content.richCues.slow-return.text": "Revenir en 2 s – ne pas se laisser tirer par la charge",
+  "content.richCues.slow-return.detail": "Après le maintien, les bras se tendent lentement vers l’avant, et ce n’est qu’à la fin que les omoplates glissent vers l’avant dans l’étirement ; tenir une seconde. Le retour lent garde le dos sous tension pendant le trajet vers l’avant, et la pause dans l’étirement supprime le balancement. Quand la charge arrache les bras, les épaules et le bas du dos sont tirés brusquement vers l’avant. Pour vérifier : les plaques ne claquent pas entre les répétitions.",
+  "content.richCues.slow-return.diagram.phases.0.label": "Tirage",
+  "content.richCues.slow-return.diagram.phases.1.label": "Contraction",
+  "content.richCues.slow-return.diagram.phases.2.label": "Retour",
+  "content.richCues.slow-return.diagram.phases.3.label": "Étirement",
+  "content.richCues.breathing.text": "Souffler en tirant, inspirer en revenant vers l’avant",
+  "content.richCues.breathing.detail": "Inspirer dans l’étirement et gainer avant de tirer, souffler quand la poignée arrive à l’abdomen, et inspirer de nouveau en revenant vers l’avant. Un tronc gainé garde le buste immobile : le mouvement reste dans les épaules et les omoplates au lieu de devenir un balancement. Sur les séries longues, respirer à chaque répétition.",
+  "content.setupCard.stance": "Assis bien droit sur les ischions, pieds entiers sur les cale-pieds, écartés de la largeur des hanches, genoux fléchis à 20–30° et fixes pendant toute la série.",
+  "content.setupCard.position": "S’asseoir à l’avant du banc, saisir la poignée et reculer jusqu’à ce que les bras soient tendus et que la charge décolle de 2–3 cm de la pile, buste droit ou légèrement incliné vers l’avant. C’est la bonne distance pour toute la série.",
+  "content.setupCard.machine.0.label": "Accessoire",
+  "content.setupCard.machine.0.value": "Poignée triangle (prise serrée, neutre – paumes face à face)",
+  "content.setupCard.machine.1.label": "Hauteur de poulie",
+  "content.setupCard.machine.1.value": "Poste fixe – la poulie est basse, juste au-dessus des cale-pieds, et le câble arrive presque à l’horizontale vers le haut de l’abdomen. Sur une poulie réglable, la placer à cette hauteur",
+  "content.setupCard.machine.2.label": "Cale-pieds",
+  "content.setupCard.machine.2.value": "Milieu du pied sur le cale-pied ; s’il y a plusieurs hauteurs, choisir celle qui permet de garder les genoux souples et le dos droit"
+}

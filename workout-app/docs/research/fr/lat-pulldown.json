@@ -1,0 +1,71 @@
+{
+  "id": "lat-pulldown",
+  "aliases": [
+    "Tirage poitrine",
+    "Tirage vertical prise large",
+    "Lat pulldown"
+  ],
+  "content.setup": [
+    "Régler les boudins pour que les cuisses soient bien calées dessous, genoux à environ 90°, pieds à plat au sol.",
+    "Debout, saisir la barre en pronation à environ 1,5 × la largeur des épaules, pouces refermés, et s’asseoir en la tenant.",
+    "Incliner le buste d’environ 10–20° vers l’arrière à partir des hanches, poitrine sortie, bras tendus au-dessus de la tête – les épaules montent sous l’effet de la charge : c’est l’étirement."
+  ],
+  "content.execution": [
+    "Abaisser les omoplates, loin des oreilles, bras encore tendus – la barre descend de quelques centimètres.",
+    "Tirer les coudes vers le bas et légèrement vers l’arrière, le long du corps, en direction des hanches, la barre suivant une trajectoire presque verticale devant le visage.",
+    "Finir barre en haut de la poitrine (au niveau des clavicules), omoplates abaissées et légèrement serrées – l’inclinaison du buste ne change pas.",
+    "Tenir 1 s, puis remonter sous contrôle en 3 s environ jusqu’aux bras tendus, les épaules montant dans l’étirement."
+  ],
+  "content.cues": [
+    "Buste incliné de 10–20°, puis angle fixe",
+    "Omoplates abaissées avant de plier les coudes",
+    "Coudes le long du corps, vers les hanches",
+    "Barre en haut de la poitrine, jamais derrière la nuque",
+    "Étirement complet en haut, sans balancer"
+  ],
+  "content.mistakes": [
+    "Se pencher loin en arrière et balancer le buste. Au-delà de 20° environ, le tirage devient un rowing – dans une étude, une inclinaison de 30° augmentait l’activité des deltoïdes postérieurs sans augmenter celle du grand dorsal ; fixer une inclinaison de 10–20° et alléger la charge.",
+    "Tirer la barre derrière la nuque. Cela impose une abduction extrême de l’épaule en rotation externe, nuque fléchie, et le grand dorsal travaillait moins qu’en tirant vers la poitrine ; toujours tirer devant le visage.",
+    "Épaules aux oreilles pendant le tirage. Les omoplates ne s’abaissent jamais, les coudes n’arrivent jamais le long du corps et les bras font l’essentiel du travail ; commencer chaque répétition en abaissant les omoplates.",
+    "Écourter l’étirement en haut. Sans bras tendus ni épaules qui remontent, le grand dorsal n’atteint jamais sa position allongée ; revenir bras complètement tendus à chaque répétition.",
+    "Laisser les plaques retomber entre les répétitions. Le muscle perd sa tension précisément dans l’étirement ; garder le câble tendu et prendre 3 s pour remonter."
+  ],
+  "content.breathing": "Inspirer en haut, dans l’étirement, et gainer ; souffler pendant le tirage et inspirer de nouveau quand la barre remonte. Garder les abdominaux gainés en soufflant pour que le buste ne bascule pas.",
+  "content.notes": "Prise : entre 1 et 2 × la largeur des épaules, le grand dorsal travaille à peu près autant, c’est avec la prise la plus large que l’on est le moins fort, et la prise en pronation activait davantage le grand dorsal que la prise en supination. Choisir la largeur qui permet aux coudes de descendre complètement le long du corps. Une prise neutre serrée est une bonne alternative – les coudes passent devant le corps au lieu de s’ouvrir sur les côtés. Inclinaison du buste : 10–20° seulement. Tirer avec le buste à 30° ou plus revient à faire un rowing haut, qui transfère le travail vers les deltoïdes postérieurs et le haut du dos. Tirage vertical et traction : le mouvement et l’activité musculaire sont proches de la traction en supination, mais ici la charge peut être inférieure au poids du corps – un bon moyen de progresser vers les tractions.",
+  "content.tempo": "3-0-1-1 : retour en 3 s jusqu’aux bras tendus et à l’étirement complet, sans pause, tirage en 1 s, et 1 s de maintien en haut de la poitrine – le maintien supprime l’élan.",
+  "content.richCues.thigh-pad.text": "Boudins bien calés, pieds à plat au sol",
+  "content.richCues.thigh-pad.detail": "Régler les boudins pour que les cuisses soient bien calées dessous – sans jeu, sans écrasement ; genoux à environ 90°, pieds à plat au sol. Les boudins servent d’ancrage : sans eux, une charge lourde soulève le corps du siège au lieu de faire descendre la barre. Pour vérifier : sur un tirage difficile, les fessiers restent sur le siège.",
+  "content.richCues.grip.text": "Prise en pronation, environ 1,5 × la largeur des épaules",
+  "content.richCues.grip.detail": "Debout, saisir la barre en pronation, pouces refermés, et s’asseoir en la tenant. Entre 1 et 2 × la largeur des épaules, le grand dorsal travaille à peu près autant, mais la prise la plus large réduit la force de tirage, et la prise en pronation activait davantage le grand dorsal que la prise en supination. Choisir donc la largeur qui permet aux coudes de descendre complètement le long du corps. Pour vérifier : barre à la poitrine, vu de face, les avant-bras sont presque verticaux.",
+  "content.richCues.lean-back.text": "Buste incliné de 10–20° en arrière, angle fixe",
+  "content.richCues.lean-back.detail": "Incliner le buste vers l’arrière à partir des hanches, d’environ 10–20° par rapport à la verticale, et garder cet angle pendant toute la série. Cette légère inclinaison laisse à la barre la place de passer devant le visage jusqu’au haut de la poitrine. S’incliner davantage transforme le tirage en rowing : dans une étude, une inclinaison de 30° augmentait l’activité des deltoïdes postérieurs sans augmenter celle du grand dorsal, et le balancement ajoute de l’élan. Pour vérifier : la tête et les épaules ne bougent ni vers l’avant ni vers l’arrière pendant la répétition.",
+  "content.richCues.lean-back.diagram.label": "Légère inclinaison",
+  "content.richCues.chest-up.text": "Poitrine sortie, haut du dos non arrondi",
+  "content.richCues.chest-up.detail": "Sortir le sternum en étendant légèrement le haut du dos – pas en se penchant davantage à partir des hanches – et gainer les abdominaux. Quand le haut du dos s’arrondit, les omoplates restent en avant et en haut, ne peuvent ni s’abaisser ni se serrer en fin de tirage, et la barre s’arrête au menton. Pour vérifier : en fin de tirage, la poitrine rejoint la barre et le haut du dos est droit.",
+  "content.richCues.blades-down-first.text": "D’abord abaisser les omoplates, ensuite les coudes",
+  "content.richCues.blades-down-first.detail": "En haut, bras tendus, la charge tire les épaules vers le haut et les omoplates pivotent vers le haut – c’est l’étirement. Commencer la répétition en abaissant les omoplates, loin des oreilles, bras encore tendus ; la barre descend de quelques centimètres, et ce n’est qu’ensuite que les coudes se fléchissent. Ainsi, le grand dorsal et le trapèze inférieur lancent le tirage, et les épaules ne restent pas haussées. L’erreur fréquente : tirer d’emblée avec les bras, épaules aux oreilles.",
+  "content.richCues.elbows-to-pockets.text": "Coudes vers le bas, le long du corps, vers les hanches",
+  "content.richCues.elbows-to-pockets.detail": "Les mains sont des crochets ; ce sont les coudes qui mènent – vers le bas et légèrement en arrière, jusqu’à arriver contre les côtes, légèrement en arrière de celles-ci. C’est l’adduction et l’extension de l’épaule, l’action principale du grand dorsal. Pour vérifier : en bas, les avant-bras sont presque verticaux de face comme de profil, coudes sous la barre. L’erreur fréquente : enrouler les poignets et tirer avec les mains – les avant-bras se fatiguent avant le dos.",
+  "content.richCues.to-upper-chest.text": "Barre en haut de la poitrine – jamais derrière la nuque",
+  "content.richCues.to-upper-chest.detail": "La barre descend selon une trajectoire presque verticale devant le visage jusqu’au niveau des clavicules, à quelques centimètres devant la poitrine ; la tête ne bascule que légèrement en arrière pour la laisser passer. Tirer derrière la nuque impose une abduction extrême de l’épaule en rotation externe et fléchit la nuque vers l’avant, et dans une étude, le grand dorsal y travaillait moins qu’en tirant devant. Pour vérifier : en bas, la barre est sous le menton et au-dessus du sternum.",
+  "content.richCues.to-upper-chest.diagram.label": "Droit aux clavicules",
+  "content.richCues.squeeze.text": "Tenir 1 s en bas : omoplates abaissées et serrées",
+  "content.richCues.squeeze.detail": "Barre en haut de la poitrine, tenir une seconde : omoplates abaissées et légèrement serrées, coudes contre les côtes. Le maintien supprime l’élan et garde le grand dorsal sous tension en position raccourcie. Si vous ne pouvez pas tenir la barre à ce niveau sans rejeter le buste en arrière, la charge est trop lourde. L’erreur fréquente : faire rebondir la barre sur la poitrine pour remonter aussitôt.",
+  "content.richCues.slow-return.text": "Laisser remonter la barre en 3 s, jusqu’aux bras tendus",
+  "content.richCues.slow-return.detail": "Laisser la barre remonter sous contrôle pendant environ trois secondes : d’abord les coudes se tendent, et à la fin les épaules montent et les omoplates pivotent vers le haut – c’est là que les côtés du dos s’étirent. Le grand dorsal freine la charge en s’allongeant, et le câble reste tendu – les plaques ne se reposent pas. L’erreur fréquente : s’arrêter à mi-chemin et écourter l’étirement.",
+  "content.richCues.slow-return.diagram.phases.0.label": "Tirage",
+  "content.richCues.slow-return.diagram.phases.1.label": "Contraction",
+  "content.richCues.slow-return.diagram.phases.2.label": "Retour",
+  "content.richCues.breathing.text": "Souffler au tirage, inspirer quand la barre remonte",
+  "content.richCues.breathing.detail": "Inspirer en haut, dans l’étirement, et gainer ; souffler pendant le tirage et inspirer de nouveau quand la barre remonte. Les abdominaux restent gainés même pendant l’expiration, pour que le buste ne bascule pas. L’erreur fréquente : bloquer la respiration pendant toute la série.",
+  "content.setupCard.stance": "Pieds à plat au sol, écartés de la largeur des hanches ; genoux à environ 90°.",
+  "content.setupCard.position": "Assis face à la machine, cuisses calées sous les boudins ; le câble et la barre à la verticale au-dessus de la tête ou légèrement devant ; buste incliné de 10–20° en arrière.",
+  "content.setupCard.machine.0.label": "Boudins",
+  "content.setupCard.machine.0.value": "Bien calés sur les cuisses – sans jeu, sans écrasement",
+  "content.setupCard.machine.1.label": "Siège",
+  "content.setupCard.machine.1.value": "À une hauteur où les cuisses sont à peu près parallèles au sol et les pieds à plat",
+  "content.setupCard.machine.2.label": "Accessoire",
+  "content.setupCard.machine.2.value": "Barre droite longue (environ 120 cm)",
+  "content.setupCard.machine.3.label": "Prise",
+  "content.setupCard.machine.3.value": "Pronation, environ 60–70 cm entre les mains – soit à peu près 1,5 × la largeur des épaules"
+}

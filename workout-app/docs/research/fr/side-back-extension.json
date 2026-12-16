@@ -1,0 +1,68 @@
+{
+  "id": "side-back-extension",
+  "aliases": [
+    "Hyperextension latérale à 45°",
+    "Obliques au banc à lombaires",
+    "Flexion latérale à la chaise romaine"
+  ],
+  "content.setup": [
+    "Se placer de côté sur le banc à 45° : le côté de la hanche et le haut de la cuisse sur le coussin, son bord supérieur juste sous la crête iliaque, pour que la taille dépasse librement.",
+    "Jambes tendues, pieds sous le rouleau – l’un sur l’autre, ou le pied du dessus en arrière pour élargir l’appui.",
+    "Croiser les bras sur la poitrine ; le buste est bien de profil, une épaule à l’aplomb de l’autre.",
+    "Partir le corps aligné dans le prolongement du banc."
+  ],
+  "content.execution": [
+    "Descendre le buste latéralement vers le sol en deux secondes environ – les côtes du dessus s’éloignent de la hanche du dessus – jusqu’à sentir un étirement tout le long du flanc du dessus, soit environ 30–40° d’inclinaison latérale.",
+    "Marquer une pause d’une seconde en bas ; le bassin reste immobile sur le coussin.",
+    "Remonter en rapprochant les côtes du dessus de la hanche du dessus, passer l’alignement et le dépasser d’environ 10–15° vers le plafond ; tenir une seconde.",
+    "Pendant toute la répétition, le buste reste de profil – sans pivoter vers le sol ni vers le plafond, sans se pencher en avant ni en arrière. Terminer un côté, puis changer."
+  ],
+  "content.cues": [
+    "Coussin sous la crête iliaque",
+    "Buste de profil, une épaule au-dessus de l’autre",
+    "Côtes du dessus vers la hanche du dessus",
+    "Ni rotation, ni bascule vers l’avant",
+    "Le bassin reste sur le coussin",
+    "Autant de répétitions de chaque côté"
+  ],
+  "content.mistakes": [
+    "Tourner la poitrine vers le sol ou le plafond. La flexion n’est plus latérale – vers le sol, elle devient en partie une extension du dos, vers le plafond en partie un crunch – et la colonne se tord sous charge ; garder une épaule à l’aplomb de l’autre.",
+    "Se pencher en avant ou en arrière. Le tronc sort du plan latéral et le travail passe aux abdominaux ou aux extenseurs du dos ; le buste reste bien de profil et le corps dans l’alignement des jambes.",
+    "Coussin mal placé. Sur la taille ou les côtes, il bloque la flexion ; trop bas, le bassin bascule avec le tronc et les muscles de la hanche du dessus font une partie de la montée ; bord supérieur juste sous la crête iliaque.",
+    "Remonter sur l’élan depuis le bas. Le rebond transfère la charge des obliques vers les tissus passifs de la colonne en fin d’amplitude ; respecter le tempo 2-1-1-1 et n’ajouter qu’un disque léger.",
+    "Côtés déséquilibrés. Travailler un seul côté, ou faire plus de répétitions du côté fort, creuse l’écart ; commencer par le côté faible et faire le même nombre de répétitions des deux côtés."
+  ],
+  "content.breathing": "Expirer pendant la montée et le maintien en haut – les obliques sont aussi des muscles expirateurs, et l’expiration les aide à se raccourcir complètement ; inspirer à la descente.",
+  "content.notes": "Muscles sollicités : ceux du côté tourné vers le plafond – les obliques externe et interne ensemble (chacun, seul, fait aussi pivoter le tronc, dans des sens opposés ; ensemble, ils l’inclinent latéralement) et le carré des lombes (compté dans les lombaires), dont l’activité culminait précisément dans cette tâche, un relevé du tronc en position latérale (Andersson 1996). Ils s’allongent sous charge à la descente et se raccourcissent à la montée. Charge : un disque tenu contre la poitrine (à noter en lest, +kg) ; tenu plus haut, derrière la tête, il rend l’exercice plus difficile. N’ajouter de charge qu’après 15 répétitions propres par côté. L’exercice développe les muscles du flanc ; il ne fait pas fondre la graisse de la taille. Dos sensible : en cas de problème discal ou de douleur sacro-iliaque, commencer au poids du corps avec une petite amplitude, et arrêter si une douleur descend dans la jambe.",
+  "content.tempo": "2-1-1-1 : descente en 2 s jusqu’à l’étirement latéral, pause de 1 s à ce point, montée en 1 s environ et maintien de 1 s juste au-delà de l’alignement – un rebond à l’une ou l’autre extrémité transfère la charge des obliques vers la colonne.",
+  "content.richCues.pad-below-waist.text": "Bord haut du coussin juste sous la crête iliaque",
+  "content.richCues.pad-below-waist.detail": "Se placer de côté sur le banc : le côté de la hanche et le haut de la cuisse sur le coussin, son bord supérieur juste sous la crête iliaque – l’arête osseuse que l’on sent sur le côté, sous la taille. Les côtes et la taille restent ainsi libres de s’incliner, pendant que le bassin repose de façon stable. Sur la taille ou les côtes, le coussin bloque la flexion ; trop bas, le bassin bascule avec le tronc et les muscles de la hanche du dessus participent à la montée. Pour vérifier : la main sur la taille, le coussin se trouve en dessous, sur l’os.",
+  "content.richCues.feet-locked.text": "Jambes tendues, pieds bloqués sous le rouleau",
+  "content.richCues.feet-locked.detail": "Glisser les deux pieds sous le rouleau, jambes tendues : l’un sur l’autre, ou le pied du dessus en arrière et celui du dessous en avant – un appui plus large et plus stable. Des pieds stables sont l’ancrage qui permet au buste de bouger sans que le bassin glisse ni pivote. Pour vérifier : la position de départ tient quelques secondes sans basculer en avant ni en arrière.",
+  "content.richCues.start-line.text": "Partir le corps aligné, buste bien de profil",
+  "content.richCues.start-line.detail": "Au départ, jambes, hanches, épaules et tête forment une seule ligne droite, et le buste est bien de profil – tourné ni vers le sol ni vers le plafond. C’est seulement ainsi que la gravité incline le tronc latéralement, et que les muscles qui le relèvent sont les obliques et le carré des lombes du côté du dessus. Un buste tourné vers le sol en fait en partie une extension du dos ; tourné vers le plafond, en partie un crunch. Pour vérifier : l’épaule du dessus est exactement à l’aplomb de celle du dessous.",
+  "content.richCues.arms-load.text": "Bras croisés ; un disque seulement après 15 rép. propres",
+  "content.richCues.arms-load.detail": "Croiser les bras sur la poitrine, mains sur les épaules opposées, omoplates relâchées et non haussées. Le poids du haut du corps est déjà, à lui seul, une vraie charge. Quand 15 répétitions propres par côté deviennent faciles, serrer un disque léger contre la poitrine et le noter en lest (kg) ; tenu plus haut, derrière la tête, il rend l’exercice plus difficile. L’erreur fréquente : un disque trop lourd, qui entraîne élan et rotation.",
+  "content.richCues.no-twist.text": "S’incliner purement de côté, sans pivoter ni se pencher",
+  "content.richCues.no-twist.detail": "Le buste ne bouge que latéralement, comme s’il glissait entre deux vitres – l’une devant, l’autre derrière. Les obliques externe et interne d’un même côté font pivoter le tronc dans des sens opposés et, ensemble, l’inclinent latéralement ; sans rotation, les deux travaillent ensemble sur toute l’amplitude. Une rotation ou une bascule transfère le travail vers le dos ou le grand droit de l’abdomen, et ajoute une torsion à une colonne chargée. Pour vérifier : l’épaule du dessus reste à l’aplomb de celle du dessous pendant toute la répétition.",
+  "content.richCues.lower-slowly.text": "Descendre lentement jusqu’à l’étirement du flanc du dessus",
+  "content.richCues.lower-slowly.detail": "Descendre le buste vers le sol en deux secondes environ, les côtes s’éloignant de la hanche du dessus, jusqu’à sentir un étirement tout le long du flanc tourné vers le plafond – des côtes jusqu’à la hanche. Pour la plupart des gens, cela correspond à environ 30–40° d’inclinaison ; au-delà, le tronc se retrouve suspendu aux tissus de la colonne plutôt qu’aux muscles. Marquer une pause d’une seconde à ce point, le bassin immobile sur le coussin. La descente lente représente la moitié du travail : les muscles du flanc du dessus freinent le tronc en s’allongeant.",
+  "content.richCues.ribs-to-hip.text": "Remonter en rapprochant côtes et hanche du dessus",
+  "content.richCues.ribs-to-hip.detail": "Pour remonter, raccourcir le flanc du dessus : les côtes du dessus se rapprochent de la hanche du dessus, comme un accordéon qui se referme, pendant que le bassin reste immobile sur le coussin. Ce sont alors les obliques et le carré des lombes du côté du dessus qui relèvent le tronc. Si le bassin bascule avec le tronc, les muscles de la hanche du dessus font une partie de la montée. La contraction se sent le long du flanc et de la taille tournés vers le plafond, pas dans le bas du dos.",
+  "content.richCues.hold-top.text": "En haut, dépasser un peu l’alignement et tenir 1 s",
+  "content.richCues.hold-top.detail": "En fin de montée, continuer d’environ 10–15° au-delà de l’alignement vers le plafond et tenir une seconde. C’est là que le flanc du dessus est complètement raccourci, et le maintien garantit qu’on y est arrivé sous contrôle plutôt que sur l’élan. Expirer pendant la montée et le maintien – les obliques sont aussi des muscles expirateurs. Pour vérifier : si la pause d’une seconde en haut est impossible, ralentir la montée ou alléger la charge.",
+  "content.richCues.hold-top.diagram.phases.0.label": "Descente",
+  "content.richCues.hold-top.diagram.phases.1.label": "Étirement",
+  "content.richCues.hold-top.diagram.phases.2.label": "Montée",
+  "content.richCues.hold-top.diagram.phases.3.label": "Maintien",
+  "content.richCues.both-sides.text": "Autant de rép. des deux côtés, en commençant par le faible",
+  "content.richCues.both-sides.detail": "Enchaîner toutes les répétitions d’un côté, se retourner et faire le même nombre de l’autre. Commencer par le côté le plus faible, et ne pas faire plus de répétitions du côté fort que le côté faible n’en a réussi – ainsi l’écart ne se creuse pas. Noter les répétitions par côté. En cas de problème discal ou de douleur à l’articulation sacro-iliaque : poids du corps et petite amplitude, et arrêter si une douleur descend dans la jambe.",
+  "content.setupCard.stance": "De côté sur le banc à 45° : jambes tendues, pieds sous le rouleau – l’un sur l’autre, ou le pied du dessus en arrière.",
+  "content.setupCard.position": "Côté de la hanche et haut de la cuisse sur le coussin, son bord supérieur juste sous la crête iliaque ; buste de profil, une épaule à l’aplomb de l’autre, bras croisés sur la poitrine.",
+  "content.setupCard.machine.0.label": "Hauteur du coussin",
+  "content.setupCard.machine.0.value": "Un peu plus haut (plus loin de la plateforme) que pour une extension lombaire classique : bord supérieur juste sous la crête iliaque, pour libérer la taille",
+  "content.setupCard.machine.1.label": "Rouleau des chevilles",
+  "content.setupCard.machine.1.value": "Sur la cheville de la jambe du dessus",
+  "content.setupCard.machine.2.label": "Lest",
+  "content.setupCard.machine.2.value": "Disque léger tenu contre la poitrine ; à noter en +kg, répétitions par côté"
+}

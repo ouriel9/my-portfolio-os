@@ -1,0 +1,67 @@
+{
+  "id": "parallel-bar-dip",
+  "aliases": [
+    "Dips",
+    "Dips pectoraux",
+    "Dips triceps"
+  ],
+  "content.setup": [
+    "Saisir les barres en prise neutre (paumes face à face), à peu près à la largeur des épaules ou un peu plus.",
+    "Monter en appui bras tendus : coudes tendus, épaules poussées vers le bas, loin des oreilles, sternum relevé.",
+    "Fléchir les genoux et croiser les chevilles derrière soi, puis stopper tout balancement avant la première répétition.",
+    "Incliner le buste d’environ 15° vers l’avant pour la version pectoraux ; pour la version triceps, rester presque vertical."
+  ],
+  "content.execution": [
+    "Descendre en fléchissant les coudes, en 2 s environ ; les coudes partent en arrière et légèrement vers l’extérieur, et les avant-bras restent proches de la verticale.",
+    "Laisser l’inclinaison augmenter jusqu’à environ 30° pendant la descente, poitrine ouverte et épaules loin des oreilles.",
+    "S’arrêter quand les bras sont à peu près parallèles au sol (épaule au niveau du coude) – ou plus haut si l’avant de l’épaule pince.",
+    "Pousser sur les barres vers le bas jusqu’à ce que les coudes soient complètement tendus, et finir épaules basses."
+  ],
+  "content.cues": [
+    "Appui : épaules basses, loin des oreilles",
+    "Penché pour les pectoraux, droit pour les triceps",
+    "Coudes en arrière, avant-bras verticaux",
+    "Descendre bras parallèles au sol, pas plus bas",
+    "Poitrine ouverte, épaules non enroulées",
+    "Pousser les barres vers le bas jusqu’au verrouillage"
+  ],
+  "content.mistakes": [
+    "Descendre sous la parallèle. À la parallèle, l’épaule est déjà proche de la fin de son amplitude d’extension, et descendre plus bas reporte la charge sur l’avant de l’articulation ; s’arrêter bras parallèles au sol.",
+    "Épaules qui s’affaissent vers les oreilles en bas. Les omoplates pendent et c’est l’articulation, et non les muscles, qui tient la charge ; continuer à pousser les épaules vers le bas à chaque instant de la répétition.",
+    "Épaules enroulées vers l’avant, haut du dos arrondi. L’avant de l’épaule est comprimé sous charge ; garder la poitrine ouverte et les clavicules larges, même buste penché.",
+    "Coudes qui s’écartent sur les côtés. Les avant-bras quittent la verticale et le coude subit un bras de levier latéral sous charge ; garder les coudes en arrière, légèrement ouverts, au-dessus des mains.",
+    "Donner des coups de jambes ou se balancer. L’élan fait la partie difficile ; garder les jambes immobiles et, si une répétition exige un coup de jambes, arrêter la série ou utiliser une assistance.",
+    "Demi-répétitions sans verrouillage. Les triceps n’atteignent jamais leur contraction complète ; tendre complètement les coudes à chaque répétition."
+  ],
+  "content.breathing": "Inspirer et gainer en haut, descendre en bloquant la respiration, et expirer pendant la poussée, une fois passé le point le plus difficile de la montée.",
+  "content.notes": "Pectoraux ou triceps : c’est l’inclinaison vers l’avant qui fait des dips un exercice pour les pectoraux ; un buste droit, coudes serrés, déplace le travail vers les triceps (technique ExRx). L’inclinaison ménage aussi l’épaule : à profondeur égale, un buste incliné de 30° place l’épaule environ 30° de moins en extension qu’un buste droit. Profondeur : en bas des dips aux barres, l’épaule atteignait environ 78° d’extension, près de 90 % du maximum des participants (McKenzie 2022) ; les bras parallèles au sol sont donc la limite. Charge : en dessous de 5 bonnes répétitions, utiliser une machine à dips assistée ou un élastique (noter l’assistance en kg négatifs) ; au-delà de 12 répétitions faciles, ajouter du lest avec une ceinture de lest.",
+  "content.tempo": "2-1-1-0 : 2 s de descente et 1 s de pause en bas suppriment le rebond là où l’épaule est en fin d’amplitude, puis 1 s de poussée jusqu’au verrouillage.",
+  "content.richCues.support-shoulders-down.text": "Appui bras tendus, épaules poussées vers le bas",
+  "content.richCues.support-shoulders-down.detail": "Avant la première répétition, se grandir en appui : coudes tendus, omoplates poussées vers le bas et nuque longue. Les muscles tiennent alors l’omoplate stable et la charge ne pend pas sur l’articulation. Rester affaissé, les épaules aux oreilles, laisse l’avant de l’épaule porter la charge, juste avant la descente. Pour vérifier : imaginer enfoncer les barres dans le sol.",
+  "content.richCues.lean-forward.text": "Penché pour les pectoraux, droit pour les triceps",
+  "content.richCues.lean-forward.detail": "Pour la version pectoraux, laisser la poitrine avancer au-dessus des mains : environ 15° en haut et 30° en bas, genoux fléchis derrière en contrepoids. L’inclinaison met l’accent sur les pectoraux et réduit aussi l’extension de l’épaule : à profondeur égale, une inclinaison de 30° place l’épaule environ 30° de moins en extension qu’un buste droit. Buste droit, coudes serrés, l’accent passe sur les triceps. Pour vérifier, de profil : l’inclinaison vient de tout le corps, pas d’un haut du dos qui s’arrondit.",
+  "content.richCues.lean-forward.diagram.label": "~15–30° en avant",
+  "content.richCues.elbows-back.text": "Coudes en arrière, un peu ouverts, avant-bras verticaux",
+  "content.richCues.elbows-back.detail": "Pendant la descente, les coudes partent en arrière avec une légère ouverture d’environ 20–30° par rapport au corps, et les avant-bras restent proches de la verticale – coude au-dessus de la main. La poussée des barres passe alors droit dans l’avant-bras, et les pectoraux et les triceps se partagent le travail. Des coudes complètement écartés sur les côtés font quitter la verticale à l’avant-bras et soumettent le coude à un bras de levier latéral sous charge. Pour vérifier, de dos : les coudes dépassent à peine de la ligne du corps.",
+  "content.richCues.controlled-depth.text": "Descendre jusqu’aux bras parallèles, pas plus bas",
+  "content.richCues.controlled-depth.detail": "Descendre jusqu’à ce que les bras soient à peu près parallèles au sol et l’épaule au niveau du coude. À cette profondeur, l’épaule est déjà proche de la fin de son amplitude d’extension – environ 78° mesurés aux dips – et les pectoraux sont pleinement étirés. Sous la parallèle, l’amplitude supplémentaire est prise sur l’avant de l’articulation, pas sur les muscles. Pour vérifier : un pincement ou une douleur vive à l’avant de l’épaule indique qu’il faut s’arrêter quelques cm plus haut.",
+  "content.richCues.chest-proud.text": "Poitrine ouverte en bas, sans enrouler les épaules",
+  "content.richCues.chest-proud.detail": "En bas, les clavicules restent larges, les omoplates sont tenues en arrière et les épaules restent loin des oreilles. L’omoplate monte un peu pendant la descente – c’est normal – mais pas jusqu’aux oreilles et sans s’enrouler vers l’avant. Quand les épaules s’enroulent et que le haut du dos s’arrondit, l’avant de l’articulation est comprimé sous charge. Pour vérifier : si vous ne pouvez pas garder la poitrine ouverte en bas, la profondeur est trop importante pour le moment.",
+  "content.richCues.pause-no-bounce.text": "Deux secondes de descente, courte pause, sans rebond",
+  "content.richCues.pause-no-bounce.detail": "Descendre en deux secondes environ, s’arrêter une seconde en bas, puis pousser. Un rebond utilise l’étirement des tissus de l’épaule comme un ressort – précisément là où l’épaule est en fin d’amplitude. La pause rend aussi toutes les répétitions identiques : la progression notée est réelle. Inspirer et gainer en haut, et expirer pendant la poussée.",
+  "content.richCues.pause-no-bounce.diagram.phases.0.label": "Descente",
+  "content.richCues.pause-no-bounce.diagram.phases.1.label": "Pause",
+  "content.richCues.pause-no-bounce.diagram.phases.2.label": "Poussée",
+  "content.richCues.push-bars-down.text": "Pousser sur les barres jusqu’aux bras tendus, épaules basses",
+  "content.richCues.push-bars-down.detail": "Remonter en poussant les barres vers le sol jusqu’à ce que les coudes soient complètement tendus – la contraction complète des triceps. Pousser vers le bas abaisse aussi les omoplates : les épaules finissent loin des oreilles. Pour vérifier : en haut, la nuque est longue, et vous sentez travailler les pectoraux et l’arrière des bras – pas la nuque.",
+  "content.richCues.legs-still.text": "Jambes immobiles, sans élan ni balancement",
+  "content.richCues.legs-still.detail": "Fléchir les genoux, croiser les chevilles et garder les jambes immobiles pendant toute la série. Un coup de jambes apporte un élan qui fait la partie difficile à la place des pectoraux et des triceps, et rend le bas du mouvement plus difficile à contrôler. Si une répétition ne passe qu’avec un coup de jambes, arrêter la série à ce moment-là, ou passer à une machine assistée ou à un élastique.",
+  "content.setupCard.stance": "Genoux fléchis, chevilles croisées ou pieds joints derrière soi ; les jambes restent immobiles pendant toute la série.",
+  "content.setupCard.position": "Entre les barres, dans leur axe, mains au milieu des barres en prise neutre (paumes face à face). Départ en haut, en appui bras tendus, épaules poussées vers le bas.",
+  "content.setupCard.machine.0.label": "Écartement des barres",
+  "content.setupCard.machine.0.value": "À peu près la largeur des épaules ou un peu plus ; sur une station en V, placer les mains là où elles se trouvent juste à l’extérieur des épaules",
+  "content.setupCard.machine.1.label": "Mise en place",
+  "content.setupCard.machine.1.value": "Monter depuis la marche ou le socle directement en appui en haut ; ne pas se laisser tomber directement en position basse",
+  "content.setupCard.machine.2.label": "Charge",
+  "content.setupCard.machine.2.value": "Moins de 5 bonnes répétitions : machine à dips assistée ou élastique. 12 répétitions faciles ou plus : ajouter du lest avec une ceinture de lest"
+}

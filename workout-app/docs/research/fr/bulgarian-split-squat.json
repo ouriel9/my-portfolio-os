@@ -1,0 +1,68 @@
+{
+  "id": "bulgarian-split-squat",
+  "aliases": [
+    "Fente bulgare",
+    "Split squat bulgare",
+    "Bulgarian split squat"
+  ],
+  "content.setup": [
+    "Se placer dos à un banc à hauteur de genou ou un peu plus bas, un haltère dans chaque main le long du corps.",
+    "Poser le dessus du pied arrière (lacets vers le bas) sur le banc.",
+    "Placer le pied avant à environ une longueur de jambe devant le banc (des orteils avant au bord du banc), décalé de 15–20 cm sur le côté par rapport à l’axe du pied arrière.",
+    "Se tenir droit, buste légèrement incliné vers l’avant, le poids réparti sur tout le pied avant."
+  ],
+  "content.execution": [
+    "Descendre en 3 s environ en fléchissant le genou et la hanche avant ; le genou arrière descend droit vers le sol et le buste s’incline vers l’avant à partir de la hanche, dos neutre.",
+    "Le genou avant avance dans l’axe du 2e–3e orteil, talon avant au sol.",
+    "Marquer une pause de 1 s quand la cuisse avant est à peu près parallèle au sol et que le genou arrière se trouve 3–5 cm au-dessus.",
+    "Remonter en poussant avec tout le pied avant, sans pousser sur la jambe arrière. Enchaîner toutes les répétitions, puis changer de jambe."
+  ],
+  "content.cues": [
+    "Pied avant à une longueur de jambe du banc",
+    "Pousser avec la jambe avant",
+    "Genou avant dans l’axe des orteils, talon au sol",
+    "Genou arrière droit vers le sol",
+    "Pencher le buste pour plus de fessiers",
+    "Pause en bas, sans rebond"
+  ],
+  "content.mistakes": [
+    "Pied avant trop près du banc. Le talon décolle et le genou est poussé plus en avant que la cheville ne le permet ; éloigner le pied jusqu’à ce que le talon reste au sol en bas.",
+    "Pousser sur la jambe arrière. Une partie de l’effort passe sur la jambe qu’on ne travaille pas ; laisser le pied arrière simplement posé et pousser avec tout le pied avant.",
+    "Genou avant qui rentre. Le genou subit une contrainte en torsion ; alléger la charge, élargir un peu l’écart latéral entre les pieds et garder le genou dans l’axe des orteils.",
+    "Arrondir le dos au lieu de s’incliner à partir de la hanche. La charge passe des fessiers aux lombaires ; incliner le buste à partir de la hanche, dos neutre, ou rester plus droit.",
+    "Banc trop haut. La hanche arrière est étirée au-delà du confortable et le genou arrière ne peut pas descendre, d’où une amplitude écourtée ; utiliser un banc à hauteur de genou ou plus bas.",
+    "Rebondir en bas. Le rebond escamote la position d’étirement et perturbe l’équilibre ; marquer une pause d’une seconde en bas."
+  ],
+  "content.breathing": "Inspirer et se gainer en haut, bloquer l’air pendant la descente et la pause en bas, et expirer une fois passé le point le plus difficile de la remontée.",
+  "content.notes": "Longueur du pas et inclinaison : la longueur du pas répartit le travail entre genou et hanche – environ 1,3 longueur de jambe depuis le banc a augmenté la charge sur la hanche avant d’environ 29 % et réduit celle sur le genou d’environ 36 % par rapport à une longueur de jambe. Pencher le buste vers l’avant ajoute du travail à la hanche sans en retirer au genou (Arakawa et al., 2025). Pour les quadriceps : un pas plus court et un buste assez droit ; pour les fessiers : un pas plus long et davantage d’inclinaison.\nLa jambe arrière : en bas, elle supporte environ un tiers de la force verticale, vous la sentirez donc – mais c’est la jambe avant qui doit soulever.\nSaisie : la charge d’un seul haltère (par main) et les répétitions par jambe ; commencer par la jambe la plus faible. Au début, c’est l’équilibre qui limite : travailler au poids du corps, avec des haltères légers ou une main sur un appui.",
+  "content.tempo": "3-1-1-0 : 3 s de descente ; une pause de 1 s juste au-dessus du sol, qui supprime le rebond et stabilise l’équilibre en position d’étirement ; environ 1 s de montée ; pas de repos en haut.",
+  "content.richCues.find-distance.text": "Pied avant à environ une longueur de jambe du banc",
+  "content.richCues.find-distance.detail": "Longueur de jambe = du grand trochanter (la bosse osseuse sur le côté de la hanche) à la malléole, en général environ 75–90 cm, mesurée des orteils avant jusqu’au bord du banc. À cette distance, le genou avant avance et les quadriceps gardent une grande part du travail ; environ 1,3 longueur de jambe a augmenté la charge sur la hanche d’environ un quart et réduit celle sur le genou d’environ un tiers – davantage de fessiers. Trop près, le talon avant décolle. Pour vérifier : en bas, le talon avant reste à plat ; noter la distance en longueurs de pied.",
+  "content.richCues.hip-width-feet.text": "Pieds écartés largeur de hanches, pas sur un fil",
+  "content.richCues.hip-width-feet.detail": "Imaginer deux rails de chemin de fer, pas un fil de funambule : les pieds avant et arrière sont écartés d’environ 15–20 cm latéralement. Cette base plus large stabilise le bassin, pour que la jambe avant travaille au lieu de vaciller ; pieds alignés, on bascule sur le côté en bas. Si l’équilibre reste limitant, se tenir à un poteau d’une main et tenir un haltère de l’autre. Pour vérifier : de face, le pied avant n’est pas exactement dans l’alignement du genou arrière.",
+  "content.richCues.laces-down.text": "Pied arrière posé sur le banc, lacets vers le bas",
+  "content.richCues.laces-down.detail": "Poser sur le banc le dessus du pied arrière – là où se trouvent les lacets –, pas les orteils. La jambe arrière reste ainsi stable, on évite les crampes au mollet et aux orteils, et il n’y a rien sur quoi pousser. Si l’avant de la cheville arrière est inconfortable, glisser une serviette pliée dessous. Pour vérifier : le pied arrière repose sur le banc au lieu d’appuyer dessus.",
+  "content.richCues.weight-on-front-leg.text": "Pousser avec la jambe avant, l’arrière sert d’appui",
+  "content.richCues.weight-on-front-leg.detail": "Les quadriceps et les fessiers de la jambe avant sont la cible, et ce sont eux qui doivent soulever. La jambe arrière n’est pas totalement passive – en bas, elle supporte environ un tiers de la force verticale – mais elle ne pousse pas : ne pas tendre le genou arrière ni appuyer les lacets dans le banc pour se relever. Pour vérifier : la brûlure se situe dans la cuisse et le fessier de la jambe avant, pas à l’avant de la cuisse arrière.",
+  "content.richCues.drop-straight-down.text": "Descendre le genou arrière droit vers le sol",
+  "content.richCues.drop-straight-down.detail": "Descendre comme un ascenseur, pas vers l’avant comme dans une fente avant : le genou arrière descend à la verticale et le corps s’enfonce entre les deux pieds. Descendre jusqu’à ce que la cuisse avant soit à peu près parallèle au sol et que le genou arrière se trouve 3–5 cm au-dessus. Partir vers l’avant au lieu de descendre envoie le poids sur les orteils avant et fait décoller le talon. Pour vérifier : la tête monte et descend à la verticale.",
+  "content.richCues.drop-straight-down.diagram.label": "Droit vers le bas, comme un ascenseur",
+  "content.richCues.knee-over-toes.text": "Genou avant dans l’axe des orteils, talon au sol",
+  "content.richCues.knee-over-toes.detail": "À la descente, le genou avant suit l’axe des 2e et 3e orteils et avance au-dessus du pied – avec un pas court, il peut même dépasser les orteils, ce qui est normal. Un genou qui rentre subit une contrainte en torsion, et c’est généralement le signe que la hanche ne tient pas l’alignement. Le talon reste au sol pendant toute la répétition. Pour vérifier, de face : le genou reste dans l’axe du pied du début de la descente jusqu’en haut.",
+  "content.richCues.lean-choice.text": "Pencher le buste depuis la hanche : plus de fessiers",
+  "content.richCues.lean-choice.detail": "Garder le dos neutre ; l’inclinaison vient de la flexion de hanche – pas d’un arrondi du dos. En squat bulgare, environ 10° d’inclinaison supplémentaire ont augmenté la charge sur la hanche avant alors que celle sur le genou n’a presque pas changé, et un buste penché en avant a augmenté l’activité des fessiers et des ischio-jambiers. L’inclinaison ajoute donc du travail aux fessiers sans en retirer aux quadriceps ; c’est la longueur du pas qui fixe la répartition avec les quadriceps. L’animation montre environ 10° en haut, jusqu’à environ 20° en bas.",
+  "content.richCues.lean-choice.diagram.label": "~10° buste droit · ~30° plus de fessiers",
+  "content.richCues.control-and-drive.text": "Pause en bas, puis pousser avec tout le pied avant",
+  "content.richCues.control-and-drive.detail": "Descendre en 3 s environ, marquer une pause d’une seconde juste au-dessus du sol, puis remonter en poussant avec tout le pied avant – surtout le talon et le milieu du pied. La pause supprime le rebond en position d’étirement, qui est aussi la position où l’on perd le plus facilement l’équilibre. Inspirer et se gainer en haut, bloquer l’air à la descente et expirer en remontant ; enchaîner toutes les répétitions sur une jambe avant de changer, en commençant par la jambe la plus faible. Pour vérifier : compter trois à la descente et un en bas.",
+  "content.richCues.control-and-drive.diagram.phases.0.label": "Descente",
+  "content.richCues.control-and-drive.diagram.phases.1.label": "Pause",
+  "content.richCues.control-and-drive.diagram.phases.2.label": "Montée",
+  "content.setupCard.stance": "Pied avant à environ une longueur de jambe devant le banc (environ 1,3 longueur de jambe pour cibler les fessiers) ; pieds écartés de 15–20 cm latéralement ; pied arrière posé sur le banc, lacets vers le bas.",
+  "content.setupCard.position": "Dos au banc, un haltère dans chaque main le long du corps. Trouver la distance une fois avec une répétition d’essai et la noter en longueurs de pied.",
+  "content.setupCard.machine.0.label": "Hauteur du banc",
+  "content.setupCard.machine.0.value": "Hauteur de genou ou un peu plus bas (~40–50 cm) ; un banc plat classique convient généralement",
+  "content.setupCard.machine.1.label": "Pied avant",
+  "content.setupCard.machine.1.value": "Orteils à ~75–90 cm du bord du banc (une longueur de jambe) ; plus loin pour cibler les fessiers",
+  "content.setupCard.machine.2.label": "Pied arrière",
+  "content.setupCard.machine.2.value": "Lacets vers le bas sur le coussin ; une serviette pliée si la cheville est inconfortable"
+}

@@ -1,0 +1,70 @@
+{
+  "id": "leg-extension",
+  "aliases": [
+    "Leg extension",
+    "Extension des jambes assis",
+    "Extension des genoux",
+    "Extension des quadriceps"
+  ],
+  "content.setup": [
+    "Avancer ou reculer le dossier jusqu’à ce que l’articulation du genou soit alignée sur l’axe de rotation de la machine (le point de repère) et que le creux du genou touche le bord du siège.",
+    "Placer le boudin sur le bas des tibias, 3–5 cm au-dessus des chevilles.",
+    "Si le dossier s’incline, le basculer de 10–30° vers l’arrière ; une hanche plus ouverte allonge le droit fémoral.",
+    "Régler la position de départ de sorte que les genoux soient fléchis à environ 90–100°, la charge juste décollée de la pile de poids.",
+    "S’asseoir le dos contre le dossier, saisir les poignées latérales et les tirer légèrement vers le bas."
+  ],
+  "content.execution": [
+    "Tendre les genoux en 1 s environ jusqu’à l’extension complète des jambes, sans décoller les hanches ni pencher le buste en avant.",
+    "Tenir 1 s en extension complète.",
+    "Redescendre en 3 s environ jusqu’à au moins 90° de flexion des genoux, les tibias légèrement sous le siège.",
+    "Enchaîner la répétition suivante juste avant que les plaques ne touchent la pile."
+  ],
+  "content.cues": [
+    "Genou aligné sur l’axe de la machine",
+    "Dos et hanches restent en appui",
+    "Extension complète, 1 s en haut",
+    "Redescendre lentement à 90° ou plus bas",
+    "Pointes de pied vers le haut, pieds droits"
+  ],
+  "content.mistakes": [
+    "Lancer la charge d’un coup de pied et la laisser retomber. L’élan fait le haut de la répétition et le muscle travaille peu à la descente ; monter sous contrôle, tenir une seconde et redescendre en 3 s.",
+    "Décoller les hanches ou pencher le buste en avant sur les répétitions difficiles. Le genou s’écarte de l’axe, et pencher le buste raccourcit le droit fémoral et le soulage du travail ; alléger la charge et garder le dos et les hanches en appui.",
+    "Genou mal aligné sur l’axe. Le boudin glisse le long du tibia, la résistance varie au fil de l’amplitude et le genou subit des contraintes inutiles ; déplacer le dossier jusqu’à ce que le genou soit face au point de repère.",
+    "Des répétitions partielles qui ne fléchissent jamais le genou au-delà de ~45°. Elles sautent la partie basse de l’amplitude, en allongement, celle qui a le plus développé le muscle ; redescendre jusqu’à au moins 90°."
+  ],
+  "content.breathing": "Expirer en tendant les jambes, inspirer en redescendant ; respirer à chaque répétition plutôt que de bloquer la respiration pendant toute la série.",
+  "content.notes": "C’est l’exercice du droit fémoral : comme il croise aussi la hanche, squats et presse ne le développent presque pas – dans une étude IRM de 12 semaines, l’extension des jambes l’a fait grossir, la presse non (Kinoshita et al., 2026).\nAngle du dossier : incliné (environ 40° de flexion de hanche), le droit fémoral a davantage progressé que buste droit (90°), alors que le vaste latéral a progressé autant (Larsen et al., 2025). La plupart des machines ne s’inclinent que de 10–30° – même sens, effet moindre.\nAmplitude : la moitié basse compte – des répétitions entre 100° et 65° de flexion du genou ont davantage développé certaines régions de la cuisse que l’amplitude complète ou la moitié haute (Pedrosa et al., 2022).\nDouleur à l’avant du genou : travailler entre 90° et 45°, où la contrainte fémoro-patellaire est faible (Powers et al., 2014).",
+  "content.tempo": "3-0-1-1 : environ 1 s pour tendre, 1 s de maintien en extension complète, 3 s de descente ; pas d’arrêt en bas, pour que les quadriceps restent sous tension en position allongée.",
+  "content.richCues.knee-on-pivot.text": "Aligner le genou sur l’axe de la machine",
+  "content.richCues.knee-on-pivot.detail": "Avancer ou reculer le dossier jusqu’à ce que le côté de l’articulation du genou – au niveau de la ligne entre cuisse et tibia – soit face à l’axe autour duquel tourne le bras de la machine, en général un point de couleur. Le creux du genou touche le bord avant du siège. Quand genou et axe ne sont pas alignés, le boudin glisse le long du tibia, la résistance varie au fil de l’amplitude et le genou subit des contraintes inutiles. Pour vérifier : le boudin reste au même endroit du tibia pendant toute la répétition.",
+  "content.richCues.shin-pad-low.text": "Boudin bas sur le tibia, juste au-dessus de la cheville",
+  "content.richCues.shin-pad-low.detail": "Placer le boudin sur le bas de la face avant du tibia, 3–5 cm au-dessus de l’articulation de la cheville. Un boudin à mi-tibia raccourcit le bras de levier : la même charge paraît plus légère, et si l’emplacement change d’une séance à l’autre, vos chiffres ne sont plus comparables ; un boudin sur le pied appuie sur la cheville. Pour vérifier : le boudin tient en place sans s’enfoncer dans l’os, au même endroit à chaque séance.",
+  "content.richCues.lean-back.text": "Si le dossier se règle, l’incliner de 10–30°",
+  "content.richCues.lean-back.detail": "Le droit fémoral est le seul des quatre chefs du quadriceps qui croise aussi la hanche : incliner le buste vers l’arrière ouvre la hanche : le muscle travaille donc en position plus allongée. Très incliné (environ 40° de flexion de hanche), il a davantage progressé que buste droit (90°), alors que le vaste latéral a progressé autant ; la plupart des machines ne s’inclinent que de 10–30° – même sens, effet moindre. Pour vérifier : un léger étirement en haut de la face avant de la cuisse, près de l’aine. Si le dossier est fixe, s’asseoir simplement le dos contre lui.",
+  "content.richCues.lean-back.diagram.label": "10–30° d’inclinaison",
+  "content.richCues.hips-down.text": "Hanches dans le siège, dos en appui toute la série",
+  "content.richCues.hips-down.detail": "Saisir les poignées de chaque côté du siège et les tirer légèrement vers le bas : cela garde les hanches dans le siège et le dos contre le dossier. Sur les répétitions difficiles, le corps a tendance à décoller les hanches ou à pencher le buste en avant : décoller les hanches écarte le genou de l’axe, et pencher le buste fléchit la hanche et raccourcit le droit fémoral, qui travaille alors moins. Pour vérifier : les hanches restent sur le siège et le dos contre le dossier, même à la dernière répétition.",
+  "content.richCues.toes-up.text": "Pointes de pied vers le haut, pieds droits",
+  "content.richCues.toes-up.detail": "Garder les pieds à angle droit avec les tibias, pointes vers le haut, sans les tourner vers l’intérieur ni vers l’extérieur. Une cheville stable garde le boudin à un endroit fixe du tibia ; tourner les pieds fait aussi pivoter le tibia sous la charge, sans aucun bénéfice. L’erreur fréquente : donner des coups de pied pointes tendues, si bien que le boudin glisse vers le pied.",
+  "content.richCues.full-extension-hold.text": "Tendre complètement les genoux et tenir une seconde",
+  "content.richCues.full-extension-hold.detail": "Monter jusqu’à l’extension complète des genoux – sans décoller les hanches – et tenir une seconde. En extension complète, les quadriceps sont pleinement contractés, et le maintien prouve que la charge a été soulevée sous contrôle plutôt que lancée. Y arriver en douceur, sans claquer le genou en verrouillage. Pour vérifier : si vous ne pouvez pas marquer une pause d’une seconde en haut, la charge est trop lourde.",
+  "content.richCues.slow-lowering.text": "Redescendre en 3 s, jusqu’à 90° de flexion au moins",
+  "content.richCues.slow-lowering.detail": "Après le maintien, redescendre lentement jusqu’à au moins 90° de flexion des genoux – tibias légèrement sous le siège. C’est en bas que les quadriceps sont en position allongée : des répétitions entre 100° et 65° de flexion du genou ont davantage développé certaines régions de la cuisse que des répétitions entre 65° et 30°, et des répétitions arrêtées à 45° passent à côté de cette partie. Pour vérifier : compter trois à la descente ; si la charge « tombe », l’alléger.",
+  "content.richCues.slow-lowering.diagram.phases.0.label": "Extension",
+  "content.richCues.slow-lowering.diagram.phases.1.label": "Maintien",
+  "content.richCues.slow-lowering.diagram.phases.2.label": "Descente",
+  "content.richCues.no-rest-bottom.text": "Ne pas reposer la charge entre les répétitions",
+  "content.richCues.no-rest-bottom.detail": "En bas, enchaîner la répétition suivante juste avant que les plaques ne touchent la pile. Dès que la charge se repose, les quadriceps récupèrent précisément en position allongée, et la répétition suivante démarre par un à-coup au lieu d’un mouvement fluide. Pour vérifier : on n’entend pas les plaques claquer avant la fin de la série.",
+  "content.richCues.knee-pain.text": "Genou douloureux ? Travailler de 90° à 45° et alléger",
+  "content.richCues.knee-pain.detail": "Une brûlure dans le muscle est bon signe ; une douleur vive dans le genou ou derrière la rotule ne l’est pas. Vérifier d’abord l’alignement genou–axe et la position du boudin ; puis alléger la charge et travailler entre 90° et 45° de flexion du genou, là où la contrainte fémoro-patellaire est relativement faible sur cet exercice. L’extension des jambes est un exercice courant en rééducation : on peut généralement l’adapter plutôt que l’abandonner. Pour vérifier : si la douleur revient à chaque séance, même sur l’amplitude réduite, consulter un kinésithérapeute.",
+  "content.setupCard.stance": "Assis, le dos contre le dossier, le creux des genoux au bord avant du siège, genoux écartés de la largeur des hanches, mains sur les poignées.",
+  "content.setupCard.position": "Articulation du genou alignée sur l’axe de la machine (le point de repère), boudin 3–5 cm au-dessus de la cheville.",
+  "content.setupCard.machine.0.label": "Dossier (avant/arrière)",
+  "content.setupCard.machine.0.value": "Jusqu’à ce que le genou soit sur l’axe et que le creux du genou touche le bord du siège",
+  "content.setupCard.machine.1.label": "Inclinaison du dossier",
+  "content.setupCard.machine.1.value": "S’il est réglable – l’incliner de 10–30° (une hanche plus ouverte allonge le droit fémoral)",
+  "content.setupCard.machine.2.label": "Boudin",
+  "content.setupCard.machine.2.value": "Sur le bas de la face avant du tibia, 3–5 cm au-dessus de la cheville",
+  "content.setupCard.machine.3.label": "Position de départ",
+  "content.setupCard.machine.3.value": "Le genou part d’environ 90–100° de flexion, la charge décollée de la pile"
+}

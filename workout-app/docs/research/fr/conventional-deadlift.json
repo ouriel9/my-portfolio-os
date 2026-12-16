@@ -1,0 +1,70 @@
+{
+  "id": "conventional-deadlift",
+  "aliases": [
+    "Deadlift",
+    "SDT",
+    "Soulevé de terre conventionnel"
+  ],
+  "content.setup": [
+    "Se placer talons écartés de la largeur des hanches (environ 20–30 cm), pointes ouvertes de 10–15°, la barre au-dessus du milieu du pied – à environ 2–3 cm des tibias.",
+    "Se pencher en charnière de hanche, genoux presque tendus, et saisir la barre juste en dehors des tibias, en double pronation ; vus de face, les bras tombent à la verticale.",
+    "Fléchir les genoux jusqu’à ce que les tibias touchent la barre, sans la déplacer ; genoux légèrement ouverts, dans l’axe des pieds, au contact de l’intérieur des bras.",
+    "Remonter la poitrine jusqu’à avoir le dos plat (neutre, pas cambré) et pousser la barre vers les tibias, bras tendus, pour engager les grands dorsaux : omoplates au-dessus de la barre, épaules légèrement en avant, hanches entre la hauteur des genoux et celle des épaules."
+  ],
+  "content.execution": [
+    "Inspirer dans le ventre, se gainer et prendre le mou jusqu’à ce que la barre appuie contre le haut du trou des disques ; bras tendus – ce sont des crochets, ils ne tirent pas.",
+    "Repousser le sol : les genoux se tendent et les tibias reviennent à la verticale, tandis que le dos garde la même inclinaison jusqu’à ce que la barre dépasse les genoux.",
+    "La barre monte à la verticale du milieu du pied, au contact des tibias puis des cuisses.",
+    "Une fois les genoux passés, amener les hanches vers la barre jusqu’à être debout : genoux et hanches tendus, épaules au-dessus des hanches – sans partir en arrière ni hausser les épaules.",
+    "Redescendre : hanches en arrière, genoux presque tendus jusqu’à ce que la barre dépasse les genoux, puis les fléchir et reposer la barre au-dessus du milieu du pied ; marquer un arrêt complet et reprendre de l’air avant la répétition suivante."
+  ],
+  "content.cues": [
+    "Barre au-dessus du milieu du pied",
+    "Hanches entre genoux et épaules",
+    "Dos plat, grands dorsaux engagés",
+    "Repousser le sol, même angle de dos",
+    "Barre au contact des jambes tout du long",
+    "Finir avec les hanches, sans partir en arrière"
+  ],
+  "content.mistakes": [
+    "Barre trop loin du milieu du pied. Elle part en avant en quittant le sol et allonge le bras de levier sur les hanches et les lombaires ; démarrer avec la barre à 2–3 cm des tibias.",
+    "Hanches qui montent en premier. Les genoux se verrouillent trop tôt, les quadriceps ne travaillent plus et les lombaires tirent la charge jambes tendues ; repousser le sol pour que les épaules et les hanches montent ensemble jusqu’à ce que la barre dépasse les genoux.",
+    "Hanches trop basses au départ (le soulevé devient un squat). Les genoux poussent la barre vers l’avant et les épaules se retrouvent derrière elle, si bien que les hanches montent quand même en premier ; garder les omoplates au-dessus de la barre.",
+    "Bas du dos qui s’arrondit sous la charge. La charge passe des muscles du dos aux disques et aux ligaments ; se gainer avant de tirer, réduire la charge et, si vous ne pouvez pas atteindre la barre dos neutre, la surélever sur des plots.",
+    "Arracher la barre du sol. Tirer avant d’avoir pris le mou fait perdre la position d’un coup – le dos s’arrondit et la barre s’éloigne ; prendre le mou, puis repousser le sol.",
+    "Partir en arrière ou hausser les épaules au verrouillage. C’est une extension du bas du dos, pas une extension de hanche, et elle comprime les vertèbres ; finir épaules au-dessus des hanches, les fessiers achevant l’extension de hanche."
+  ],
+  "content.breathing": "Avant chaque répétition, barre au sol : inspirer dans le ventre et se gainer en poussant la taille vers l’extérieur dans toutes les directions, et seulement ensuite tirer. Bloquer la respiration pendant la montée et la descente, et expirer une fois la barre posée au sol. Chaque répétition commence par une nouvelle inspiration.",
+  "content.notes": "Écartement : c’est la version conventionnelle qui est présentée. En sumo (pieds très écartés, mains à l’intérieur des genoux), le buste est 5–10° plus redressé, la barre parcourt moins de distance et les quadriceps travaillent davantage (Escamilla 2000, 2002). Si vous ne pouvez pas atteindre la barre en gardant le dos neutre, passer au sumo, à la barre hexagonale (trap bar) ou à une barre surélevée sur des plots. Prise : double pronation tant que la prise tient ; sangles ou prise mixte pour les séries lourdes – alterner le côté en supination d’une séance à l’autre et garder ce coude tendu. Qui travaille : les fessiers, le grand adducteur et les quadriceps déplacent la barre ; le bas et le haut du dos maintiennent la colonne immobile. Les ischio-jambiers changent peu de longueur, car le genou se tend pendant que la hanche s’étend – pour charger les ischio-jambiers en étirement, choisir le soulevé de terre roumain. Les études EMG ne s’accordent pas sur le muscle principal (Martín-Fuentes 2020). Progression : paliers de 5 kg au début, puis de 2,5 kg dès que la charge stagne ; s’arrêter à une ou deux répétitions de l’échec.",
+  "content.tempo": "2-1-1-0 : descente contrôlée en 2 s, arrêt complet de 1 s au sol pour reprendre de l’air et se gainer de nouveau (sans rebond sur les disques), montée en 1 s, pas de maintien en haut – chaque répétition repart de zéro.",
+  "content.richCues.bar-mid-foot.text": "Se placer barre au-dessus du milieu du pied",
+  "content.richCues.bar-mid-foot.detail": "Avancer jusqu’à ce que la barre coupe le pied en deux, à environ 2–3 cm des tibias. C’est le point d’équilibre de l’ensemble corps-barre, et de là, la barre peut monter en ligne droite. Une barre au-dessus des orteils s’éloigne du corps en quittant le sol, et chaque centimètre allonge le bras de levier sur les hanches et les lombaires. Pour vérifier : avant de se pencher, la barre ne touche pas les tibias et se trouve au-dessus des lacets.",
+  "content.richCues.grip-outside-legs.text": "Mains juste en dehors des tibias, bras tendus",
+  "content.richCues.grip-outside-legs.detail": "Se pencher en charnière de hanche et saisir la barre juste en dehors des tibias, en double pronation, de sorte que, vus de face, les bras tombent à la verticale sans frotter les genoux. Une prise serrée raccourcit la course de la barre. Les bras sont des crochets : les coudes restent tendus pendant toute la répétition – les plier en croyant aider n’ajoute aucune force de traction et, en prise mixte, expose le tendon du biceps. L’erreur fréquente : une prise large, qui allonge la course.",
+  "content.richCues.shins-to-bar.text": "Fléchir les genoux, tibias au contact de la barre",
+  "content.richCues.shins-to-bar.detail": "Une fois la prise en place, avancer les tibias jusqu’à ce qu’ils touchent la barre, sans la déplacer ; genoux légèrement ouverts, dans l’axe des pieds. Résultat : hanches au-dessus des genoux et sous les épaules, omoplates au-dessus de la barre et épaules légèrement en avant. La hauteur des hanches ne se choisit pas – elle découle de la barre, des tibias et des bras tendus. Pour vérifier : la barre est toujours au-dessus du milieu du pied. L’erreur fréquente : descendre les hanches trop bas – les genoux poussent la barre vers l’avant et les hanches montent en flèche au démarrage.",
+  "content.richCues.chest-up-lats.text": "Poitrine haute, dos plat, grands dorsaux engagés",
+  "content.richCues.chest-up-lats.detail": "Remonter la poitrine jusqu’à avoir le dos plat du coccyx à la tête – neutre, pas cambré. Engager les grands dorsaux : pousser la barre vers les tibias bras tendus, comme pour la plier autour des jambes. Omoplates au-dessus de la barre, abaissées et non serrées ; le haut du dos les maintient ainsi jusqu’au verrouillage, pour que la barre reste près du corps et que le haut du dos ne s’arrondisse pas. Pour vérifier : sur une vidéo de profil, le dos forme une seule ligne droite.",
+  "content.richCues.brace.text": "Inspirer et se gainer avant chaque répétition, barre au sol",
+  "content.richCues.brace.detail": "Chaque répétition part d’un arrêt complet : inspirer dans le ventre et contracter les abdominaux comme pour encaisser un coup de poing – la taille s’élargit dans toutes les directions. La pression à l’intérieur du tronc rigidifie la colonne, si bien que les muscles du dos peuvent la maintenir neutre pendant que les jambes et les hanches soulèvent. Bloquer l’air pendant la montée et la descente, et expirer une fois la barre posée au sol. L’erreur fréquente : enchaîner les répétitions en rebond sans reprendre d’air, et le gainage faiblit d’une répétition à l’autre.",
+  "content.richCues.slack-out.text": "Prendre le mou : la tension d’abord, puis tirer",
+  "content.richCues.slack-out.detail": "Avant que les disques ne quittent le sol, tirer doucement la barre vers le haut jusqu’à ce qu’elle appuie contre le haut du trou des disques (petit clic métallique) et que tout le corps se mette en tension contre elle ; les hanches se placent alors à la bonne hauteur. Ensuite seulement, repousser le sol, pour que la barre décolle en douceur. Arracher une barre sans tension fait perdre la position d’un coup – le dos s’arrondit et la barre s’éloigne. Pour vérifier : aucun claquement quand les disques quittent le sol.",
+  "content.richCues.push-floor.text": "Repousser le sol – même angle de dos jusqu’aux genoux",
+  "content.richCues.push-floor.detail": "La première partie du tirage ressemble à une presse à cuisses : les genoux se tendent, les tibias reviennent à la verticale, et épaules et hanches montent à la même vitesse jusqu’à ce que la barre dépasse les genoux. C’est là que travaillent les quadriceps. Si les hanches montent plus vite que les épaules, les genoux se verrouillent trop tôt et les lombaires et les ischio-jambiers soulèvent seuls, jambes presque tendues. Pour vérifier : sur une vidéo de profil, l’angle du dos quand la barre est à hauteur des genoux est presque le même qu’au départ.",
+  "content.richCues.bar-close.text": "Barre collée aux jambes, à l’aplomb du milieu du pied",
+  "content.richCues.bar-close.detail": "La barre touche les tibias puis les cuisses, ou reste à moins d’un centimètre, et monte à la verticale du milieu du pied. Chaque centimètre d’écart allonge le bras de levier sur les hanches et les lombaires. Ce sont les grands dorsaux qui la gardent près du corps – pousser la barre contre les jambes pendant toute la montée. Des chaussettes hautes ou un pantalon protègent les tibias. L’erreur fréquente : la barre qui part en avant pour contourner les genoux.",
+  "content.richCues.bar-close.diagram.label": "Verticale du milieu du pied, contre les jambes",
+  "content.richCues.lockout.text": "Finir avec les hanches : debout, sans partir en arrière",
+  "content.richCues.lockout.detail": "Une fois les genoux passés, amener les hanches vers la barre jusqu’à ce que hanches et genoux soient tendus et les épaules au-dessus des hanches. Les fessiers terminent le mouvement en achevant l’extension de la hanche ; côtes alignées au-dessus du bassin. Partir en arrière au-delà, c’est une extension du bas du dos, pas une extension de hanche – elle ne fait que comprimer les vertèbres. Pas de haussement d’épaules ni d’omoplates serrées non plus. Pour vérifier : en haut, la position est exactement la même que debout sans barre.",
+  "content.richCues.lower-hips-first.text": "Hanches en arrière d’abord, genoux une fois la barre passée",
+  "content.richCues.lower-hips-first.detail": "Redescendre en poussant les hanches en arrière, genoux presque tendus, la barre glissant le long des cuisses ; une fois les genoux dépassés, les fléchir et reposer la barre au-dessus du milieu du pied. Prendre environ deux secondes, avec le même dos neutre et la même inspiration – une descente contrôlée, pas un lâcher. Au sol : arrêt complet, expirer, inspirer et se gainer de nouveau, puis enchaîner la répétition suivante. L’erreur fréquente : fléchir d’abord les genoux – ils gênent le passage de la barre, qui doit les contourner.",
+  "content.richCues.lower-hips-first.diagram.phases.0.label": "Tirage",
+  "content.richCues.lower-hips-first.diagram.phases.1.label": "Descente",
+  "content.richCues.lower-hips-first.diagram.phases.2.label": "Arrêt au sol",
+  "content.setupCard.stance": "Pieds largeur de hanches (talons à environ 25 cm l’un de l’autre), pointes ouvertes de 10–15°, barre au-dessus du milieu du pied.",
+  "content.setupCard.position": "Barre à 2–3 cm des tibias avant de se pencher ; mains juste en dehors des tibias ; omoplates au-dessus de la barre, hanches entre la hauteur des genoux et celle des épaules.",
+  "content.setupCard.machine.0.label": "Hauteur de la barre",
+  "content.setupCard.machine.0.value": "Disques standard de 45 cm (barre à environ 22 cm du sol) ; avec des disques plus petits, les surélever sur une plateforme à la même hauteur",
+  "content.setupCard.machine.1.label": "Prise",
+  "content.setupCard.machine.1.value": "Double pronation ; sangles ou prise mixte seulement pour les séries lourdes"
+}

@@ -1,0 +1,66 @@
+{
+  "id": "lying-ez-bar-skull-crusher",
+  "aliases": [
+    "Barre au front",
+    "Barre front EZ",
+    "Skull crusher"
+  ],
+  "content.setup": [
+    "S’allonger sur un banc plat, la tête soutenue près de l’extrémité du coussin, les pieds à plat au sol.",
+    "Saisir la barre EZ en pronation sur les courbures intérieures, mains écartées de 15–25 cm, pouces refermés autour de la barre.",
+    "Pousser la barre au-dessus de la poitrine et laisser les omoplates se poser sur le banc, légèrement en arrière et abaissées.",
+    "Incliner les bras de 10–20° vers l’arrière, vers la tête – environ 100–110° de flexion de l’épaule – pour amener la barre au-dessus du front."
+  ],
+  "content.execution": [
+    "Sans bouger les bras, fléchir les coudes et descendre la barre en arc de cercle, en 3 s environ, vers la racine des cheveux ou juste derrière la tête.",
+    "S’arrêter à quelques centimètres de la tête, avant-bras légèrement sous l’horizontale (110–130° au coude), coudes pointés vers le plafond, sans les écarter.",
+    "Tendre les coudes en suivant le même arc jusqu’à ramener la barre au-dessus du front, sans verrouiller sèchement.",
+    "En haut aussi, les bras restent inclinés vers l’arrière : le triceps reste ainsi sous tension pendant toute la répétition."
+  ],
+  "content.cues": [
+    "Bras inclinés de 10–20° vers la tête",
+    "Bras fixes – seuls les coudes bougent",
+    "Coudes vers le plafond, largeur d’épaules",
+    "Descendre vers la racine des cheveux ou derrière la tête",
+    "3 s de descente, contrôlée près du visage",
+    "Poignets droits, pouces refermés"
+  ],
+  "content.mistakes": [
+    "Bras qui oscillent d’avant en arrière. Le mouvement de l’épaule en fait un pull-over ou un développé, et le grand dorsal et les pectoraux prennent du travail ; garder la même inclinaison pendant toute la répétition.",
+    "Bras verticaux. En haut, la barre tient en équilibre sur des os verrouillés, le triceps se relâche et la longue portion travaille plus raccourcie ; incliner les bras de 10–20° vers la tête.",
+    "Coudes qui s’écartent. Le mouvement dérive vers un développé couché prise serrée, et les pectoraux et les deltoïdes antérieurs participent ; garder les coudes à largeur d’épaules, pointés vers le plafond.",
+    "Laisser tomber la barre vers le visage. Une barre qui rebondit près de la tête est dangereuse, et l’étirement se fait par l’élan ; descendre en 3 s et s’arrêter à quelques centimètres de la tête.",
+    "Claquer les coudes en extension. Une contrainte brutale sur l’articulation du coude, et une cause fréquente de douleurs au coude sur cet exercice ; finir sous contrôle, juste avant le verrouillage complet.",
+    "Poignets cassés vers l’arrière. La barre repose dans les doigts et la charge passe sur les poignets ; garder la barre bas dans la paume, dans l’axe des os de l’avant-bras."
+  ],
+  "content.breathing": "Inspirer en descendant la barre et expirer pendant l’extension ; le haut du dos et les fessiers restent sur le banc.",
+  "content.notes": "Angle des bras : la longue portion du triceps assure aussi l’extension de l’épaule (Landin 2018) ; plus les bras sont inclinés vers la tête, plus elle travaille en position étirée. Une inclinaison de 10–20° se situe entre l’extension à la poulie haute et l’extension au-dessus de la tête ; le travail bras au-dessus de la tête a développé le triceps environ 1,4 fois plus que le travail bras le long du corps (Maeo 2023). Au front ou derrière la tête : descendre derrière la tête permet d’incliner un peu plus les bras et étire davantage la longue portion, mais impose une barre plus légère. Barre EZ : les courbures intérieures placent les mains en semi-pronation, mieux tolérée par la plupart des poignets et des coudes qu’une barre droite. Sécurité : la barre passe au-dessus du visage, donc garder une charge modérée et se faire assurer par un partenaire près de l’échec ; en cas de douleur au coude, passer à la poulie ou aux haltères.",
+  "content.tempo": "3-0-1-0 : descente lente en 3 s, pour la sécurité près de la tête et un étirement sous charge, transition fluide à quelques centimètres de la tête, puis montée en 1 s sans verrouiller sèchement.",
+  "content.richCues.grip-inner-bends.text": "Pronation sur les courbures intérieures, pouces refermés",
+  "content.richCues.grip-inner-bends.detail": "Saisir la barre EZ en pronation sur les courbures intérieures, mains écartées de 15–25 cm. Les courbures placent les paumes à mi-chemin entre la pronation et la prise neutre – une position mieux tolérée par la plupart des poignets et des coudes qu’une barre droite. Toujours refermer les pouces autour de la barre, car elle passe au-dessus du visage. Repère : poignets droits, barre bas dans la paume, dans l’axe des os de l’avant-bras.",
+  "content.richCues.arms-tilted-back.text": "Bras inclinés de 10–20°, barre au-dessus du front",
+  "content.richCues.arms-tilted-back.detail": "Pousser la barre au-dessus de la poitrine, puis incliner les bras de 10–20° vers l’arrière – environ 100–110° de flexion de l’épaule – pour amener la barre au-dessus du front. Les omoplates restent sur le banc, légèrement en arrière et abaissées. Avec cet angle, la barre ne tient pas en équilibre sur un coude verrouillé : le triceps reste sous tension en haut, et la longue portion – qui assure aussi l’extension de l’épaule – est plus étirée qu’avec des bras verticaux. Garder cet angle pendant toute la série.",
+  "content.richCues.upper-arms-still.text": "Bras immobiles – seuls les coudes fléchissent",
+  "content.richCues.upper-arms-still.detail": "Pendant toute la répétition, les bras gardent le même angle et les avant-bras tournent autour des coudes comme une charnière. Quand les bras partent vers l’arrière à la descente et vers l’avant à la montée, c’est une extension de l’épaule – le grand dorsal aide à tirer et l’exercice devient un pull-over. Quand ils partent vers la poitrine, il devient un développé. Repère : les coudes ne bougent pas de plus de quelques centimètres à chaque répétition.",
+  "content.richCues.elbows-to-ceiling.text": "Coudes vers le plafond, pas plus écartés que les épaules",
+  "content.richCues.elbows-to-ceiling.detail": "Les coudes pointent vers le haut, écartés d’environ la largeur des épaules. Des coudes qui s’écartent font tourner le bras dans l’épaule, et le mouvement dérive vers un développé couché prise serrée, où les pectoraux et les deltoïdes antérieurs participent. À vérifier en bas : les coudes ne sont pas plus écartés que les épaules. S’ils continuent de s’ouvrir, la charge est trop lourde.",
+  "content.richCues.lower-to-hairline.text": "Descendre à la racine des cheveux ou derrière la tête",
+  "content.richCues.lower-to-hairline.detail": "Fléchir les coudes et laisser la barre décrire un arc vers le haut du front, en s’arrêtant à quelques centimètres au-dessus de la racine des cheveux ou juste derrière la tête – 110–130° au coude, avant-bras légèrement sous l’horizontale. Viser la racine des cheveux plutôt que le nez éloigne la barre du visage et augmente l’amplitude. Descendre derrière la tête l’augmente encore, mais impose une charge plus légère. La barre ne touche jamais la tête.",
+  "content.richCues.lower-to-hairline.diagram.label": "Arc vers le front",
+  "content.richCues.slow-near-face.text": "Descente en 3 s – la barre passe près du visage",
+  "content.richCues.slow-near-face.detail": "Prendre environ trois secondes pour descendre la barre, puis tendre les bras de façon fluide en une seconde environ. Bouger lentement près de la tête est une règle de sécurité – une barre qui tombe ou rebondit à cet endroit peut blesser. La descente lente charge aussi le triceps pendant qu’il s’allonge. Inspirer à la descente, expirer pendant l’extension.",
+  "content.richCues.slow-near-face.diagram.phases.0.label": "Descente",
+  "content.richCues.slow-near-face.diagram.phases.1.label": "Extension",
+  "content.richCues.stretch-at-bottom.text": "En bas : étirement contrôlé à l’arrière du bras",
+  "content.richCues.stretch-at-bottom.detail": "En bas, les trois chefs sont étirés, la longue portion davantage en raison de la flexion de l’épaule. S’entraîner bras au-dessus de la tête a développé le triceps plus qu’avec les bras le long du corps (Maeo et coll., 2023), et cet exercice se situe à mi-chemin. Inverser le mouvement en bas sous contrôle, sans rebond. Repère : une douleur vive au coude au lieu d’un étirement dans le muscle signifie qu’il faut réduire l’amplitude ou alléger la charge.",
+  "content.richCues.extend-no-slam.text": "Tendre de façon fluide – sans claquer les coudes",
+  "content.richCues.extend-no-slam.detail": "Tendre les coudes en suivant le même arc jusqu’à ramener la barre au-dessus du front, en s’arrêtant juste avant le verrouillage complet. Claquer les coudes en extension sous charge sollicite l’articulation du coude : c’est une cause fréquente de douleurs au coude sur cet exercice. Les bras restent inclinés vers l’arrière, le triceps tient donc la barre en haut aussi. Contracter l’arrière des bras un instant avant la répétition suivante.",
+  "content.setupCard.stance": "Pieds à plat au sol, genoux à environ 90° ; fessiers et haut du dos sur le banc, omoplates légèrement en arrière et abaissées.",
+  "content.setupCard.position": "S’allonger sur un banc plat, la tête soutenue près de l’extrémité du coussin. Prise en pronation sur les courbures intérieures de la barre EZ, mains écartées d’environ 15–25 cm.",
+  "content.setupCard.machine.0.label": "Banc",
+  "content.setupCard.machine.0.value": "Plat (0°)",
+  "content.setupCard.machine.1.label": "Tête",
+  "content.setupCard.machine.1.value": "Près de l’extrémité du coussin mais entièrement soutenue – pas dans le vide",
+  "content.setupCard.machine.2.label": "Mise en place de la barre",
+  "content.setupCard.machine.2.value": "S’asseoir au bout du banc, la barre sur les cuisses, s’allonger et la pousser au-dessus de la poitrine – ou se la faire passer par un partenaire"
+}

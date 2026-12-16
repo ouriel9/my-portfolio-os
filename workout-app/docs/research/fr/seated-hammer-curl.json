@@ -1,0 +1,68 @@
+{
+  "id": "seated-hammer-curl",
+  "aliases": [
+    "Curl marteau assis (dossier à 65°)",
+    "Hammer curl",
+    "Curl prise neutre assis"
+  ],
+  "content.setup": [
+    "Même réglage de banc que pour le curl incliné en supination : dossier à environ 65° par rapport au sol (environ 25° en arrière de la verticale), en général un ou deux crans sous la position droite.",
+    "Mettre l’assise au cran le plus bas et s’asseoir le bassin bien calé dans l’angle entre l’assise et le dossier, pieds à plat écartés de la largeur du bassin, genoux à environ 90°.",
+    "Ramasser les haltères au sol avant de s’adosser, puis appuyer contre le dossier le haut du dos, les omoplates – légèrement en arrière et abaissées – et l’arrière de la tête.",
+    "Laisser pendre les bras : bras verticaux par rapport au sol, environ 25° en arrière de la ligne du buste, coudes tendus, paumes tournées vers le corps et pouces vers l’avant."
+  ],
+  "content.execution": [
+    "Fléchir uniquement les coudes, pouces en tête – les avant-bras ne tournent pas du tout.",
+    "Les coudes restent pointés vers le sol : s’arrêter quand le coude est complètement fléchi (environ 130–145°), haltères devant les épaules et pouces vers le haut.",
+    "Tenir une seconde en haut, poignets droits, pour que les haltères ne basculent ni vers l’avant ni vers l’arrière.",
+    "Descendre en 3 s environ jusqu’aux coudes complètement tendus, ralentir sur la fin et enchaîner la répétition suivante sans rebond."
+  ],
+  "content.cues": [
+    "Dossier à ≈65°, assise au plus bas",
+    "Omoplates et tête contre le dossier",
+    "Pouces en haut, avant-bras sans rotation",
+    "Coudes pointés vers le sol",
+    "Poignets droits, haltères sans bascule",
+    "3 s de descente jusqu’aux bras tendus"
+  ],
+  "content.mistakes": [
+    "Dossier trop incliné (45° ou moins). C’est un autre exercice, avec un étirement bien plus fort à l’avant de l’épaule ; le régler à environ 65°.",
+    "Décoller les épaules du dossier ou balancer le buste. Les deltoïdes antérieurs et l’élan soulèvent à la place des fléchisseurs du coude ; garder les omoplates et la tête contre le dossier, et alléger la charge.",
+    "Coudes qui partent vers l’avant. La flexion de l’épaule confie la fin du mouvement aux deltoïdes antérieurs ; garder les bras verticaux.",
+    "Tourner les paumes vers le haut en cours de répétition. Cela en fait un curl classique ; garder les pouces vers le haut et les avant-bras sans rotation.",
+    "Casser le poignet ou faire basculer l’haltère. Les derniers centimètres deviennent un mouvement du poignet au lieu d’une flexion du coude ; garder la poignée à angle droit avec l’avant-bras.",
+    "Répétitions courtes qui n’atteignent jamais les coudes tendus. Elles sautent la partie étirée de l’amplitude ; descendre jusqu’aux coudes tendus à chaque répétition."
+  ],
+  "content.breathing": "Inspirer à la descente et expirer pendant la montée, sans décoller la tête du dossier.",
+  "content.notes": "Ce que change la prise : la prise neutre retire au biceps sa fonction de supination. Chez des culturistes, l’activité du biceps était environ 12 % plus faible que paumes vers le haut, et le brachio-radial n’était pas plus actif pour autant (Coratella 2023) ; Kleiber 2015 a de même montré que la part de travail du brachio-radial ne changeait qu’en pronation. Le curl marteau n’isole donc ni le brachial ni le brachio-radial : il fait travailler les trois fléchisseurs du coude, avec une part plus faible pour le biceps. L’utiliser en complément du curl en supination, et comme option confortable quand la supination complète gêne les poignets ou les coudes. Banc : le même que pour le curl en supination ; le dossier bloque l’élan qu’invitent les curls marteau lourds. Charge : l’incrément se fait par haltère ; ajouter des répétitions avant de passer à la paire suivante.",
+  "content.tempo": "3-0-1-1 : descente en 3 s jusqu’aux coudes tendus, sans repos en bas, montée en 1 s et 1 s de maintien en haut – un tempo régulier empêche l’élan qu’invitent les curls marteau lourds.",
+  "content.richCues.backrest-65.text": "Dossier à environ 65°, à peine incliné",
+  "content.richCues.backrest-65.detail": "Même angle que pour le curl en supination : environ 25° en arrière de la verticale, soit environ 65° par rapport au sol – sur la plupart des bancs, un ou deux crans sous la position droite. Avec le buste incliné ainsi et les bras pendant à la verticale, chaque répétition part en position étirée, et le dossier bloque le balancement qu’invitent les curls marteau lourds. Une inclinaison profonde à 45° est un autre exercice, avec un étirement bien plus fort à l’avant de l’épaule. Repère : une appli d’inclinomètre posée sur le dossier ; noter le numéro du cran dans « Mes réglages ».",
+  "content.richCues.backrest-65.diagram.good.label": "≈65° du sol",
+  "content.richCues.backrest-65.diagram.bad.label": "45° : autre exercice",
+  "content.richCues.backrest-65.diagram.goodLabel": "Correct",
+  "content.richCues.backrest-65.diagram.badLabel": "À éviter",
+  "content.richCues.seat-low-sit-back.text": "Assise au plus bas, bassin calé, pieds à plat",
+  "content.richCues.seat-low-sit-back.detail": "Mettre l’assise au cran le plus bas et s’asseoir le bassin bien calé dans l’angle entre l’assise et le dossier, pieds à plat écartés de la largeur du bassin et genoux à environ 90°. Un bassin calé dans l’angle empêche le buste de balancer, et des pieds bien ancrés ne poussent pas le corps vers le haut du dossier. Ramasser les haltères au sol avant de s’adosser, un à la fois, dos droit. Repère : le bassin ne glisse pas vers l’avant, même à la dernière répétition.",
+  "content.richCues.back-head-on-pad.text": "Haut du dos, omoplates et tête contre le dossier",
+  "content.richCues.back-head-on-pad.detail": "Appuyer contre le dossier le haut du dos, les deux omoplates – légèrement en arrière et abaissées – et l’arrière de la tête jusqu’à la fin de la série. Quand les épaules décollent du dossier, le bras part vers l’avant et les deltoïdes antérieurs commencent à soulever ; en prise neutre, ils sont déjà plus actifs que paumes vers le haut (Coratella 2023), cela arrive donc vite ici. Repère : à chaque répétition, vous sentez le dossier sous les deux omoplates et l’arrière de la tête.",
+  "content.richCues.arms-hang-vertical.text": "Bras verticaux, en arrière de la ligne du buste",
+  "content.richCues.arms-hang-vertical.detail": "Relâcher les bras pour qu’ils pointent droit vers le sol. Comme le buste est incliné, un bras vertical se trouve environ 25° en arrière de la ligne du buste, et chaque répétition commence fléchisseurs du coude étirés. Ne pas avancer les coudes pour lancer le mouvement : ils restent pendants toute la série. Repère : en bas, vous sentez un léger étirement à l’avant du bras – jamais de douleur à l’épaule.",
+  "content.richCues.neutral-grip.text": "Pouces devant, paumes vers le corps – tout du long",
+  "content.richCues.neutral-grip.detail": "Tenir les haltères comme des marteaux : paumes tournées vers le corps, pouces vers l’avant bras tendus et vers le haut en fin de flexion, sans jamais tourner l’avant-bras. Privé de sa fonction de supination, le biceps travaille environ 12 % de moins que paumes vers le haut (Coratella 2023), et la charge se répartit avec le brachial – inséré sur l’ulna, il travaille de la même façon quelle que soit la prise – et le brachio-radial, le fléchisseur du coude au plus grand bras de levier. L’erreur classique : tourner les paumes vers le haut en cours de répétition, ce qui en fait un curl classique.",
+  "content.richCues.thumbs-lead-elbows-down.text": "Pouces en tête, coudes toujours pointés vers le sol",
+  "content.richCues.thumbs-lead-elbows-down.detail": "Monter en arc en fléchissant uniquement les coudes, pouces en tête et bras pendants ; quelques centimètres tout en haut, c’est normal. Avec des curls marteau lourds, la tentation est de lancer les coudes vers l’avant – une flexion de l’épaule qui confie la fin du mouvement aux deltoïdes antérieurs et décharge les fléchisseurs du coude en haut. Repère : imaginer un axe qui traverse les deux coudes et ne bouge pas.",
+  "content.richCues.wrists-straight.text": "Poignets droits – l’haltère ne bascule pas",
+  "content.richCues.wrists-straight.detail": "Saisir le milieu de la poignée et verrouiller le poignet droit, pour que la poignée reste à angle droit avec l’avant-bras pendant toute la répétition. Un poignet qui se casse transforme les derniers centimètres en mouvement du poignet au lieu d’une flexion du coude. Repère : la poignée et l’avant-bras forment toujours un L – si l’extrémité haute de l’haltère tombe vers l’épaule ou bascule vers l’avant, le poignet se casse.",
+  "content.richCues.squeeze-then-slow-down.text": "Coude fléchi au maximum, puis descente en 3 s",
+  "content.richCues.squeeze-then-slow-down.detail": "Monter jusqu’à ce que le coude soit complètement fléchi (environ 130–145°), coudes toujours en place, tenir une seconde, puis descendre en trois secondes environ jusqu’aux coudes complètement tendus, en inspirant. La descente lente empêche l’élan qu’invitent les curls marteau lourds, et l’amplitude complète en bas exploite l’étirement que donne l’angle du banc. Repère : ralentir sur les derniers centimètres, pour que le coude ne se tende pas d’un coup et que la répétition suivante parte sans rebond.",
+  "content.richCues.squeeze-then-slow-down.diagram.phases.0.label": "Montée",
+  "content.richCues.squeeze-then-slow-down.diagram.phases.1.label": "Maintien",
+  "content.richCues.squeeze-then-slow-down.diagram.phases.2.label": "Descente",
+  "content.setupCard.stance": "Pieds à plat au sol, écartés de la largeur du bassin, genoux à environ 90°.",
+  "content.setupCard.position": "Bassin calé dans l’angle ; haut du dos, omoplates (légèrement en arrière et abaissées) et tête contre le dossier ; bras pendant à la verticale de chaque côté du banc, paumes tournées vers le corps.",
+  "content.setupCard.machine.0.label": "Dossier",
+  "content.setupCard.machine.0.value": "≈65° par rapport au sol (≈25° en arrière de la verticale) – en général un ou deux crans sous la position droite",
+  "content.setupCard.machine.1.label": "Assise",
+  "content.setupCard.machine.1.value": "Cran le plus bas"
+}

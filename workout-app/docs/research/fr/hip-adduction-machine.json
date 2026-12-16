@@ -1,0 +1,66 @@
+{
+  "id": "hip-adduction-machine",
+  "aliases": [
+    "Machine à adducteurs",
+    "Adducteurs à la machine",
+    "Adduction assise",
+    "Hip adduction"
+  ],
+  "content.setup": [
+    "Régler la butée d’amplitude sur un écartement où l’étirement de l’intérieur des cuisses est net mais tenable une seconde sous contrôle – en général environ 35–45° par côté, pas votre écart maximal.",
+    "S’asseoir les fesses au fond du siège, le bas du dos contre le dossier, pieds sur les repose-pieds, hanches et genoux à environ 90°.",
+    "Placer les coussins sur la face interne des genoux ou juste au-dessus.",
+    "Tenir les poignées pour garder le buste immobile."
+  ],
+  "content.execution": [
+    "Rapprocher les genoux en 1 s, jusqu’à ce que les coussins se touchent presque.",
+    "Tenir 1 s jambes serrées, en pressant les coussins l’un contre l’autre.",
+    "Ouvrir en 3 s jusqu’au point d’étirement et y marquer une pause de 1 s, sans que les plaques se touchent et sans rebond.",
+    "Élargir le départ d’un cran à la fois, sur plusieurs semaines, seulement quand l’étirement actuel devient facile."
+  ],
+  "content.cues": [
+    "Partir d’un étirement maîtrisé",
+    "Bas du dos en appui sur le dossier",
+    "Serrer les genoux, tenir 1 s",
+    "3 s pour ouvrir, sans rebond",
+    "Pause de 1 s en étirement"
+  ],
+  "content.mistakes": [
+    "Partir trop écarté avec une lourde charge. Les adducteurs sont chargés en fin d’amplitude sans contrôle, et le bassin glisse du dossier pour gagner de l’amplitude ; réduire l’écartement de départ.",
+    "Laisser les coussins s’ouvrir brutalement. Un allongement rapide contre une contraction intense est le mécanisme typique de la blessure aiguë des adducteurs ; prendre 3 s pour ouvrir.",
+    "Rebondir en sortie d’étirement. C’est le retour élastique du tendon qui lance la fermeture à la place du muscle ; marquer une pause de 1 s en étirement.",
+    "Hanches qui glissent vers l’avant ou bas du dos qui décolle du dossier. L’amplitude ne se fait plus à la hanche et l’étirement diminue ; s’asseoir au fond et alléger la charge.",
+    "Balancer le buste. L’élan referme les jambes ; garder le buste immobile et les mains sur les poignées."
+  ],
+  "content.breathing": "Inspirer à l’ouverture et pendant la pause en étirement, expirer en fermant et pendant le maintien – sans bloquer la respiration pendant la série.",
+  "content.notes": "Ce qui travaille : le groupe des adducteurs – long, court et grand adducteur, pectiné et gracile. La partie postérieure du grand adducteur est aussi extenseur de la hanche : hanche fléchie, dans cette position assise, elle travaille donc en position plus allongée. Les squats profonds développent aussi davantage les adducteurs que les demi-squats ; la machine ajoute une adduction directe. Prévention des blessures : chez des joueurs de hockey sur glace professionnels, une force d’adduction inférieure à 80 % de la force d’abduction allait de pair avec un risque 17 fois plus élevé de lésion des adducteurs – une raison de travailler les deux directions. Progression : 12–15 répétitions ; élargir d’abord l’amplitude et augmenter la charge ensuite, pas dans la même séance.",
+  "content.tempo": "3-1-1-1 : 3 s d’ouverture, 1 s de pause en étirement, 1 s de fermeture, 1 s de contraction – une ouverture lente et la pause chargent les adducteurs en position allongée, sans étirement brusque ni rebond.",
+  "content.richCues.start-range.text": "Partir d’un étirement maîtrisé, pas en écart maximal",
+  "content.richCues.start-range.detail": "La butée d’amplitude règle l’ouverture des jambes. Choisir le point où l’étirement de l’intérieur des cuisses est net mais où vous pouvez marquer une pause d’une seconde sans douleur, bas du dos contre le dossier – environ 35–45° par côté pour la plupart des gens. Plus large, les adducteurs sont chargés en fin d’amplitude sans contrôle. Pour vérifier : vous pouvez tenir la position de départ une seconde, sans tiraillement vif et sans que le bassin bouge.",
+  "content.richCues.sit-deep.text": "Assis au fond, coussins à l’intérieur des genoux",
+  "content.richCues.sit-deep.detail": "Glisser les fesses au fond du siège, caler le bas du dos contre le dossier et poser les pieds sur les repose-pieds. Les coussins se placent sur la face interne des genoux ou juste au-dessus, sur la cuisse. S’asseoir au fond fixe le bassin : le mouvement vient uniquement de l’articulation de la hanche ; les pieds sont simplement posés – le serrage vient des genoux.",
+  "content.richCues.posture.text": "Bas du dos contre le dossier, bassin immobile",
+  "content.richCues.posture.detail": "Tenir les poignées et gainer légèrement le ventre pour que le bas du dos et le bassin restent en place, même en écartement maximal. Quand l’étirement est trop large ou la charge trop lourde, les hanches glissent vers l’avant ou le bas du dos se décolle du dossier – l’amplitude ne se fait plus à la hanche et les adducteurs s’étirent moins qu’il n’y paraît. Pour vérifier : le dos ne quitte pas le dossier de toute la série.",
+  "content.richCues.squeeze-in.text": "Serrer les genoux, coussins (presque) en contact",
+  "content.richCues.squeeze-in.detail": "Rapprocher les genoux en un mouvement fluide jusqu’à ce que les coussins se touchent ou presque. Tout le groupe des adducteurs travaille : long, court et grand adducteur, pectiné et gracile. La sensation : l’intérieur de la cuisse se durcit sur toute sa longueur, du genou jusqu’à l’aine. L’erreur fréquente : refermer les jambes d’un coup et les laisser se rouvrir aussitôt.",
+  "content.richCues.hold-closed.text": "Tenir la position serrée une seconde",
+  "content.richCues.hold-closed.detail": "Quand les coussins se touchent, s’arrêter et tenir une seconde en continuant de les presser l’un contre l’autre. Le maintien garantit que ce sont les adducteurs qui ont fini le mouvement, pas l’élan. Pour vérifier : si les jambes se rouvrent aussitôt après la fermeture, la charge est trop lourde.",
+  "content.richCues.slow-open.text": "Ouvrir en 3 secondes, sans se laisser tirer par la charge",
+  "content.richCues.slow-open.detail": "Après le maintien, ouvrir lentement et avec un contrôle total jusqu’au point d’étirement. À l’ouverture, les adducteurs freinent la charge en s’allongeant ; quand la charge écarte brutalement les jambes, le muscle s’allonge vite tout en se contractant – le mécanisme typique de la blessure aiguë des adducteurs en sport. Pour vérifier : compter jusqu’à trois pendant l’ouverture.",
+  "content.richCues.slow-open.diagram.phases.0.label": "Fermeture",
+  "content.richCues.slow-open.diagram.phases.1.label": "Contraction",
+  "content.richCues.slow-open.diagram.phases.2.label": "Ouverture",
+  "content.richCues.slow-open.diagram.phases.3.label": "Étirement",
+  "content.richCues.pause-stretch.text": "Brève pause en étirement, sans rebond",
+  "content.richCues.pause-stretch.detail": "Au point d’ouverture, marquer une pause d’une seconde avant de commencer à refermer. La pause supprime l’effet « ressort » du muscle et du tendon en étirement : les adducteurs lancent la fermeture par leur propre force, et on évite un passage brusque de l’étirement à la contraction. Pour vérifier : à ce moment, les plaques ne touchent pas la pile.",
+  "content.richCues.widen-gradually.text": "Élargir le départ peu à peu, sur plusieurs semaines",
+  "content.richCues.widen-gradually.detail": "Quand l’étirement actuel devient facile, décaler la butée d’amplitude d’un cran – pas dans la même séance qu’une hausse de charge. Enregistrer le numéro du cran dans « Mes réglages » pour cet exercice (par exemple « Amplitude : 4 ») pour vous souvenir de votre position de départ. L’erreur fréquente : ouvrir toute l’amplitude d’un coup en pleine série « parce que ça va ».",
+  "content.setupCard.stance": "Assis au fond et bien droit, bas du dos contre le dossier, hanches et genoux à environ 90°, pieds sur les repose-pieds, mains sur les poignées.",
+  "content.setupCard.position": "Coussins sur la face interne des genoux ou juste au-dessus ; jambes ouvertes au départ, dans un étirement maîtrisé.",
+  "content.setupCard.machine.0.label": "Mode de la machine",
+  "content.setupCard.machine.0.value": "Sur une machine combinée – coussins à l’intérieur (adduction)",
+  "content.setupCard.machine.1.label": "Butée d’amplitude",
+  "content.setupCard.machine.1.value": "Environ 35–45° par côté – un étirement maîtrisé, pas maximal ; élargir progressivement",
+  "content.setupCard.machine.2.label": "Repose-pieds",
+  "content.setupCard.machine.2.value": "À la hauteur où les tibias sont verticaux et les genoux à environ 90°"
+}

@@ -1,12 +1,17 @@
 // Converts docs/research/exercises-*.json (research output) into
 // src/data/exercises.generated.ts, merging the v2 cue files docs/research/cues/<id>.json
 // (richCues + setupCard; names starting with "_" are skipped). Format: docs/V2-CONTRACTS.md §3.
+// 3.2 (D74): the French text comes from docs/research/fr/<id>.json (a path → text map, see
+// scripts/fr-content.mjs) and the French name from src/data/namesFr.ts; every { he, en } gets its
+// `fr`, and a missing or extra French entry is a problem.
 //
 //   node scripts/build-exercises.mjs           validate + write (exit 1 if any file has problems;
 //                                              invalid cue files are left out of the output)
 //   node scripts/build-exercises.mjs --check   validate every cue file, write nothing
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs'
 import { validateCueFile } from './cue-rules.mjs'
+import { applyFrench } from './fr-content.mjs'
+import { NAMES_FR } from '../src/data/namesFr.ts'
 
 const CHECK = process.argv.includes('--check')
 const CUES_DIR = 'docs/research/cues'
@@ -83,6 +88,17 @@ for (const f of cueFiles) {
   merged++
 }
 const missing = out.filter((e) => !e.content.richCues).map((e) => e.id)
+
+// ── 3.2: French (D74) ──
+const frProblems = []
+for (const ex of out) {
+  const file = `docs/research/fr/${ex.id}.json`
+  const fr = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null
+  if (!fr) frProblems.push(`${ex.id}: missing ${file}`)
+  if (!NAMES_FR[ex.id]) frProblems.push(`${ex.id}: no French name in src/data/namesFr.ts`)
+  frProblems.push(...applyFrench(ex, fr ?? {}, NAMES_FR[ex.id] ?? ex.name.en).map((p) => `${ex.id}: ${p}`))
+}
+problems.push(...frProblems)
 
 if (CHECK) {
   console.log(`checked ${cueFiles.length} cue file(s): ${valid} ok, ${cueFiles.length - valid} with problems`)
