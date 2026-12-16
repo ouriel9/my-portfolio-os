@@ -1758,6 +1758,8 @@ Row 43: a stretch session's page is titled by its routine, never "אימון".
 | Templates | T1, T2-A, T2-B, T3, Quick 5 | `stretchTemplates.ts`, seeded into the `routines` table; a test checks timings ±5 % against [str §5] | owner answers on equipment and days | 4 |
 | Clip ranges (only with decision 28 "yes") | key joints of 44 clips, each with a cited range | `clip.expect` in each clip file; §8.8 | `validate.test.ts` | 5 |
 | Stills | ~32 (13 single, 5 with an arrow, ~14 in strips); 4 props, 5 pose helpers | `src/demo3d` clips and still engine | render-and-review pass, as v2 did for its 158 stills | 4 |
+| Cue review (3.2) | 44 exercises and 34 stretch items: every field in he and en, the target muscle and the substitutions it prevents, sources | `docs/research/exercises-*.json`, `docs/research/cues/<id>.json`, `stretches.ts`; claims in `docs/CUES-SOURCES.md`, positions for the clips in `docs/EXERCISE-TECHNIQUE.md` (D65) | `exercises.content.test.ts`, `scripts/cue-lines.mjs` | 3.2 |
+| Professional names (3.2) | 78 names in he, en and fr | he/en in the research JSON and `stretches.ts`, fr in `src/data/namesFr.ts` (D66) | `namesFr.test.ts`; checked against French and Hebrew coaching sources | 3.2 |
 
 ---
 
