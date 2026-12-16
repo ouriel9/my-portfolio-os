@@ -111,6 +111,119 @@ export const scoreTokens = (score: string): string[] => {
   return s ? s.split(' ') : []
 }
 
+/* ───────────────────────── The score as rows (the phone's score input) ───────────────────────── */
+
+/**
+ * One row of the phone's score input (requests §1): a set's games, owner first, with the loser's
+ * points when it went to a tiebreak at 7–6; or a deciding match tiebreak by its points. A side not
+ * entered yet is null and counts as 0 once the other side of its row is entered.
+ */
+export interface ScoreRow {
+  me: number | null
+  opp: number | null
+  /** The loser's points in a 7–6 set's tiebreak ("7-6(5)"); null when not given. */
+  tb: number | null
+  /** The deciding match tiebreak, kept by its points ("10-8"). */
+  mtb: boolean
+}
+
+/** At most five sets (best of five); a longer text stays text. */
+export const MAX_SCORE_ROWS = 5
+
+export const emptyScoreRow = (mtb = false): ScoreRow => ({ me: null, opp: null, tb: null, mtb })
+
+/** 7–6 or 6–7: the set went to a tiebreak. */
+export const isTiebreakSet = (me: number | null, opp: number | null) => (me === 7 && opp === 6) || (me === 6 && opp === 7)
+
+const SEP = '[-–—:/]'
+const SET_TOKEN = new RegExp(`^(\\d{1,2})${SEP}(\\d{1,2})(?:\\((\\d{1,2})(?:${SEP}(\\d{1,2}))?\\))?$`)
+
+/** Who took a row: 0 me, 1 the opponent, null not over (a set to 6 by 2 or 7–6; a match tiebreak to 10 by 2). */
+export function rowWinner(r: ScoreRow): 0 | 1 | null {
+  const me = r.me ?? 0
+  const opp = r.opp ?? 0
+  if (r.mtb) return Math.max(me, opp) >= 10 && Math.abs(me - opp) >= 2 ? (me > opp ? 0 : 1) : null
+  if (isTiebreakSet(me, opp)) return me > opp ? 0 : 1
+  if (Math.max(me, opp) >= 6 && Math.abs(me - opp) >= 2) return me > opp ? 0 : 1
+  return null
+}
+
+const entered = (r: ScoreRow) => r.me != null || r.opp != null
+
+/** Sets won by each side, and whether every entered row is over. */
+export function setsWon(rows: readonly ScoreRow[]): { me: number; opp: number; over: boolean } {
+  let me = 0
+  let opp = 0
+  let over = true
+  for (const r of rows.filter(entered)) {
+    const w = rowWinner(r)
+    if (w === 0) me++
+    else if (w === 1) opp++
+    else over = false
+  }
+  return { me, opp, over }
+}
+
+/**
+ * A stored score read into rows, or null when it is not a score the rows can hold (it then stays
+ * text). Reads what the watch and this input write ("6-4 7-6(5) 10-8") and the usual typed forms:
+ * en dashes, colons or slashes between the games, spaces around them, commas between the sets, and
+ * a tiebreak as "(5)" or "(7-5)". The last of three or more rows is a match tiebreak when the sets
+ * before it are level and over and it holds a number above 7. "" is no rows.
+ */
+export function parseScore(text: string): ScoreRow[] | null {
+  const s = text
+    .trim()
+    .replace(/\s*([-–—:/])\s*/g, '$1')
+    .replace(/\s*\(\s*/g, '(')
+    .replace(/\s*\)/g, ')')
+  if (!s) return []
+  const tokens = s.split(/[\s,;]+/).filter(Boolean)
+  if (tokens.length > MAX_SCORE_ROWS) return null
+  const rows: ScoreRow[] = []
+  for (const token of tokens) {
+    const m = SET_TOKEN.exec(token)
+    if (!m) return null
+    const me = Number(m[1])
+    const opp = Number(m[2])
+    let tb: number | null = null
+    if (m[3] != null) {
+      if (!isTiebreakSet(me, opp)) return null
+      tb = m[4] != null ? Math.min(Number(m[3]), Number(m[4])) : Number(m[3])
+    }
+    rows.push({ me, opp, tb, mtb: false })
+  }
+  const last = rows[rows.length - 1]
+  if (rows.length >= 3 && last.tb == null && Math.max(last.me!, last.opp!) > 7) {
+    const before = setsWon(rows.slice(0, -1))
+    if (before.over && before.me === before.opp) last.mtb = true
+  }
+  return rows
+}
+
+/** The rows as the stored score, owner first: "6-4 7-6(5) 10-8". Rows with nothing entered are left out. */
+export function formatScoreRows(rows: readonly ScoreRow[]): string {
+  return rows
+    .filter(entered)
+    .map((r) => {
+      const me = r.me ?? 0
+      const opp = r.opp ?? 0
+      return `${me}-${opp}${!r.mtb && r.tb != null && isTiebreakSet(me, opp) ? `(${r.tb})` : ''}`
+    })
+    .join(' ')
+}
+
+/**
+ * The result the score tells: won or lost when every row is over and one side took more sets;
+ * unfinished when a row is not over or the sets are level; null with nothing entered.
+ */
+export function suggestResult(rows: readonly ScoreRow[] | null): NonNullable<ActivityTennis['result']> | null {
+  if (!rows?.some(entered)) return null
+  const w = setsWon(rows)
+  if (!w.over || w.me === w.opp) return 'unfinished'
+  return w.me > w.opp ? 'won' : 'lost'
+}
+
 /* ───────────────────────── Format ───────────────────────── */
 
 /** The summary's `f`: [sets, ad, tb, mtb, first, dbl]. Null when it is not a format. */

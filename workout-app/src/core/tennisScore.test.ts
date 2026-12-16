@@ -1,17 +1,21 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { loadTennisGolden, type TennisGolden } from './__fixtures__/tennisGolden'
+import type { TennisSetRow } from './types'
 import {
   fitTennis,
   formatFromArray,
   formatFromCode,
   formatScore,
   formatScoreDisplay,
+  formatScoreRows,
   formatSet,
   mergeFitSets,
+  parseScore,
   parseSummary,
   pointsShare,
   readWatchSpan,
   scoreTokens,
+  suggestResult,
   tennisFromSummary,
   unpackLog,
   watchSpanKey,
@@ -192,5 +196,86 @@ describe('FIT parts', () => {
     expect(f.offset).toBe(0)
     expect(formatScore(f.sets)).toBe('7-6(5) 4-6 10-7')
     expect(fitTennis({ setsMe: 1 }, [])).toBeNull()
+  })
+})
+
+describe('the score as rows (the phone’s score input)', () => {
+  /** Every case of the shared fixture, as the watch formats it. */
+  const cases = () => (golden as unknown as { cases: Array<{ name: string; g: TennisSetRow[]; r: number; score: string }> }).cases
+
+  it('every watch score reads into rows and back to the same text', () => {
+    expect(cases().length).toBeGreaterThan(5)
+    for (const c of cases()) {
+      expect(formatScore(c.g)).toBe(c.score)
+      const rows = parseScore(c.score)
+      expect(rows, c.name).not.toBeNull()
+      expect(formatScoreRows(rows!), c.name).toBe(c.score)
+    }
+  })
+
+  it('the result the score suggests is the watch’s own', () => {
+    for (const c of cases()) expect(suggestResult(parseScore(c.score)), c.name).toBe(['unfinished', 'won', 'lost'][c.r])
+  })
+
+  it('tiebreaks: the loser’s points, owner first; a match tiebreak after level sets', () => {
+    expect(parseScore('7-6(5) 6-3')).toEqual([
+      { me: 7, opp: 6, tb: 5, mtb: false },
+      { me: 6, opp: 3, tb: null, mtb: false },
+    ])
+    expect(parseScore('6-7(4)')![0]).toEqual({ me: 6, opp: 7, tb: 4, mtb: false })
+    // A tiebreak typed with both sides keeps the loser's points.
+    expect(formatScoreRows(parseScore('7-6(7-5)')!)).toBe('7-6(5)')
+    expect(formatScoreRows(parseScore('6-7 (10-12)')!)).toBe('6-7(10)')
+    // The deciding match tiebreak: after 1–1, a number above 7.
+    expect(parseScore('6-4 3-6 10-8')![2]).toEqual({ me: 10, opp: 8, tb: null, mtb: true })
+    expect(parseScore('4-6 6-3 12-14')![2].mtb).toBe(true)
+    // Not after 2–0, nor in the second row, nor under 8 (an unfinished match tiebreak stays a set as it stood).
+    expect(parseScore('6-4 6-3 10-8')![2].mtb).toBe(false)
+    expect(parseScore('6-4 10-8')![1].mtb).toBe(false)
+    expect(parseScore('6-4 3-6 5-3')![2].mtb).toBe(false)
+    expect(formatScoreRows([{ me: 1, opp: 0, tb: 4, mtb: true }])).toBe('1-0')
+  })
+
+  it('a tiebreak is written only on a 7–6 set', () => {
+    expect(formatScoreRows([{ me: 7, opp: 5, tb: 5, mtb: false }])).toBe('7-5')
+    expect(formatScoreRows([{ me: 6, opp: 7, tb: 3, mtb: false }])).toBe('6-7(3)')
+    expect(formatScoreRows([{ me: 7, opp: 6, tb: null, mtb: false }])).toBe('7-6')
+    expect(parseScore('6-4(5)')).toBeNull()
+  })
+
+  it('unfinished rows and rows not entered yet', () => {
+    expect(formatScoreRows([])).toBe('')
+    expect(parseScore('')).toEqual([])
+    expect(parseScore('   ')).toEqual([])
+    // A side not entered counts as 0 once the other is; a row with nothing is left out.
+    expect(formatScoreRows([{ me: 6, opp: null, tb: null, mtb: false }, { me: null, opp: null, tb: null, mtb: false }])).toBe('6-0')
+    expect(formatScoreRows([{ me: null, opp: 3, tb: null, mtb: true }])).toBe('0-3')
+    expect(suggestResult([{ me: null, opp: null, tb: null, mtb: false }])).toBeNull()
+    expect(suggestResult(null)).toBeNull()
+    expect(suggestResult(parseScore('6-4 3-2'))).toBe('unfinished')
+    // Level sets with no decider: the match did not end.
+    expect(suggestResult(parseScore('6-4 3-6'))).toBe('unfinished')
+    expect(suggestResult(parseScore('6-4'))).toBe('won')
+    expect(suggestResult(parseScore('4-6 6-7(5)'))).toBe('lost')
+    expect(suggestResult(parseScore('6-4 3-6 10-12'))).toBe('lost')
+    expect(suggestResult(parseScore('6-4 3-6 9-8'))).toBe('unfinished')
+  })
+
+  it('typed forms read the same, and write the stored form', () => {
+    for (const [typed, stored] of [
+      ['6-4 3-6 10-7', '6-4 3-6 10-7'],
+      ['  6 - 4   6-3 ', '6-4 6-3'],
+      ['6–4 3–6', '6-4 3-6'],
+      ['6:4, 6:2', '6-4 6-2'],
+      ['6/4;7/6(3)', '6-4 7-6(3)'],
+      ['7-6 (5) 6-4', '7-6(5) 6-4'],
+      ['8-6', '8-6'],
+    ] as const)
+      expect(formatScoreRows(parseScore(typed)!), typed).toBe(stored)
+  })
+
+  it('what the rows cannot hold stays text', () => {
+    for (const odd of ['6-4 2-1 ret.', 'w/o', '6-4 6', '6-4-3', '100-2', '6-4 6-3 6-2 6-1 6-0 6-4', 'ניצחון 6-4', '6-4 (5)', '(5)', '6-'])
+      expect(parseScore(odd), odd).toBeNull()
   })
 })

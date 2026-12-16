@@ -73,15 +73,24 @@ test.describe('activities', () => {
     await expectNoHorizontalScroll(page)
     await save(page)
 
-    // Tennis: singles or doubles is required; the score reads left to right.
+    // Tennis: singles or doubles is required.
     await openLogForm(page, 'טניס')
     await setClock(page, 'זמן במגרש', { שעות: '1', דקות: '30' })
     await page.getByRole('button', { name: 'שמירה', exact: true }).click()
     await expect(page.getByText('יש לבחור יחידים או זוגות.')).toBeVisible()
     await page.getByRole('radio', { name: 'זוגות' }).click()
     await page.getByRole('radio', { name: 'משחק' }).click()
-    await page.getByRole('radio', { name: 'ניצחון' }).click()
-    await page.getByRole('textbox', { name: 'ניקוד' }).fill('6-4 6-3')
+    // The score by sets (D62): one tap per side, the next set from "+"; the result follows the score.
+    const score = page.getByRole('group', { name: 'ניקוד', exact: true })
+    await score.getByRole('button', { name: /^מערכה 1, אני/ }).click()
+    await score.getByRole('radio', { name: '6', exact: true }).click()
+    await score.getByRole('radio', { name: '4', exact: true }).click()
+    await score.getByRole('button', { name: 'הוספת מערכה', exact: true }).click()
+    await score.getByRole('radio', { name: '6', exact: true }).click()
+    await score.getByRole('radio', { name: '3', exact: true }).click()
+    await expect(score.getByRole('button', { name: /^מערכה 2, יריב: 3$/ })).toBeVisible()
+    await expect(page.getByRole('radio', { name: 'ניצחון' })).toHaveAttribute('aria-checked', 'true')
+    await expectNoHorizontalScroll(page)
     await save(page)
 
     // Jump rope.
