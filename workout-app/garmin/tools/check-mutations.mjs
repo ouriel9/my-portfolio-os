@@ -114,7 +114,7 @@ const MUTATIONS = [
   ['source/Cycle.mc', 'pn - ps < DONE_GUARD_MS', 'pn - ps <= DONE_GUARD_MS'],
   ['source/Cycle.mc', 'Sync.C_LOG', 'Sync.C_LOGG'],
   ['source/Cycle.mc', 'gn != null && gn > 0', 'd.hasKey("gn") && gn > 0'],
-  ['source/Cycle.mc', 'return s["k"] == 1 ? s : done(s, pt);', 'return done(s, pt);'],
+  ['source/Cycle.mc', 'return s["k"] == 1 ? s : done(s, pt, v);', 'return done(s, pt, v);'],
   ['source/Cycle.mc', '(sa != sb && sa != -1 && sb != -1)', '(sa != sb)'],
   // Link and Session run as JavaScript (tools/link.test.mjs, session.test.mjs): a broken
   // press rule must fail check.mjs too (D38).
@@ -204,11 +204,20 @@ const MUTATIONS = [
   ['source/Recorder.mc', 'ok = tryCreate(Activity.SPORT_TENNIS, Activity.SUB_SPORT_GENERIC, 8, 0, true);', 'ok = tryCreate(Activity.SPORT_TENIS, Activity.SUB_SPORT_GENERIC, 8, 0, true);'],
   ['source/Recorder.mc', 'const MATCH_NAME = "Spotter Tennis";', 'const MATCH_NAME = "Spotter טניס";'],
   ['source/Session.mc', '        TennisRun.onPhone(data); // tk', '        // tk'],
-  ['source/Session.mc', '        TennisRun.appStopping();\n        _rec.appStopping();\n        syncSave();\n        syncSaveTp();', '        _rec.appStopping();\n        syncSave();\n        syncSaveTp();'],
+  ['source/Session.mc', '        TennisRun.appStopping();\n        _rec.appStopping();\n        _reps.end();\n        syncSave();', '        _rec.appStopping();\n        _reps.end();\n        syncSave();'],
   ['source/Session.mc', '        if (TennisRun.onTop()) {\n            m.put("tn", 1);\n        }', ''],
   ['source/TennisRun.mc', '        d.put("ws", link.ws);', ''],
   ['source/TennisRun.mc', '        return _parts.size() < PARTS_MAX && Time.now().value() - _a <= SPAN_MAX_S - PART_MAX_S;', '        return true;'],
   ['source/TennisRun.mc', '            rec().ack(m, Proto.num(tk[2], -1), Proto.num(tk[3], -1));', ''],
+  // The rep counter (D71): the counting, the count logged, the sensor only while a set runs
+  ['source/RepCount.mc', 'ok[i] = sw[i] >= lo && sw[i] <= HI * med;', 'ok[i] = sw[i] >= 2.0 * H_MIN;'],
+  ['source/RepCount.mc', 'while (first >= 0 && first < last && sw[first] > endHi) {', 'while (false) {'],
+  ['source/RepSensor.mc', 'if (max > 0 && max < hz) {', 'if (false) {'],
+  ['source/Cycle.mc', '        if (v > 0 && w["k"] != 1) {\n            o["r"] = v;\n        }\n', ''],
+  ['source/Cycle.mc', '"nd", "mv"] as Array<String>;', '"nd"] as Array<String>;'],
+  ['source/Session.mc', 'var counted = phase == Proto.PH_WORKING ? repSuggest() : 0;', 'var counted = 0;'],
+  ['source/Session.mc', '_repOk = sk >= 0 && elapsedMs(now) <= REP_LATE_MS && _reps.begin(mv);', '_repOk = sk >= 0 && _reps.begin(mv);'],
+  ['source/Session.mc', '        _reps.end();\n        syncSave();', '        syncSave();'],
   // Resources, manifest, brackets
   ['resources-heb/strings/strings.xml', '<string id="SecsUnit">', '<string id="SecUnit">'],
   // The bidi lint (redesign spec §8.5): a sign at the end, a digit at the start, an unknown set

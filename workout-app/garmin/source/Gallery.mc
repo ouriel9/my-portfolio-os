@@ -214,6 +214,9 @@ class GallerySteps {
         "66i-trans-up-total",
         "66j-fields-all-stretch",
         "66k-rest-12h",
+        // 3.2.0: the reps counted on the set screen (requests §7, D71).
+        "66l-working-reps",
+        "66m-working-reps-bodyweight",
         // Tennis (TennisShots in TennisRun.mc).
         "67-tn-setup",
         "68-tn-format",
@@ -291,6 +294,7 @@ class GallerySteps {
         _i += 1;
         _settle = SETTLE_MS;
         Ui.forceLate = false;
+        _s.galleryReps(-1);
         if (!_name.equals("36-menu-rest-exit") && !_name.equals("37-menu-rest-undo")) {
             closeTop();
         }
@@ -844,6 +848,35 @@ class GallerySteps {
             wf(_dflt);
             send();
             _s.galleryBpm(128);
+        } else if (name.equals("66l-working-reps")) {
+            // A counted set (mv): 5 of the 8 so far.
+            endRecording();
+            Ui.forceH12 = false;
+            _sid = "gallery-reps";
+            _kind = "";
+            _ec = 6;
+            _total = 18;
+            var t8 = System.getTimer();
+            msg("working", bench, 2, 4, 1, kg80, 8, 1);
+            v4(1, 0);
+            kv("ps", t8 - 17000);
+            kv("mv", 1);
+            next(2, bench, 3, kg80, 8, benchNx);
+            wf(_dflt);
+            send();
+            _s.galleryBpm(139);
+            _s.galleryReps(5);
+        } else if (name.equals("66m-working-reps-bodyweight")) {
+            // No load: 11 of 15 push-ups.
+            var t9 = System.getTimer();
+            msg("working", tr("שכיבות סמיכה", "Push-up"), 1, 3, 2, "", 15, 4);
+            v4(100, 0);
+            kv("ps", t9 - 26000);
+            kv("mv", 1);
+            wf(_dflt);
+            send();
+            _s.galleryBpm(133);
+            _s.galleryReps(11);
         } else if (name.find("-tn-") != null) {
             // Tennis, over an idle main screen.
             Ui.forceH12 = false;

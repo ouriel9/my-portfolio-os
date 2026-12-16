@@ -35,7 +35,7 @@ export const watchStrings = defineStrings({
     // v3 (Garmin 2b, V3-SPEC §10.2 row 22; decisions 16, 21)
     recordGarmin: 'Save workouts to Garmin\u00a0Connect',
     recordGarminHelp:
-      "The watch records heart rate and calories and saves the workout to Garmin Connect. While Spotter records, Garmin has no rep counting, Sets tab or muscle map; to keep those, turn this off and start Garmin's own Strength activity on the watch.",
+      "The watch records heart rate and calories and saves the workout to Garmin Connect. While Spotter records, Garmin has no Sets tab or muscle map; to keep those, turn this off and start Garmin's own Strength activity on the watch.",
     watchHr: 'Heart rate from the watch',
     watchHrHelp: 'Heart rate and calories show during the workout and are saved with it.',
     askOpen: 'Ask the watch to open Spotter',
@@ -75,6 +75,10 @@ export const watchStrings = defineStrings({
       prev: 'This exercise’s last set: 80 × 9',
       sync: 'Shows only when the watch is behind the phone',
     },
+    // 3.2.0 (requests §7, D71)
+    repCount: 'Count reps',
+    repCountHelp:
+      "The watch counts each set's reps from the wrist and logs that number. UP and DOWN correct it during the rest. Sets where the hands stay still, like leg machines and pull-ups, are not counted.",
     /** The preview's words, as the watch writes them. */
     fieldsSample: { set: 'Set', exercise: 'Exercise', kcal: 'kcal', prev: 'Prev', exName: 'Bench press', load: '80 kg × 8' },
   },
@@ -105,7 +109,7 @@ export const watchStrings = defineStrings({
     watchLanguageHelp: 'שמות התרגילים בשעון. בחלק מהשעונים אין גופן עברי.',
     recordGarmin: 'שמירת אימונים ב‑Garmin\u00a0Connect',
     recordGarminHelp:
-      'השעון מקליט דופק וקלוריות ושומר את האימון ב‑Garmin Connect. בזמן שספוטר מקליט, אין ב‑Garmin ספירת חזרות, לשונית סטים ומפת שרירים. כדי לקבל אותם, אפשר לכבות כאן ולהפעיל בשעון את ״אימון כוח״ של Garmin.',
+      'השעון מקליט דופק וקלוריות ושומר את האימון ב‑Garmin Connect. בזמן שספוטר מקליט, אין ב‑Garmin לשונית סטים ומפת שרירים. כדי לקבל אותן, אפשר לכבות כאן ולהפעיל בשעון את ״אימון כוח״ של Garmin.',
     watchHr: 'דופק מהשעון',
     watchHrHelp: 'הדופק והקלוריות מוצגים בזמן האימון ונשמרים איתו.',
     askOpen: 'בקשה מהשעון לפתוח את ספוטר',
@@ -144,6 +148,8 @@ export const watchStrings = defineStrings({
       prev: 'הסט האחרון בתרגיל: \u206680 × 9\u2069',
       sync: 'מופיעה רק כשהשעון לא מעודכן מהטלפון',
     },
+    repCount: 'ספירת חזרות',
+    repCountHelp: 'השעון סופר את החזרות בכל סט לפי תנועת היד ורושם את המספר. במנוחה מתקנים אותו בכפתורי UP ו‑DOWN. סטים שבהם הידיים לא זזות, כמו מכונות רגליים ומתח, לא נספרים.',
     fieldsSample: { set: 'סט', exercise: 'תרגיל', kcal: 'קק״ל', prev: 'קודם', exName: 'לחיצת חזה', load: '\u206680 ק״ג\u200e × 8\u2069' },
   },
 })

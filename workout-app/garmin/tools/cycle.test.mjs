@@ -49,7 +49,7 @@ let nextQ = 1
 const entry = (c, sk, { v = 0, pt = -1, x = X_NONE, pl = 0 } = {}) => freeze([nextQ++, c, sk, v, pt, x, pl])
 const apply = (d, e) => Y.apply(d, e)
 
-ok(Y.KEYS.length === 25 && new Set(Y.KEYS).size === 25, 'the record has the 25 keys of the design')
+ok(Y.KEYS.length === 26 && new Set(Y.KEYS).size === 26, 'the record has the 25 keys of the design and mv (D71)')
 for (const k of ['ph', 'sk', 'ex', 'sn', 'sc', 'en', 'ec', 'w', 'r', 'nr', 'nx', 'gn', 'sd', 'st', 'mm', 'ps', 're', 'nd', 'k', 'd', 'pr', 'nn', 'pz', 'pu', 'rk']) {
   ok(Y.KEYS.includes(k), `KEYS has ${k}`)
 }
@@ -232,6 +232,21 @@ expect(Y.guard(WORKING_B1, C_AE, 200_000, true), G_OK, 'an auto edge is not a pr
   const r = apply(WORKING_B3, entry(C_LOG, 3, { pt: 340_000 }))
   expect(pick(r, ['ph', 'sk', 'ex', 'sn', 'sc', 'en', 'w', 'nr', 'mm', 'gn', 'sd', 'ps', 're']), { ph: PH_REST, sk: 100, ex: 'Row', sn: 1, sc: 2, en: 2,
     w: '60 kg', nr: 10, mm: 'Bench 3', gn: 4, sd: 4, ps: 340_000, re: 460_000 }, 'done on the last Bench set: REST before Row 1')
+}
+// D71: a counted set's done carries the count (v > 0): the rest shows it as the reps logged; the
+// movement class rides with the set (mv), into the rest from the preview, and on through a start.
+{
+  const w = freeze({ ...WORKING_B1, mv: 1, nn: NN(2, 3, { mv: 1 }) })
+  const d = apply(w, entry(C_LOG, 1, { v: 7, pt: 63_500 }))
+  expect([d.ph, d.r, d.gn, d.mv], [PH_REST, 7, 2, 1], 'done with a count of 7: REST, the reps logged 7, mv of the next set')
+  expect(apply(w, entry(C_LOG, 1, { pt: 63_500 })).r, 8, 'done without a count: the target is logged')
+  expect(apply(WORKING_B1, entry(C_LOG, 1, { pt: 63_500 })).mv, undefined, 'a next set not counted: no mv')
+  const s = apply(d, entry(C_START, 2, { pt: 200_000 }))
+  expect([s.ph, s.sk, s.mv], [PH_WORKING, 2, 1], 'a start from that rest: the set runs with its mv')
+  const t = freeze({ ...WORKING_B1, k: 1, d: 30, r: 0 })
+  expect(apply(t, entry(C_LOG, 1, { v: 7, pt: 63_500 })).r, 0, 'a timed set never takes a count')
+  const g = apply(READY_W1, entry(C_LOG, 0, { v: 9, pt: 20_000 }))
+  expect(g.r, 9, '"already done" with a value: the value (the watch sends none there)')
 }
 // WC7: the last set: DONE at once; START then confirms the end, nothing predicted.
 {

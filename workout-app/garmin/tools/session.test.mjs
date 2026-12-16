@@ -8,6 +8,7 @@
 // Usage: node workout-app/garmin/tools/session.test.mjs   (exit code 1 on a failure)
 
 import { makeSim, ready, rest, runner, working } from './watch-sim.mjs'
+import { batches, makeSet } from './rep-fixtures.mjs'
 
 const t = runner('session')
 const view = (x) => ({ ph: x.s.phase, sn: x.s.setNo, known: x.s.restKnown(), toast: x.s.toast })
@@ -250,8 +251,8 @@ const WS = 482_113_907
 const pn = (x) => x.env.now + OFF
 const NN3 = { sk: 2, ex: 'Bench', sn: 3, sc: 4, en: 1, w: '80 kg', nr: 8, nx: 'Bench · 80 kg × 8', rl: 90 }
 /** A watch of run WS at watch time 5 000 000 (phone session 60 000). */
-const v4sim = () => {
-  const x = makeSim({ tx: 'ok' }) // the phone takes every message at once
+const v4sim = (accel = null) => {
+  const x = makeSim({ tx: 'ok', accel }) // the phone takes every message at once
   x.s._ws = WS
   x.s._sync = x.Sync.make(WS, 1)
   x.s._link.ws = WS
@@ -936,6 +937,74 @@ t.test('§15: the previous set of this exercise: load of the set, reps logged af
   x.state(rest({ sn: 1, en: 2, ex: 'Row', sk: 100, gn: 2, r: 8, rv: 5 }))
   x.state(working({ sn: 1, en: 2, ex: 'Row', sk: 100, rv: 6 }))
   t.eq('a new exercise: none', x.s.prevReps, 0)
+})
+
+// ---- 3.2.0: rep counting (requests §7, D71) ------------------------------------------------------
+
+/** A v4 watch with an accelerometer, READY on a counted set (mv 1), started. */
+const counting = (accel = {}, o = {}) => {
+  const x = v4sim(accel)
+  x.state(v4(x, ready({ ps: pn(x) - 5000, nn: { ...NN3, mv: 1 }, mv: 1, ...o }))).clear()
+  x.press('B_START')
+  x.wait(250)
+  return x
+}
+/** A set of `reps` bench reps fed to the watch, a second at a time (the ticks run between). */
+const feedSet = (x, reps, seed = 4) => {
+  const set = makeSet('bench', { seed, reps, edges: false })
+  for (const [a, b, c] of batches(set)) {
+    x.env.accel.feed(a, b, c)
+    x.wait(1000)
+  }
+  return set
+}
+
+t.test('§7: a counted set: the sensor runs from the start, the count shows, done logs it', () => {
+  const x = counting()
+  t.eq('the sensor on at 25 Hz, once a second', [x.env.accel.on, x.env.accel.opts.period, x.env.accel.opts.accelerometer.sampleRate], [true, 1, 25])
+  feedSet(x, 7)
+  t.eq('the count on the set screen', x.s.repLive(), 7)
+  x.press('B_START')
+  t.eq('done sends the count as the log value', cmds(x).at(-1).cs.at(-1).slice(1, 4), ['log', 0, 7])
+  t.eq('the rest shows it as the reps logged, the sensor off', [x.s.phase, x.s.reps, x.env.accel.on], [x.P.PH_REST, 7, false])
+})
+
+t.test('§7: not counted: no mv, a timed set, a late start, no sensor, a count far from the target', () => {
+  let x = v4sim({})
+  x.state(v4(x, ready({ ps: pn(x) - 5000, nn: NN3 }))).clear()
+  x.press('B_START')
+  x.wait(250)
+  t.eq('no mv: the sensor stays off', x.env.accel.regs ?? 0, 0)
+  x = v4sim({})
+  x.state(v4(x, ready({ ps: pn(x) - 5000, nn: NN3, mv: 1, k: 'time', d: 30 }))).clear()
+  x.press('B_START')
+  x.wait(250)
+  t.eq('a timed set: off', x.env.accel.regs ?? 0, 0)
+  x = v4sim({})
+  x.state(v4(x, working({ ps: pn(x) - 20_000, nn: NN3, mv: 1 }))).clear()
+  x.wait(250)
+  t.eq('the app opened 20 s into the set: off, no count', [x.env.accel.on ?? false, x.s.repLive()], [false, 0])
+  x.wait(2000).press('B_START')
+  t.eq('... done logs the target', cmds(x).at(-1).cs.at(-1).slice(1, 4), ['log', 1, 0])
+  x = counting({ refuse: true })
+  t.eq('the system refuses the listener: no count', [x.s.repLive(), x.env.accel.on ?? false], [0, false])
+  x = makeSim({ tx: 'ok' })
+  t.ok('a watch without the API: RepSensor.begin is false', x.s._reps.begin(1) === false)
+  x = counting()
+  feedSet(x, 2)
+  x.press('B_START')
+  t.eq('2 counted of 8: under a third, the target is logged', cmds(x).at(-1).cs.at(-1).slice(1, 4), ['log', 0, 0])
+})
+
+t.test('§7: the sensor stops with the set: cancel, the app closing; a slower watch', () => {
+  let x = counting({ max: 20 })
+  t.eq('the watch\'s most is 20 Hz: 20', x.env.accel.opts.accelerometer.sampleRate, 20)
+  x.state(v4(x, ready({ ps: pn(x), nn: { ...NN3, mv: 1 }, mv: 1, rv: 5 }), 1))
+  x.wait(250)
+  t.eq('back in READY (the set cancelled): off', x.env.accel.on, false)
+  x = counting()
+  x.s.stop()
+  t.eq('the app closing: off', x.env.accel.on, false)
 })
 
 t.test('§15: the heart-rate zone by the watch\'s zones', () => {

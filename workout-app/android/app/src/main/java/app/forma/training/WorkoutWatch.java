@@ -53,9 +53,9 @@ final class WorkoutWatch {
      * src/native/workoutSession.ts). {@code nd} is not here: auto pace sends it to every watch; in
      * manual pace it is v4 only, so {@link #stripV4} drops it when the state has no {@code au}.
      */
-    static final List<String> V4_KEYS = Collections.unmodifiableList(Arrays.asList("cy", "aw", "aq", "ad", "tp", "tw", "tr", "ps", "re", "pu", "nn"));
+    static final List<String> V4_KEYS = Collections.unmodifiableList(Arrays.asList("cy", "aw", "aq", "ad", "tp", "tw", "tr", "ps", "re", "pu", "nn", "mv"));
     /** The keys of {@code nn}, in this order (PREVIEW_KEYS in sessionPlan.ts). */
-    static final List<String> PREVIEW_KEYS = Collections.unmodifiableList(Arrays.asList("sk", "ex", "sn", "sc", "en", "w", "nr", "nx", "mm", "rl", "nd"));
+    static final List<String> PREVIEW_KEYS = Collections.unmodifiableList(Arrays.asList("sk", "ex", "sn", "sc", "en", "w", "nr", "nx", "mm", "rl", "nd", "mv"));
 
     // ---- phone → watch -------------------------------------------------------------------------
 
@@ -133,8 +133,9 @@ final class WorkoutWatch {
      * D38, sync v4 (design §5.3, putSyncV4 in sessionPlan.ts): {@code cy} always; with a cursor and
      * not DONE, {@code ps} the phase start and {@code re} the rest end in session ms (epoch −
      * plan.startedAt); at auto pace {@code pu} the pause; in manual pace {@code nd} the cursor set's
-     * seconds in READY / REST when it is timed, and {@code nn} the preview of the REST after the
-     * cursor set is done ({@link #nextPreview}).
+     * seconds in READY / REST when it is timed, {@code mv} the cursor set's movement class when the
+     * watch counts its reps (D71), and {@code nn} the preview of the REST after the cursor set is
+     * done ({@link #nextPreview}).
      */
     private static void putSyncV4(Map<String, Object> m, WorkoutMirror.Plan plan, WorkoutMirror.Snapshot snap, WorkoutMirror.Step cur, boolean auto, long now, long rv, boolean preview) {
         m.put("cy", 1);
@@ -147,6 +148,8 @@ final class WorkoutWatch {
         }
         boolean beforeSet = WorkoutMirror.READY.equals(snap.phase) || WorkoutMirror.REST.equals(snap.phase);
         if (beforeSet && cur.durationSec != null) m.put("nd", Math.max(0, cur.durationSec));
+        // 3.2.0 (D71): the cursor set's movement class: the watch counts its reps and logs the count.
+        if (cur.mv > 0 && cur.durationSec == null) m.put("mv", cur.mv);
         if (!preview) return;
         Map<String, Object> nn = nextPreview(plan, snap, now, rv);
         if (nn != null) m.put("nn", nn);
