@@ -133,18 +133,18 @@ t.test('the drawn menu (menuOpened): "Set 2 already done" logs, a later phase re
   t.eq('log sent, done felt', [x.sentCmds(), x.vibs()], [['log:1'], ['done']])
   const y = inRest()
   y.s.menuOpened()
-  y.state(working({ rv: 12 }))
+  y.state(working({ rv: 12 })) // the phone's card started the set: its buzz (D54)
   y.s.menuAction(y.MenuModel.I_ALREADY_DONE)
-  t.eq('refused', [y.sentCmds(), y.vibs(), y.toast()], [[], ['nope'], 'Not now'])
+  t.eq('refused', [y.sentCmds(), y.vibs(), y.toast()], [[], ['start', 'nope'], 'Not now'])
 })
 
 t.test('a menu item for a phase that has passed does nothing', () => {
   const x = inRest()
   x.s.openMenu()
   x.env.views.pop()
-  x.state(working({ rv: 12 })) // the phone's card started the set meanwhile
+  x.state(working({ rv: 12 })) // the phone's card started the set meanwhile (its buzz, D54)
   x.s.menuAction(x.MenuModel.I_ALREADY_DONE)
-  t.eq('refused', [x.sentCmds(), x.vibs(), x.toast()], [[], ['nope'], 'Not now'])
+  t.eq('refused', [x.sentCmds(), x.vibs(), x.toast()], [[], ['start', 'nope'], 'Not now'])
 })
 
 t.test('a 2.x phone (no ot): the old map', () => {
@@ -574,6 +574,7 @@ t.test('v4: the next run skips a state older than the last one shown (syncT)', (
   const tp = x.s._sync[x.Sync.S_LAST_TP]
   x.s.stop()
   t.eq('stored', x.env.storage.syncT, ['s1', tp])
+  delete x.env.storage.lastSt // syncT alone here; the state kept at exit: the §11 tests
   const s2 = nextRun(x)
   x.env.now += 300
   s2.onPhone({ data: { t: 'state', p: 1, ts: 1, ...ready({ nn: NN3 }), cy: 1, tp: tp - 2_000, aw: WS, aq: 0 } })
@@ -711,7 +712,7 @@ t.test('v4 auto pace: the hold\'s 0 sends ae once; the phone\'s state moves on',
   const x = v4sim()
   x.state(v4(x, hold(x))).clear()
   x.wait(1000)
-  t.eq('0: the buzz', x.vibs(), ['buzz2x250'])
+  t.eq('0: the buzz (done: 2 short)', x.vibs(), ['done'])
   x.wait(1600)
   t.eq('ae after the wait', lastCs(x), ['1:ae:0'])
   x.wait(400).state(v4(x, hold(x, { rv: 6, ps: pn(x) - 32_000 }), 0)) // sent before the phone saw it
@@ -815,6 +816,131 @@ t.test('v4: a state of the previous plan that arrives after the new plan\'s is i
   t.eq('the clock kept', bounds(), clock)
   x.wait(1000).state({ ...stale, ts: tsOld + 3 })
   t.eq('a later state of the old plan is the phone\'s plan again', [x.s._sid, x.s.rev], ['s1', 12])
+})
+
+// Requests §8, D54: a set the phone starts or marks done buzzes the same as the watch's own press.
+t.test('the phone starts and finishes the set: start, then done (legacy)', () => {
+  const x = inRest()
+  x.state(working({ rv: 11 }))
+  t.eq('the card started it: one short', x.vibs(), ['start'])
+  x.clear().wait(20_000).state(rest({ rv: 12, sk: 2, sn: 3, gn: 2, sd: 2, el: 0 }))
+  t.eq('the card logged it: two short', x.vibs(), ['done'])
+  x.clear().wait(3000).state(rest({ rv: 13, sk: 2, sn: 3, gn: 2, sd: 2, el: 3 }))
+  t.eq('a refresh: nothing', x.vibs(), [])
+})
+
+t.test('the phone undoes a start, ends the workout, or is heard after a silence: no set buzz', () => {
+  const x = makeSim().deliver().state(working({ el: 30 })).wait(2000).clear()
+  x.state(rest({ rv: 12 }))
+  t.eq('WORKING back to REST, no set more done: an undo, no buzz', x.vibs(), [])
+  const y = makeSim().deliver().state(rest()).wait(2000).clear()
+  y.state({ ph: 'done', rv: 12, sd: 1, st: 12, ot: 1, sid: 's1' })
+  t.eq('REST to DONE: no set buzz', y.vibs(), [])
+  const z = makeSim().deliver().state(rest()).wait(80_000).clear()
+  z.state(working({ rv: 15 }))
+  t.eq('after 80 s without the phone: no buzz for what happened meanwhile', z.vibs(), [])
+})
+
+t.test('v4: the phone starts and finishes the set: start, then done; its ack of a watch press: none', () => {
+  const x = v4sim()
+  x.state(v4(x, rest({ ps: pn(x) - 30_000, re: pn(x) + 60_000, nn: NN3 }))).clear()
+  x.wait(1000).state(v4(x, working({ rv: 11, ps: pn(x) - 200, nn: NN3 })))
+  t.eq('the card started it', x.vibs(), ['start'])
+  x.clear().wait(20_000).state(v4(x, rest({ rv: 12, sk: 2, sn: 3, gn: 2, sd: 2, ps: pn(x) - 300, re: pn(x) + 89_700, nn: NN3 })))
+  t.eq('the card logged it', x.vibs(), ['done'])
+  x.clear().wait(3000).press('B_START')
+  t.eq("the watch's own start: one short", x.vibs(), ['start'])
+  x.clear().wait(300).state(v4(x, working({ rv: 13, sk: 2, sn: 3, sd: 2, ps: pn(x) - 300, nn: NN3 }), 1))
+  t.eq('the phone acknowledges it: no second buzz', x.vibs(), [])
+})
+
+t.test('v4 auto pace: a hold the phone ends buzzes done once, not twice', () => {
+  const x = v4sim()
+  const hold = { ph: 'working', ex: 'Hamstrings', sn: 1, sc: 1, en: 1, ec: 6, r: 0, k: 'time', d: 30, sd: 0, st: 6, rv: 5, ot: 1, au: 1, sk: 0, sid: 's1', nrs: 10, nx: 'Quads' }
+  x.state(v4(x, { ...hold, ps: pn(x) - 10_000 })).clear()
+  x.wait(500).state(v4(x, { ...hold, rv: 6, ph: 'rest', sk: 1, ex: 'Quads', sd: 1, ps: pn(x) - 100, re: pn(x) + 9900, nd: 30 }))
+  t.eq('one done', x.vibs(), ['done'])
+})
+
+// ---- 3.2.0: the state kept at exit (requests §11, D58) ----------------------------------------
+
+t.test('§11: a workout left in a rest comes back at the next start, counted on, before the phone answers', () => {
+  const x = makeSim().deliver().state(rest({ rl: 100, el: 20 }))
+  x.wait(2000)
+  x.s.stop()
+  t.ok('kept at exit', x.env.storage.lastSt?.ph === 'rest')
+  x.env.now += 30_000 // 30 s away
+  x.env.sent.length = 0
+  x.env.vib.length = 0
+  const ts0 = x.env.storage.lastSt.ts
+  const s2 = nextRun(x)
+  t.eq('the same rest on screen at once, no phone needed', [s2.isActive(), s2.phase, s2.exName, s2.setNo], [true, x.P.PH_REST, 'Bench', 2])
+  const left = s2.restShown(x.env.now)
+  t.ok('counted on by the time away (about 68 s left)', left >= 66 && left <= 70, `left ${left}`)
+  t.eq('not "Phone not connected" yet', s2.linkLost(x.env.now), false)
+  t.eq('the kept state is used once', x.env.storage.lastSt, undefined)
+  s2.onPhone({ data: { t: 'state', p: 1, ts: ts0 + 32, ...working({ el: 25, rv: 20 }) } })
+  t.eq('the phone\'s state replaces it', s2.phase, x.P.PH_WORKING)
+  t.eq('a set the phone started meanwhile: no buzz', x.env.vib.length, 0)
+})
+
+t.test('§11: a stretch hold comes back too; nothing kept from idle; nothing older than 3 h', () => {
+  const hold = { ph: 'working', ex: 'Hamstrings', sn: 1, sc: 2, en: 1, ec: 6, r: 0, k: 'time', d: 30, sd: 0, st: 6, rv: 5, ot: 1, au: 1, sk: 0, sid: 's1', nrs: 10, nx: 'Quads', el: 4 }
+  const x = makeSim().deliver().state(hold)
+  x.s.stop()
+  x.env.now += 5_000
+  const s2 = nextRun(x)
+  t.eq('the hold, on auto pace', [s2.phase, s2.autoPace, s2.exName], [x.P.PH_WORKING, true, 'Hamstrings'])
+  const y = makeSim().deliver().state({ ph: 'idle', rv: 1 })
+  y.s.stop()
+  t.eq('idle: nothing kept', y.env.storage.lastSt, undefined)
+  const z = makeSim().deliver().state(rest())
+  z.s.stop()
+  z.env.now += 3 * 3600_000 + 60_000
+  const s3 = nextRun(z)
+  t.eq('3 h later: not shown', s3.isActive(), false)
+})
+
+t.test('§11: sync v4: the kept state shows, and the phone\'s next state still passes', () => {
+  const x = inWorking()
+  x.s.stop()
+  t.ok('kept', x.env.storage.lastSt?.cy === 1)
+  x.env.now += 10_000
+  const ts0 = x.env.storage.lastSt.ts
+  const s2 = nextRun(x)
+  t.eq('the set on screen', [s2.isActive(), s2.phase], [true, x.P.PH_WORKING])
+  // The phone's clock 1.5 s behind the watch's date: older than the guess, newer than the last shown.
+  s2.onPhone({ data: { t: 'state', p: 1, ts: ts0 + 10, ...working({ ps: pn(x) - 30_000, nn: NN3, rv: 30, ex: 'Squat' }), cy: 1, tp: pn(x) - 1_500, aw: WS, aq: 0 } })
+  t.eq('a phone state a little older than the guessed clock still shows', [s2.phase, s2.exName], [x.P.PH_WORKING, 'Squat'])
+})
+
+// ---- 3.2.0: the rest display and the fields (requests §9, §15; D56, D57) ------------------------
+
+t.test('§9, §15: rd and wf are read; wf is kept for the next start; a state without wf keeps it', () => {
+  const x = makeSim().deliver().state(rest({ rd: 3, wf: [2, 1, 6] }))
+  t.eq('rest display: up and total', x.s.restMode, 3)
+  x.state(rest({ rv: 12 }))
+  t.eq('rd absent: as before', x.s.restMode, 0)
+  t.eq('wf kept in storage', x.env.storage.wf, [2, 1, 6])
+  x.state(rest({ rv: 13, wf: [] }))
+  t.eq('wf []: every field off', x.env.storage.wf, [])
+  x.state(rest({ rv: 14, wf: [4, 99, 4, 2] }))
+  t.eq('unknown and repeated codes dropped', x.env.storage.wf, [4, 2])
+})
+
+t.test('§15: the previous set of this exercise: load of the set, reps logged after it', () => {
+  const x = makeSim().deliver().state(working({ w: '80 kg', sn: 1, sk: 0, rv: 2 }))
+  x.state(rest({ sn: 2, sk: 1, gn: 1, r: 9, w: '82.5 kg', rv: 3 }))
+  x.state(working({ sn: 2, sk: 1, w: '82.5 kg', rv: 4 }))
+  t.eq('set 2 shows set 1: 80 kg × 9', [x.s.prevLoad, x.s.prevReps], ['80 kg', 9])
+  x.state(rest({ sn: 1, en: 2, ex: 'Row', sk: 100, gn: 2, r: 8, rv: 5 }))
+  x.state(working({ sn: 1, en: 2, ex: 'Row', sk: 100, rv: 6 }))
+  t.eq('a new exercise: none', x.s.prevReps, 0)
+})
+
+t.test('§15: the heart-rate zone by the watch\'s zones', () => {
+  const x = makeSim()
+  t.eq('zones', [99, 100, 120, 121, 159, 200, 230].map((b) => x.s.hrZone(b)), [0, 1, 1, 2, 3, 5, 5])
 })
 
 t.done()

@@ -28,12 +28,19 @@ module Feedback {
         }
     }
 
-    const SHORT_MS = 250;
+    // The two set patterns (requests §8, D54): a set starts → one short buzz, a set is done → two
+    // short buzzes, a clear gap between them, both at full strength (stronger than the 60 % ticks
+    // of D38, no longer than needed to be felt). The same two patterns for the watch's own press,
+    // a set the phone starts or marks done, a timed set and a stretch hold (Session.edgeBuzz).
+    // Every other buzz differs from both: the rest end is one long buzz with a tone, a refused
+    // press three weak ticks, the phone overriding a press one long softer buzz, a reps
+    // edit a faint tick, a new stretch item one long buzz, the end of a stretch session three.
+    const SHORT_MS = 150;
+    const GAP_MS = 250;   // between two buzzes: long enough that two never feel like one
     const LONG_MS = 800;
 
-    // Auto pace (V3-SPEC §9.5): `count` buzzes of `ms` each, 150 ms apart. A hold ends → 2
-    // short; the next hold starts → 1 short; a new item → 1 long; the session ends → 3 long.
-    // Vibration only: a quiet session (no tone, no screen wake-up).
+    // `count` buzzes of `ms` each at full strength, GAP_MS apart. Vibration only (no tone, no
+    // screen wake-up): stretch edges and PNF cues (V3-SPEC §9.5).
     function buzz(count as Number, ms as Number) as Void {
         if (TennisRun.onTop()) {
             return;
@@ -45,43 +52,40 @@ module Feedback {
         var seq = [] as Array<Attention.VibeProfile>;
         for (var i = 0; i < count; i += 1) {
             if (i > 0) {
-                seq.add(new Attention.VibeProfile(0, 150));
+                seq.add(new Attention.VibeProfile(0, GAP_MS));
             }
             seq.add(new Attention.VibeProfile(100, ms));
         }
         Attention.vibrate(seq);
     }
 
-    // A short tick: a reps edit, an undo the phone showed back, or a long press is ready to
-    // release.
+    // A faint tick: a reps edit, an undo the phone showed back, the menu opening.
     function tap() as Void {
         vibe([new Attention.VibeProfile(40, 40)] as Array<Attention.VibeProfile>);
     }
 
-    // Press feedback (decision D38), played in the key handler before anything is sent, each
-    // one distinct by feel.
-    // The set starts: one tick.
+    // A set starts: one short buzz. Played in the key handler before anything is sent.
     function start() as Void {
-        vibe([new Attention.VibeProfile(60, 60)] as Array<Attention.VibeProfile>);
+        buzz(1, SHORT_MS);
     }
 
-    // The set is done (or "Set N already done"): two ticks.
+    // A set is done (or "Set N already done"): two short buzzes.
     function done() as Void {
-        vibe([new Attention.VibeProfile(60, 60), new Attention.VibeProfile(0, 90),
-            new Attention.VibeProfile(60, 60)] as Array<Attention.VibeProfile>);
+        buzz(2, SHORT_MS);
     }
 
     // The press was refused (too soon after the last one, an undo still on its way, the phone
-    // out of reach): three weak ticks, and the screen does not change.
+    // out of reach): three weak quick ticks, and the screen does not change.
     function nope() as Void {
         vibe([new Attention.VibeProfile(25, 30), new Attention.VibeProfile(0, 60),
             new Attention.VibeProfile(25, 30), new Attention.VibeProfile(0, 60),
             new Attention.VibeProfile(25, 30)] as Array<Attention.VibeProfile>);
     }
 
-    // The phone's state overrode what a press showed: one long buzz.
+    // The phone's state overrode what a press showed: one softer buzz of half a second (far
+    // longer than a set buzz, shorter and weaker than the rest end).
     function override() as Void {
-        vibe([new Attention.VibeProfile(70, 350)] as Array<Attention.VibeProfile>);
+        vibe([new Attention.VibeProfile(70, 500)] as Array<Attention.VibeProfile>);
     }
 
     // A vibration pattern, when the watch vibrates and its vibration setting is on.

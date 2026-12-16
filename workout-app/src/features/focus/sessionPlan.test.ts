@@ -195,6 +195,20 @@ describe('v3: plan and snapshot fields', () => {
     expect(toSessionPlan(plan, initFocusState(plan, T0), { ...opts, activityKind: 'stretch' })).toMatchObject({ activityKind: 'stretch' })
   })
 
+  it('3.2.0: the rest display and the watch fields go to the plan and, as rd / wf, to every v3 watch state', () => {
+    const p = toSessionPlan(plan, initFocusState(plan, T0), { ...opts, restDisplay: 3, watchFields: [6, 1, 2] })
+    expect(p).toMatchObject({ restDisplay: 3, watchFields: [6, 1, 2] })
+    const w = toWatchState(p, toSnapshot(plan, initFocusState(plan, T0)), T0)
+    expect(w).toMatchObject({ sid: 's', rd: 3, wf: [6, 1, 2] })
+    // The default rest display is not sent; an empty list is (every field off); no list, no `wf`.
+    const none = toSessionPlan(plan, initFocusState(plan, T0), { ...opts, restDisplay: 0, watchFields: [] })
+    expect(none).not.toHaveProperty('restDisplay')
+    const wn = toWatchState(none, toSnapshot(plan, initFocusState(plan, T0)), T0)
+    expect(wn).not.toHaveProperty('rd')
+    expect(wn.wf).toEqual([])
+    expect(toWatchState(toSessionPlan(plan, initFocusState(plan, T0), opts), toSnapshot(plan, initFocusState(plan, T0)), T0)).not.toHaveProperty('wf')
+  })
+
   it('marks the step after a 0 s superset transition, not a drop set or an exercise change', () => {
     const ss = buildPlan({
       session: { id: 'ss', startedAt: T0, title: 'B', exercises: [se('bench', 60, 'g'), se('curl', 60, 'g')] },

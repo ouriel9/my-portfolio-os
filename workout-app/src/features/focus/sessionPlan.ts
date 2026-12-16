@@ -34,6 +34,10 @@ export interface SessionPlanOptions {
   earbudChime?: boolean
   watchHeartRate?: boolean
   openWatchApp?: boolean
+  /** 3.2.0 (D57): Settings.restCountUp / restShowTotal, as `rd` bits (restDisplayBits). */
+  restDisplay?: number
+  /** 3.2.0 (D56): Settings.watchFields, as codes (watchFieldCodes). */
+  watchFields?: readonly number[]
   /** 'stretch' for a stretching session; strength is the default and is not sent. */
   activityKind?: 'strength' | 'stretch'
   /** This lifting workout's number in its week, from 1 (`weekNumber`). */
@@ -189,6 +193,8 @@ export function toSessionPlan(plan: FocusPlan, state: FocusState, opts: SessionP
     ...(opts.openWatchApp != null ? { openWatchApp: opts.openWatchApp } : {}),
     ...(opts.activityKind === 'stretch' ? { activityKind: 'stretch' as const } : {}),
     ...(opts.weekNo != null && opts.weekNo > 0 ? { weekNo: opts.weekNo } : {}),
+    ...(opts.restDisplay ? { restDisplay: opts.restDisplay } : {}),
+    ...(opts.watchFields ? { watchFields: [...opts.watchFields] } : {}),
   }
 }
 
@@ -360,6 +366,9 @@ export function toWatchState(plan: SessionPlan, snap: SessionSnapshot, now: numb
     if (plan.garminRecord) base.rec = 1
     if (plan.watchHeartRate === false) base.hs = 0
     if (plan.activityKind && plan.activityKind !== 'strength') base.ak = plan.activityKind
+    // 3.2.0 (D56, D57): how the watch counts a rest, and its fields.
+    if (plan.restDisplay) base.rd = plan.restDisplay
+    if (plan.watchFields) base.wf = [...plan.watchFields]
   }
   const kg = loadKg(snap, cur)
   if (kg != null) base.wkg = kg

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { benchSession, expectNoHorizontalScroll, onboard } from './support'
+import { benchSession, expectNoHorizontalScroll, onboard, settingsGroup } from './support'
 
 test.describe('settings', () => {
   test('switching language flips the direction; lb units convert every weight', async ({ page }) => {
@@ -63,5 +63,50 @@ test.describe('settings', () => {
     const pad = page.getByRole('region', { name: 'Barbell Bench Press, Weight', exact: true })
     await expect(pad.getByRole('button', { name: 'Increase 5' })).toBeVisible()
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
+  })
+
+  test('3.2.0: the rest display rows and the watch fields sheet (order, preview, default) @small', async ({ page }) => {
+    await onboard(page)
+    await page.getByRole('link', { name: 'הגדרות' }).click()
+
+    // §9: two switches in the rest-timer group, off by default.
+    await settingsGroup(page, 'טיימר מנוחה')
+    const up = page.getByRole('switch', { name: /ספירת מנוחה עולה/ })
+    const total = page.getByRole('switch', { name: /הצגת אורך המנוחה/ })
+    await expect(up).not.toBeChecked()
+    await expect(total).not.toBeChecked()
+    await up.click()
+    await expect(up).toBeChecked()
+
+    // §15: the watch fields row lists the default; the sheet edits on/off and order.
+    await settingsGroup(page, 'שעון ושליטה')
+    const row = page.getByRole('button', { name: /^שדות בשעון/ })
+    await expect(row).toContainText('השעה · מספר הסט · דופק · נקודת סנכרון')
+    await row.click()
+    const sheet = page.getByRole('dialog', { name: 'שדות בשעון' })
+    await expect(sheet).toBeVisible()
+    const line = sheet.getByTestId('watch-preview-line')
+    await expect(line).toContainText('סט 2/4')
+    await sheet.getByRole('switch', { name: /^קלוריות/ }).click()
+    await sheet.getByRole('button', { name: 'הזזת קלוריות למעלה' }).click()
+    await sheet.getByRole('button', { name: 'הזזת קלוריות למעלה' }).click()
+    await expect(sheet.getByRole('button', { name: 'הזזת קלוריות למעלה' })).toBeDisabled()
+    await expect(line).toContainText('186 קק״ל')
+    await sheet.getByRole('switch', { name: /^השעה/ }).click()
+    await expect(sheet.getByTestId('watch-preview')).not.toContainText('18:42')
+    await expectNoHorizontalScroll(page)
+    await page.keyboard.press('Escape')
+    await expect(row).toContainText('קלוריות · מספר הסט · דופק · נקודת סנכרון')
+
+    // Back to the default in one tap; the choices survive a reload.
+    await page.reload()
+    await settingsGroup(page, 'שעון ושליטה')
+    await expect(page.getByRole('button', { name: /^שדות בשעון/ })).toContainText('קלוריות')
+    await page.getByRole('button', { name: /^שדות בשעון/ }).click()
+    await page.getByRole('dialog', { name: 'שדות בשעון' }).getByRole('button', { name: 'חזרה לברירת המחדל' }).click()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('button', { name: /^שדות בשעון/ })).toContainText('השעה · מספר הסט · דופק · נקודת סנכרון')
+    await settingsGroup(page, 'טיימר מנוחה')
+    await expect(page.getByRole('switch', { name: /ספירת מנוחה עולה/ })).toBeChecked()
   })
 })

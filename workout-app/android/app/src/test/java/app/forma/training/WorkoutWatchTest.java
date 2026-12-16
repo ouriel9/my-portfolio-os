@@ -49,7 +49,8 @@ public class WorkoutWatchTest {
 
     /**
      * Integer / String values only, except the Double load {@code wkg} (Connect IQ sends it as a
-     * Monkey C Double) and the v4 preview {@code nn}, a Dictionary of the same.
+     * Monkey C Double), the v4 preview {@code nn}, a Dictionary of the same, and the lists of
+     * Integers {@code cu} and {@code wf}.
      */
     @SuppressWarnings("unchecked")
     static void assertPlainValues(Map<String, Object> w) {
@@ -59,6 +60,9 @@ public class WorkoutWatchTest {
             else if ("nn".equals(e.getKey())) {
                 assertTrue(e.getKey(), v instanceof Map);
                 assertPlainValues((Map<String, Object>) v);
+            } else if ("cu".equals(e.getKey()) || "wf".equals(e.getKey())) {
+                assertTrue(e.getKey(), v instanceof List);
+                for (Object x : (List<?>) v) assertTrue(e.getKey(), x instanceof Integer);
             } else assertTrue(e.getKey(), v instanceof Integer || v instanceof String);
         }
     }
@@ -409,6 +413,8 @@ public class WorkoutWatchTest {
         assertFalse(ready.containsKey("rec")); // garminRecord off
         assertFalse(ready.containsKey("hs")); // heart rate on (absent = on)
         assertFalse(ready.containsKey("ak")); // strength (absent = strength)
+        assertFalse(ready.containsKey("rd")); // 3.2.0: the rest counts down alone (absent = 0)
+        assertFalse(ready.containsKey("wf")); // no fields from JS: the watch keeps its own
         assertEquals(40.0, (Double) ready.get("wkg"), 0); // the warm-up's planned load
         assertFalse(ready.containsKey("hg"));
 
@@ -419,6 +425,18 @@ public class WorkoutWatchTest {
         assertEquals(1, w.get("rec"));
         assertEquals(0, w.get("hs"));
         assertEquals("stretch", w.get("ak"));
+
+        // 3.2.0 (D56, D57): the rest display and the fields, as JS sends them
+        p.restDisplay = 3;
+        p.watchFields = new int[] {6, 1, 2};
+        Map<String, Object> f = WorkoutWatch.state(p, m.state(), T0, 3);
+        assertEquals(3, f.get("rd"));
+        assertEquals(Arrays.asList(6, 1, 2), f.get("wf"));
+        assertPlainValues(f);
+        p.watchFields = new int[0]; // every field off: an empty list, not absent
+        assertEquals(new ArrayList<Integer>(), WorkoutWatch.state(p, m.state(), T0, 3).get("wf"));
+        p.restDisplay = 0;
+        p.watchFields = null;
 
         // The pending load wins before the set; in rest the logged set's load
         m.state().pendingWeightKg = 42.5;

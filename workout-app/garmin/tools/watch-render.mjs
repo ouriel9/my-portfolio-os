@@ -180,7 +180,7 @@ function bundle() {
   const plain = (file, name, deps) => `(function (${deps.join(', ')}) {\n${moduleJs(file, name, deps, { fix: divisions })}\n})(${deps.join(', ')})`
   const toybox = ['Graphics', 'WatchUi', 'System', 'Time', 'Timer', 'Application', 'Communications', 'Feedback', 'Recorder',
     'Activity', 'Math', 'Lang', 'Rez', 'View', 'MenuDelegate', 'EndConfirmDelegate', 'ExitConfirmDelegate',
-    'Attention', 'BehaviorDelegate']
+    'Attention', 'BehaviorDelegate', 'UserProfile']
   const app = `(${installLib})();
 window.__div = (a, b) => {
   if (!Number.isInteger(a) || !Number.isInteger(b)) return a / b;

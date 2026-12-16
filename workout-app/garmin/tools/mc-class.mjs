@@ -248,7 +248,7 @@ export function translateModule(file, name, { only = null, div = false } = {}) {
   let { consts, fields, methods } = members(src.slice(start, matchBrace(src, start - 1)), `${file} ${name}`)
   if (only) {
     methods = methods.filter(([n]) => only.includes(n))
-    fields = []
+    fields = fields.filter(([n]) => only.includes(n)) // module vars the listed methods use
   }
   let js = '(() => {\n'
   for (const [n, v] of consts) js += `  const ${n} = ${fixLib(v, div)};\n`

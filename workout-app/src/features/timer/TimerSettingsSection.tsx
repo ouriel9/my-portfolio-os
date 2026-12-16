@@ -1,6 +1,7 @@
 /**
  * CONTRACT (owned by the timer module): settings section embedded in the
- * Settings page — default rest, auto-start, sound/vibration, alert mode
+ * Settings page — default rest, auto-start, the rest count's direction and total (3.2.0),
+ * sound/vibration, alert mode
  * (standard / ring on silent / vibrate, Android), keep screen on, and the
  * notification permission status with an in-context request button, plus the
  * Android battery tip (deep link to the system list).
@@ -12,7 +13,9 @@ import { setSettings, useSettings } from '@/app/settings'
 import { useStrings } from '@/i18n'
 import { Button, Duration, ListGroup, ListRow, Sheet } from '@/ui'
 import {
+  ArrowsDownUpIcon,
   BellIcon,
+  HourglassMediumIcon,
   InfoIcon,
   RepeatIcon,
   SpeakerHighIcon,
@@ -56,6 +59,19 @@ export function TimerSettingsSection() {
           label={t.autoStart}
           description={t.autoStartHint}
           switch={{ checked: s.autoStartRest, onCheckedChange: (v) => void setSettings({ autoStartRest: v }) }}
+        />
+        {/* 3.2.0 (§9, D57): how the rest count reads; the watch gets both with the workout state (`rd`). */}
+        <ListRow
+          icon={<ArrowsDownUpIcon />}
+          label={t.restCountUp}
+          description={t.restCountUpHint}
+          switch={{ checked: s.restCountUp, onCheckedChange: (restCountUp) => void setSettings({ restCountUp }) }}
+        />
+        <ListRow
+          icon={<HourglassMediumIcon />}
+          label={t.restShowTotal}
+          description={t.restShowTotalHint}
+          switch={{ checked: s.restShowTotal, onCheckedChange: (restShowTotal) => void setSettings({ restShowTotal }) }}
         />
         <ListRow
           icon={<SpeakerHighIcon />}

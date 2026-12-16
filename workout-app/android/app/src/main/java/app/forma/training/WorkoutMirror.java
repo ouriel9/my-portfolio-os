@@ -269,6 +269,10 @@ final class WorkoutMirror {
         boolean openWatchApp = true;
         /** Garmin 2b: the watch's activity kind ({@code ak}): 'strength' | 'stretch'. */
         String activityKind = "strength";
+        /** 3.2.0 (D57): the rest display, the watch's {@code rd} bits (1 counts up, 2 shows the total); 0 = not sent. */
+        int restDisplay;
+        /** 3.2.0 (D56): the watch fields' codes in order, the watch's {@code wf}; null = not sent (an empty list is sent). */
+        int[] watchFields;
     }
 
     /** SessionSnapshot.logged. */

@@ -46,6 +46,7 @@ import type {
   WorkoutSet,
 } from './types'
 import { ACTIVITY_TYPES, WEEK_START } from './types'
+import { DEFAULT_WATCH_FIELDS, watchFieldsOf } from './watchFields'
 
 /* ───────────────────────── Settings ───────────────────────── */
 
@@ -92,6 +93,11 @@ export const DEFAULT_SETTINGS: Settings = {
   // v3 stretching (§9, §10.4): the modified sleeper is opt-in; dominantHand / backhand stay unset until asked.
   stretchSleeper: false,
   guidedTicks: false,
+  // 3.2.0 (D56, D57): the rest counts down alone, as before; the watch shows the time of day, the
+  // set, the heart rate and the sync dot.
+  restCountUp: false,
+  restShowTotal: false,
+  watchFields: [...DEFAULT_WATCH_FIELDS],
 }
 
 /** The distance unit that goes with a weight unit: kg → km, lb → mi (§17 decision 8 recommends km). */
@@ -135,6 +141,9 @@ export function withSettingsDefaults(row?: Partial<Settings> | null): Settings {
   s.healthConnectImport = healthConnectImportOf(r.healthConnectImport)
   s.stretchSleeper = bool(r.stretchSleeper, DEFAULT_SETTINGS.stretchSleeper)
   s.guidedTicks = bool(r.guidedTicks, DEFAULT_SETTINGS.guidedTicks)
+  s.restCountUp = bool(r.restCountUp, DEFAULT_SETTINGS.restCountUp)
+  s.restShowTotal = bool(r.restShowTotal, DEFAULT_SETTINGS.restShowTotal)
+  s.watchFields = watchFieldsOf(r.watchFields)
   if (r.dominantHand !== 'right' && r.dominantHand !== 'left') delete s.dominantHand
   if (r.backhand !== 'one' && r.backhand !== 'two') delete s.backhand
   return s

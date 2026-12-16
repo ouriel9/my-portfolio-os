@@ -82,7 +82,8 @@ from it:
   בטלפון", "צריך לפתוח את האפליקציה בטלפון") and shows the menu sign. The menu holds "יציאה מהאפליקציה".
   Starting a workout from the watch is not part of v3: the phone starts it and asks the watch to open
   Spotter (V3-SPEC §7.9).
-- **Touch:** touch and hold keeps opening the menu. During a workout, swipes stay ignored (the v2 rule).
+- **Touch:** D53 (3.2.0) supersedes this: touch does nothing on any watch screen, touch and hold
+  included; the menu opens on hold UP or hold BACK. During a workout, swipes stay ignored (the v2 rule).
 - **Acceptance:** the Node test covers every menu row and every START label; the garmin-watch CI build
   compiles for every product in the manifest; [device] on the Epix Pro: the menu sign and the START hint
   can be seen in every state, holding UP opens the menu in every state without changing reps, and End
@@ -520,11 +521,22 @@ Rules:
 | `pr` | `1`? | The set just logged is a record. The watch shows "שיא" / "PR" under the countdown |
 | `nr` | number? | Rest states only: the reps of the GO target (`goValues`, §2.5), so the watch can switch from REST to GO locally and show the GO target |
 | `gn` | number? | Rest states only: the set number of the logged set, for "סט 2 · נרשמו 8" |
+| `rd` | number? | 3.2.0 (D57): the rest display, bit 1 counts up, bit 2 adds the rest's length ("1:22 / 2:00"). Absent = 0 |
+| `wf` | number[]? | 3.2.0 (D56): the owner's watch fields, codes in order (`core/watchFields.ts`). Absent: the watch keeps its last list |
 
 The v2 keys keep their meaning: in rest, `r` is the logged set's reps and `w` is the cursor set's load.
 
+**3.2.0 on the watch screens (D55–D58).** Every screen shows the time of day small at the top centre,
+between the recording dot and the sync dot, in the watch's 12 / 24 h format. The top line above the
+big number holds the screen's word and the owner's fields in their order, at most three groups; a
+group that does not fit is dropped, the big number never moves. The set on screen reads "סט n/N",
+the logged set "סט n"; "תרגיל n/N" is an optional field. With `rd` the REST and transition counts can
+count up and add the length; the ring, the last-10 s amber and the overtime "+0:26" stay on the time
+left. When the watch app exits mid-workout, the next start within 3 h shows the last state at once,
+counted on, before the phone answers.
+
 **New watch → phone commands**, sent only when the last `state` had `ot`:
-- `{t:'cmd', c:'start', rv, sk}`: START, a tap or LAP outside a set (D38) → `TAP` in `ready` / `rest`. A
+- `{t:'cmd', c:'start', rv, sk}`: START or LAP outside a set (D38; a tap does nothing since D53) → `TAP` in `ready` / `rest`. A
   3.0.x phone ignores `sk`.
 - `{t:'cmd', c:'log', rv, sk}`: LOG for the set that `sk` names: done in WORKING, and the menu's "Set N
   already done" in READY, GO and REST (the one-step start + log). The phone turns `sk` into the set id
@@ -544,26 +556,30 @@ cursor set the watch is showing.
 
 | Button | What it is |
 |---|---|
-| START | Top right, or a tap on the screen (`MainDelegate.onSelect`) |
+| START | Top right. During a workout it acts on key-down (`MainDelegate.onKeyPressed`, D54); idle and update on its `onKey`. A tap on the screen does nothing (D53) |
 | LAP | BACK pressed briefly (`B_LAP`) |
 | UP | Middle left, acts on release |
 | DOWN | Bottom left |
-| MENU | Long BACK (`B_LONG_BACK`), long UP (`onMenu`) or a long touch (`onHold`), all through `Session.openMenu` |
+| MENU | Long BACK (`B_LONG_BACK`) or long UP (`onMenu`); a long touch does nothing (D53) |
 
 | Haptic | Pattern |
 |---|---|
-| start | 1 tick (60 %, 60 ms) |
-| done | 2 ticks (60 / 60, gap 90, 60 / 60) |
+| start | 1 short buzz (100 %, 150 ms) (D54) |
+| done | 2 short buzzes (100 / 150, gap 250, 100 / 150) (D54) |
 | nope | 3 weak ticks (25 / 30, gaps 60) |
 | edit | `tap()` (40 / 40) |
-| override | 350 ms at 70 % |
+| override | 500 ms at 70 % (D54) |
 
 Every haptic follows the watch's vibration setting. Every press redraws in the same frame
-(`WatchUi.requestUpdate` in the key handler), and the haptic plays before anything is sent.
+(`WatchUi.requestUpdate` in the key handler), and the haptic plays before anything is sent. D54: the
+start and done patterns are also played when the phone starts or marks the set (a state that moves
+READY / REST → WORKING, or WORKING → REST / DONE with one more set done, and is not the answer to a
+watch press, an override, an undo, the first state after a silence of 75 s or a mailbox state), and
+for stretch holds (every hold starts with 1 short, ends with 2 short).
 
 **2.8.1 Manual pace (`ot`, no `au`).**
 
-| Screen (phase) | START or tap | LAP (BACK short) | UP | DOWN | MENU |
+| Screen (phase) | START | LAP (BACK short) | UP | DOWN | MENU |
 |---|---|---|---|---|---|
 | **READY**: before the first set | **Start set N**: `start {sk}`. WORKING at once, timer from 0. Haptic: start. No guard | Same as START | Next reps +1: `nreps {sk, v}`. Haptic: edit | Next reps −1 (`nreps`). Haptic: edit | Menu (§2.8.3) |
 | **REST**, countdown running | **Start set N early**: `start {sk}`. WORKING at once. Haptic: start. **Guard:** nope for the first 2 s after the log on screen | Same as START | Logged set's reps +1: `reps {sk, v}` (the phone applies it to the logged set of cursor `sk`). Haptic: edit | Logged set's reps −1 (`reps`). Haptic: edit | Menu |
@@ -2728,6 +2744,9 @@ These go in the Settings page (owner: Settings / APP). The keys are in `core/typ
 | עדכונים חיים / Live Updates | פועל / On · כבוי · הקשה להפעלה / Off · Tap to turn on · לא זמין בטלפון הזה / Not available on this phone | Android 16+, shown when the style is `live` or auto has chosen LIVE. "On" when `liveCard === 'promoted'`; "Off" when `promoted === 'denied'` (deep link, §4.2); "Not available" when `promoted === 'unsupported'` or the flag check failed, with the subtitle "הטלפון מציג כרטיס צבעוני במקום" / "This phone shows the colour card instead" |
 | מסך דולק בזמן אימון / Screen on during a workout | חכם / Smart ("דולק בזמן החזקות ועריכה" / "On during holds and edits") · תמיד / Always · כבוי / Off | `screenAwake` |
 | צליל בסוף מנוחה באוזניות / Rest-end chime in earbuds | פועל / On · כבוי / Off | `earbudChime`, default on. Subtitle: "כשהשעון פתוח והטלפון שקט" / "When the watch app is open and the phone is silent" |
+| ספירת מנוחה עולה / Count the rest up | פועל / On · כבוי / Off | 3.2.0 (D57), group "טיימר מנוחה". `restCountUp`, default off. Subtitle: "מאפס ומעלה, במקום הזמן שנשאר. הטבעת עדיין מראה את הזמן שנשאר." The watch follows it now (`rd`); the phone's screens use `restClock` (`features/timer/restDisplay.ts`) in a later lane |
+| הצגת אורך המנוחה / Show the rest's length | פועל / On · כבוי / Off | 3.2.0 (D57), group "טיימר מנוחה". `restShowTotal`, default off. Subtitle: "מוצג כך: 1:22 / 2:00" |
+| שדות בשעון / Watch fields | the fields that are on, joined " · " | 3.2.0 (D56), group "שעון ושליטה". `watchFields`, default השעה · מספר הסט · דופק · נקודת סנכרון. Opens a sheet: a small preview of the watch during a set, "השורה העליונה, לפי הסדר" (a switch and up / down for each field that is on), "במקום קבוע" (השעה, אזור דופק, נקודת סנכרון), "חזרה לברירת המחדל" |
 
 ---
 

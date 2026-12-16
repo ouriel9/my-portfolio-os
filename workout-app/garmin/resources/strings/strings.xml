@@ -92,7 +92,6 @@
     <string id="Kept">Kept on the watch</string>
     <string id="Prepare">Get ready</string>
     <string id="KeyStartDone">Start · Done</string>
-    <string id="KeyTap">Or tap</string>
     <string id="KeyHoldMenu">Hold: menu</string>
     <string id="KeyReps">Reps</string>
     <string id="KeyPauseResume">Pause · Resume</string>
@@ -106,4 +105,5 @@
     <!-- "Undoing" is the toast's text, drawn with the waiting dots (Undoing keeps its "...",
          which tools/session.test.mjs reads). -->
     <string id="UndoingWord">Undoing</string>
+    <string id="PrevLabel">Prev</string>
 </strings>
