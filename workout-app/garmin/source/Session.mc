@@ -263,6 +263,11 @@ class Session {
             _keptTp = _sync[Sync.S_LAST_TP];
         }
         applyState(d, now);
+        // The guessed `tp` only places the screen's count (the offset it shows); it is no bound
+        // on the true offset, so the bounds start empty again and no press time goes out as
+        // exact until the phone's own state (sync v4 sim invariant I6).
+        _clock[Clock.HAS_L] = 0;
+        _clock[Clock.HAS_U] = 0;
         if (!isActive()) {
             return;
         }
