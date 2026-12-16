@@ -32,7 +32,6 @@ export const activityStrings = defineStrings({
     pickCardio: 'Add cardio',
     pickCardioHelp: 'Logged as part of this workout. Its minutes leave the workout’s calorie estimate.',
     recentOther: 'Recent',
-    concurrentNote: 'Running and lifting on the same day is fine; a few hours apart is slightly better for power.',
     startError: 'The stopwatch did not start. Try again.',
     /* Start: where to record, when Health Connect imports the type (V3-WORKOUT-UX §4.16). */
     watchOnly: 'Watch only · imported automatically',
@@ -322,7 +321,6 @@ export const activityStrings = defineStrings({
     pickCardio: 'הוספת אירובי',
     pickCardioHelp: 'נרשם כחלק מהאימון הזה. הדקות שלו יורדות מהערכת הקלוריות של האימון.',
     recentOther: 'אחרונים',
-    concurrentNote: 'ריצה ואימון כוח באותו יום זה בסדר; הפרש של כמה שעות עדיף מעט לכוח מתפרץ.',
     startError: 'הסטופר לא התחיל. כדאי לנסות שוב.',
     watchOnly: 'רק בשעון · ייבוא אוטומטי',
     watchOnlyHelp: 'ההקלטה באפליקציה של Garmin בשעון. הפעילות נכנסת לכאן דרך Health\u00a0Connect אחרי הסנכרון של Garmin\u00a0Connect.',

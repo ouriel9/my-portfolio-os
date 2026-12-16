@@ -63,9 +63,9 @@ describe('ScoreText', () => {
 describe('tennisRows', () => {
   const rowsOf = (tennis: Activity['tennis'], locale: 'en' | 'he') => tennisRows({ tennis }, activityStrings[locale])
 
-  it('en: a row per set (the match tiebreak named), points won, the format', async () => {
+  it('en: points won and the format (3.2: no row per set, the score row says it)', async () => {
     const rows = rowsOf(golden(), 'en')
-    expect(rows.map((r) => r.label)).toEqual(['Set 1', 'Set 2', 'Match tiebreak', 'Points won', 'Format'])
+    expect(rows.map((r) => r.label)).toEqual(['Points won', 'Format'])
     const host = await show(
       <ul>
         {rows.map((r) => (
@@ -77,20 +77,18 @@ describe('tennisRows', () => {
       </ul>,
     )
     const text = (label: string) => host.querySelector(`[data-label="${label}"]`)!.textContent
-    expect(text('Set 1')).toBe('6–4')
-    expect(text('Match tiebreak')).toBe('10–8')
     expect(text('Points won')).toBe('78 of 143 (55%)')
     expect(formatFacts(formatFromArray(G.fmt)!, activityStrings.en)).toEqual(['Best of 3', 'Ad', 'Tiebreak at 6–6', 'Match tiebreak to 10'])
   })
 
   it('he: the same rows in Hebrew', () => {
     const rows = rowsOf(golden(), 'he')
-    expect(rows.map((r) => r.label)).toEqual(['מערכה 1', 'מערכה 2', 'שובר שוויון מכריע', 'נקודות שזכיתי', 'פורמט'])
+    expect(rows.map((r) => r.label)).toEqual(['נקודות שזכיתי', 'פורמט'])
     expect(formatFacts(formatFromArray(G.fmt)!, activityStrings.he)).toEqual(['2 מתוך 3', 'יתרון', 'שובר שוויון ב־6–6', 'מכרעת עד 10'])
     expect(formatFacts({ sets: 1, ad: false, tb: false, mtb: false, first: 'me', doubles: false }, activityStrings.he)).toEqual(['מערכה אחת', 'נקודה מכרעת', 'בלי שובר שוויון'])
   })
 
-  it('a retyped score hides the per-set rows; points and format stay', () => {
+  it('a retyped score keeps points and format', () => {
     const rows = rowsOf({ ...golden(), score: '6-4 3-6 10-7' }, 'en')
     expect(rows.map((r) => r.label)).toEqual(['Points won', 'Format'])
     expect(rowsOf({ result: 'won', score: '6-4' }, 'en')).toEqual([])

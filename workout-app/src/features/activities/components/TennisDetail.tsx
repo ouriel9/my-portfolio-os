@@ -1,11 +1,11 @@
 /**
- * Tennis on the watch on the activity detail (design §5.7): one row per set (only while the score
- * is the watch's own, not retyped), the points won, the format, and the hint for an imported match
- * whose score is still on the watch.
+ * Tennis on the watch on the activity detail (design §5.7): the points won, the format, and the
+ * hint for an imported match whose score is still on the watch. 3.2: no row per set: each one only
+ * repeated its part of the score row above them.
  */
 import { useState, type ReactNode } from 'react'
 import { useSettings } from '@/app/settings'
-import { formatScore, formatScoreDisplay, pointsShare } from '@/core/tennisScore'
+import { pointsShare } from '@/core/tennisScore'
 import type { Activity, TennisFormat } from '@/core/types'
 import { useStrings } from '@/i18n'
 import { Interp } from '@/features/programs/components/Interp'
@@ -17,7 +17,6 @@ import { WatchIcon } from '@/ui/icons'
 import { ListGroup, ListRow } from '@/ui/List'
 import { Num } from '@/ui/Num'
 import { activityStrings } from '../strings'
-import { ScoreText, setText } from './ScoreText'
 
 type Strings = (typeof activityStrings)['en']
 
@@ -41,20 +40,11 @@ export function formatFacts(f: TennisFormat, t: Strings): string[] {
   ]
 }
 
-/** The rows after the score row: sets, points won, format. */
+/** The rows after the score row: points won, format. */
 export function tennisRows(a: Pick<Activity, 'tennis'>, t: Strings): DetailRow[] {
   const tn = a.tennis
   if (!tn) return []
   const rows: DetailRow[] = []
-  // The per-set rows tell the watch's score set by set; a retyped score no longer matches them.
-  const own = tn.sets?.length && tn.score && formatScoreDisplay(formatScore(tn.sets)) === formatScoreDisplay(tn.score)
-  if (own) {
-    let n = 0
-    for (const row of tn.sets!) {
-      const label = row[4] === 2 ? t.matchTiebreak : t.setN(++n)
-      rows.push({ label, detail: <ScoreText score={setText(row)} /> })
-    }
-  }
   const pct = pointsShare(tn.points)
   if (tn.points && pct != null) {
     const [won, lost] = tn.points

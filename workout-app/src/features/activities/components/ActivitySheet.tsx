@@ -302,9 +302,8 @@ export function ActivitySheet({
               </div>
             </div>
           )}
-          {!cardio && <p className="text-caption text-ink-3">{t.concurrentNote}</p>}
           {!cardio && (
-            <ListGroup insetDividers={false} className="-mt-2">
+            <ListGroup insetDividers={false}>
               <ListRow
                 icon={<PersonSimpleTaiChiIcon />}
                 label={t.stretchRow}

@@ -125,16 +125,19 @@ export function WeeklyMuscleSets({ bodyweights }: { bodyweights: BodyweightEntry
   const groupTitle: Record<BandGroup, string> = { above: s.bandAbove, in: s.bandIn, below: s.bandBelow }
 
   return (
-    <Section title={s.weeklyTitle}>
+    // 3.2: the section is the week (its lifting line, activities and load); "Sets per muscle" is
+    // the chart's own label inside it, so the heading names everything under it.
+    <Section title={weekName ?? <BidiText text={range} />}>
       {/* Week navigation under the title (not in the heading's action slot), so a large
           text size never squeezes the title into a column. */}
       <div className="-mt-2 mb-2 flex flex-wrap items-center gap-x-3">
         <MetaLine className="min-w-[min(100%,14rem)] flex-1 text-caption text-ink-2">
-          {weekName && <span>{weekName}</span>}
-          {/* "6–12 בדצמ׳": the day range stays low–high (LTR), like every range in the app. */}
-          <bdi className="whitespace-nowrap">
-            <BidiText text={range} />
-          </bdi>
+          {/* "6–12 בדצמ׳": the day range stays low–high (LTR), like every range in the app (the title when the week has no name). */}
+          {weekName && (
+            <bdi className="whitespace-nowrap">
+              <BidiText text={range} />
+            </bdi>
+          )}
         </MetaLine>
         <div className="-me-3 ms-auto flex shrink-0">
           <IconButton label={s.prevWeek} icon={<BackIcon />} onClick={() => setOffset((o) => o - 1)} />
@@ -178,6 +181,7 @@ export function WeeklyMuscleSets({ bodyweights }: { bodyweights: BodyweightEntry
             )}
           </MetaLine>
           {extras}
+          <h3 className="mt-2 flex min-h-11 items-end pb-1 text-label text-ink-2">{s.weeklyTitle}</h3>
           {/* Ruler: the productive band's edges on the bar scale. */}
           <div aria-hidden className={cn(ROW_GRID, 'mb-1')}>
             <span className="relative col-span-2 h-4 @min-[18rem]:col-span-1 @min-[18rem]:col-start-2">
