@@ -27,7 +27,7 @@ const GROUPS: Record<string, string[]> = {
 /** Departures from [reg §5], each with its reason. Level changes come from derived-lists.md. */
 const KNOWN: Record<string, string[]> = {
   // derived-lists.md "Levels aligned to today's lists"
-  'face-pull': ['TrapM 3->2', 'Infra 2->3', '+TMin3', 'DeltL iso'], // + holding the elbows high is a hold
+  'face-pull': ['TrapM 3->2', 'Infra 2->3', '+TMin3', 'DeltL iso', 'TrapM iso', 'TrapL iso', 'Rhom iso'], // + holding the elbows high is a hold; D65: the blades stay forward, so the retractors hold
   'seated-cable-row': ['TrapM 3->2', 'BicL 1->2', 'BicS 1->2', 'ErL iso'], // the trunk is held upright
   'seated-dumbbell-curl': ['BR 1->2'],
   'preacher-curl-machine': ['BR 1->2'],
@@ -44,7 +44,7 @@ const KNOWN: Record<string, string[]> = {
   // the pull-up keeps chest out; infraspinatus is drawn as the posterior cuff (with teres minor)
   'pull-up': ['PecA 2->1', '+TMin2'],
   'lat-pulldown': ['+TMin2'],
-  'cable-reverse-fly': ['+TMin2'],
+  'cable-reverse-fly': ['+TMin2', 'TrapM iso', 'Rhom iso'], // D65: the blades stay forward, so the retractors hold
   // "All entries isometric" in the row's own text
   plank: ['RAu iso', 'RAl iso', 'EO iso', 'IO iso'],
 }

@@ -33,26 +33,26 @@ Custom exercises keep their own lists.
 
 | Exercise | Muscle | Today | From the map | Why |
 |---|---|---|---|---|
-| לחיצת רגליים 45° / Leg Press (45-Degree Sled) | ישבן / Glutes | primary | secondary | לחיצת רגליים מגדילה את העכוז, אבל פחות מאשר את הרחבים.<br>Glute growth from the leg press is real but secondary to the vasti. |
+| לחיצת רגליים 45° / 45° Leg Press | ישבן / Glutes | primary | secondary | לחיצת רגליים מגדילה את העכוז, אבל פחות מאשר את הרחבים.<br>Glute growth from the leg press is real but secondary to the vasti. |
 | סקוואט עם מוט / Barbell Back Squat | המסטרינג / Hamstrings | secondary | not counted | סקוואט לא הגדיל את ההמסטרינג.<br>Squats did not grow the hamstrings. |
 | סקוואט עם מוט / Barbell Back Squat | בטן / Abs | secondary | not counted | הבטן רק מייצבת (איזומטרי).<br>The abs only brace (isometric). |
 | דדליפט / Conventional Deadlift | המסטרינג / Hamstrings | primary | secondary | ההמסטרינג כמעט לא משנים אורך; מחקרי EMG חלוקים.<br>The hamstrings change length little; EMG studies disagree. |
-| פשיטת גב בספסל 45° / 45-Degree Back Extension | גב תחתון / Lower back | primary | secondary | בביצוע כציר ירך, זוקפי הגו מחזיקים את עמוד השדרה (איזומטרי).<br>With the hip-hinge set-up the erectors hold the spine (isometric). |
-| מרחיקים במכונה / Hip Abduction Machine | ישבן / Glutes | secondary | primary | הרחקת ירך הגדילה את החלק העליון של העכוז הגדול.<br>Abduction grew the upper gluteus maximus. |
+| פשיטת גב בספסל 45° / 45° Back Extension | גב תחתון / Lower back | primary | secondary | בביצוע כציר ירך, זוקפי הגו מחזיקים את עמוד השדרה (איזומטרי).<br>With the hip-hinge set-up the erectors hold the spine (isometric). |
+| הרחקת ירכיים במכונה / Seated Hip Abduction | ישבן / Glutes | secondary | primary | הרחקת ירך הגדילה את החלק העליון של העכוז הגדול.<br>Abduction grew the upper gluteus maximus. |
 | לחיצת חזה במוט בשיפוע שלילי / Decline Barbell Bench Press | כתף קדמית / Front delts | secondary | not counted | פחות עבודה של הכתף הקדמית מאשר בלחיצה שטוחה.<br>Less front delt work than in the flat press. |
-| הרחקת כתפיים לצדדים בשני פולים תחתונים / Bilateral Cable Lateral Raise | כתף קדמית / Front delts | secondary | not counted | הפעילות של הכתף הקדמית בהרחקה לצדדים אינה גבוהה מזו שבלחיצת חזה.<br>Front delt activity in lateral raises is no higher than in the bench press. |
+| הרחקת כתפיים בשני פולים תחתונים / Dual Cable Lateral Raise | כתף קדמית / Front delts | secondary | not counted | הפעילות של הכתף הקדמית בהרחקה לצדדים אינה גבוהה מזו שבלחיצת חזה.<br>Front delt activity in lateral raises is no higher than in the bench press. |
 | הרחקת כתפיים עם משקולות יד / Dumbbell Lateral Raise | כתף קדמית / Front delts | secondary | not counted | הפעילות של הכתף הקדמית בהרחקה לצדדים אינה גבוהה מזו שבלחיצת חזה.<br>Front delt activity in lateral raises is no higher than in the bench press. |
-| היפ תראסט / Barbell Hip Thrust | מקרבים / Adductors | secondary | not counted | היפ תראסט הגדיל את הארבע ראשי ואת המקרבים פחות מסקוואט.<br>Hip thrusts grew the quads and adductors less than squats. |
-| היפ תראסט / Barbell Hip Thrust | ארבע ראשי / Quads | secondary | not counted | היפ תראסט הגדיל את הארבע ראשי ואת המקרבים פחות מסקוואט.<br>Hip thrusts grew the quads and adductors less than squats. |
+| היפ תראסט עם מוט / Barbell Hip Thrust | מקרבים / Adductors | secondary | not counted | היפ תראסט הגדיל את הארבע ראשי ואת המקרבים פחות מסקוואט.<br>Hip thrusts grew the quads and adductors less than squats. |
+| היפ תראסט עם מוט / Barbell Hip Thrust | ארבע ראשי / Quads | secondary | not counted | היפ תראסט הגדיל את הארבע ראשי ואת המקרבים פחות מסקוואט.<br>Hip thrusts grew the quads and adductors less than squats. |
 | סקוואט בולגרי / Bulgarian Split Squat | המסטרינג / Hamstrings | secondary | not counted | בדומה לסקוואט, שלא הגדיל את ההמסטרינג.<br>By analogy to squats, which did not grow the hamstrings. |
 | כפיפת ברכיים בישיבה / Seated Leg Curl | תאומים / Calves | secondary | not counted | עוזר משני בכפיפת הברך.<br>A minor helper in knee flexion. |
 | כפיפת ברכיים בשכיבה / Lying Leg Curl | תאומים / Calves | secondary | not counted | עוזר משני בכפיפת הברך.<br>A minor helper in knee flexion. |
 | מתח / Pull-Up | בטן / Abs | secondary | not counted | הבטן רק מייצבת (איזומטרי).<br>The abs only brace (isometric). |
-| חתירה בישיבה בפולי תחתון (משולש) / Seated Cable Row (V-Handle) | גב תחתון / Lower back | secondary | not counted | הגו כמעט לא זז.<br>The torso barely moves. |
+| חתירה בישיבה בפולי תחתון / Seated Cable Row | גב תחתון / Lower back | secondary | not counted | הגו כמעט לא זז.<br>The torso barely moves. |
 | פייס פול בפולי עם חבל / Face Pull | כתף אמצעית / Side delts | secondary | not counted | הכתף האמצעית רק מחזיקה את הזרוע למעלה (איזומטרי).<br>The side delts only hold the arm up (isometric). |
-| כפיפות בטן במכונה / Ab Crunch Machine | כופפי ירך / Hip flexors | secondary | not counted | תלוי במכונה; עוזר משני.<br>Depends on the machine; a minor helper. |
-| הרמות רגליים בתלייה / Hanging Leg Raise | רחב גבי / Lats | secondary | not counted | הרחב הגבי רק מייצב את התלייה.<br>The lats only steady the hang. |
-| פשיטת מרפקים בשכיבה עם מוט EZ / Lying EZ-Bar Skull Crusher | אמות / Forearms | secondary | not counted | אחיזה בלבד.<br>Grip only. |
+| כפיפות בטן במכונה / Machine Crunch | כופפי ירך / Hip flexors | secondary | not counted | תלוי במכונה; עוזר משני.<br>Depends on the machine; a minor helper. |
+| הרמת רגליים בתלייה / Hanging Leg Raise | רחב גבי / Lats | secondary | not counted | הרחב הגבי רק מייצב את התלייה.<br>The lats only steady the hang. |
+| פשיטת מרפקים בשכיבה עם מוט EZ / EZ-Bar Skull Crusher | אמות / Forearms | secondary | not counted | אחיזה בלבד.<br>Grip only. |
 | דדליפט רומני / Romanian Deadlift | גב עליון / Upper back | secondary | not counted | החזקת המוט, בלי קירוב שכמות.<br>Holding the bar, with no shoulder-blade retraction. |
 
 ## Further changes (not in V3-SPEC §8.4)
@@ -60,10 +60,10 @@ Custom exercises keep their own lists.
 | Exercise | Muscle | Today | From the map | Why |
 |---|---|---|---|---|
 | לחיצת חזה במוט על ספסל שטוח / Barbell Bench Press | חזה עליון / Upper chest | not counted | secondary | החלק הבריחי עובד משמעותית גם בלחיצה שטוחה (EMG), כמו שכבר נספר בלחיצת חזה עם משקולות יד.<br>The clavicular part works substantially in a flat press too (EMG), as the dumbbell bench press already counts. |
-| מכונת פרפר / Pec Deck (Machine Fly) | חזה עליון / Upper chest | not counted | secondary | במחקר של 12 שבועות החלק הבריחי גדל בערך כמו חלק עצם החזה והצלעות.<br>In a 12-week trial the clavicular part grew about as much as the sternocostal part. |
-| פשיטת גב בספסל 45° / 45-Degree Back Extension | גב עליון / Upper back | secondary | not counted | אין עבודה של השכמות; זוקפי הגו בחלק החזי נספרים כגב תחתון.<br>No shoulder-blade work; the thoracic erectors count as lower back. |
-| לחיצת כתפיים בעמידה / Standing Overhead Press | בטן / Abs | secondary | not counted | הבטן רק מייצבת (איזומטרי), כמו במתח.<br>The abs only brace (isometric), as in the pull-up. |
-| פולי עליון / Lat Pulldown | טרפזים / Traps | not counted | secondary | פולי עליון נע כמו מתח, שבו הטרפזים כבר נספרים.<br>The pulldown moves like the pull-up, which already counts the traps. |
+| פרפר במכונה / Pec Deck Fly | חזה עליון / Upper chest | not counted | secondary | במחקר של 12 שבועות החלק הבריחי גדל בערך כמו חלק עצם החזה והצלעות.<br>In a 12-week trial the clavicular part grew about as much as the sternocostal part. |
+| פשיטת גב בספסל 45° / 45° Back Extension | גב עליון / Upper back | secondary | not counted | אין עבודה של השכמות; זוקפי הגו בחלק החזי נספרים כגב תחתון.<br>No shoulder-blade work; the thoracic erectors count as lower back. |
+| לחיצת כתפיים במוט בעמידה / Barbell Overhead Press | בטן / Abs | secondary | not counted | הבטן רק מייצבת (איזומטרי), כמו במתח.<br>The abs only brace (isometric), as in the pull-up. |
+| פולי עליון לחזה / Lat Pulldown | טרפזים / Traps | not counted | secondary | פולי עליון נע כמו מתח, שבו הטרפזים כבר נספרים.<br>The pulldown moves like the pull-up, which already counts the traps. |
 | מקבילים / Parallel Bar Dip | בטן / Abs | secondary | not counted | הבטן רק מייצבת (איזומטרי), כמו במתח.<br>The abs only brace (isometric), as in the pull-up. |
 | שכיבות סמיכה / Push-Up | חזה עליון / Upper chest | not counted | secondary | כמו בלחיצה שטוחה.<br>As in the flat press. |
 | שכיבות סמיכה / Push-Up | בטן / Abs | secondary | not counted | הבטן רק מייצבת (איזומטרי), כמו במתח.<br>The abs only brace (isometric), as in the pull-up. |
@@ -110,31 +110,31 @@ B one regional trial or consistent acute data plus mechanics; C one EMG study, e
 | Barbell Bench Press (`barbell-bench-press`) | flat | chest | front-delts, triceps | chest | upper-chest, front-delts, triceps | B | yes |
 | Decline Barbell Bench Press (`decline-barbell-bench-press`) | decline-13 | chest | triceps, front-delts | chest | triceps | C (contested) | yes |
 | Incline Barbell Bench Press (`incline-barbell-bench-press`) | incline-30 | upper-chest | chest, front-delts, triceps | upper-chest | chest, front-delts, triceps | B (contested) |  |
-| Pec Deck (Machine Fly) (`pec-deck`) | handles-mid-chest | chest | front-delts | chest | upper-chest, front-delts | B | yes |
+| Pec Deck Fly (`pec-deck`) | handles-mid-chest | chest | front-delts | chest | upper-chest, front-delts | B | yes |
 | Rope Triceps Pushdown (`rope-triceps-pushdown`) | arms-at-sides | triceps | — | triceps | — | B |  |
 | Overhead Cable Triceps Extension (`overhead-cable-triceps-extension`) | overhead-cable | triceps | — | triceps | — | B |  |
-| Bilateral Cable Lateral Raise (`cable-lateral-raise-bilateral`) | low-pulleys-crossed | side-delts | front-delts, traps | side-delts | traps | B | yes |
+| Dual Cable Lateral Raise (`cable-lateral-raise-bilateral`) | low-pulleys-crossed | side-delts | front-delts, traps | side-delts | traps | B | yes |
 | Face Pull (`face-pull`) | eye-level-external-rotation | rear-delts, upper-back | traps, side-delts | rear-delts, upper-back | traps | C | yes |
 | Cable Reverse Fly (`cable-reverse-fly`) | high-pulleys-crossed | rear-delts | upper-back, traps | rear-delts | upper-back, traps | C |  |
-| Ab Crunch Machine (`ab-crunch-machine`) | machine | abs | obliques, hip-flexors | abs | obliques | C (contested) | yes |
+| Machine Crunch (`ab-crunch-machine`) | machine | abs | obliques, hip-flexors | abs | obliques | C (contested) | yes |
 | Pull-Up (`pull-up`) | overhand-dead-hang | lats | upper-back, biceps, brachialis, rear-delts, traps, forearms, abs | lats | rear-delts, biceps, brachialis, forearms, upper-back, traps | B | yes |
-| Seated Cable Row (V-Handle) (`seated-cable-row`) | v-handle-narrow | lats, upper-back | rear-delts, traps, biceps, brachialis, forearms, lower-back | lats, upper-back | rear-delts, biceps, brachialis, forearms, traps | B | yes |
-| Seated Incline Dumbbell Curl (65°) (`seated-dumbbell-curl`) | backrest-65 | biceps | brachialis, forearms | biceps | brachialis, forearms | B |  |
-| Seated Incline Hammer Curl (65°) (`seated-hammer-curl`) | backrest-65-neutral | brachialis, forearms | biceps | brachialis, forearms | biceps | C (contested) |  |
+| Seated Cable Row (`seated-cable-row`) | v-handle-narrow | lats, upper-back | rear-delts, traps, biceps, brachialis, forearms, lower-back | lats, upper-back | rear-delts, biceps, brachialis, forearms, traps | B | yes |
+| 65° Incline Dumbbell Curl (`seated-dumbbell-curl`) | backrest-65 | biceps | brachialis, forearms | biceps | brachialis, forearms | B |  |
+| 65° Incline Hammer Curl (`seated-hammer-curl`) | backrest-65-neutral | brachialis, forearms | biceps | brachialis, forearms | biceps | C (contested) |  |
 | Machine Preacher Curl (`preacher-curl-machine`) | machine | biceps, brachialis | forearms | biceps, brachialis | forearms | B |  |
-| Leg Press (45-Degree Sled) (`leg-press`) | sled-45-mid-platform | quads, glutes | adductors | quads | glutes, adductors | B | yes |
+| 45° Leg Press (`leg-press`) | sled-45-mid-platform | quads, glutes | adductors | quads | glutes, adductors | B | yes |
 | Leg Press Calf Raise (`leg-press-calf-raise`) | toes-straight-knees-straight | calves | — | calves | — | B |  |
 | Leg Extension (`leg-extension`) | upright-seat | quads | — | quads | — | A |  |
 | Seated Leg Curl (`seated-leg-curl`) | seated | hamstrings | calves | hamstrings | — | B | yes |
 | Lying Leg Curl (`lying-leg-curl`) | prone | hamstrings | calves | hamstrings | — | B | yes |
-| Hip Abduction Machine (`hip-abduction-machine`) | seated-upright | abductors | glutes | glutes, abductors | — | B | yes |
-| Hip Adduction Machine (`hip-adduction-machine`) | seated | adductors | — | adductors | — | C |  |
-| 45-Degree Back Extension (`back-extension-45`) | hip-hinge | lower-back, glutes, hamstrings | upper-back | glutes, hamstrings | lower-back | B | yes |
-| Side Back Extension (45-Degree Bench) (`side-back-extension`) | bench-45-side | obliques | lower-back | obliques | lower-back | C |  |
+| Seated Hip Abduction (`hip-abduction-machine`) | seated-upright | abductors | glutes | glutes, abductors | — | B | yes |
+| Seated Hip Adduction (`hip-adduction-machine`) | seated | adductors | — | adductors | — | C |  |
+| 45° Back Extension (`back-extension-45`) | hip-hinge | lower-back, glutes, hamstrings | upper-back | glutes, hamstrings | lower-back | B | yes |
+| 45° Side Bend (`side-back-extension`) | bench-45-side | obliques | lower-back | obliques | lower-back | C |  |
 | Barbell Back Squat (`barbell-back-squat`) | parallel | quads, glutes | adductors, hamstrings, lower-back, abs | glutes, quads | lower-back, adductors | A | yes |
 | Conventional Deadlift (`conventional-deadlift`) | conventional | glutes, hamstrings, lower-back | quads, adductors, upper-back, traps, lats, forearms | lower-back, glutes | forearms, lats, upper-back, traps, adductors, quads, hamstrings | C (contested) | yes |
 | Romanian Deadlift (`romanian-deadlift`) | barbell | hamstrings, glutes | lower-back, adductors, upper-back, forearms | glutes, hamstrings | forearms, lower-back, adductors | B | yes |
-| Standing Overhead Press (`standing-overhead-press`) | standing-barbell | front-delts | side-delts, triceps, upper-chest, traps, abs | front-delts | upper-chest, side-delts, triceps, traps | B | yes |
+| Barbell Overhead Press (`standing-overhead-press`) | standing-barbell | front-delts | side-delts, triceps, upper-chest, traps, abs | front-delts | upper-chest, side-delts, triceps, traps | B | yes |
 | Seated Dumbbell Shoulder Press (`seated-dumbbell-shoulder-press`) | seated-backrest | front-delts | side-delts, triceps, upper-chest, traps | front-delts | upper-chest, side-delts, triceps, traps | B |  |
 | Incline Dumbbell Press (`incline-dumbbell-press`) | incline-30 | upper-chest | chest, front-delts, triceps | upper-chest | chest, front-delts, triceps | B (contested) |  |
 | Dumbbell Bench Press (`dumbbell-bench-press`) | flat | chest | front-delts, triceps, upper-chest | chest | upper-chest, front-delts, triceps | B |  |
@@ -146,11 +146,11 @@ B one regional trial or consistent acute data plus mechanics; C one EMG study, e
 | Bulgarian Split Squat (`bulgarian-split-squat`) | rear-foot-elevated | quads, glutes | adductors, abductors, hamstrings | glutes, quads | abductors, adductors | C (contested) | yes |
 | Barbell Hip Thrust (`barbell-hip-thrust`) | barbell-bench | glutes | hamstrings, quads, adductors | glutes | hamstrings | B | yes |
 | Plank (`plank`) | forearm | abs | obliques, glutes, front-delts, quads | abs | obliques | C | yes |
-| Cable Crossover (High-to-Low) (`cable-crossover`) | high-to-low | chest | front-delts | chest | front-delts | C |  |
+| High-to-Low Cable Crossover (`cable-crossover`) | high-to-low | chest | front-delts | chest | front-delts | C |  |
 | Dumbbell Lateral Raise (`dumbbell-lateral-raise`) | dumbbell | side-delts | front-delts, traps | side-delts | traps | B | yes |
 | Barbell Curl (`barbell-curl`) | standing | biceps | brachialis, forearms | biceps | brachialis, forearms | B |  |
 | Hanging Leg Raise (`hanging-leg-raise`) | straight-legs | abs, hip-flexors | obliques, forearms, lats | abs, hip-flexors | forearms, obliques | C (contested) | yes |
-| Lying EZ-Bar Skull Crusher (`lying-ez-bar-skull-crusher`) | arms-tilted-back | triceps | forearms | triceps | — | C | yes |
+| EZ-Bar Skull Crusher (`lying-ez-bar-skull-crusher`) | arms-tilted-back | triceps | forearms | triceps | — | C | yes |
 
 ## Volume credit per hard set, from the map
 

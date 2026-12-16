@@ -36,7 +36,8 @@ describe('docs/v3-research/derived-lists.md', () => {
     const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {}
     if (env.WRITE_DERIVED_LISTS) {
       const fs = (await import(/* @vite-ignore */ 'node:fs' as string)) as { writeFileSync(path: string, data: string): void }
-      fs.writeFileSync(decodeURIComponent(FILE_URL.pathname), text)
+      // "/C:/…" on Windows: drop the slash before the drive letter.
+      fs.writeFileSync(decodeURIComponent(FILE_URL.pathname).replace(/^\/([A-Za-z]:)/, '$1'), text)
       return
     }
     const have = Object.values(FILES)[0]
