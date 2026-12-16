@@ -418,6 +418,7 @@ Frozen by the FOCUS-APP lane. The TypeScript shapes are in `src/native/workoutSe
 |---|---|
 | `plan.notificationStyle`, `debugForceLive`, `garminRecord`, `earbudChime` | the settings of §11.5 |
 | `plan.weekNo` | this lifting workout's number in its week, from 1 |
+| `plan.restDisplay`, `plan.watchFields` | 3.2.0: `restDisplayBits(settings)` (absent when 0) and `watchFieldCodes(settings.watchFields)` (`features/timer/restDisplay.ts`, `core/watchFields.ts`); native parses them in `WorkoutSessionJson.plan` |
 | `step.memo` | the station memo "key value" items joined " · ", cut to 40 characters at a word boundary |
 | `step.superset` | the step after a 0 s transition inside a superset group (not a drop set) |
 | `step.targetReps` | the slot's `repMax`; null for a timed set |
@@ -476,6 +477,10 @@ the JS test fails when the file and the generator differ.
 
 - `screenAwake: 'smart' | 'always' | 'off'` (default `'smart'`), `notificationStyle: 'auto' | 'card' |
   'live'` (`'auto'`), `earbudChime` (true), `debugForceLive` (false, hidden), `garminRecord` (true).
+- 3.2.0: `restCountUp` (false), `restShowTotal` (false) (D57); `watchFields: WatchFieldId[]` (default
+  `['time', 'set', 'hr', 'sync']`, unknown and repeated entries dropped on read, D56). Phone screens that
+  show a rest count read them through `restClock(leftSec, totalSec, settings)` → `{count, total}`
+  (`features/timer/restDisplay.ts`; the later phone lane).
 - Migration (§6.4): a stored `screenAwake` wins; otherwise the old `keepScreenOn` true → `'always'`,
   false → `'off'`, absent → `'smart'`. `keepScreenOn` is always written back as `screenAwake !==
   'off'`, so an older build and an older backup keep working.
@@ -617,6 +622,7 @@ Code: `garmin/source/` (watch), `android/.../WorkoutWatch.java`, `GarminLink.jav
 | watch → phone | `{t:'hr', p:1, sid, g, o, h[], e, kc?}` | every 5 s while nothing is in flight or queued and no button or menu press in the last 5 s (`HR_QUIET_MS`, D38); at most 120 samples (`0` = no reading); `o` = offset (s) of `h[0]` in segment `g`; `e` = ms since the segment began, at send |
 | watch → phone | `{t:'rec', p:1, sid, g, st, sp?, ss?, z?, partial?, err?, dur?, kc?, ha?, hm?, laps?}` | `st`: `started` (with `sp` / `ss` used and the 6 zone bounds `z`) / `saved` (with `dur` timer ms, `kc`, `ha`, `hm`, `laps`; `partial: true` when the app closed mid-workout) / `discarded` / `failed` (`err: 'create'`) |
 | phone → watch | `state` keys `sid`, `rec`, `hs`, `ak`, `wkg` | in every non-idle state from a v3 phone (V3-SPEC §5.2) |
+| phone → watch | `state` keys `rd`, `wf` (3.2.0) | next to `sid`: `rd` (D57) only when not 0; `wf` (D56) whenever the plan carries `watchFields` (an empty list too). `toWatchState` and `WorkoutWatch.putSession` add them from `plan.restDisplay` / `plan.watchFields` |
 | phone → watch | `state` keys `hg`, `hn` | the store's acknowledgement for segment `hg`: offsets below `hn` are stored (exclusive end of the contiguous range) |
 | phone → watch | idle `state` keys `ls`, `le` | §10.6: the watch saves (`save`) or discards (`discard`) the recording of `ls` |
 | phone → watch | `state` keys `au`, `pz` | read by the watch (auto-pace map, Pause / Resume label); not sent by the phone yet (phase 4) |

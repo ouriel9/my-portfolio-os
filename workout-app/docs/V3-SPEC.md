@@ -537,6 +537,8 @@ them changes. Two contract tests guard this:
 | `pz` | `1`? | 4 | Paused: freeze `el` / `rl` at their sent values |
 | `sw` | `1`? | 4 | This countdown is a side switch (same item next), which picks the countdown's words (D54: no longer the vibration) |
 | `sk` | number? | 4 | Step key of the set the screen is about: `exerciseIndex × 100 + setIndex` |
+| `rd` | number? | 3.2.0 | The rest display (D57): bit 1 the rest counts up, bit 2 the count shows the rest's length. Absent = 0, the time left alone |
+| `wf` | number[]? | 3.2.0 | The watch fields (D56), codes in order: 1 time, 2 heart rate, 3 zone, 4 set, 5 exercise, 6 workout time, 7 kcal, 8 previous set, 9 sync dot. The watch keeps the last list; absent keeps it |
 
 None of these collide with the v2 keys. The v2 keys are `t p ts ph ex sn sc en ec w r k d el rl nx sd
 st wt rv` [verified, V2-CONTRACTS §7]. `WorkoutWatch.state()` (Java) and `toWatchState()` (JS) add the
@@ -775,7 +777,7 @@ changes no recording, segment or sensor. The rows below are the phone-session ca
 | A set starts (ready / rest → working), not the first set | Write the closing lap's fields, then `addLap()`. A lap is one set plus the rest after it. Use the watch's own optimistic START, so the lap is on time |
 | Idle state with `ls` = the session and `le: save` / `discard` | Write the session fields, `stop()`, then `save()` / `discard()`, then send `rec`. A save sends the summary |
 | Another `sid` arrives, or idle without `ls`, while recording | Save; the data is kept |
-| `AppBase.onStop()` while recording (edge swipe, glance, wrist-off, passcode, Exit) | Save the partial activity and send `rec saved partial` on a best-effort basis. Reopening the app mid-workout starts segment g + 1. The done view says "Saved in 2 parts" |
+| `AppBase.onStop()` while recording (edge swipe, glance, wrist-off, passcode, Exit) | Save the partial activity and send `rec saved partial` on a best-effort basis. Reopening the app mid-workout starts segment g + 1. The done view says "Saved in 2 parts". Connect IQ cannot continue a recording session after the app exits, so the parts stay separate activities in Garmin Connect; from 3.2.0 the screen comes back at once from the kept state (D58) |
 | Rests, phone "pause", overtime | **Never `stop()`**. About 1 min stopped closes the app on Epix / fēnix 7, bug CIQQA-981 [reported] |
 
 **Sport map** [gar §2.4]; FIT values [verified], each pair accepted only after a [device] check:
@@ -1060,7 +1062,9 @@ D44 (no live score). The key map, screens, summary layout, tests and the owner's
     120 s break; nothing follows the deciding set. Score text: owner first, ASCII hyphens, "7-6(5)",
     a match tiebreak as "10-8", an unfinished set as it stood.
   - **Parts.** An app exit, a lock or a crash ends a part; the next start shows RESTORE ("continue",
-    "end and save", "delete"). "Continue" starts part `g + 1` and revision `v + 1`. At most 8 parts,
+    "end and save", "delete"); 3.2.0 (D58): after less than 10 minutes away, when the match can
+    continue, it goes straight back to PLAY as "continue" does. "Continue" starts part `g + 1` and
+    revision `v + 1`. At most 8 parts,
     each at most 12 h, the match at most 7 days. "End and save" from RESTORE ends the match at its
     last stored time (`tnLive`), not at the save: hours may pass, and the phone matches Garmin records
     to the match by its span.

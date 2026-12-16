@@ -18,7 +18,7 @@
 | **אין אימון** | „אפשר להתחיל אימון בטלפון“, או מצב החיבור לטלפון; בתחתית „▶ טניס“ (START פותח משחק טניס, D40) |
 | **לפני סט** | התרגיל (מספר מתוך כמה), סט n מתוך N, משקל × חזרות (בלי משקל: „8 חזרות“) |
 | **סט פעיל** | שם התרגיל (עד שתי שורות), סט n/N, שעון סט גדול, היעד |
-| **מנוחה** | טבעת שמתרוקנת עם הזמן, ספירה לאחור גדולה (בצהוב כשהמנוחה נגמרה והזמן עובר), חזרות הסט שנרשם (אפשר לתקן), והסט הבא |
+| **מנוחה** | טבעת שמתרוקנת עם הזמן, ספירה לאחור גדולה (בצהוב כשהמנוחה נגמרה והזמן עובר; או ספירה עולה ואורך המנוחה, לפי ההגדרות, D57), חזרות הסט שנרשם (אפשר לתקן), והסט הבא |
 | **עכשיו (GO)** | עם טלפון v3: כשהספירה מגיעה ל־0, „עכשיו“ בירוק, התרגיל, „סט 3/4 · 80×8“ (UP / DOWN משנים את החזרות), וכמה זמן עבר מסוף המנוחה |
 | **האימון הושלם** | סטים שבוצעו, זמן האימון, ודופק ממוצע וקלוריות כשהם ידועים; בתחתית „✓ סיום ושמירה“ (START פותח את שאלת האישור) |
 
@@ -107,6 +107,38 @@
 פותחת תפריט, בלי רטט ובלי שינוי במסך. גם נגיעה ארוכה לא עושה כלום, וגם בתוך התפריט ושאלת האישור.
 החלקות לא עושות כלום בזמן אימון. כך שרוול, מגבת או היד השנייה לא משנים את מה שנרשם; רק הכפתורים.
 
+### השעה, השדות ותצוגת המנוחה (3.2.0, D55–D57)
+
+- **השעה (D55):** בראש כל מסך, גם כשאין אימון, במתיחות ובטניס, השעה מוצגת קטנה ובאפור באמצע.
+  הנקודה האדומה של ההקלטה משמאלה, ועיגול הסנכרון מימינה. לפי הגדרת השעון: „18:42“, או „6:42“
+  בתצוגת 12 שעות (בלי AM / PM). מתעדכנת כשהדקה מתחלפת. בתפריט ובשאלת האישור היא לא מוצגת.
+- **השדות (D56):** בטלפון, הגדרות › שעון ושליטה › „שדות בשעון“: אילו שדות השעון מציג ובאיזה סדר,
+  עם תצוגה מקדימה קטנה. השעה ונקודת הסנכרון בשורה העליונה של המסך, אזור הדופק („Z3“, לפי האזורים
+  שמוגדרים בשעון) ליד הדופק, וכל השאר בשורה שמעל המספר הגדול לפי הסדר: דופק, מספר הסט, מספר התרגיל,
+  זמן האימון, קלוריות, הסט הקודם בתרגיל. כל מסך מציג את השדות הראשונים שנכנסים בו, עד שלוש קבוצות
+  כולל המילה של המסך, ומשמיט את השאר: לא מקטינים, לא דוחסים, והמספר הגדול לא זז. ברירת המחדל: השעה,
+  מספר הסט, דופק ונקודת הסנכרון. הרשימה מגיעה לשעון עם כל מצב של האימון (`wf`) ונשמרת בו, גם לטניס
+  ולמסך שאין בו אימון.
+- **תצוגת המנוחה (D57):** בטלפון, הגדרות › טיימר מנוחה: „ספירת מנוחה עולה“ (מאפס ומעלה, במקום הזמן
+  שנשאר) ו„הצגת אורך המנוחה“ (אחרי הספירה „/ 2:00“ בגופן קטן יותר). הטבעת, הצבע הצהוב של 10 השניות
+  האחרונות והחריגה („‎+0:26“) תמיד לפי הזמן שנשאר. בשעון: במסך המנוחה ובמעבר בין תרגילים (`rd`).
+- **סט n/N (D57):** הסט שעל המסך תמיד „סט n/N“ (לפני סט, בסט, ובמנוחה בשורה „הבא · סט 3/4“); הסט
+  שנרשם הוא „סט n“ עם מה שנרשם. במנוחה המילה למעלה „מנוחה“, וב„חריגה“ בכתום אחרי הסוף. „תרגיל n/N“
+  הוא שדה רשות (כבוי כברירת מחדל).
+
+### חזרה לאותה נקודה (D58)
+
+- **אימון כוח ומתיחות:** כשיוצאים מאפליקציית השעון באמצע אימון (יציאה, החלקה, התראה, נעילה), השעון
+  שומר את המצב האחרון שהציג. בפתיחה הבאה, עד 3 שעות אחרי, הוא מציג אותו מיד, עם הזמן שעבר בינתיים
+  (המנוחה ממשיכה לרדת, הסט וההחזקה ממשיכים לרוץ), גם לפני שהטלפון עונה וגם בלי טלפון. המצב השמור
+  משמש פעם אחת, והמצב הראשון מהטלפון מחליף אותו, בלי רטט על מה שקרה בטלפון בינתיים.
+- **ההקלטה ב־Garmin Connect:** Connect IQ לא מאפשר להמשיך הקלטה אחרי שהאפליקציה נסגרה. היציאה שומרת
+  את מה שהוקלט עד אז כפעילות חלקית, והפתיחה הבאה מתחילה חלק חדש (`g + 1`). הטלפון מאחד את החלקים
+  לאימון אחד; ב־Garmin Connect הם נשארים פעילויות נפרדות.
+- **טניס:** משחק שעזבו לפני פחות מ־10 דקות, ושעוד אפשר להמשיך, חוזר מיד למסך המשחק כחלק חדש (עם
+  הרטט של „המשך“), בלי שאלה. אחרי יותר זמן, או כשאי אפשר להמשיך, מוצגת השאלה כמו קודם („המשך“,
+  „סיום ושמירה“, „מחיקה“).
+
 ### סנכרון עם הטלפון (sync v4, ‏V3-CONTRACTS §15)
 
 עם טלפון שתומך בסנכרון v4 (המצבים שהוא שולח נושאים את המפתח `cy`):
@@ -180,7 +212,8 @@
 אימון כוח (או גמישות למתיחות), דופק מהחיישן, הקפה לכל סט עם שדות התרגיל, הסט, החזרות, המשקל
 והשניות, ובסיכום סטים, חזרות ונפח. נקודה אדומה בראש המסך מראה שהשעון מקליט. בזמן מנוחה הדופק מוצג
 מתחת לספירה. כשהאימון מסתיים בטלפון, השעון שומר את ההקלטה (או מוחק אותה כשהאימון נמחק). יציאה
-מהאפליקציה באמצע שומרת את מה שהוקלט עד אז; פתיחה מחדש מתחילה חלק שני. הדופק נשלח לטלפון כל
+מהאפליקציה באמצע שומרת את מה שהוקלט עד אז; פתיחה מחדש מתחילה חלק שני, ומסך האימון חוזר לאותה נקודה
+(D58). הדופק נשלח לטלפון כל
 5 שניות ונשמר באימון. ההקלטה לא נעצרת במנוחות (עצירה של כדקה סוגרת את האפליקציה בחלק מהשעונים).
 
 ## צד הטלפון
@@ -337,6 +370,10 @@ monkeyc -d epix2pro51mm -f monkey.jungle -o spotter.prg -y /path/to/developer_ke
 | C13 | נגיעה, נגיעה ארוכה ומגבת על המסך: לפני סט, בסט, במנוחה, במתיחות, בתפריט ובשאלת האישור | שום דבר לא קורה: בלי רטט, בלי שינוי במסך, הטלפון לא משתנה (D53) |
 | C14 | להחזיק START שנייה שלמה לפני סט, ושוב בסט אחרי 3 שניות | הסט מתחיל, ואחר כך מסתיים, ברגע שהכפתור יורד ולא כשעוזבים אותו; פעם אחת בכל לחיצה (D54) |
 | C15 | רטטים בלי להסתכל: התחלה, „בוצע“, לחיצה כפולה מהירה, סוף מנוחה, החזקה במתיחות | התחלה (קצר אחד) וסיום (שניים קצרים) מורגשים ומובחנים בבירור, גם במתיחות; שלוש הרטיטות החלשות והרטט הארוך של סוף המנוחה שונים משניהם. אם הרטט חלש מדי, לרשום |
+| C16 | להסתכל על השעה בראש המסך: לפני אימון, בסט, במנוחה, במתיחות ובטניס; להחליף בשעון בין 12 ל־24 שעות | השעה נכונה, מתחלפת עם הדקה, בפורמט של השעון, ולא נוגעת בנקודות או בטבעת (D55) |
+| C17 | בטלפון להדליק את כל השדות, לשנות סדר, ולהתחיל אימון | השעון מציג את השדות הראשונים לפי הסדר, בלי טקסט חתוך או צפוף, והמספר הגדול במקומו; אזור הדופק תואם לאזורים שבשעון (D56) |
+| C18 | להדליק „ספירת מנוחה עולה“ ו„הצגת אורך המנוחה“, ולנוח עד אחרי הסוף | הספירה עולה מאפס עם „/ 2:00“, הטבעת מתרוקנת, הצהוב ב־10 השניות האחרונות, ואחרי הסוף „‎+0:26“ בלי האורך (D57) |
+| C19 | באמצע מנוחה לצאת מאפליקציית השעון (BACK, החלקה), לחכות 30 שניות ולפתוח; לחזור על זה כשהטלפון רחוק | אותה מנוחה מיד, עם הזמן שעבר, גם בלי טלפון; ב־Garmin Connect שני חלקים, ובטלפון אימון אחד (D58) |
 
 ## Tennis on the watch (D40–D44)
 
@@ -375,7 +412,8 @@ recorded is kept); while a match records, a phone recording is refused with `rec
 err:"busy"`.
 
 **Parts.** An app exit, a lock or a crash ends a part; the next start shows RESTORE ("continue",
-"end and save", "delete"). Continue starts part `g + 1` and the match's next revision (`v + 1`). At most 8 parts, each at most 12 h (a
+"end and save", "delete"), except after less than 10 minutes away when the match can continue: then
+it goes straight back to PLAY as "continue" does (D58). Continue starts part `g + 1` and the match's next revision (`v + 1`). At most 8 parts, each at most 12 h (a
 part is saved at 12 h), and the match spans at most 7 days, so continue is offered only while a
 full part still fits. A part cut by a crash is listed with `saved = 0`. `tnLive` also keeps the
 earlier parts' kcal and heart-rate sample sums (`hr`), so the summary covers every part.
@@ -430,7 +468,7 @@ garmin/tools/watch-render.mjs --steps 67,68,69 --lang he,en --device epix2pro47m
 | C5b | 5 presses in 2 s | Five points, five buzzes, screen in step |
 | C6 | Haptics while moving | Me / opponent / game / set / undo told apart without looking |
 | C7 | Battery over 90 min | Note the % (compare with Garmin's Tennis) |
-| C8 | Take the watch off or let it lock mid-match, reopen Spotter | RESTORE; continue works; both parts reach the phone |
+| C8 | Take the watch off or let it lock mid-match, reopen Spotter within 10 min, and once after more than 10 min | Within 10 min straight back to PLAY with the continue buzz (D58); later RESTORE, and continue works; both parts reach the phone |
 | C9 | A towel on the screen during play | Nothing scores |
 | C10 | Phone in the bag, Spotter closed; open it afterwards with the watch app open | "✓ בטלפון" within 30 s; the entry has the score |
 | C11 | Changeover cues against the real ends | Match the court |
@@ -507,6 +545,26 @@ garmin/tools/watch-render.mjs --steps 67,68,69 --lang he,en --device epix2pro47m
   (D53), and during a workout swipes do nothing: only the buttons change reps or undo, so a sleeve
   cannot (the swipe behaviours pass through to an `onSwipe` that ignores them, and BACK acts only on
   a press the watch saw going down).
+- **Time of day, fields, rest display (3.2.0, D55–D57):** every screen (idle, workout, stretching,
+  DONE, tennis) shows the time of day small and grey at the top centre, the red recording dot on its
+  left and the sync dot on its right, in the watch's 12 / 24 h format ("18:42" / "6:42", no am / pm),
+  redrawn when the minute changes. Settings › Watch and controls › Watch fields picks the fields and
+  their order (`wf`, codes 1–9): the time and the sync dot sit in the status row, the zone ("Z3", the
+  watch's own zones) beside the heart rate, and heart rate, set number, exercise number, workout time,
+  kcal and the previous set of the exercise share each screen's top line in that order, at most three
+  groups with the screen's own word; what does not fit is dropped, never squeezed, and the big number
+  never moves. Default: time, set, heart rate, sync dot. Settings › Rest timer › "Count the rest up" and
+  "Show the rest's length" (`rd`: bit 1 up, bit 2 total) change the REST and transition counts: from
+  0:00 up, and "/ 2:00" smaller after the count; the ring, the last-10 s amber and the overtime "+0:26"
+  stay on the time left. The set on screen reads "Set n/N"; the logged set "Set n"; "Exercise n/N" is
+  the optional field.
+- **Back to the same point (D58):** leaving the app mid-workout keeps the last state shown; the next
+  start (within 3 h, v3 sessions only) shows it at once, counted on by the time away, before the phone
+  answers or without it; used once, and the phone's first state replaces it without a buzz. A
+  recording cannot continue after the app exits: the part so far is saved as a partial activity and
+  the next start records part `g + 1`, which the phone merges (Garmin Connect lists the parts
+  apart). A tennis match left less than 10 minutes ago that can continue goes straight back to PLAY
+  as a new part; later, RESTORE asks as before.
 - **Leaving mid-rest:** Exit app sends `{t:'bye', p:1}` first (it exits once that is out, or after
   1 s), and the phone stops counting the watch app as open, so it posts the rest-end alert itself.
   Other ways out (BACK, an edge swipe) send it best effort; when it does not arrive, a rest that
@@ -587,7 +645,15 @@ garmin/tools/watch-render.mjs --steps 67,68,69 --lang he,en --device epix2pro47m
   towel on the screen in every state, the menu and the confirm included: nothing happens (D53). C14 START
   held for a second: the set starts (and later ends) when the key goes down, once per press (D54). C15
   the buzzes without looking: start (one short) and done (two short) clearly apart, also in stretching;
-  the refused and rest-end buzzes differ from both; note it if they feel weak.
+  the refused and rest-end buzzes differ from both; note it if they feel weak. C16 the time of day at
+  the top on idle, a set, a rest, stretching and tennis, and after switching the watch between 12 and
+  24 h: right, changes with the minute, clear of the dots and the ring (D55). C17 every field on, a new
+  order, then a workout: the first fields in order, nothing cut or crowded, the big number in place,
+  the zone as the watch's zones say (D56). C18 rest counting up with the length, past the end: up from
+  0:00 with "/ 2:00", the ring draining, amber in the last 10 s, then "+0:26" without the length (D57).
+  C19 leave the watch app mid-rest, reopen after 30 s, again with the phone away: the same rest at
+  once, counted on, also without the phone; two parts in Garmin Connect, one workout on the phone
+  (D58).
 - **Troubleshooting:** app not found → the manifest id must equal `CONNECT_IQ_APP_ID`;
   "Update needed" → protocol mismatch, update the side it names; no vibration → watch sound and
   vibration settings / do not disturb; double buzz → while the watch app is open (it says hello

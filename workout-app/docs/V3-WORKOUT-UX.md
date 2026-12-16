@@ -521,8 +521,19 @@ Rules:
 | `pr` | `1`? | The set just logged is a record. The watch shows "שיא" / "PR" under the countdown |
 | `nr` | number? | Rest states only: the reps of the GO target (`goValues`, §2.5), so the watch can switch from REST to GO locally and show the GO target |
 | `gn` | number? | Rest states only: the set number of the logged set, for "סט 2 · נרשמו 8" |
+| `rd` | number? | 3.2.0 (D57): the rest display, bit 1 counts up, bit 2 adds the rest's length ("1:22 / 2:00"). Absent = 0 |
+| `wf` | number[]? | 3.2.0 (D56): the owner's watch fields, codes in order (`core/watchFields.ts`). Absent: the watch keeps its last list |
 
 The v2 keys keep their meaning: in rest, `r` is the logged set's reps and `w` is the cursor set's load.
+
+**3.2.0 on the watch screens (D55–D58).** Every screen shows the time of day small at the top centre,
+between the recording dot and the sync dot, in the watch's 12 / 24 h format. The top line above the
+big number holds the screen's word and the owner's fields in their order, at most three groups; a
+group that does not fit is dropped, the big number never moves. The set on screen reads "סט n/N",
+the logged set "סט n"; "תרגיל n/N" is an optional field. With `rd` the REST and transition counts can
+count up and add the length; the ring, the last-10 s amber and the overtime "+0:26" stay on the time
+left. When the watch app exits mid-workout, the next start within 3 h shows the last state at once,
+counted on, before the phone answers.
 
 **New watch → phone commands**, sent only when the last `state` had `ot`:
 - `{t:'cmd', c:'start', rv, sk}`: START or LAP outside a set (D38; a tap does nothing since D53) → `TAP` in `ready` / `rest`. A
@@ -2571,6 +2582,9 @@ These go in the Settings page (owner: Settings / APP). The keys are in `core/typ
 | עדכונים חיים / Live Updates | פועל / On · כבוי · הקשה להפעלה / Off · Tap to turn on · לא זמין בטלפון הזה / Not available on this phone | Android 16+, shown when the style is `live` or auto has chosen LIVE. "On" when `liveCard === 'promoted'`; "Off" when `promoted === 'denied'` (deep link, §4.2); "Not available" when `promoted === 'unsupported'` or the flag check failed, with the subtitle "הטלפון מציג כרטיס צבעוני במקום" / "This phone shows the colour card instead" |
 | מסך דולק בזמן אימון / Screen on during a workout | חכם / Smart ("דולק בזמן החזקות ועריכה" / "On during holds and edits") · תמיד / Always · כבוי / Off | `screenAwake` |
 | צליל בסוף מנוחה באוזניות / Rest-end chime in earbuds | פועל / On · כבוי / Off | `earbudChime`, default on. Subtitle: "כשהשעון פתוח והטלפון שקט" / "When the watch app is open and the phone is silent" |
+| ספירת מנוחה עולה / Count the rest up | פועל / On · כבוי / Off | 3.2.0 (D57), group "טיימר מנוחה". `restCountUp`, default off. Subtitle: "מאפס ומעלה, במקום הזמן שנשאר. הטבעת עדיין מראה את הזמן שנשאר." The watch follows it now (`rd`); the phone's screens use `restClock` (`features/timer/restDisplay.ts`) in a later lane |
+| הצגת אורך המנוחה / Show the rest's length | פועל / On · כבוי / Off | 3.2.0 (D57), group "טיימר מנוחה". `restShowTotal`, default off. Subtitle: "מוצג כך: 1:22 / 2:00" |
+| שדות בשעון / Watch fields | the fields that are on, joined " · " | 3.2.0 (D56), group "שעון ושליטה". `watchFields`, default השעה · מספר הסט · דופק · נקודת סנכרון. Opens a sheet: a small preview of the watch during a set, "השורה העליונה, לפי הסדר" (a switch and up / down for each field that is on), "במקום קבוע" (השעה, אזור דופק, נקודת סנכרון), "חזרה לברירת המחדל" |
 
 ---
 
