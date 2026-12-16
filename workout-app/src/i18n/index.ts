@@ -144,6 +144,12 @@ export function fmtDate(t: number, l: Locale, opts: Intl.DateTimeFormatOptions =
   return new Intl.DateTimeFormat(INTL_LOCALE[l], opts).format(t)
 }
 
+/** "December 2026" / "Décembre 2026" / "דצמבר 2026": a heading, so French gets its capital too. */
+export function fmtMonthYear(t: number, l: Locale) {
+  const s = fmtDate(t, l, { month: 'long', year: 'numeric' })
+  return s.charAt(0).toLocaleUpperCase(INTL_LOCALE[l]) + s.slice(1)
+}
+
 /** A number for display: Western digits, the language's decimal and thousands marks ("4,5" / "4 240" in French). */
 export function fmtNumber(n: number, l: Locale, maxFrac = 1) {
   return new Intl.NumberFormat(l === 'en' ? 'en-US' : INTL_LOCALE[l], { maximumFractionDigits: maxFrac }).format(n)

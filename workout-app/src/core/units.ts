@@ -60,6 +60,9 @@ export function formatNumber(value: number, maxDecimals = 2, locale: Locale = nu
 /** A display string's "." decimal as the language writes it ("82.5" → "82,5" in French). */
 export const localizeDecimal = (s: string, locale: Locale = numberLocale) => (decimalMark(locale) === '.' ? s : s.replace(/(\d)\.(\d)/g, `$1${decimalMark(locale)}$2`))
 
+/** "55%" / "55 %": French puts a no-break space before the percent sign. */
+export const percentText = (value: number | string, locale: Locale = numberLocale) => `${value}${locale === 'fr' ? '\u00a0' : ''}%`
+
 const weightValue = (kg: number, units: Units) => {
   const v = toDisplay(kg, units)
   // lb values are shown to 1 decimal at most; kg up to 2 (1.25 plates).

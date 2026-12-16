@@ -221,7 +221,7 @@ export const stretchRunStrings = defineStrings({
     againPlain: 'Maintien suivant',
     startNow: 'Démarrer',
     startHold: 'Lancer le maintien',
-    endHold: 'Finir le maintien',
+    endHold: 'Terminer le maintien',
     pause: 'Pause',
     resume: 'Reprendre',
     skip: 'Passer',

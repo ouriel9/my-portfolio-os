@@ -409,7 +409,7 @@ export const stretchStrings = defineStrings({
     stop: 'Quand arrêter',
     substitution: 'Version sans matériel',
     pnfTitle: 'PNF',
-    optIn: 'Facultatif. S’active dans les paramètres.',
+    optIn: 'Facultatif. À activer dans les Paramètres.',
     close: 'Fermer',
     handTitle: 'Avant la première séance',
     handBody: 'Le côté dominant passe en premier et reçoit les séries supplémentaires pour l’épaule. La réponse se modifie dans les paramètres.',

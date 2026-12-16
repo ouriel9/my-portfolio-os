@@ -26,9 +26,17 @@ export function hoursClock(sec: number): string | null {
   return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`
 }
 
-/** "1:30 שע׳" / "45 דק׳" (plain text, e.g. for labels). */
+/** French writes an hour or more as "1 h 30" / "2 h", with no unit after (D74). */
+function frHours(sec: number): string {
+  const m = wholeMinutes(sec)
+  const h = Math.floor(m / 60)
+  return m % 60 ? `${h}\u00a0h\u00a0${String(m % 60).padStart(2, '0')}` : `${h}\u00a0h`
+}
+
+/** "1:30 שע׳" / "1 h 30" / "45 דק׳" (plain text, e.g. for labels). */
 export function shortDurationText(sec: number, locale: Locale): string {
   const clock = hoursClock(sec)
+  if (clock && locale === 'fr') return frHours(sec)
   return clock ? `${clock} ${HOUR_UNIT[locale]}` : `${wholeMinutes(sec)} ${MIN_UNIT[locale]}`
 }
 
@@ -54,11 +62,12 @@ export function spokenDuration(sec: number, locale: Locale): string {
   return `${hours} ו־${rest} דק׳`
 }
 
-/** An activity's duration as one number: "1:30 שע׳" (an hour or more) or "45 דק׳". */
+/** An activity's duration as one number: "1:30 שע׳" / "1 h 30" (an hour or more) or "45 דק׳". */
 export function ActivityDuration({ seconds, ...rest }: { seconds: number } & Omit<NumProps, 'value' | 'unit'>) {
   const locale = useLocale()
   const c = useStrings(common)
   const clock = hoursClock(seconds)
+  if (clock && locale === 'fr') return <Num value={frHours(seconds)} {...rest} />
   return clock ? <Num value={clock} unit={HOUR_UNIT[locale]} {...rest} /> : <Num value={wholeMinutes(seconds)} unit={c.min} {...rest} />
 }
 

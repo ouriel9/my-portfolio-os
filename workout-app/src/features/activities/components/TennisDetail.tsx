@@ -3,6 +3,7 @@
  * hint for an imported match whose score is still on the watch. 3.2: no row per set: each one only
  * repeated its part of the score row above them.
  */
+import { percentText } from '@/core/units'
 import { useState, type ReactNode } from 'react'
 import { useSettings } from '@/app/settings'
 import { pointsShare } from '@/core/tennisScore'
@@ -50,7 +51,7 @@ export function tennisRows(a: Pick<Activity, 'tennis'>, t: Strings): DetailRow[]
     const [won, lost] = tn.points
     rows.push({
       label: t.pointsWon,
-      detail: <Interp text={t.pointsOf} values={{ won: <Num value={won} />, total: <Num value={won + lost} />, pct: <Num value={`${pct}%`} /> }} />,
+      detail: <Interp text={t.pointsOf} values={{ won: <Num value={won} />, total: <Num value={won + lost} />, pct: <Num value={percentText(pct)} /> }} />,
     })
   }
   if (tn.format) {

@@ -15,7 +15,7 @@ import { activityEnergy, treadmillSegmentsOf } from '@/core/activityEnergy'
 import { deleteActivity, restoreActivity } from '@/core/activities'
 import { activityTypeOf } from '@/core/kinds'
 import type { Activity } from '@/core/types'
-import { formatNumber } from '@/core/units'
+import { formatNumber, percentText } from '@/core/units'
 import { INTENSITY_NAMES, TENNIS_RESULT_NAMES } from '@/data/activities'
 import { fmtDate, useL, useStrings } from '@/i18n'
 import { historyStrings } from '@/features/history/strings'
@@ -201,7 +201,7 @@ function Detail({ a, ctx }: { a: Activity; ctx: NonNullable<ReturnType<typeof us
               // Speed and pace side by side (owner, decision 15); grade and time underneath.
               description={
                 <MetaLine>
-                  <Num value={`${formatNumber(s.inclinePct ?? 0, 1)}%`} />
+                  <Num value={percentText(formatNumber(s.inclinePct ?? 0, 1))} />
                   <ActivityDuration seconds={s.durationSec} />
                 </MetaLine>
               }

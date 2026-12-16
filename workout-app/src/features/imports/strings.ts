@@ -358,7 +358,7 @@ export const importStrings = defineStrings({
     permHistory: 'Les activités de plus de 30 jours ne sont lues que si l’autorisation supplémentaire « données passées » est accordée.',
     permRevoke: 'L’accès peut être retiré à tout moment dans les paramètres de Santé Connect.',
     permContinue: 'Continuer vers les autorisations',
-    permNotNow: 'Pas maintenant',
+    permNotNow: 'Plus tard',
     permDenied: 'Les séances d’exercice n’ont pas été autorisées : il n’y a rien à importer. Vous pouvez les autoriser dans les paramètres de Santé Connect.',
     permDone: 'Connecté. Le premier import lit les 30 derniers jours.',
     permSideload: 'L’écran des autorisations ne s’est pas ouvert. Ouvrez les paramètres de Santé Connect et autorisez Spotter.',

@@ -21,7 +21,7 @@ import { dayKey } from '@/core/dates'
 import { isImported } from '@/core/importDedupe'
 import { activityTypeOf, isActivityTypeId } from '@/core/kinds'
 import type { Activity, Session } from '@/core/types'
-import { formatNumber } from '@/core/units'
+import { formatNumber, percentText } from '@/core/units'
 import { fmtDate, useL, useStrings } from '@/i18n'
 import { success, warning as warnHaptic } from '@/native/haptics'
 import { historyStrings } from '@/features/history/strings'
@@ -211,7 +211,7 @@ function ActivityForm({
           <Speed kmh={i.value} unit={speedUnit} /> (<Pace secPerKm={3600 / i.value} unit={settings.distanceUnit} />)
         </>
       ) : (
-        <bdi dir="ltr">{`${formatNumber(i.value, 1)}%`}</bdi>
+        <bdi dir="ltr">{percentText(formatNumber(i.value, 1))}</bdi>
       )
     return <Interp text={tpl} values={{ v }} />
   }

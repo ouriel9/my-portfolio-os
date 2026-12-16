@@ -14,7 +14,7 @@ import type { Session } from '@/core/types'
 import { activityIcon } from '@/features/activities/icons'
 import { activityTitle } from '@/features/activities/lib/stats'
 import type { DayMarks } from '../lib/timeline'
-import { fmtDate, INTL_LOCALE, useLocale, useStrings } from '@/i18n'
+import { fmtDate, fmtMonthYear, INTL_LOCALE, useLocale, useStrings } from '@/i18n'
 import { select } from '@/native/haptics'
 import { cn } from '@/ui/cn'
 import { dayTone } from '@/ui/DayTag'
@@ -77,7 +77,7 @@ export function MonthCalendar({
           new Date(weekStart),
           new Date(addWeeks(weekStart, 1) - 864e5 / 2),
         )
-  const heading = isWeek ? weekTitle : fmtDate(first, locale, { month: 'long', year: 'numeric' })
+  const heading = isWeek ? weekTitle : fmtMonthYear(first, locale)
   const count = weeks.flat().reduce((n, d) => n + (d.inMonth ? (marks.get(d.key)?.lifting.length ?? 0) : 0), 0)
   const activityCount = weeks.flat().reduce((n, d) => n + (d.inMonth ? (marks.get(d.key)?.activities.length ?? 0) : 0), 0)
   // A month with glyphs gets their row in every cell, so the day numbers stay on one line.

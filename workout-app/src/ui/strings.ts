@@ -48,6 +48,6 @@ export const uiStrings = defineStrings({
     close: 'Fermer',
     back: 'Retour',
     notifications: 'Notifications',
-    notNow: 'Pas maintenant',
+    notNow: 'Plus tard',
   },
 })
