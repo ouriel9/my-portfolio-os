@@ -1873,7 +1873,7 @@ line (the expanded card carries it):
 
 | Part | Size | Content |
 |---|---|---|
-| 1. Start column (weight 1), line 1: the hero | text size in **dp** with `setTextViewTextSize(id, COMPLEX_UNIT_DIP, …)`; bold; tabular (`fontFeatureSettings "tnum"`) | REST and holds: a `Chronometer` at 28 dp, `textDirection="ltr"` (B7); REST counts down with `setChronometer(id, base, null, true)` + `setChronometerCountDown(id, true)`, `base = elapsedRealtime() + (restEndsAt − now)`. GO: a `TextView` with the compact load "80×8" in the **paragraph direction**, so 80 sits at the start side, as in the app hero; 28 dp for ≤ 4 glyphs, 22 dp for 5–6, 18 dp for 7 or more. DONE: the check |
+| 1. Start column (weight 1), line 1: the hero | text size in **dp** with `setTextViewTextSize(id, COMPLEX_UNIT_DIP, …)`; bold; tabular (`fontFeatureSettings "tnum"`) | REST and holds: a `Chronometer` at 28 dp, `textDirection="ltr"` (B7); REST counts down with `setChronometer(id, base, null, true)` + `setChronometerCountDown(id, true)`, `base = elapsedRealtime() + (restEndsAt − now)`. GO: a `TextView` with the compact load "80×8" in the **paragraph direction**, so 80 sits at the start side, as in the app hero; 28 dp for ≤ 4 glyphs, 22 dp for 5–6, 18 dp for 7 or more. GO after a rest (3.2.0, D63): the `Chronometer` counts the overtime up from `restEndsAt` with the format `"+%s"`, which the system draws "+00:26". DONE: the check |
 | 1. Start column, line 2: the title | 14 dp bold, 1 line, ellipsises at the end; `marginTop` −5 dp, inside the hero digits' empty descent (28 dp × 0.244), so 32.8 + 19.1 (a Hebrew line) − 5 = 46.9 dp fits the 48 dp | the collapsed title of §4.6 (the changing fact first). While the watch should record and does not, the first two rests show "השעון לא מקליט" here |
 | 2. Pill, at the end | a `FrameLayout` **48 dp tall** (the whole row), **96 to 116 dp** wide (the label ellipsises past 116), carries `setOnClickPendingIntent` (`REQ_PILL`); 16 dp bold label | Always filled: `ws_on_card` ink with card-colour text (3.0.1: the outlined undo pill is gone). Start: "▶ סט 3"; in the set, log: "✓ סט 3". Hold: "▶ החזקה 2" / "■ סיום" |
 | Gaps | 10 dp start padding; 8 dp before the pill | |
@@ -1902,7 +1902,7 @@ budget on the layout file.
 
 | Part | Size |
 |---|---|
-| Hero | **44 dp** (dip): the REST or hold chronometer (LTR), or the GO load (paragraph direction) |
+| Hero | **44 dp** (dip): the REST or hold chronometer (LTR), the overtime "+00:26" after a rest (D63), or the GO load (paragraph direction). With the owner's "הצגת אורך המנוחה" (D57) the REST count has the length under it, "/ 02:00" at 15 dp (`ws_hero_total`), overlapping the digits' empty descent by 8 dp; beside the digits it left the title about 50 dp at 360 dp |
 | Title | 16 sp bold, at most 2 lines. It starts with the state word ("הבא:", "עכשיו:", "החזקה"), so there is no separate state label |
 | Text | 14 sp, at most 2 lines |
 
@@ -1990,7 +1990,7 @@ The same strings are used in LIVE and CLASSIC unless a row says otherwise. Keys 
 | Field | he | en | Key / API |
 |---|---|---|---|
 | small icon | hourglass | hourglass | `ic_stat_rest` |
-| hero | countdown "1:23" | same | CLASSIC chronometer; LIVE header + chip |
+| hero | countdown "01:23" (the system chronometer pads the minutes) | same | CLASSIC chronometer; LIVE header + chip. 3.2.0 (D57, D63): with "ספירת מנוחה עולה" it counts up from `restEndsAt − restSec` (the app's total − left), CLASSIC and LIVE; with "הצגת אורך המנוחה" the CLASSIC expanded card shows "/ 02:00" under it (not the collapsed row, not LIVE, whose bar is the length) |
 | title | הבא: סט 3/4 · 80 ק״ג × 8 | Next: set 3/4 · 80 kg × 8 | `ws_title_rest` |
 | text | נרשמו 8 חזרות · לחיצת חזה במוט על ספסל שטוח | 8 reps logged · Barbell Bench Press | `ws_text_logged` (plurals; one rep: "נרשמה חזרה אחת · …" / "1 rep logged · …"); timed: `ws_text_logged_time` |
 | text, after a record | שיא חדש · 82.5 ק״ג × 8 · לחיצת חזה במוט על ספסל שטוח | New record · 82.5 kg × 8 · Barbell Bench Press | `ws_text_pr` |
@@ -2021,10 +2021,10 @@ logged card, which names the old exercise, does that. Everything else is as in R
 | Field | he | en | Key / API |
 |---|---|---|---|
 | small icon | play | play | `ic_stat_go` |
-| hero | CLASSIC: the load "80×8"; LIVE: the header counts up from `restEndsAt` | same | |
+| hero | CLASSIC: the overtime "+00:26", a chronometer counting up from `restEndsAt` (format `"+%s"`, no reposts; D63), in both rest directions and without the length; LIVE: the header counts up from `restEndsAt` (the platform's chronometer takes no "+") and the chip keeps "סט 3" | same | |
 | title | עכשיו: סט 3/4 · 80 ק״ג × 8 | Now: set 3/4 · 80 kg × 8 | `ws_title_go` |
 | title, last set | עכשיו: סט אחרון 4/4 · 80 ק״ג × 8 | Now: last set 4/4 · 80 kg × 8 | `ws_title_go_last` |
-| text | CLASSIC: [0:42] מאז סוף המנוחה · {exercise}; LIVE: המנוחה נגמרה · {exercise} | [0:42] since the rest ended · {exercise}; Rest over · {exercise} | `ws_text_go_since` (after the chronometer view), `ws_text_go_late` |
+| text | המנוחה נגמרה · {exercise} (CLASSIC and LIVE; 3.2.0: the count moved to the hero) | Rest over · {exercise} | `ws_text_go_late` |
 | text, superset / drop | סופרסט · 2/2 · בלי מנוחה · {exercise} / דרופ סט · בלי מנוחה · {exercise} | Superset · 2/2 · straight on · {exercise} / Drop set · straight on · {exercise} | `ws_text_go_superset`, `ws_text_go_drop` |
 | subtext | as REST | | |
 | collapsed title | עכשיו: סט 3/4 | Now: set 3/4 | `ws_c_go_title` |
@@ -2040,6 +2040,15 @@ title names set 3. It is shown when the target reps are 2 or more. After the tap
 
 The card never escalates while late: no re-alert, no colour change and no sound. The alert from the rest end
 times out after 15 s (§4.10).
+
+**The overtime count (3.2.0, requests §16, D63).** From the rest's end the CLASSIC hero counts up, "+00:26", on
+the expanded card, the collapsed row and the lock screen (the card is the public version, §4.9). The system
+draws it (a `Chronometer` with the format `"+%s"`; it pads the minutes, as every chronometer on the card), so
+there is no repost each second. Its colour is the GO card's: the app's focus screen and the watch show the
+time past the rest on their green GO screen too, and amber stays for warnings. The rest-end alert still
+sounds and still times out after 15 s; it never replaces the count. The buttons stay (▶ התחלת סט 3, עוד 30
+שנ׳). The status-bar chip exists only for a LIVE card; it keeps "סט 3", since the platform's chronometer there
+takes no "+" and a bare count right after the countdown would read as more rest.
 
 **In set** (3.0.1; the flag `started`: a set counted in reps in phase `working`, begun with "▶ התחלת סט 3" on
 the card or in the app, with LAP on the watch, or with a v2 watch's START)
@@ -2340,6 +2349,8 @@ lock screen bottom:   ( ♫ Song name  ⏸ )  ( ⧗ Spotter 1:23 )     ← swipe
 
 ### 4.9 Lock screen, public version and always-on display
 
+- **The rest's count on the lock screen.** The lock screen shows the same card, so it shows the same count:
+  down or up as the owner chose (D57), and "+00:26" past the end (D63).
 - **Visibility.** `VISIBILITY_PUBLIC` on the notification and on the channel makes the full card, with its
   actions, the public version. There is no separate `setPublicVersion`: workout content is not sensitive.
   The owner can still hide the channel from the lock screen per channel [verified].
@@ -2576,7 +2587,7 @@ Promotion is requested only on the LIVE path and only when no lifting session is
 |---|---|
 | channel | `forma_rest_countdown_v2` (DEFAULT, silent); the LOW channel is deleted with the `LEGACY_CHANNELS` mechanism (§4.1) |
 | rendering | the §4.2 choice. CLASSIC: the collapsed layout of §4.4 (sky blue, countdown hero, pill "עוד 30" / "+30"). LIVE: `NotificationCompat.Builder` with `NotificationCompat.ProgressStyle`, as §4.3 |
-| COUNTING | icon `ic_stat_rest`; title "מנוחה · לחיצת חזה במוט על ספסל שטוח" / "Rest · Barbell Bench Press" (just "מנוחה" / "Rest" without an exercise); text "הבא: סט 3 · 80 ק״ג × 8" / "Next: set 3 · 80 kg × 8"; actions `[עוד 30 שנ׳] [פחות 15 שנ׳] [סיום מנוחה]` / `[+30 s] [−15 s] [End rest]`, the same words as the session and the RestDock |
+| COUNTING | icon `ic_stat_rest`; title "מנוחה · לחיצת חזה במוט על ספסל שטוח" / "Rest · Barbell Bench Press" (just "מנוחה" / "Rest" without an exercise); text "הבא: סט 3 · 80 ק״ג × 8" / "Next: set 3 · 80 kg × 8"; actions `[עוד 30 שנ׳] [פחות 15 שנ׳] [סיום מנוחה]` / `[+30 s] [−15 s] [End rest]`, the same words as the session and the RestDock. 3.2.0 (D63): the owner's rest display comes as `restDisplay` (the `rd` bits) with every push; the hero counts down or up (`endsAt − totalSec`), and the expanded card shows "/ 01:30" under it. At OVER the countdown closes as before: the classic view's dock counts the overtime in the app |
 | PAUSED | icon `ic_stat_pause`; frozen short critical text (as today); actions `[המשך] [סיום מנוחה]` / `[Resume] [End rest]` |
 | OVER | 7302 alert: title "המנוחה נגמרה" / "Rest over"; text "סט 3 · לחיצת חזה במוט על ספסל שטוח" / "Set 3 · Barbell Bench Press"; action `[עוד 30 שנ׳]` / `[+30 s]`; icon `ic_stat_go`; timeout 15 s |
 | no log action | the classic view has no native mirror, so this card cannot log a set (§3.11) |
