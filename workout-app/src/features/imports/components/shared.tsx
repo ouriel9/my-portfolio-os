@@ -76,7 +76,7 @@ export function useAutoLine(): string {
   const { auto } = useSettings().healthConnectImport
   const names = Object.values(ACTIVITY_CATALOG)
     .filter((d) => auto.includes(d.id))
-    .map((d) => (locale === 'en' ? d.name.en.toLowerCase() : d.name[locale]))
+    .map((d) => (locale === 'he' ? d.name.he : d.name[locale].toLowerCase()))
   return names.length ? t.autoLine(names.join(', ')) : t.autoNone
 }
 

@@ -30,7 +30,7 @@ import { getStretchItem } from '@/data/stretches'
 import { StretchStill } from '@/demo3d/still/StretchStill'
 import { stretchStill } from '@/demo3d/still/stretchStills'
 import { tpl, tplText } from '@/features/workout/tpl'
-import { useL, useStrings } from '@/i18n'
+import { colonOf, useL, useStrings } from '@/i18n'
 import { tap as tapHaptic } from '@/native/haptics'
 import { cn } from '@/ui/cn'
 import { Duration, formatClock } from '@/ui/Duration'
@@ -337,7 +337,7 @@ function VisualZone({ s, itemId, name, t, w, h }: { s: StretchScreen; itemId: st
         <span>{pnf.phase === 'push' ? pushCue : t.pnfRelaxCue}</span>
       </span>
     ) : cue ? (
-      <span data-rotating-cue={s.cueIndex % cues.length}>{side ? `${t.side[side]}: ${cue}` : cue}</span>
+      <span data-rotating-cue={s.cueIndex % cues.length}>{side ? `${t.side[side]}${colonOf(L.locale)}${cue}` : cue}</span>
     ) : null
     const size = stillSize(box, line ? textBox.h : 0, 240, frames)
     body = (
@@ -360,7 +360,7 @@ function VisualZone({ s, itemId, name, t, w, h }: { s: StretchScreen; itemId: st
     const words =
       first || equipment ? (
         <div ref={text} className="flex max-w-full flex-col items-center gap-2">
-          {first && <p className="line-clamp-3 text-center text-[18px] leading-snug text-ink-2">{side ? `${t.side[side]}: ${first}` : first}</p>}
+          {first && <p className="line-clamp-3 text-center text-[18px] leading-snug text-ink-2">{side ? `${t.side[side]}${colonOf(L.locale)}${first}` : first}</p>}
           {equipment && <p className="text-center text-[16px] leading-tight text-ink-2">{tpl(t.needs, { what: equipment })}</p>}
         </div>
       ) : null
@@ -372,7 +372,7 @@ function VisualZone({ s, itemId, name, t, w, h }: { s: StretchScreen; itemId: st
           {words}
         </>
       ) : (
-        <TextCard setup={setup[0] ?? null} cue={first} sideRef={side && sideRef ? `${t.side[side]}: ${sideRef}` : null} equipment={equipment} t={t} />
+        <TextCard setup={setup[0] ?? null} cue={first} sideRef={side && sideRef ? `${t.side[side]}${colonOf(L.locale)}${sideRef}` : null} equipment={equipment} t={t} />
       )
   }
   return (

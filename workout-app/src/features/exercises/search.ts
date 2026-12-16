@@ -1,7 +1,7 @@
 /**
  * Exercise search ranking (pure). Matches the localized name, the other
- * language's name and every alias, so "bench", "בנץ'", "לחיצת חזה" and
- * "פק דק" all find what a lifter means.
+ * languages' names and every alias, so "bench", "בנץ'", "לחיצת חזה",
+ * "developpe couche" and "פק דק" all find what a lifter means.
  *
  * Builds on `normalize()` from the library and adds:
  *  - word-start matching ("curl" ranks "Barbell Curl" above "Hip Abduction"),
@@ -12,6 +12,7 @@
  */
 import { normalize } from '@/data/library'
 import type { ExerciseDef, Locale } from '@/core/types'
+import { LOCALES, pickText } from '@/i18n'
 
 const FINALS: Record<string, string> = { 'ם': 'מ', 'ן': 'נ', 'ץ': 'צ', 'ף': 'פ', 'ך': 'כ' }
 
@@ -27,19 +28,24 @@ export function fold(s: string): string {
 interface Indexed {
   ex: ExerciseDef
   own: string
-  other: string
+  /** The names in the other languages (a custom exercise may have none). */
+  others: string[]
   aliases: string[]
 }
 
 /** Pre-fold every searchable field once per list (call in a useMemo). */
 export function buildSearchIndex(list: ExerciseDef[], locale: Locale): Indexed[] {
-  const otherLocale: Locale = locale === 'he' ? 'en' : 'he'
-  return list.map((ex) => ({
-    ex,
-    own: fold(ex.name[locale] || ex.name[otherLocale]),
-    other: fold(ex.name[otherLocale] || ''),
-    aliases: [...(ex.aliases?.he ?? []), ...(ex.aliases?.en ?? [])].map(fold).filter(Boolean),
-  }))
+  return list.map((ex) => {
+    const own = fold(pickText(ex.name, locale))
+    return {
+      ex,
+      own,
+      others: LOCALES.filter((l) => l !== locale)
+        .map((l) => fold(ex.name[l] || ''))
+        .filter((n) => n && n !== own),
+      aliases: LOCALES.flatMap((l) => ex.aliases?.[l] ?? []).map(fold).filter(Boolean),
+    }
+  })
 }
 
 /** Quality of `q` (folded, terms) inside one folded field. 0 = no match. */
@@ -73,17 +79,22 @@ export function rankExercises(index: Indexed[], query: string, opts: RankOptions
   const terms = q.split(' ').filter(Boolean)
   const scored: Array<{ ex: ExerciseDef; score: number; len: number }> = []
   for (const it of index) {
-    const hay = `${it.own} ${it.other} ${it.aliases.join(' ')}`
+    const hay = `${it.own} ${it.others.join(' ')} ${it.aliases.join(' ')}`
     if (!terms.every((t) => hay.includes(t))) continue
-    // Names first: the other language's name nearly as much as the UI's (people type
-    // English in the Hebrew UI), aliases far less unless one is typed exactly ("OHP").
+    // Names first: another language's name nearly as much as the UI's (people type
+    // English in the Hebrew or French UI), aliases far less unless one is typed exactly ("OHP").
     // Otherwise "bench" would rank "One-Arm Dumbbell Row" (alias "bench dumbbell row")
     // above "Dumbbell Bench Press".
     const own = fieldScore(it.own, q, terms)
-    const other = fieldScore(it.other, q, terms) * 0.9
+    let other = 0
+    let otherLen = 0
+    for (const o of it.others) {
+      const f = fieldScore(o, q, terms) * 0.9
+      if (f > other) [other, otherLen] = [f, o.length]
+    }
     let best = Math.max(own, other)
     // Ties go to the shorter name, measured in the language that matched.
-    const len = other > own ? it.other.length : it.own.length
+    const len = other > own ? otherLen : it.own.length
     for (const a of it.aliases) {
       const f = fieldScore(a, q, terms)
       best = Math.max(best, f === 1000 ? 900 : f * 0.5)

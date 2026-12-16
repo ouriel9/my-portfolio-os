@@ -10,11 +10,11 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { archiveCustomExercise, deleteCustomExercise, isExerciseInUse, restoreCustomExercise, saveCustomExercise } from '@/core/repo'
-import { GROUP_MAIN_MUSCLE, MUSCLES, type Equipment, type ExerciseDef, type LogType, type MuscleGroup, type MuscleId } from '@/core/types'
+import { GROUP_MAIN_MUSCLE, MUSCLES, type Equipment, type ExerciseDef, type Locale, type LogType, type MuscleGroup, type MuscleId } from '@/core/types'
 import { LB_INCREMENTS_KG, stepFor } from '@/core/units'
 import { getBuiltinExercise, LIBRARY } from '@/data/library'
 import { GROUP_ORDER } from '@/data/muscles'
-import { useL, useLocale, useStrings } from '@/i18n'
+import { dirOf, LOCALES, useL, useLocale, useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
 import { Button } from '@/ui/Button'
 import { ConfirmDialog } from '@/ui/ConfirmDialog'
@@ -72,6 +72,8 @@ export interface CustomExerciseSheetProps {
 interface Draft {
   nameHe: string
   nameEn: string
+  /** 3.2 (D74): the French name; its field shows in French, or when the exercise has one. */
+  nameFr: string
   group: MuscleGroup
   equipment: Equipment
   logType: LogType
@@ -111,15 +113,17 @@ const INCREMENTS_KG = [1, 1.25, 2.5, 5]
 
 function draftFrom(
   ex: ExerciseDef | null | undefined,
-  locale: 'he' | 'en',
+  locale: Locale,
   initialName = '',
   initialGroup?: MuscleGroup,
   defaultRestSec = 90,
 ): Draft {
   if (ex)
     return {
-      nameHe: ex.name.he,
-      nameEn: ex.name.en,
+      nameHe: ex.name.he ?? '',
+      nameEn: ex.name.en ?? '',
+      // A name an older build stored has no `fr`; a copy of another language is not a French name.
+      nameFr: ex.name.fr && ex.name.fr !== ex.name.en && ex.name.fr !== ex.name.he ? ex.name.fr : '',
       group: ex.group,
       equipment: ex.equipment,
       logType: ex.logType,
@@ -135,6 +139,7 @@ function draftFrom(
   return {
     nameHe: locale === 'he' ? initialName.slice(0, NAME_MAX) : '',
     nameEn: locale === 'en' ? initialName.slice(0, NAME_MAX) : '',
+    nameFr: locale === 'fr' ? initialName.slice(0, NAME_MAX) : '',
     group: initialGroup ?? 'chest',
     equipment: 'machine',
     logType: 'weight_reps',
@@ -228,7 +233,8 @@ export function CustomExerciseSheet({
   const save = async () => {
     const he = d.nameHe.trim()
     const en = d.nameEn.trim()
-    if (!he && !en) {
+    const fr = d.nameFr.trim()
+    if (!he && !en && !fr) {
       setNameError(t.nameRequired)
       firstName.current?.focus()
       return
@@ -244,7 +250,8 @@ export function CustomExerciseSheet({
       const def: ExerciseDef = {
         ...(exercise ?? {}),
         id,
-        name: { he: he || en, en: en || he },
+        // Every language gets a name: a missing one reads as another (English first, D74).
+        name: { he: he || en || fr, en: en || he || fr, fr: fr || en || he },
         equipment: d.equipment,
         category: deriveCategory(d.primary, d.secondary),
         group: d.group,
@@ -294,42 +301,38 @@ export function CustomExerciseSheet({
     }
   }
 
-  const nameFields = [
-    <TextField
-      key="he"
-      ref={locale === 'he' ? firstName : undefined}
-      label={t.nameHe}
-      value={d.nameHe}
-      onValueChange={(v) => {
-        set('nameHe', v)
-        if (nameError) setNameError(null)
-      }}
-      placeholder={t.namePlaceholderHe}
-      maxLength={NAME_MAX}
-      hint={nameCounter(d.nameHe)}
-      dir="rtl"
-      lang="he"
-      enterKeyHint="next"
-      error={locale === 'he' ? nameError : null}
-    />,
-    <TextField
-      key="en"
-      ref={locale === 'en' ? firstName : undefined}
-      label={t.nameEn}
-      value={d.nameEn}
-      onValueChange={(v) => {
-        set('nameEn', v)
-        if (nameError) setNameError(null)
-      }}
-      placeholder={t.namePlaceholderEn}
-      maxLength={NAME_MAX}
-      hint={nameCounter(d.nameEn)}
-      dir="ltr"
-      lang="en"
-      enterKeyHint="next"
-      error={locale === 'en' ? nameError : null}
-    />,
-  ]
+  const nameField = (l: Locale) => {
+    const key = l === 'he' ? 'nameHe' : l === 'en' ? 'nameEn' : 'nameFr'
+    const meta = {
+      he: { label: t.nameHe, placeholder: t.namePlaceholderHe },
+      en: { label: t.nameEn, placeholder: t.namePlaceholderEn },
+      fr: { label: t.nameFr, placeholder: t.namePlaceholderFr },
+    }[l]
+    return (
+      <TextField
+        key={l}
+        ref={locale === l ? firstName : undefined}
+        label={meta.label}
+        value={d[key]}
+        onValueChange={(v) => {
+          set(key, v)
+          if (nameError) setNameError(null)
+        }}
+        placeholder={meta.placeholder}
+        maxLength={NAME_MAX}
+        hint={nameCounter(d[key])}
+        dir={dirOf(l)}
+        lang={l}
+        enterKeyHint="next"
+        error={locale === l ? nameError : null}
+      />
+    )
+  }
+  // The UI language first, then English (or Hebrew in English, as before). A third language shows
+  // only when the exercise already has a name in it (D74): a French lifter is not asked for Hebrew.
+  const second: Locale = locale === 'en' ? 'he' : 'en'
+  const nameLocales = [locale, second, ...LOCALES.filter((l) => l !== locale && l !== second && d[l === 'he' ? 'nameHe' : l === 'en' ? 'nameEn' : 'nameFr'])]
+  const nameFields = nameLocales.map(nameField)
 
   return (
     <>
@@ -347,7 +350,7 @@ export function CustomExerciseSheet({
         }
       >
         <div className="flex flex-col gap-8 pb-4">
-          <div className="flex flex-col gap-4">{locale === 'he' ? nameFields : [...nameFields].reverse()}</div>
+          <div className="flex flex-col gap-4">{nameFields}</div>
 
           <Field title={t.muscleGroup}>
             <ChipGroup label={t.muscleGroup} single>

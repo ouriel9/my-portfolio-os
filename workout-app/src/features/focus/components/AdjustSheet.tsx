@@ -8,7 +8,7 @@
  */
 import { useState, type ReactNode } from 'react'
 import type { LogType } from '@/core/types'
-import { formatNumber, fromDisplayClean, parseDecimal, stepFor, toDisplay } from '@/core/units'
+import { formatPlain, fromDisplayClean, parseDecimal, stepFor, toDisplay } from '@/core/units'
 import { useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
 import { Button } from '@/ui/Button'
@@ -42,7 +42,7 @@ export interface AdjustSheetProps {
   note?: ReactNode
 }
 
-const kgText = (kg: number | null | undefined, units: 'kg' | 'lb') => (kg == null ? '' : formatNumber(toDisplay(kg, units)))
+const kgText = (kg: number | null | undefined, units: 'kg' | 'lb') => (kg == null ? '' : formatPlain(toDisplay(kg, units)))
 
 export function AdjustSheet(props: AdjustSheetProps) {
   return (

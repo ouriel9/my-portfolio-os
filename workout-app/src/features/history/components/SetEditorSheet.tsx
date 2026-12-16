@@ -13,7 +13,7 @@
 import { useState } from 'react'
 import type { LoadTraits } from '@/core/stats'
 import type { LogType, SetKind, WorkoutSet } from '@/core/types'
-import { formatWeight, fromDisplayClean, parseDecimal, stepFor } from '@/core/units'
+import { formatWeightPlain, fromDisplayClean, parseDecimal, stepFor } from '@/core/units'
 import { useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
 import { warning } from '@/native/haptics'
@@ -53,7 +53,7 @@ export interface SetEditorSheetProps {
 
 type Field = 'weight' | 'reps' | 'time'
 
-const weightText = (kg: number | null | undefined, units: 'kg' | 'lb') => (kg == null || kg === 0 ? '' : formatWeight(Math.abs(kg), units))
+const weightText = (kg: number | null | undefined, units: 'kg' | 'lb') => (kg == null || kg === 0 ? '' : formatWeightPlain(Math.abs(kg), units))
 
 export function SetEditorSheet({ target, exerciseName, logType, traits, incrementKg, open, onOpenChange, onSave, onDelete }: SetEditorSheetProps) {
   const s = useStrings(historyStrings)
@@ -87,7 +87,7 @@ export function SetEditorSheet({ target, exerciseName, logType, traits, incremen
     if (target) {
       const src = target.mode === 'edit' ? target.set : null
       const kg = src ? src.weightKg : (ghost?.weightKg ?? null)
-      setWeight(src ? (src.weightKg == null ? '' : formatWeight(Math.abs(src.weightKg), units)) : '')
+      setWeight(src ? (src.weightKg == null ? '' : formatWeightPlain(Math.abs(src.weightKg), units)) : '')
       setReps(src?.reps == null ? '' : String(src.reps))
       setSecs(src?.durationSec == null ? '' : String(src.durationSec))
       setKind(src?.kind ?? 'normal')

@@ -88,6 +88,7 @@ function ExerciseView({ exercise, initial }: { exercise: ExerciseDef; initial?: 
   const name = L.text(exercise.name)
   // "Chest · Barbell" (muscles · equipment) in both languages, as in the library and the picker.
   // In Hebrew the English name follows as a quieter line: it is what most gyms and videos call it.
+  // English and French show no second name: French gyms use the French name (D75).
   const otherName = locale === 'he' ? exercise.name.en : ''
   // Wraps between items, never leaving a "·" at a line's start or end (200 % text).
   const caption = <MetaLine>{exerciseCaptionParts(exercise, c)}</MetaLine>

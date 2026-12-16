@@ -39,7 +39,7 @@ beforeAll(async () => {
   await db.open()
   await repo.saveCustomExercise({
     id: 'custom-zz1',
-    name: { he: 'לחיצת כתפיים שלי', en: 'My shoulder press' },
+    name: { he: 'לחיצת כתפיים שלי', en: 'My shoulder press', fr: 'My shoulder press' },
     equipment: 'machine',
     category: 'compound',
     group: 'shoulders',

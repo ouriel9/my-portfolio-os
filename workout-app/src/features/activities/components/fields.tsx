@@ -390,7 +390,7 @@ export function EffortScale({
 }) {
   const { locale } = useL()
   const word = (v: number) => EFFORT_ANCHORS.find((a) => a.value === v)?.name[locale] ?? null
-  const cols = locale === 'en' ? 4 : 6
+  const cols = locale === 'he' ? 6 : 4
   const rows = [0, 1, 2].flatMap((r) => {
     const row = Array.from({ length: 11 }, (_, v) => v).slice(r * cols, (r + 1) * cols)
     return row.length ? [row] : []

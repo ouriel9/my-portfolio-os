@@ -153,7 +153,7 @@ describe('setsCsv', () => {
 describe('exportSetsCsv', () => {
   const custom = (id: string, en: string, archived?: boolean): ExerciseDef => ({
     id,
-    name: { he: `${en} (he)`, en },
+    name: { he: `${en} (he)`, en, fr: en },
     equipment: 'machine',
     category: 'compound',
     group: 'shoulders',

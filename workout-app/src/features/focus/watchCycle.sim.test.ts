@@ -178,14 +178,14 @@ const before = (x: Ev, y: Ev) => x.t < y.t || (x.t === y.t && x.n < y.n)
 
 /* ───────────────────────── Plans ───────────────────────── */
 
-const NAMES: Record<string, { he: string; en: string }> = {
-  bench: { he: 'לחיצת חזה', en: 'Bench press' },
-  curl: { he: 'כפיפת מרפקים', en: 'Curl' },
-  press: { he: 'לחיצת כתפיים', en: 'Shoulder press' },
-  row: { he: 'חתירה', en: 'Row' },
-  fly: { he: 'פרפר', en: 'Fly' },
-  dip: { he: 'מקבילים', en: 'Dip' },
-  plank: { he: 'פלאנק', en: 'Plank' },
+const NAMES: Record<string, { he: string; en: string; fr: string }> = {
+  bench: { he: 'לחיצת חזה', en: 'Bench press', fr: 'Bench press' },
+  curl: { he: 'כפיפת מרפקים', en: 'Curl', fr: 'Curl' },
+  press: { he: 'לחיצת כתפיים', en: 'Shoulder press', fr: 'Shoulder press' },
+  row: { he: 'חתירה', en: 'Row', fr: 'Row' },
+  fly: { he: 'פרפר', en: 'Fly', fr: 'Fly' },
+  dip: { he: 'מקבילים', en: 'Dip', fr: 'Dip' },
+  plank: { he: 'פלאנק', en: 'Plank', fr: 'Plank' },
 }
 const LOG_TYPES: Record<string, 'weight_reps' | 'bodyweight_reps' | 'duration'> = { dip: 'bodyweight_reps', plank: 'duration' }
 

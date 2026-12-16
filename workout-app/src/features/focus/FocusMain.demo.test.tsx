@@ -62,7 +62,7 @@ function fixture(first: typeof withClip | typeof noClip) {
   const plan: FocusPlan = buildPlan({
     session,
     sets,
-    exercise: (id) => ({ name: { he: id, en: id === first.id ? 'Lift under test' : id }, logType: 'weight_reps' }),
+    exercise: (id) => ({ name: { he: id, en: id === first.id ? 'Lift under test' : id, fr: id }, logType: 'weight_reps' }),
     ghosts: { a1: g, a2: g, o1: g },
   })
   const info: ExerciseInfo[] = [

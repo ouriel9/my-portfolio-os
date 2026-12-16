@@ -24,7 +24,7 @@ import { hasCues, RichCues } from '@/features/exercises/components/RichCues'
 import { SetupCardView } from '@/features/exercises/components/SetupCardView'
 import { TechniqueViewer } from '@/features/exercises/components/TechniqueViewer'
 import { SetupSheet } from '@/features/workout/components/Sheets'
-import { fmtDate, useL, useLocale, useStrings } from '@/i18n'
+import { colonOf, fmtDate, useL, useLocale, useStrings } from '@/i18n'
 import { Button } from '@/ui/Button'
 import { ListGroup, ListRow } from '@/ui/List'
 import { Collapsible, CollapsibleGroup } from '@/ui/Collapsible'
@@ -91,7 +91,7 @@ export function FocusDetails({ session, c }: { session: Session; c: FocusControl
   const cueSource = hasCues(exercise.exerciseId) ? info.ex.content : undefined
   const cues = cueSource?.richCues?.length ? cueSource.richCues.map((r) => L.text(r.text)) : L.list(cueSource?.cues)
   const pulley = info.ex.content?.setupCard?.pulley
-  const setupParts = compactSummary(pulley ? d.pulleyShort[pulley.height] : null, memos.items, tx)
+  const setupParts = compactSummary(pulley ? d.pulleyShort[pulley.height] : null, memos.items, tx, colonOf(locale))
 
   return (
     <div className="flex flex-col pb-[calc(var(--safe-bottom)+2rem)]" data-focus-details="">

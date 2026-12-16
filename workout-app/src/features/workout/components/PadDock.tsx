@@ -23,7 +23,7 @@ import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent }
 import { useOverlay } from '@/app/overlays'
 import { updateSet } from '@/core/repo'
 import type { ExerciseDef, Units, WorkoutSet } from '@/core/types'
-import { formatWeight, fromDisplay, fromDisplayClean, parseDecimal, stepFor } from '@/core/units'
+import { formatWeightPlain, fromDisplay, fromDisplayClean, parseDecimal, stepFor } from '@/core/units'
 import { useLargeText, useRestClock } from '@/features/timer/api'
 import { useStrings } from '@/i18n'
 import { RestCount, restCountText, useRestDisplay } from '@/features/timer/RestCount'
@@ -71,7 +71,7 @@ export interface PadDockProps {
 function initialDraft(set: WorkoutSet, field: PadField, ghost: Values | undefined, units: Units): string {
   if (field === 'weight') {
     const kg = set.weightKg ?? ghost?.weightKg ?? null
-    return kg == null || kg === 0 ? '' : formatWeight(Math.abs(kg), units)
+    return kg == null || kg === 0 ? '' : formatWeightPlain(Math.abs(kg), units)
   }
   if (field === 'reps') {
     const r = set.reps ?? ghost?.reps ?? null

@@ -47,7 +47,7 @@ import { LoadText } from '@/features/workout/components/LoadText'
 import type { PRNotice } from '@/features/workout/components/PRBanner'
 import { restoreSession } from '@/features/workout/data'
 import { prsForLiveSet } from '@/features/workout/logic'
-import { useLocale } from '@/i18n'
+import { INTL_LOCALE, useLocale } from '@/i18n'
 import { heavy, success } from '@/native/haptics'
 import { getWorkoutSession, type RestoredSession } from '@/native/workoutSession'
 import { playRecordChime } from '@/features/timer/cue'
@@ -544,7 +544,7 @@ export function useFocusController(session: Session): FocusController {
       if (res) {
         if (settingsRef.current.askSessionEffort) queueEffortAsk({ sessionId: sessionRef.current.id, startedAt: sessionRef.current.startedAt, at: Date.now() })
         // Hebrew weekdays read "יום רביעי"; the copy already says "מיום".
-        const day = new Intl.DateTimeFormat(localeRef.current === 'he' ? 'he-IL' : 'en', { weekday: 'long' }).format(sessionRef.current.startedAt).replace(/^יום\s+/u, '')
+        const day = new Intl.DateTimeFormat(INTL_LOCALE[localeRef.current], { weekday: 'long' }).format(sessionRef.current.startedAt).replace(/^יום\s+/u, '')
         toast(focusStrings[localeRef.current].autoSaved.replace('{day}', day))
       }
       return
@@ -940,7 +940,8 @@ export function useFocusController(session: Session): FocusController {
     const sp = toSessionPlan(plan, state, {
       units,
       locale,
-      watchLanguage: settings.watchLanguage,
+      // D76: the watch follows the app's language unless the lifter keeps it in English.
+      watchLanguage: settings.watchEnglish ? 'en' : locale,
       mediaControl: settings.watchMediaControl,
       garmin: settings.garminEnabled,
       notificationStyle: settings.notificationStyle,
@@ -969,7 +970,7 @@ export function useFocusController(session: Session): FocusController {
     state,
     units,
     locale,
-    settings.watchLanguage,
+    settings.watchEnglish,
     settings.watchMediaControl,
     settings.garminEnabled,
     settings.notificationStyle,

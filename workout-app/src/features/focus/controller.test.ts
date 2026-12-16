@@ -84,8 +84,8 @@ function set(id: string, seId: string, index: number, kind: SetKind = 'normal', 
   }
 }
 
-const NAMES: Record<string, { he: string; en: string }> = { bench: { he: 'לחיצה', en: 'Bench' }, fly: { he: 'פרפר', en: 'Fly' } }
-const lookup = (id: string) => ({ name: NAMES[id] ?? { he: id, en: id }, logType: 'weight_reps' as const })
+const NAMES: Record<string, { he: string; en: string; fr: string }> = { bench: { he: 'לחיצה', en: 'Bench', fr: 'Bench' }, fly: { he: 'פרפר', en: 'Fly', fr: 'Fly' } }
+const lookup = (id: string) => ({ name: NAMES[id] ?? { he: id, en: id, fr: id }, logType: 'weight_reps' as const })
 
 function makePlan(sets: WorkoutSet[], ghosts: Record<string, Partial<FocusValues>>): FocusPlan {
   const exercises = [se('bench', 'bench', 120), se('fly', 'fly', 60)]
@@ -888,7 +888,7 @@ describe('v3 guards and the app LOG', () => {
     const plan = buildPlan({
       session: { id: 's', startedAt: 0, title: 'A', exercises: [{ id: 'e', exerciseId: 'e', repMin: 8, repMax: 12, restSec: 60, supersetGroup: null }] },
       sets: [{ id: 'x1', sessionId: 's', sessionExerciseId: 'e', exerciseId: 'e', index: 0, kind: 'normal', weightKg: 50, reps: 8, done: false, completedAt: 0, createdAt: 0 }],
-      exercise: () => ({ name: { he: 'א', en: 'A' }, logType: 'weight_reps' }),
+      exercise: () => ({ name: { he: 'א', en: 'A', fr: 'A' }, logType: 'weight_reps' }),
       ghosts: {},
     })
     const s = initFocusState(plan, 1_000)
@@ -1020,7 +1020,7 @@ describe('pending native save (§4.12)', () => {
         exercises: [{ id: 'e', exerciseId: 'e', repMin: 8, repMax: 12, restSec: 60, supersetGroup: null }],
       },
       sets: ['b1', 'b2'].map((id, index) => ({ id, sessionId: 's', sessionExerciseId: 'e', exerciseId: 'e', index, kind: 'normal' as const, weightKg: 50, reps: 8, done: false, completedAt: 0, createdAt: 0 })),
-      exercise: () => ({ name: { he: 'א', en: 'A' }, logType: 'weight_reps' }),
+      exercise: () => ({ name: { he: 'א', en: 'A', fr: 'A' }, logType: 'weight_reps' }),
       ghosts: {},
     })
     let s = initFocusState(plan, 1)

@@ -20,7 +20,7 @@ import { getExerciseSets, logBodyweight, updateSession } from '@/core/repo'
 import type { PRKind } from '@/core/stats'
 import { isWorkingSet, traitsOf } from '@/core/stats'
 import type { Session, WorkoutSet } from '@/core/types'
-import { formatWeight, fromDisplay, parseDecimal } from '@/core/units'
+import { formatWeight, formatWeightPlain, fromDisplay, parseDecimal } from '@/core/units'
 import { useExerciseLookup } from '@/data/library'
 import { fmtDate, useL, useLocale, useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
@@ -321,7 +321,7 @@ function BodyweightSheet({
   const unit = useUnitLabel()
   const [value, setValue] = useState('')
   useEffect(() => {
-    if (open) setValue(initialKg != null ? formatWeight(initialKg, units) : '')
+    if (open) setValue(initialKg != null ? formatWeightPlain(initialKg, units) : '')
   }, [open, initialKg, units])
   const ghost = ghostKg != null ? formatWeight(ghostKg, units) : ''
   const parsed = parseDecimal(value || ghost)

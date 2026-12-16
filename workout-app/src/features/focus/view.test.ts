@@ -46,7 +46,7 @@ function plan(): FocusPlan {
   return buildPlan({
     session,
     sets: [set('w1', 'bench', 0, 'warmup'), set('b1', 'bench', 1), set('b2', 'bench', 2), set('p1', 'plank', 0)],
-    exercise: (id) => ({ name: { he: id, en: id }, logType: id === 'plank' ? 'duration' : 'weight_reps' }),
+    exercise: (id) => ({ name: { he: id, en: id, fr: id }, logType: id === 'plank' ? 'duration' : 'weight_reps' }),
     ghosts: { w1: g({ weightKg: 40, reps: 10 }), b1: g({ weightKg: 80, reps: 8 }), b2: g({ weightKg: 80, reps: 8 }), p1: g({ durationSec: 45 }) },
   })
 }

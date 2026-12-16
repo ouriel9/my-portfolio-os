@@ -11,7 +11,7 @@ import { activitiesForSession } from '@/core/activities'
 import { DEFAULT_BODYWEIGHT_KG, estimateSessionEnergy, linkedWarmupSec, type EnergyEstimate } from '@/core/energy'
 import type { Session, WorkoutSet } from '@/core/types'
 import { useExerciseLookup } from '@/data/library'
-import { useStrings } from '@/i18n'
+import { useLocale, useStrings } from '@/i18n'
 import { Button } from '@/ui/Button'
 import { cn } from '@/ui/cn'
 import { ScalesIcon } from '@/ui/icons'
@@ -73,6 +73,7 @@ export function EnergySheet({
   onLogBodyweight: () => void
 }) {
   const t = useStrings(workoutStrings)
+  const locale = useLocale()
   return (
     <Sheet open={open} onOpenChange={onOpenChange} title={t.energyTitle} contentClassName="px-0">
       {energy && (
@@ -117,7 +118,7 @@ export function EnergySheet({
           <p className="px-4 pt-6 text-caption text-ink-2">
             {tpl(t.energyMethod, {
               source: <bdi>{t.energySource}</bdi>,
-              band: <Num value="±25%" />,
+              band: <Num value={locale === 'fr' ? '±25 %' : '±25%'} />,
             })}
           </p>
         </>

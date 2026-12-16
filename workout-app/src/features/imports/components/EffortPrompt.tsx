@@ -30,7 +30,7 @@ export function useEffortQuestion() {
   const locale = useLocale()
   return (a: Pick<Activity, 'type' | 'label' | 'startedAt'>, now = Date.now()) => {
     const { name, generic } = activityTitle(a, locale)
-    const shown = locale === 'en' && !generic ? name.toLowerCase() : name
+    const shown = locale !== 'he' && !generic ? name.toLowerCase() : name
     const days = calendarDaysBetween(a.startedAt, now)
     const day = days <= 0 ? t.effortToday : days === 1 ? t.effortYesterday : t.effortWeekday(fmtDate(a.startedAt, locale, { weekday: 'long' }))
     return t.effortQuestion(shown, day)

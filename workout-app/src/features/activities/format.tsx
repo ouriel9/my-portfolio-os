@@ -11,9 +11,10 @@ import { useLocale, useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
 import { Num, type NumProps } from '@/ui/Num'
 import { M_PER_MI } from '@/core/distance'
+import { localizeDecimal } from '@/core/units'
 
-const HOUR_UNIT: Record<Locale, string> = { he: 'שע׳', en: 'h' }
-const MIN_UNIT: Record<Locale, string> = { he: 'דק׳', en: 'min' }
+const HOUR_UNIT: Record<Locale, string> = { he: 'שע׳', en: 'h', fr: 'h' }
+const MIN_UNIT: Record<Locale, string> = { he: 'דק׳', en: 'min', fr: 'min' }
 
 /** Whole minutes of a duration (at least 1 for anything above 0). */
 const wholeMinutes = (sec: number) => (sec > 0 ? Math.max(1, Math.round(sec / 60)) : 0)
@@ -46,7 +47,7 @@ export function spokenDuration(sec: number, locale: Locale): string {
   const m = wholeMinutes(sec)
   const h = Math.floor(m / 60)
   const rest = m % 60
-  if (locale === 'en') return hoursMinutesText(sec, 'en')
+  if (locale !== 'he') return hoursMinutesText(sec, locale)
   const hours = h === 1 ? 'שעה' : h === 2 ? 'שעתיים' : `${h} שעות`
   if (!h) return `${rest} דק׳`
   if (!rest) return hours
@@ -85,4 +86,4 @@ export const paceInUnit = (secPerKm: number, unit: DistanceUnit): number => (uni
 export const paceFromUnit = (secPerUnit: number, unit: DistanceUnit): number => (unit === 'mi' ? secPerUnit / (M_PER_MI / 1000) : secPerUnit)
 
 /** Plain "10.0 קמ״ש" (for strings, e.g. a warning). */
-export const speedText = (kmh: number, unit: SpeedUnit, locale: Locale) => `${toDisplaySpeed(kmh, unit).toFixed(1)} ${SPEED_UNIT_LABEL[unit][locale]}`
+export const speedText = (kmh: number, unit: SpeedUnit, locale: Locale) => `${localizeDecimal(toDisplaySpeed(kmh, unit).toFixed(1), locale)} ${SPEED_UNIT_LABEL[unit][locale]}`

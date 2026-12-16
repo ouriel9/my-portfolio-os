@@ -12,7 +12,7 @@ import type { Activity, Session } from '@/core/types'
 import { ActivityDuration } from '@/features/activities/format'
 import { activityIcon } from '@/features/activities/icons'
 import { activityTitle } from '@/features/activities/lib/stats'
-import { fmtDate, useLocale, useStrings } from '@/i18n'
+import { colonOf, fmtDate, useLocale, useStrings } from '@/i18n'
 import { DayTag } from '@/ui/DayTag'
 import { Duration } from '@/ui/Duration'
 import { ForwardIcon, HeartIcon } from '@/ui/icons'
@@ -108,9 +108,7 @@ export function SessionRow({
               return (
                 <span key={a.id} className="inline-flex items-center gap-1">
                   <Icon aria-hidden size={14} className="shrink-0" />
-                  <span>
-                    {s.warmup}: {activityTitle(a, locale).name}
-                  </span>
+                  <span>{`${s.warmup}${colonOf(locale)}${activityTitle(a, locale).name}`}</span>
                   <ActivityDuration seconds={a.durationSec} />
                 </span>
               )

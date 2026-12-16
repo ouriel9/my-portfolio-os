@@ -16,7 +16,7 @@ import { TimerSettingsSection } from '../TimerSettingsSection'
 import { initRestTimerSync } from '../sync'
 
 const q = new URLSearchParams(location.search)
-const lang = q.get('lang') === 'en' ? 'en' : 'he'
+const lang = q.get('lang') === 'en' ? 'en' : q.get('lang') === 'fr' ? 'fr' : 'he'
 const theme = q.get('theme') === 'light' ? 'light' : 'dark'
 const view = q.get('view') ?? 'dock'
 setLocale(lang)
@@ -28,6 +28,7 @@ initRestTimerSync()
 const rows = {
   he: ['לחיצת חזה במוט', 'סט 1 · 80 ק״ג × 8', 'סט 2 · 80 ק״ג × 8', 'סט 3 · 80 ק״ג × 8', 'לחיצת חזה בשיפוע שלילי', 'סט 1 · 70 ק״ג × 10'],
   en: ['Barbell bench press', 'Set 1 · 80 kg × 8', 'Set 2 · 80 kg × 8', 'Set 3 · 80 kg × 8', 'Decline bench press', 'Set 1 · 70 kg × 10'],
+  fr: ['Développé couché à la barre', 'Série 1 · 80 kg × 8', 'Série 2 · 80 kg × 8', 'Série 3 · 80 kg × 8', 'Développé décliné à la barre', 'Série 1 · 70 kg × 10'],
 }
 
 function Harness() {
@@ -39,14 +40,14 @@ function Harness() {
           <div className="min-h-dvh bg-bg">
             {view === 'settings' ? (
               <>
-                <PageHeader title={l === 'he' ? 'הגדרות' : 'Settings'} />
+                <PageHeader title={{ he: 'הגדרות', en: 'Settings', fr: 'Paramètres' }[l]} />
                 <div className="pb-12">
                   <TimerSettingsSection />
                 </div>
               </>
             ) : (
               <>
-                <PageHeader title={l === 'he' ? 'אימון A' : 'Workout A'} />
+                <PageHeader title={{ he: 'אימון A', en: 'Workout A', fr: 'Séance A' }[l]} />
                 <ul className="flex flex-col px-4 pb-[calc(var(--rest-dock-h,0px)+1.5rem)]">
                   {rows[l].map((r, i) => (
                     <li key={i} className="border-b border-line py-4 text-body text-ink">

@@ -5,7 +5,7 @@
  *   /dev-demo.html?stills=<exercise-id>   → every pose diagram in docs/research/cues/<id>.json
  *   /dev-demo.html?stills=content         → every pose diagram of every cue file
  *
- * Params: theme=dark|light (default dark), lang=en|he (default en), size=<px> (default 240),
+ * Params: theme=dark|light (default dark), lang=en|he|fr (default en), size=<px> (default 240),
  * cols=<n> (grid columns, default: as many as fit), view=<preset> and from=/to= (index range)
  * to narrow the content set, anatomy=clay|muscles|work (the figure's look, default clay). Sets `window.__demoReady` once every still
  * has rendered (or fallen back).
@@ -80,7 +80,7 @@ const describe = (c: Case) =>
 export default function StillsGallery({ which }: { which: string }) {
   const q = new URLSearchParams(location.search)
   const theme = q.get('theme') === 'light' ? 'light' : 'dark'
-  const lang = q.get('lang') === 'he' ? 'he' : 'en'
+  const lang = q.get('lang') === 'he' ? 'he' : q.get('lang') === 'fr' ? 'fr' : 'en'
   const size = Number(q.get('size') ?? 240) || 240
   const cols = Number(q.get('cols') ?? 0) || 0
   const onlyView = q.get('view')

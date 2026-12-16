@@ -14,7 +14,7 @@
  * Numbers are formatted with Western digits, trailing ".0" dropped, up to `maxDecimals`.
  */
 import type { ReactNode } from 'react'
-import { formatNumber } from '@/core/units'
+import { decimalMark, formatNumber, localizeDecimal, thousandsMark } from '@/core/units'
 import { useLocale } from '@/i18n'
 import { cn } from './cn'
 
@@ -42,6 +42,8 @@ export interface NumProps {
   ltr?: boolean
 }
 
+const group = (int: string) => int.replace(/\B(?=(\d{3})+(?!\d))/g, thousandsMark())
+
 const sizes: Record<NumSize, string> = {
   inherit: '',
   num: 'text-num',
@@ -51,16 +53,17 @@ const sizes: Record<NumSize, string> = {
 
 export function formatNum(value: number | string | null | undefined, maxDecimals = 2, sign = false, placeholder = '–') {
   if (value == null || value === '') return placeholder
-  // Pre-formatted numeric strings (e.g. from <Weight>) get the same thousands grouping.
-  if (typeof value === 'string')
-    return /^[−+-]?\d{4,}(\.\d+)?$/.test(value)
-      ? value.replace(/(\d+)/, (int) => int.replace(/\B(?=(\d{3})+(?!\d))/g, ','))
-      : value
+  // Pre-formatted numeric strings (e.g. from <Weight>, or a typed "82.5") get the same thousands
+  // grouping and the language's decimal mark (D74: "1 240,5" in French).
+  if (typeof value === 'string') {
+    // A comma is a decimal only in a comma language: "4,240" from an English formatter stays as is.
+    const m = (decimalMark() === ',' ? /^([−+-]?)(\d+)(?:[.,](\d+))?$/ : /^([−+-]?)(\d+)(?:\.(\d+))?$/).exec(value)
+    if (!m) return value
+    return `${m[1]}${m[2].length > 3 ? group(m[2]) : m[2]}${m[3] != null ? decimalMark() + m[3] : ''}`
+  }
   if (!Number.isFinite(value)) return placeholder
-  // Thousands separators for big numbers (session volume "4,240"); digits stay Western.
-  const s = formatNumber(Math.abs(value), maxDecimals).replace(/^(\d+)/, (int) =>
-    int.length > 3 ? int.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : int,
-  )
+  // Thousands separators for big numbers (session volume "4,240", "4 240" in French); digits stay Western.
+  const s = formatNumber(Math.abs(value), maxDecimals).replace(/^(\d+)/, (int) => (int.length > 3 ? group(int) : int))
   if (value < 0 && s !== '0') return `−${s}`
   return sign && value > 0 ? `+${s}` : s
 }
@@ -99,7 +102,7 @@ export function Num({
 }: NumProps) {
   const hasUnit = unit != null && unit !== ''
   const rtl = useLocale() === 'he' && hasUnit && !ltr
-  const text = grouping || value == null || value === '' ? formatNum(value, maxDecimals, sign, placeholder) : String(value)
+  const text = grouping || value == null || value === '' ? formatNum(value, maxDecimals, sign, placeholder) : localizeDecimal(String(value))
   return (
     <bdi
       dir={rtl ? 'rtl' : 'ltr'}

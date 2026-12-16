@@ -70,7 +70,7 @@ export const DEFAULT_SETTINGS: Settings = {
   defaultStartMode: 'focus',
   watchMediaControl: false,
   garminEnabled: true,
-  watchLanguage: 'en',
+  watchEnglish: false,
   // v3 (V3-SPEC §4.1). distanceUnit here is only the fallback: withSettingsDefaults derives it
   // from `units` until the lifter picks one.
   distanceUnit: 'km',

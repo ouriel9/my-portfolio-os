@@ -1,4 +1,4 @@
-import type { Units } from './types'
+import type { Locale, Units } from './types'
 
 export const LB_PER_KG = 2.2046226218
 
@@ -22,22 +22,62 @@ export function roundTo(value: number, step: number): number {
   return Number(r.toFixed(4))
 }
 
+/* ── the language's number marks (3.2, D74) ── */
+
 /**
- * Format a weight for display: strips trailing zeros, keeps up to 2 decimals
- * (1.25 kg plates exist), always Western digits (also used in Hebrew UI).
+ * The UI language for numbers on screen: French writes a decimal comma ("82,5") and a narrow
+ * no-break space between thousands ("4 240"); Hebrew and English write "82.5" and "4,240". Set by
+ * src/i18n at start-up and on every language change (core stays free of the i18n store).
  */
-export function formatNumber(value: number, maxDecimals = 2): string {
+let numberLocale: Locale = 'he'
+export function setNumberLocale(l: Locale) {
+  numberLocale = l
+}
+export const decimalMark = (l: Locale = numberLocale) => (l === 'fr' ? ',' : '.')
+export const thousandsMark = (l: Locale = numberLocale) => (l === 'fr' ? '\u202f' : ',')
+
+/**
+ * A number as the program reads it: "." decimals, trailing zeros stripped, up to `maxDecimals`.
+ * For values that go into an input (NumberPad, a text field) or a file; never for display text.
+ */
+export function formatPlain(value: number, maxDecimals = 2): string {
   if (!Number.isFinite(value)) return '–'
   const fixed = value.toFixed(maxDecimals)
   // Only strip zeros after a decimal point ("82.50" → "82.5"), never integer zeros ("280").
   return maxDecimals > 0 ? fixed.replace(/\.?0+$/, '') || '0' : fixed
 }
 
-export function formatWeight(kg: number | null | undefined, units: Units): string {
-  if (kg == null) return '–'
+/**
+ * Format a number for display: strips trailing zeros, keeps up to 2 decimals (1.25 kg plates
+ * exist), always Western digits (also in Hebrew), with the decimal mark of `locale` (the UI
+ * language by default: "82,5" in French).
+ */
+export function formatNumber(value: number, maxDecimals = 2, locale: Locale = numberLocale): string {
+  const s = formatPlain(value, maxDecimals)
+  return decimalMark(locale) === '.' ? s : s.replace('.', decimalMark(locale))
+}
+
+/** A display string's "." decimal as the language writes it ("82.5" → "82,5" in French). */
+export const localizeDecimal = (s: string, locale: Locale = numberLocale) => (decimalMark(locale) === '.' ? s : s.replace(/(\d)\.(\d)/g, `$1${decimalMark(locale)}$2`))
+
+const weightValue = (kg: number, units: Units) => {
   const v = toDisplay(kg, units)
   // lb values are shown to 1 decimal at most; kg up to 2 (1.25 plates).
-  return formatNumber(units === 'kg' ? roundTo(v, 0.01) : roundTo(v, 0.1), units === 'kg' ? 2 : 1)
+  return [units === 'kg' ? roundTo(v, 0.01) : roundTo(v, 0.1), units === 'kg' ? 2 : 1] as const
+}
+
+/** A weight for display, in the UI language's decimal mark ("82,5" in French). */
+export function formatWeight(kg: number | null | undefined, units: Units, locale: Locale = numberLocale): string {
+  if (kg == null) return '–'
+  const [v, dp] = weightValue(kg, units)
+  return formatNumber(v, dp, locale)
+}
+
+/** A weight for an input's value: always "." ("82.5"), see formatPlain. */
+export function formatWeightPlain(kg: number | null | undefined, units: Units): string {
+  if (kg == null) return '–'
+  const [v, dp] = weightValue(kg, units)
+  return formatPlain(v, dp)
 }
 
 /**
