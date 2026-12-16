@@ -111,7 +111,7 @@ const PNF_CUE = (he: string, en: string, fr: string) => ({ pushSec: 5, cue: t(he
 const SPECS: Spec[] = [
   {
     id: 'cross-body-shoulder', n: 1, code: 'S', kind: 'stretch', sec: 30, grade: 'B', visual: 'single',
-    name: t('מתיחת כתף אחורית, יד חוצה', 'Cross-body posterior shoulder stretch', 'Étirement postérieur de l’épaule en adduction horizontale'),
+    name: t('מתיחת כתף אחורית, יד לרוחב החזה', 'Cross-body posterior shoulder stretch', 'Étirement postérieur de l’épaule en adduction horizontale'),
     aliases: [t('מתיחת כתף חוצה', 'Cross-arm shoulder stretch', 'Étirement de l’épaule bras croisé')],
     side: t('היד שנמשכת לרוחב החזה', 'The arm being pulled across', 'Le bras ramené devant la poitrine'),
     stretched: ['rear-delts', 'upper-back'], target: 'shoulder-post',
@@ -135,7 +135,7 @@ const SPECS: Spec[] = [
   },
   {
     id: 'sleeper-modified', n: 2, code: 'S', kind: 'stretch', sec: 30, grade: 'A−', visual: 'single', optIn: true,
-    name: t('מתיחת סליפר מותאמת', 'Modified sleeper stretch', 'Sleeper stretch modifié'),
+    name: t('מתיחת סליפר מותאמת', 'Modified sleeper stretch', 'Étirement du dormeur modifié (sleeper stretch)'),
     aliases: [t('שכיבה על הצד', 'Side-lying shoulder stretch', 'Étirement de l’épaule en décubitus latéral')],
     side: t('היד שעל הרצפה', 'The arm on the floor', 'Le bras au sol'),
     stretched: ['rear-delts'], target: 'shoulder-post',
@@ -209,7 +209,7 @@ const SPECS: Spec[] = [
   },
   {
     id: 'half-kneeling-hip-flexor', n: 5, code: 'P', kind: 'stretch', sec: 30, grade: 'C', visual: 'single', pnf: true,
-    name: t('מתיחת מכופפי הירך בכריעה על ברך אחת', 'Half-kneeling hip-flexor stretch', 'Étirement des fléchisseurs de hanche en chevalier servant'),
+    name: t('מתיחת כופפי הירך בכריעה על ברך אחת', 'Half-kneeling hip-flexor stretch', 'Étirement des fléchisseurs de hanche en chevalier servant'),
     aliases: [t('מכופפי ירך', 'Hip flexor', 'Étirement du psoas')],
     side: t('הרגל האחורית, שהברך שלה על הרצפה', 'The kneeling (back) leg', 'La jambe arrière, genou au sol'),
     stretched: ['hip-flexors', 'quads'], target: 'hip-flexors',
@@ -218,7 +218,7 @@ const SPECS: Spec[] = [
     steps: [
       [
         t('להטות את האגן אחורה (עצם הזנב למטה) ולכווץ את הישבן של הרגל האחורית.', 'Tuck the pelvis (tailbone down) and squeeze the glute of the back leg.', 'Basculer le bassin en rétroversion (coccyx vers le bas) et contracter le fessier de la jambe arrière.'),
-        t('מכופפי הירך יוצאים מהאגן ומהגב התחתון. בלי ההטיה האגן נוטה קדימה, הגב התחתון מתקשת והירך כמעט לא נפתחת – והמתיחה נעלמת. בניסוי, אותה מתיחה עם הטיית אגן אחורה הורידה את ההתנגדות של מכופפי הירך יותר מהגרסה הרגילה.', 'The hip flexors start on the pelvis and the low back. Without the tuck the pelvis tips forward, the low back arches and the hip barely opens, so the stretch disappears. In a trial, the tucked version lowered hip-flexor resistance more than the usual one.', 'Les fléchisseurs de hanche s’insèrent sur le bassin et le bas du dos. Sans rétroversion, le bassin bascule vers l’avant, le bas du dos se cambre et la hanche s’ouvre à peine : l’étirement disparaît. Dans un essai, la version avec rétroversion a davantage réduit la résistance des fléchisseurs de hanche que la version habituelle.'),
+        t('כופפי הירך יוצאים מהאגן ומהגב התחתון. בלי ההטיה האגן נוטה קדימה, הגב התחתון מתקשת והירך כמעט לא נפתחת – והמתיחה נעלמת. בניסוי, אותה מתיחה עם הטיית אגן אחורה הורידה את ההתנגדות של כופפי הירך יותר מהגרסה הרגילה.', 'The hip flexors start on the pelvis and the low back. Without the tuck the pelvis tips forward, the low back arches and the hip barely opens, so the stretch disappears. In a trial, the tucked version lowered hip-flexor resistance more than the usual one.', 'Les fléchisseurs de hanche s’insèrent sur le bassin et le bas du dos. Sans rétroversion, le bassin bascule vers l’avant, le bas du dos se cambre et la hanche s’ouvre à peine : l’étirement disparaît. Dans un essai, la version avec rétroversion a davantage réduit la résistance des fléchisseurs de hanche que la version habituelle.'),
       ],
       [
         t('לזוז קדימה רק כמה שהאגן נשאר מוטה; אפשר להרים את היד של אותו צד ולהטות את הגו לצד השני.', 'Shift forward only as far as the tuck holds; the same-side arm can reach up and over to the other side.', 'Avancer seulement tant que la rétroversion tient ; le bras du même côté peut monter et passer au-dessus de la tête vers le côté opposé.'),
@@ -282,7 +282,7 @@ const SPECS: Spec[] = [
   },
   {
     id: 'figure-4', n: 8, code: 'S', kind: 'stretch', sec: 30, grade: 'C', visual: 'single',
-    name: t('מתיחת ״ארבע״ בשכיבה', 'Supine figure-4 stretch', 'Étirement du piriforme allongé (figure 4)'),
+    name: t('מתיחת ״ארבע״ בשכיבה', 'Supine figure-4 stretch', 'Étirement du piriforme allongé (jambe en 4)'),
     aliases: [t('מתיחת הישבן', 'Glute stretch', 'Étirement du pyramidal')],
     side: t('הרגל המוצלבת, שהקרסול שלה על הברך השנייה', 'The crossed leg (its ankle on the other knee)', 'La jambe croisée (cheville sur l’autre genou)'),
     stretched: ['glutes'], target: 'hip-rotators',
@@ -406,7 +406,7 @@ const SPECS: Spec[] = [
   },
   {
     id: 'hip-90-90', n: 14, code: 'M', kind: 'mobility', sec: 60, grade: 'C', visual: 'strip',
-    name: t('90/90 לירכיים: מעברים והרמות', '90/90 hip switches and lift-offs', 'Transitions de hanche en 90/90 avec décollés'),
+    name: t('90/90 לירכיים: מעברים והרמות', '90/90 hip switches and lift-offs', 'Transitions de hanche 90/90 avec levée de jambe'),
     aliases: [t('תשעים תשעים', '90 90', 'Position 90/90')],
     stretched: ['glutes', 'adductors'],
     dose: t('60 שנ׳: 8 מעברים ו‑5 הרמות לכל צד', '60 s: 8 switches and 5 lift-offs per side', '60 s : 8 transitions et 5 décollés par côté'),
@@ -459,13 +459,13 @@ const SPECS: Spec[] = [
   },
   {
     id: 'raise-easy', n: 17, code: 'D', kind: 'drill', sec: 60, grade: 'C', visual: 'text',
-    name: t('חימום קל: צעידה או ריצה קלה במקום', 'Easy raise: marching or an easy jog on the spot', 'Échauffement léger (marche ou footing sur place)'),
+    name: t('חימום קל: צעידה או ריצה קלה במקום', 'Easy warm-up: march or jog on the spot', 'Échauffement léger (marche ou footing sur place)'),
     aliases: [t('חימום קל: אופניים, חבל או הליכה', 'Easy raise: bike, rope or walking', 'Échauffement léger : vélo, corde à sauter ou marche')],
     dose: t('60 שנ׳', '60 s', '60 s'),
     setup: t('לעמוד במקום פנוי.', 'Stand in a clear space.', 'Se placer dans un espace dégagé.'),
     steps: [[t('לצעוד או לרוץ קל במקום, עם הרמת ברכיים והנעת ידיים, עד שהנשימה מעט מואצת והגוף חם.', 'March or jog on the spot with knee lifts and arm swings until warm and breathing a little faster.', 'Marcher ou trottiner sur place en montant les genoux et en balançant les bras, jusqu’à être bien réchauffé, la respiration un peu accélérée.')]],
     stop: [t('אין מגבלה מיוחדת.', 'No specific limit.', 'Pas de restriction particulière.')],
-    substitution: t('צעידה או ריצה קלה במקום, במקום אופניים או חבל.', 'Marching or an easy jog on the spot instead of a bike or a rope.', 'Marche ou footing léger sur place à la place du vélo ou de la corde à sauter.'),
+    substitution: t('צעידה או ריצה קלה במקום, כתחליף לאופניים או לחבל.', 'Marching or an easy jog on the spot instead of a bike or a rope.', 'Marche ou footing léger sur place, au lieu du vélo ou de la corde à sauter.'),
     note: t('אחרי טניס אפשר לדלג.', 'Can be skipped right after tennis.', 'Facultatif juste après le tennis.'),
   },
   {
@@ -478,7 +478,7 @@ const SPECS: Spec[] = [
     steps: [
       [
         t('הנפות מבוקרות קדימה ואחורה, רגל רפויה וברך רכה, שגדלות לאורך הסט. בלי קפיצה בסוף הטווח.', 'Controlled swings forward and back, leg loose, knee soft, growing over the set; no bounce at the end.', 'Balancés contrôlés d’avant en arrière, jambe relâchée, genou souple, de plus en plus amples au fil de la série ; pas de rebond en fin de mouvement.'),
-        t('ההנפה קדימה מותחת את הירך האחורית, וההנפה אחורה את מכופפי הירך. טווח שגדל בהדרגה מכין אותם לטווחים של המגרש.', 'The forward swing stretches the hamstrings and the back swing the hip flexors. A range that grows step by step prepares them for the ranges used on court.', 'Le balancé vers l’avant étire les ischio-jambiers, celui vers l’arrière les fléchisseurs de hanche. Une amplitude qui augmente progressivement les prépare aux amplitudes du court.'),
+        t('ההנפה קדימה מותחת את הירך האחורית, וההנפה אחורה את כופפי הירך. טווח שגדל בהדרגה מכין אותם לטווחים של המגרש.', 'The forward swing stretches the hamstrings and the back swing the hip flexors. A range that grows step by step prepares them for the ranges used on court.', 'Le balancé vers l’avant étire les ischio-jambiers, celui vers l’arrière les fléchisseurs de hanche. Une amplitude qui augmente progressivement les prépare aux amplitudes du court.'),
       ],
       [
         t('הגו זקוף ושקט: הגב לא מתעגל בהנפה קדימה ולא מתקשת בהנפה אחורה.', 'Trunk tall and still: the back does not round on the forward swing or arch on the back swing.', 'Buste droit et immobile : le dos ne s’arrondit pas au balancé avant et ne se cambre pas au balancé arrière.'),
@@ -520,7 +520,7 @@ const SPECS: Spec[] = [
     steps: [
       [
         t('צעד ארוך קדימה, ולסובב את החזה לכיוון הרגל הקדמית כשהאגן נשאר פונה קדימה.', 'A long step forward, then turn the chest toward the front leg while the pelvis keeps facing forward.', 'Faire un grand pas en avant, puis tourner la poitrine vers la jambe avant, le bassin restant face à l’avant.'),
-        t('אגן שנשאר ישר משאיר את הסיבוב בגב העליון. בצעד ארוך הירך של הרגל האחורית נפתחת, ומכופפי הירך שלה נמתחים בתנועה.', 'A pelvis that stays square keeps the rotation in the upper back. In a long step the hip of the back leg opens, stretching its hip flexors on the move.', 'Un bassin qui reste de face garde la rotation dans le haut du dos. Avec un grand pas, la hanche de la jambe arrière s’ouvre et ses fléchisseurs s’étirent en mouvement.'),
+        t('אגן שנשאר ישר משאיר את הסיבוב בגב העליון. בצעד ארוך הירך של הרגל האחורית נפתחת, וכופפי הירך שלה נמתחים בתנועה.', 'A pelvis that stays square keeps the rotation in the upper back. In a long step the hip of the back leg opens, stretching its hip flexors on the move.', 'Un bassin qui reste de face garde la rotation dans le haut du dos. Avec un grand pas, la hanche de la jambe arrière s’ouvre et ses fléchisseurs s’étirent en mouvement.'),
       ],
       [t('הברך הקדמית נשארת מעל אמצע כף הרגל, גם כשהגו מסתובב.', 'Keep the front knee over the middle of the foot, also while the trunk turns.', 'Garder le genou avant au-dessus du milieu du pied, y compris pendant la rotation du buste.')],
     ],
@@ -528,7 +528,7 @@ const SPECS: Spec[] = [
   },
   {
     id: 'arm-circles', n: 21, code: 'D', kind: 'drill', sec: 30, grade: 'C', visual: 'arrow',
-    name: t('סיבובי ידיים והנפות ידיים חוצות', 'Arm circles and cross-body swings', 'Moulinets de bras et balancés croisés'),
+    name: t('סיבובי ידיים והנפות ידיים לרוחב החזה', 'Arm circles and cross-body swings', 'Moulinets de bras et balancés croisés'),
     stretched: ['front-delts', 'side-delts', 'rear-delts'],
     dose: t('30 שנ׳', '30 s', '30 s'),
     setup: t('לעמוד זקוף.', 'Stand tall.', 'Se tenir droit.'),
@@ -543,7 +543,7 @@ const SPECS: Spec[] = [
   },
   {
     id: 'worlds-greatest', n: 22, code: 'D', kind: 'drill', sec: 30, grade: 'C', visual: 'strip', alt: true,
-    name: t('״המתיחה הגדולה בעולם״', 'World’s greatest stretch', 'World’s greatest stretch'),
+    name: t('״המתיחה הטובה בעולם״', 'World’s greatest stretch', 'Fente avec rotation thoracique (world’s greatest stretch)'),
     side: t('הרגל הקדמית', 'The front leg', 'La jambe avant'),
     stretched: ['hip-flexors', 'adductors', 'upper-back'],
     dose: t('3 חזרות לכל צד', '3 reps per side', '3 répétitions par côté'),
@@ -551,7 +551,7 @@ const SPECS: Spec[] = [
     steps: [
       [
         t('להוריד את המרפק שבצד הרגל הקדמית לכיוון קשת כף הרגל, מצד הפנים.', 'Drop the front-side elbow toward the instep, on the inside of the foot.', 'Descendre le coude du côté de la jambe avant vers la voûte plantaire, à l’intérieur du pied.'),
-        t('הרגל האחורית הישרה עם ישבן מכווץ מותחת את מכופפי הירך שלה; המרפק שיורד פותח את הירך הקדמית ואת המקרבים.', 'The straight back leg with its glute squeezed stretches its hip flexors; the dropping elbow opens the front hip and the adductors.', 'La jambe arrière tendue, fessier contracté, étire ses fléchisseurs de hanche ; le coude qui descend ouvre la hanche avant et les adducteurs.'),
+        t('הרגל האחורית הישרה עם ישבן מכווץ מותחת את כופפי הירך שלה; המרפק שיורד פותח את הירך הקדמית ואת המקרבים.', 'The straight back leg with its glute squeezed stretches its hip flexors; the dropping elbow opens the front hip and the adductors.', 'La jambe arrière tendue, fessier contracté, étire ses fléchisseurs de hanche ; le coude qui descend ouvre la hanche avant et les adducteurs.'),
       ],
       [t('לסובב את אותה יד לתקרה, החזה מסתובב איתה והעיניים עוקבות. האגן נשאר נמוך.', 'Turn that arm up to the ceiling, the chest turning with it and the eyes following; the hips stay low.', 'Tourner ce bras vers le plafond, la poitrine suit et le regard accompagne ; le bassin reste bas.')],
       [t('להחזיר את היד לרצפה, להעביר את האגן אחורה וליישר את הרגל הקדמית, אצבעות למעלה.', 'Hand back to the floor, shift the hips back and straighten the front leg, toes up.', 'Reposer la main au sol, reculer le bassin et tendre la jambe avant, orteils vers le haut.')],
@@ -597,7 +597,7 @@ const SPECS: Spec[] = [
   },
   {
     id: 'band-pull-apart', n: 25, code: 'A', kind: 'drill', sec: 25, grade: 'C', visual: 'arrow',
-    name: t('פתיחת ידיים וצביטת שכמות', 'Arm pull-apart and shoulder-blade squeeze', 'Écartés horizontaux sans élastique (pull-apart)'),
+    name: t('פתיחת ידיים וקירוב שכמות', 'Arm pull-apart and shoulder-blade squeeze', 'Écartés horizontaux sans élastique (pull-apart)'),
     aliases: [t('פתיחת גומייה', 'Band pull-apart', 'Pull-apart à l’élastique')],
     stretched: [],
     dose: t('25 שנ׳ (כ‑15 חזרות)', '25 s (about 15 reps)', '25 s (environ 15 répétitions)'),
@@ -728,7 +728,7 @@ const SPECS: Spec[] = [
   },
   {
     id: 'overhead-triceps', n: 32, code: 'S', kind: 'stretch', sec: 30, grade: 'C', visual: 'single',
-    name: t('מתיחת יד אחורית מעל הראש', 'Overhead triceps stretch', 'Étirement du triceps bras au-dessus de la tête'),
+    name: t('מתיחת יד אחורית מעל הראש', 'Overhead triceps stretch', 'Étirement du triceps, bras au‑dessus de la tête'),
     aliases: [t('מתיחת טרייספס', 'Triceps stretch', 'Étirement des triceps')],
     side: t('היד המכופפת מעל הראש', 'The bent arm overhead', 'Le bras fléchi au-dessus de la tête'),
     stretched: ['triceps', 'lats'],

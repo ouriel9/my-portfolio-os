@@ -60,7 +60,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         "he": [
           "לכוון את מוטות הבטיחות בכלוב 2–3 ס״מ מתחת לנקודה שבה המוט נוגע בחזה, ואת המתלים נמוך מספיק כדי להוריד את המוט בידיים כמעט ישרות.",
           "לשכב על הספסל כשהעיניים בדיוק מתחת למוט שעל המתלים.",
-          "לאחוז ברוחב של כ־1.5 מרוחב הכתפיים (אמות אנכיות כשהמוט על החזה), אגודל סגור סביב המוט, והמוט על בסיס כף היד מעל עצמות האמה.",
+          "לאחוז ברוחב של בערך פי 1.5 מרוחב הכתפיים (אמות אנכיות כשהמוט על החזה), אגודל סגור סביב המוט, והמוט על בסיס כף היד מעל עצמות האמה.",
           "לקרב את השכמות זו לזו ולמשוך אותן מטה לכיוון האגן, ללחוץ את הגב העליון לספסל וליצור קשת מתונה: ראש, גב עליון וישבן על הספסל.",
           "להציב כפות רגליים מלאות על הרצפה, מעט רחב מהכתפיים ומעט מאחורי הברכיים.",
           "להוריד את המוט מהמתלים בידיים ישרות (עדיף עם עזרה של שומר) ולהביא אותו מעל מפרקי הכתפיים, בלי שהכתפיים יתרוממו מהספסל."
@@ -152,12 +152,12 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "Gripping much wider than 1.5× shoulder width. It loads the front of the shoulder and the collarbone joint without adding chest work; grip where the forearms are vertical at the bottom."
         ],
         "fr": [
-          "Avancer les épaules vers le plafond au verrouillage. Les omoplates décollent du banc, la base stable est perdue et les épaules s’enroulent vers l’avant ; finir chaque répétition omoplates toujours plaquées.",
+          "Épaules qui décollent vers le plafond au verrouillage. Les omoplates décollent du banc, la base stable est perdue et les épaules s’enroulent vers l’avant ; finir chaque répétition omoplates toujours plaquées.",
           "Coudes ouverts à 90° et barre qui dérive vers le cou. L’épaule se retrouve en abduction complète et tirée vers l’arrière sous charge, la position associée aux douleurs d’épaule au développé couché ; garder les coudes à 45–70° et toucher le bas des pectoraux.",
           "Coudes collés aux côtes, barre qui touche le haut du ventre. Le développé se rapproche d’une élévation frontale : plus de deltoïdes antérieurs, moins de pectoraux ; laisser les coudes s’ouvrir à 45–70°.",
-          "Faire rebondir la barre sur la poitrine. C’est la cage thoracique qui lance la poussée à la place des pectoraux, précisément là où ils sont le plus étirés, et le sternum encaisse le choc ; poser la barre en douceur et marquer un bref arrêt.",
-          "Décoller les fessiers du banc. Le mouvement devient un développé décliné, l’amplitude diminue et le bas du dos est mis en contrainte ; pousser avec les pieds dans l’axe du banc, vers la tête, pas vers le haut.",
-          "Prendre la barre bien plus large que 1,5 fois la largeur des épaules. Cela charge l’avant de l’épaule et l’articulation acromio-claviculaire sans faire travailler davantage les pectoraux ; placer les mains là où les avant-bras sont verticaux en bas."
+          "Barre qui rebondit sur la poitrine. C’est la cage thoracique qui lance la poussée à la place des pectoraux, précisément là où ils sont le plus étirés, et le sternum encaisse le choc ; poser la barre en douceur et marquer un bref arrêt.",
+          "Fessiers qui décollent du banc. Le mouvement devient un développé décliné, l’amplitude diminue et le bas du dos est mis en contrainte ; pousser avec les pieds dans l’axe du banc, vers la tête, pas vers le haut.",
+          "Prise bien plus large que 1,5 fois la largeur des épaules. Cela charge l’avant de l’épaule et l’articulation acromio-claviculaire sans faire travailler davantage les pectoraux ; placer les mains là où les avant-bras sont verticaux en bas."
         ]
       },
       "breathing": {
@@ -166,7 +166,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         "fr": "En haut, barre à l’aplomb des épaules, prendre une grande inspiration abdominale et se gainer. Retenir l’air pendant la descente et la partie la plus dure de la poussée, puis expirer une fois le point de blocage passé ou au verrouillage. Reprendre de l’air avant chaque répétition. En cas d’hypertension, expirer progressivement pendant la poussée plutôt que de bloquer la respiration."
       },
       "notes": {
-        "he": "רוחב אחיזה: כ־1.5 מרוחב הכתפיים, כך שהאמות אנכיות בתחתית. רחב יותר מעמיס על הכתף בלי להוסיף עבודה לחזה (Green ו־Comfort 2007); צר יותר מעביר עבודה ליד האחורית.\nשטוח ושיפוע: הספסל השטוח מפעיל הכי חזק את החזה האמצעי והתחתון, והחזה העליון עובד יותר בשיפוע חיובי (Trebs 2010;‏ Rodríguez-Ridao 2020) – לכן השניים משלימים זה את זה בשבוע.\nקשת: קשת מתונה עם שכמות נעולות מגינה על הכתפיים ואין בה רמאות; קשת קיצונית מקצרת את הטווח ואת המתיחה של החזה.\nהתקדמות: כשכל הסטים מגיעים לקצה העליון של טווח החזרות בחזרות נקיות, להוסיף 2.5 ק״ג.\nבטיחות: תמיד בכלוב עם מוטות בטיחות או עם שומר, ולעולם לא באחיזה בלי אגודל.",
+        "he": "רוחב אחיזה: בערך פי 1.5 מרוחב הכתפיים, כך שהאמות אנכיות בתחתית. רחב יותר מעמיס על הכתף בלי להוסיף עבודה לחזה (Green ו־Comfort 2007); צר יותר מעביר עבודה ליד האחורית.\nשטוח ושיפוע: הספסל השטוח מפעיל הכי חזק את החזה האמצעי והתחתון, והחזה העליון עובד יותר בשיפוע חיובי (Trebs 2010;‏ Rodríguez-Ridao 2020) – לכן השניים משלימים זה את זה בשבוע.\nקשת: קשת מתונה עם שכמות נעולות מגינה על הכתפיים ואין בה רמאות; קשת קיצונית מקצרת את הטווח ואת המתיחה של החזה.\nהתקדמות: כשכל הסטים מגיעים לקצה העליון של טווח החזרות בחזרות נקיות, להוסיף 2.5 ק״ג.\nבטיחות: תמיד בכלוב עם מוטות בטיחות או עם שומר, ולעולם לא באחיזה בלי אגודל.",
         "en": "Grip width: about 1.5× shoulder width, so the forearms are vertical at the bottom. Wider adds shoulder stress without adding chest work (Green & Comfort 2007); narrower shifts work to the triceps.\nFlat and incline: the flat bench trains the mid and lower chest hardest, while the upper chest works more on an incline (Trebs 2010; Rodríguez-Ridao 2020), so the two complement each other in a week.\nArch: a moderate arch with the shoulder blades pinned protects the shoulders and is not a cheat; an extreme arch shortens the range and the chest stretch.\nProgression: once every set reaches the top of the rep range with clean reps, add 2.5 kg.\nSafety: always bench inside a rack with the safety arms set, or with a spotter, and never with a thumbless grip.",
         "fr": "Écartement des mains : environ 1,5 fois la largeur des épaules, pour des avant-bras verticaux en bas. Plus large, la contrainte sur les épaules augmente sans travail supplémentaire pour les pectoraux (Green & Comfort 2007) ; plus serré, le travail se reporte sur les triceps.\nPlat et incliné : le banc plat sollicite surtout le milieu et le bas des pectoraux, tandis que le haut des pectoraux travaille davantage sur banc incliné (Trebs 2010 ; Rodríguez-Ridao 2020) : les deux se complètent dans la semaine.\nCambrure : une cambrure modérée, omoplates plaquées, protège les épaules et n’a rien d’une triche ; une cambrure extrême réduit l’amplitude et l’étirement des pectoraux.\nProgression : dès que toutes les séries atteignent le haut de la fourchette avec des répétitions propres, ajouter 2,5 kg.\nSécurité : toujours faire le développé couché dans un rack, barres de sécurité réglées, ou avec un pareur, et jamais en prise sans pouces (dite « prise suicide »)."
       },
@@ -215,7 +215,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         {
           "id": "grip-width",
           "text": {
-            "he": "אחיזה כ־1.5 מרוחב הכתפיים – אמות אנכיות בתחתית",
+            "he": "אחיזה של בערך פי 1.5 מרוחב הכתפיים – אמות אנכיות בתחתית",
             "en": "Grip ≈1.5× shoulder width: forearms vertical at the bottom",
             "fr": "Prise ≈1,5× les épaules : avant-bras verticaux en bas"
           },
@@ -442,7 +442,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
               "fr": "Écartement des mains"
             },
             "value": {
-              "he": "כ־1.5 מרוחב הכתפיים – אמות אנכיות בתחתית; לזכור את המיקום ביחס לטבעות שעל המוט",
+              "he": "בערך פי 1.5 מרוחב הכתפיים – אמות אנכיות בתחתית; לזכור את המיקום ביחס לטבעות שעל המוט",
               "en": "≈1.5× shoulder width – forearms vertical at the bottom; note where your hands sit relative to the knurl rings",
               "fr": "≈1,5× la largeur des épaules – avant-bras verticaux en bas ; noter la position des mains par rapport aux repères du moletage"
             }
@@ -495,7 +495,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "להגביה את קצה המושב (קצה הרגליים) של ספסל שטוח על ערימת פלטות שטוחה, ממורכזת ויציבה, כך שהכרית משתפלת בכ־15° לכיוון הראש (כ־31 ס״מ כשרגלי הספסל במרחק 120 ס״מ).",
           "למקם את הספסל בכלוב כך שבשכיבה העיניים מתחת למוט; לכוון את המתלים נמוך מספיק להוצאה בידיים כמעט ישרות, ואת מוטות הבטיחות 2–3 ס״מ מתחת לנקודה שבה המוט נוגע בחזה.",
           "לשכב כשהראש בקצה הנמוך, ולקבע את כפות הרגליים משני צדי הספסל על מדרגה או על ערימת פלטות שנייה (או מתחת לגלילים בספסל דקליין).",
-          "לאחוז ברוחב של כ־1.5 מרוחב הכתפיים, אגודל סגור סביב המוט, ולקרב את השכמות אחורה ולמטה אל הכרית.",
+          "לאחוז ברוחב של בערך פי 1.5 מרוחב הכתפיים, אגודל סגור סביב המוט, ולקרב את השכמות אחורה ולמטה אל הכרית.",
           "להוריד את המוט מהמתלים בידיים ישרות, רצוי מאוד עם עזרה של שומר, ולהביא אותו מעל מפרקי הכתפיים."
         ],
         "en": [
@@ -582,10 +582,10 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         "fr": [
           "Une pente de plus de 20°. Elle n’ajoute aucun travail pour le bas des pectoraux, réduit l’amplitude, fait affluer le sang à la tête et fait glisser ; rester autour de 15°.",
           "Une pile de disques instable ou des pieds mal calés. Le banc peut basculer ou le corps glisser vers le rack ; utiliser une pile plane et de niveau, et caler les pieds avant de sortir la barre.",
-          "Descendre la barre vers le haut de la poitrine ou le cou. Buste incliné, cela tire l’épaule vers l’arrière sous charge ; toucher l’extrémité inférieure du sternum.",
+          "Barre descendue vers le haut de la poitrine ou le cou. Buste incliné, cela tire l’épaule vers l’arrière sous charge ; toucher l’extrémité inférieure du sternum.",
           "Épaules qui décollent du banc au verrouillage. La base stable est perdue et les épaules s’enroulent vers l’avant ; finir omoplates toujours plaquées.",
-          "Faire le développé sans barres de sécurité ni pareur. Rester coincé sous la barre, la tête plus basse que le bassin, est particulièrement dangereux, car on ne peut pas faire rouler la barre le long du corps.",
-          "Se redresser brusquement après la série. Le sang accumulé dans la tête redescend d’un coup et la tête peut tourner ; rester assis le temps d’une respiration avant de se lever."
+          "Développé sans barres de sécurité ni pareur. Rester coincé sous la barre, la tête plus basse que le bassin, est particulièrement dangereux, car on ne peut pas faire rouler la barre le long du corps.",
+          "Redressement brusque après la série. Le sang accumulé dans la tête redescend d’un coup et la tête peut tourner ; rester assis le temps d’une respiration avant de se lever."
         ]
       },
       "breathing": {
@@ -673,12 +673,12 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         {
           "id": "grip-and-blades",
           "text": {
-            "he": "אחיזה כ־1.5 מרוחב הכתפיים, שכמות אחורה ולמטה",
+            "he": "אחיזה של בערך פי 1.5 מרוחב הכתפיים, שכמות אחורה ולמטה",
             "en": "Grip ≈1.5× shoulder width, blades back and down",
             "fr": "Prise ≈1,5× les épaules, omoplates serrées et abaissées"
           },
           "detail": {
-            "he": "אותה אחיזה כמו בשטוח: כ־1.5 מרוחב הכתפיים, אגודל סגור והמוט על בסיס כף היד. בתחתית האמות אנכיות לרצפה – לא לספסל – ושורשי כף היד מעל המרפקים. אחר כך לקרב את השכמות זו לזו ומטה ולהצמיד אותן לכרית עד סוף הסט: כך הכתף יציבה, והחזה נשאר גבוה ומקבל מתיחה בתחתית. בנעילה לא 'להושיט' את המוט – הכתפיים נשארות על הכרית. בדיקה: בנעילה מרגישים את השכמות לוחצות על הספסל.",
+            "he": "אותה אחיזה כמו בשטוח: בערך פי 1.5 מרוחב הכתפיים, אגודל סגור והמוט על בסיס כף היד. בתחתית האמות אנכיות לרצפה – לא לספסל – ושורשי כף היד מעל המרפקים. אחר כך לקרב את השכמות זו לזו ומטה ולהצמיד אותן לכרית עד סוף הסט: כך הכתף יציבה, והחזה נשאר גבוה ומקבל מתיחה בתחתית. בנעילה לא 'להושיט' את המוט – הכתפיים נשארות על הכרית. בדיקה: בנעילה מרגישים את השכמות לוחצות על הספסל.",
             "en": "Use the flat-bench grip: about 1.5× shoulder width, thumbs around the bar, the bar on the heel of your palm. At the bottom the forearms are vertical to the floor – not to the bench – with the wrists over the elbows. Then squeeze the shoulder blades together and down and press them into the pad until the set is over: the shoulder stays stable and the chest stays high and gets its stretch at the bottom. Don't reach at lockout – the shoulders stay on the pad. Self-check: at lockout you feel the shoulder blades pressing into the bench.",
             "fr": "Reprendre la prise du banc plat : environ 1,5 fois la largeur des épaules, pouces refermés autour de la barre, barre au talon de la main. En bas, les avant-bras sont verticaux par rapport au sol – pas par rapport au banc –, poignets au-dessus des coudes. Serrer ensuite les omoplates en les abaissant et les plaquer contre le banc jusqu’à la fin de la série : l’épaule reste stable, la poitrine reste haute et s’étire bien en bas. Ne pas avancer les épaules au verrouillage – elles restent sur le banc. Vérification : au verrouillage, vous sentez les omoplates appuyer sur le banc."
           },
@@ -931,7 +931,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "לכוון את משענת הספסל המתכוונן לכ־30° ולהרים את המושב בחריץ אחד, בתוך כלוב או בעמדת אינקליין.",
           "לשבת עם הישבן עמוק בפינת המושב, ראש וגב עליון על המשענת, כשהמוט שעל המתלים בערך מעל העיניים.",
           "לכוון את מוטות הבטיחות כמה ס״מ מתחת לנקודה שבה המוט נוגע בחזה העליון.",
-          "לאחוז ברוחב שבו האמות אנכיות בתחתית – כ־1.3–1.5 מרוחב הכתפיים – אגודל סגור, והמוט על בסיס כף היד.",
+          "לאחוז ברוחב שבו האמות אנכיות בתחתית – בערך פי 1.3–1.5 מרוחב הכתפיים – אגודל סגור, והמוט על בסיס כף היד.",
           "לקרב את השכמות ולמשוך אותן מטה, לשמור על קשת קטנה ולהציב כפות רגליים מלאות על הרצפה.",
           "להוריד את המוט מהמתלים בידיים ישרות ולהביא אותו מעל מפרקי הכתפיים."
         ],
@@ -1018,10 +1018,10 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         ],
         "fr": [
           "Dossier incliné à plus de 45°. Les deltoïdes antérieurs prennent une part croissante du travail, le haut des pectoraux travaille moins (nettement à 60°) et la charge baisse ; rester autour de 30°.",
-          "Toucher le milieu ou le bas de la poitrine. Les avant-bras s’inclinent, la barre suit une diagonale et les épaules sont tirées vers l’avant ; toucher 5–8 cm sous les clavicules.",
+          "Barre qui touche le milieu ou le bas de la poitrine. Les avant-bras s’inclinent, la barre suit une diagonale et les épaules sont tirées vers l’avant ; toucher 5–8 cm sous les clavicules.",
           "Épaules qui remontent vers les oreilles en bas ou s’enroulent vers l’avant au verrouillage. La base stable se défait et l’épaule finit dans une position de faiblesse ; garder les omoplates serrées et abaissées pendant toute la série.",
           "Coudes ouverts à 90°. Cela charge l’avant de l’épaule en bas ; les garder à 45–60° du buste.",
-          "Décoller le bassin de l’assise. L’angle du banc s’aplatit et l’inclinaison est annulée ; garder les fessiers au fond de l’assise et pousser avec les jambes sans se soulever."
+          "Bassin qui décolle de l’assise. L’angle du banc s’aplatit et l’inclinaison est annulée ; garder les fessiers au fond de l’assise et pousser avec les jambes sans se soulever."
         ]
       },
       "breathing": {
@@ -1141,7 +1141,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "fr": "Prise réglée pour des avant-bras verticaux en bas"
           },
           "detail": {
-            "he": "אצל רוב האנשים זה יוצא כ־1.3–1.5 מרוחב הכתפיים, מעט צר יותר מבספסל שטוח. בתחתית כל שורש כף יד בדיוק מעל המרפק שלו, כך שהכוח עולה ישר דרך האמה. אחיזה רחבה מפי 1.5 מרוחב הכתפיים מעמיסה על קדמת הכתף בלי להוסיף עבודה לחזה; צרה מדי מעבירה עבודה ליד האחורית. המוט נמוך בכף היד, מעל עצמות האמה, והאגודל סגור סביבו. בדיקה: לצלם סט מלפנים ולבדוק את האמות בתחתית.",
+            "he": "אצל רוב האנשים זה יוצא בערך פי 1.3–1.5 מרוחב הכתפיים, מעט צר יותר מבספסל שטוח. בתחתית כל שורש כף יד בדיוק מעל המרפק שלו, כך שהכוח עולה ישר דרך האמה. אחיזה רחבה מפי 1.5 מרוחב הכתפיים מעמיסה על קדמת הכתף בלי להוסיף עבודה לחזה; צרה מדי מעבירה עבודה ליד האחורית. המוט נמוך בכף היד, מעל עצמות האמה, והאגודל סגור סביבו. בדיקה: לצלם סט מלפנים ולבדוק את האמות בתחתית.",
             "en": "For most people this lands at about 1.3–1.5× shoulder width, a little narrower than on the flat bench. At the bottom each wrist sits straight above its elbow, so force travels straight up the forearm. Wider than 1.5× shoulder width loads the front of the shoulder without adding chest work; too narrow shifts work to the triceps. The bar sits low in the palm, over the forearm bones, with the thumbs wrapped around it. Self-check: film a set from the front and check the forearms at the bottom.",
             "fr": "Chez la plupart des pratiquants, cela correspond à environ 1,3–1,5 fois la largeur des épaules, un peu plus serré qu’au banc plat. En bas, chaque poignet se trouve à la verticale de son coude, et la force remonte dans l’axe de l’avant-bras. Plus large que 1,5 fois la largeur des épaules, la prise charge l’avant de l’épaule sans faire travailler davantage les pectoraux ; trop serrée, elle reporte le travail sur les triceps. La barre repose bas dans la paume, dans l’axe des os de l’avant-bras, pouces refermés autour. Vérification : filmer une série de face et regarder les avant-bras en bas."
           },
@@ -1362,7 +1362,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
               "fr": "Prise"
             },
             "value": {
-              "he": "כ־1.3–1.5 מרוחב הכתפיים; אמות אנכיות בתחתית",
+              "he": "בערך פי 1.3–1.5 מרוחב הכתפיים; אמות אנכיות בתחתית",
               "en": "About 1.3–1.5× shoulder width; forearms vertical at the bottom",
               "fr": "Environ 1,3–1,5× la largeur des épaules ; avant-bras verticaux en bas"
             }
@@ -1496,12 +1496,12 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "Shrugging or pushing the head forward. The upper traps and neck take over; keep the shoulders away from the ears and the head on the pad."
         ],
         "fr": [
-          "Décoller les épaules du dossier en contraction. Les omoplates glissent vers l’avant, le grand dentelé prend le relais pour déplacer le bras et l’adduction horizontale de l’épaule – le travail des pectoraux – s’arrête trop tôt ; s’arrêter quand les poignées se rejoignent, omoplates toujours contre le dossier.",
-          "Fléchir et tendre les coudes. L’écarté devient un développé, les triceps participent et les pectoraux perdent leur tension ; bloquer l’angle des coudes pour toute la série.",
+          "Épaules qui décollent du dossier en contraction. Les omoplates glissent vers l’avant, le grand dentelé prend le relais pour déplacer le bras et l’adduction horizontale de l’épaule – le travail des pectoraux – s’arrête trop tôt ; s’arrêter quand les poignées se rejoignent, omoplates toujours contre le dossier.",
+          "Coudes qui se fléchissent et se tendent. L’écarté devient un développé, les triceps participent et les pectoraux perdent leur tension ; bloquer l’angle des coudes pour toute la série.",
           "Siège à la mauvaise hauteur. Trop bas, il place les bras au-dessus des épaules, où le mouvement devant le corps comprime l’avant et le dessus de l’épaule ; trop haut, il fait descendre l’arc vers le bas des pectoraux. Régler les poignées à mi-hauteur de poitrine.",
-          "Ouvrir trop loin. Bras loin derrière le buste, la contrainte passe des pectoraux à la capsule antérieure de l’épaule ; régler le départ dans l’alignement du buste, au plus environ 10° en arrière.",
-          "Laisser les plaques se toucher, voire claquer, au retour. La tension disparaît précisément en position étirée ; ouvrir en 3 s et repartir avant que les plaques ne se touchent.",
-          "Hausser les épaules ou avancer la tête. Les trapèzes supérieurs et la nuque prennent le relais ; garder les épaules loin des oreilles et la tête contre le dossier."
+          "Ouverture trop ample. Bras loin derrière le buste, la contrainte passe des pectoraux à la capsule antérieure de l’épaule ; régler le départ dans l’alignement du buste, au plus environ 10° en arrière.",
+          "Plaques qui se touchent, voire claquent, au retour. La tension disparaît précisément en position étirée ; ouvrir en 3 s et repartir avant que les plaques ne se touchent.",
+          "Épaules haussées ou tête qui avance. Les trapèzes supérieurs et la nuque prennent le relais ; garder les épaules loin des oreilles et la tête contre le dossier."
         ]
       },
       "breathing": {
@@ -1907,10 +1907,10 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         "fr": [
           "Coudes qui avancent à la remontée et reviennent contre les côtes à la poussée. C’est une extension de l’épaule : le grand dorsal et le grand rond prennent une partie du travail et le triceps perd de la charge ; garder les coudes fixes et arrêter la remontée avant qu’ils ne bougent.",
           "Coudes qui s’écartent. À la poussée, ils se resserrent : c’est une adduction de l’épaule, aidée par le grand dorsal et les pectoraux ; plaquer les coudes contre les côtes.",
-          "Se pencher au-dessus de la corde. Le buste et le poids du corps poussent, et les épaules s’enroulent vers l’avant ; garder une inclinaison fixe de 10–15° et la poitrine ouverte.",
+          "Buste penché au-dessus de la corde. Le buste et le poids du corps poussent, et les épaules s’enroulent vers l’avant ; garder une inclinaison fixe de 10–15° et la poitrine ouverte.",
           "Répétitions partielles, sans extension complète. Le triceps n’atteint jamais sa contraction maximale ; tendre complètement les bras à chaque répétition.",
-          "Casser les poignets pour écarter la corde. La charge passe sur les poignets ; c’est tout l’avant-bras qui s’oriente vers l’extérieur, poignets droits.",
-          "Laisser les mains remonter jusqu’au visage. Plus haut, le câble tire de plus en plus dans l’axe de l’avant-bras : la charge s’efface et les coudes sont entraînés vers l’avant ; s’arrêter juste au-dessus de l’horizontale."
+          "Poignets cassés pour écarter la corde. La charge passe sur les poignets ; c’est tout l’avant-bras qui s’oriente vers l’extérieur, poignets droits.",
+          "Mains qui remontent jusqu’au visage. Plus haut, le câble tire de plus en plus dans l’axe de l’avant-bras : la charge s’efface et les coudes sont entraînés vers l’avant ; s’arrêter juste au-dessus de l’horizontale."
         ]
       },
       "breathing": {
@@ -2291,9 +2291,9 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         "fr": [
           "Poulie à hauteur de tête ou plus haut. En étirement, le câble tire presque dans l’axe des avant-bras : la partie basse – la raison d’être de l’exercice – est à peine chargée ; régler la poulie à hauteur de poitrine.",
           "Coudes qui s’écartent. Les bras sortent de l’alignement au-dessus de la tête, la longue portion se raccourcit et l’épaule entre dans le mouvement ; coudes vers l’avant, écartés de la largeur des épaules.",
-          "Bouger les bras comme dans un pull-over. C’est une extension de l’épaule, et le grand dorsal prend le relais ; garder les bras fixes pour que seuls les avant-bras bougent.",
-          "Cambrer le bas du dos, côtes ouvertes. Le dos remplace la flexion de l’épaule, la longue portion se raccourcit et la contrainte passe sur la colonne ; gainer les abdominaux et garder les côtes basses.",
-          "Écourter l’étirement. S’arrêter les mains encore au-dessus de la tête fait sauter la zone où le triceps est le plus étiré ; descendre les mains jusqu’à la base du crâne."
+          "Bras qui bougent comme dans un pull-over. C’est une extension de l’épaule, et le grand dorsal prend le relais ; garder les bras fixes pour que seuls les avant-bras bougent.",
+          "Bas du dos cambré, côtes ouvertes. Le dos remplace la flexion de l’épaule, la longue portion se raccourcit et la contrainte passe sur la colonne ; gainer les abdominaux et garder les côtes basses.",
+          "Étirement écourté. S’arrêter les mains encore au-dessus de la tête fait sauter la zone où le triceps est le plus étiré ; descendre les mains jusqu’à la base du crâne."
         ]
       },
       "breathing": {
@@ -2652,11 +2652,11 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "Standing well in front of or behind the pulley line. The cables then also pull the arms back or forward, and the front or rear delts take part of the work; stand on the line."
         ],
         "fr": [
-          "Hausser les épaules pendant la montée. Les trapèzes supérieurs prennent le relais ; garder les épaules basses et s’arrêter à hauteur des épaules.",
-          "Ne pas croiser les câbles (tenir la poignée du même côté). Le câble tire alors le bras vers l’extérieur en bas, si bien qu’il n’y a presque aucune résistance là où ce montage devrait charger le plus ; prendre la poignée opposée.",
-          "Balancer le buste pour lancer la répétition. Cela saute la partie basse du mouvement, où les câbles croisés chargent le plus les deltoïdes latéraux ; partir chaque fois d’un buste immobile.",
-          "Tourner le bras vers l’intérieur en haut (« verser la carafe »). Le travail passe aux deltoïdes postérieurs et aux trapèzes supérieurs, et l’espace sous l’acromion se réduit ; garder les paumes vers le bas.",
-          "Se placer bien devant ou derrière la ligne des poulies. Les câbles tirent alors aussi les bras vers l’arrière ou vers l’avant, et les deltoïdes antérieurs ou postérieurs prennent une partie du travail ; se placer sur la ligne."
+          "Haussement des épaules pendant la montée. Les trapèzes supérieurs prennent le relais ; garder les épaules basses et s’arrêter à hauteur des épaules.",
+          "Câbles non croisés (poignée tenue du même côté). Le câble tire alors le bras vers l’extérieur en bas, si bien qu’il n’y a presque aucune résistance là où ce montage devrait charger le plus ; prendre la poignée opposée.",
+          "Balancement du buste pour lancer la répétition. Cela saute la partie basse du mouvement, où les câbles croisés chargent le plus les deltoïdes latéraux ; partir chaque fois d’un buste immobile.",
+          "Rotation interne du bras en haut (« verser la carafe »). Le travail passe aux deltoïdes postérieurs et aux trapèzes supérieurs, et l’espace sous l’acromion se réduit ; garder les paumes vers le bas.",
+          "Position bien devant ou derrière la ligne des poulies. Les câbles tirent alors aussi les bras vers l’arrière ou vers l’avant, et les deltoïdes antérieurs ou postérieurs prennent une partie du travail ; se placer sur la ligne."
         ]
       },
       "breathing": {
@@ -2686,7 +2686,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         {
           "id": "both-pulleys-lowest",
           "text": {
-            "he": "שני הפולים בחור הנמוך, ידית D על כל כבל",
+            "he": "שני הפולים בגובה הנמוך ביותר, ידית D על כל כבל",
             "en": "Pulleys at the lowest hole, a D-handle each",
             "fr": "Poulies tout en bas, une poignée simple sur chacune"
           },
@@ -2891,7 +2891,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "fr": "Une poignée simple sur chaque câble (ou une sangle de poignet)"
           },
           "note": {
-            "he": "שני הפולים בחור הנמוך ביותר. כבלים מוצלבים: יד ימין אוחזת בכבל השמאלי.",
+            "he": "שני הפולים בגובה הנמוך ביותר. כבלים מוצלבים: יד ימין אוחזת בכבל השמאלי.",
             "en": "Both pulleys on the lowest hole. Cables crossed: your right hand holds the left cable.",
             "fr": "Les deux poulies au cran le plus bas. Câbles croisés : la main droite tient le câble gauche."
           }
@@ -3017,7 +3017,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
       },
       "mistakes": {
         "he": [
-          "קירוב שכמות בסוף המשיכה: חלק מהתנועה עובר לשרירים שבין השכמות, והכתף האחורית מתכווצת פחות. השכמות נשארות קדימה, והמשיכה נגמרת כשהמרפקים בקו הגוף.",
+          "קירוב שכמות חזק בסוף המשיכה: חלק מהתנועה עובר לשרירים שבין השכמות, והכתף האחורית מתכווצת פחות. השכמות נשארות קדימה, והמשיכה נגמרת כשהמרפקים בקו הגוף.",
           "פולי נמוך מדי ומרפקים שיורדים: התרגיל הופך לחתירה לגב הרחב. פולי בגובה המצח, מרפקים בגובה הכתפיים.",
           "ידיים שמסיימות מתחת למרפקים: בלי הסיבוב החיצוני מפספסים את עבודת השרוול המסובב. לסיים עם האגרופים ליד הרקות.",
           "משיכת כתפיים לאוזניים: הטרפז העליון לוקח את המשיכה. כתפיים למטה, ולהוריד משקל אם צריך.",
@@ -3031,11 +3031,11 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "Leaning back and pulling with bodyweight. The shoulders do only part of the work; pick a weight you can hold for one second at the finish."
         ],
         "fr": [
-          "Serrer les omoplates en fin de mouvement. Une partie du mouvement passe aux muscles situés entre les omoplates, et les deltoïdes postérieurs se contractent moins ; garder les omoplates écartées et s’arrêter quand les coudes atteignent l’alignement du corps.",
+          "Omoplates qui se resserrent en fin de mouvement. Une partie du mouvement passe aux muscles situés entre les omoplates, et les deltoïdes postérieurs se contractent moins ; garder les omoplates écartées et s’arrêter quand les coudes atteignent l’alignement du corps.",
           "Poulie trop basse et coudes qui tombent. L’exercice devient un rowing pour le grand dorsal ; régler la poulie à hauteur du front et garder les coudes à hauteur des épaules.",
           "Mains qui finissent sous les coudes. Sans la rotation externe, le travail de la coiffe des rotateurs est perdu ; finir poings à côté des tempes.",
-          "Hausser les épaules vers les oreilles. Le trapèze supérieur prend le relais ; garder les épaules basses et alléger la charge si besoin.",
-          "Se pencher en arrière et tirer avec le poids du corps. Les épaules ne font qu’une partie du travail ; choisir une charge que vous pouvez tenir une seconde en fin de mouvement."
+          "Haussement des épaules vers les oreilles. Le trapèze supérieur prend le relais ; garder les épaules basses et alléger la charge si besoin.",
+          "Buste penché en arrière pour tirer avec le poids du corps. Les épaules ne font qu’une partie du travail ; choisir une charge que vous pouvez tenir une seconde en fin de mouvement."
         ]
       },
       "breathing": {
@@ -3046,7 +3046,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
       "notes": {
         "he": "מה מאמנים: את הכתף האחורית, שמושכת את הזרוע לאחור במפרק הכתף, ואת השרוול המסובב האחורי (אינפרספינטוס וטרס מינור) בסיבוב החיצוני שבסוף. קירוב שכמות חזק בסוף התנועה הוא תרגיל אחר – לגב העליון – לא זה. למה הסיום הזה: זרוע בגובה הכתף, משוכה לאחור ומסובבת החוצה, דומה להרחקה אופקית בשכיבה על הבטן עם סיבוב חיצוני מלא – התרגיל שנתן את הפעילות הגבוהה ביותר בכתף האחורית מבין שבעה תרגילים במחקר של Reinold ועמיתיו (2004). חלופה: פרפר הפוך בפולי מאמן את אותה כתף אחורית בזרועות כמעט ישרות ובלי סיבוב, והפייס פול מוסיף את השרוול המסובב. כל אחד מהם הוא החלופה של השני. משקל: בינוני, 12–20 חזרות; קודם להוסיף חזרות ורק אחר כך משקל.",
         "en": "What it trains: the rear delts, which draw the arm back at the shoulder joint, and the posterior rotator cuff (infraspinatus and teres minor) in the external rotation at the end. Squeezing the shoulder blades together hard at the finish is a different exercise – for the upper back – not this one. Why this finish: the arm at shoulder height, drawn back and turned out, resembles prone horizontal abduction with full external rotation, the exercise with the highest posterior-deltoid activity of the seven measured by Reinold et al. (2004). Alternative: the cable reverse fly trains the same rear delts with near-straight arms and no rotation, while the face pull adds the rotator cuff. Each is the other's alternative. Load: moderate, 12–20 reps; add reps first, then weight.",
-        "fr": "Ce qu’il travaille : les deltoïdes postérieurs, qui ramènent le bras vers l’arrière au niveau de l’articulation de l’épaule, et la partie postérieure de la coiffe des rotateurs (sous-épineux et petit rond) dans la rotation externe finale. Serrer fortement les omoplates en fin de mouvement relève d’un autre exercice – pour le haut du dos –, pas de celui-ci. Pourquoi cette fin de mouvement : le bras à hauteur d’épaule, ramené en arrière et tourné vers l’extérieur, ressemble à l’abduction horizontale à plat ventre avec rotation externe complète, l’exercice qui a donné la plus forte activité du deltoïde postérieur parmi les sept mesurés par Reinold et al. (2004). Alternative : l’oiseau à la poulie travaille les mêmes deltoïdes postérieurs bras presque tendus et sans rotation, tandis que le face pull ajoute la coiffe des rotateurs. Chacun est l’alternative de l’autre. Charge : modérée, 12–20 répétitions ; ajouter d’abord des répétitions, puis de la charge."
+        "fr": "Muscles travaillés : les deltoïdes postérieurs, qui ramènent le bras vers l’arrière au niveau de l’articulation de l’épaule, et la partie postérieure de la coiffe des rotateurs (sous-épineux et petit rond) dans la rotation externe finale. Serrer fortement les omoplates en fin de mouvement relève d’un autre exercice – pour le haut du dos –, pas de celui-ci. Pourquoi cette fin de mouvement : le bras à hauteur d’épaule, ramené en arrière et tourné vers l’extérieur, ressemble à l’abduction horizontale à plat ventre avec rotation externe complète, l’exercice qui a donné la plus forte activité du deltoïde postérieur parmi les sept mesurés par Reinold et al. (2004). Alternative : l’oiseau à la poulie travaille les mêmes deltoïdes postérieurs bras presque tendus et sans rotation, tandis que le face pull ajoute la coiffe des rotateurs. Chacun est l’alternative de l’autre. Charge : modérée, 12–20 répétitions ; ajouter d’abord des répétitions, puis de la charge."
       },
       "tempo": {
         "he": "2-0-1-1: משיכה של שנייה, החזקה של שנייה בסיום כשהשכמות עדיין קדימה, וחזרה של 2 שניות. ההחזקה מראה שהכתף האחורית והמסובבים החיצוניים סיימו את החזרה, ולא התנופה.",
@@ -3498,11 +3498,11 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "Standing on or in front of the pulley line. Near the T the cables barely pull; stand half a step behind it."
         ],
         "fr": [
-          "Serrer les omoplates en fin de mouvement. Une partie du mouvement passe aux rhomboïdes et au trapèze moyen, et les deltoïdes postérieurs se contractent moins ; garder les omoplates écartées et s’arrêter en T.",
-          "Transformer l’exercice en rowing. Plier les coudes et tirer vers l’arrière fait intervenir le grand dorsal et les biceps ; l’angle des coudes ne doit pas changer.",
+          "Omoplates qui se resserrent en fin de mouvement. Une partie du mouvement passe aux rhomboïdes et au trapèze moyen, et les deltoïdes postérieurs se contractent moins ; garder les omoplates écartées et s’arrêter en T.",
+          "Exercice qui se transforme en rowing. Plier les coudes et tirer vers l’arrière fait intervenir le grand dorsal et les biceps ; l’angle des coudes ne doit pas changer.",
           "Mains qui descendent vers les hanches. Le mouvement devient une extension de l’épaule et le grand dorsal entre en jeu ; garder les mains à hauteur des épaules.",
-          "Hausser les épaules vers les oreilles. Le trapèze supérieur prend le relais ; garder les épaules basses et alléger la charge.",
-          "Se placer sur la ligne des poulies ou devant. Près du T, les câbles ne tirent presque plus ; se placer un demi-pas en arrière."
+          "Haussement des épaules vers les oreilles. Le trapèze supérieur prend le relais ; garder les épaules basses et alléger la charge.",
+          "Position sur la ligne des poulies ou devant. Près du T, les câbles ne tirent presque plus ; se placer un demi-pas en arrière."
         ]
       },
       "breathing": {
@@ -3513,7 +3513,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
       "notes": {
         "he": "מה מאמנים: את הכתף האחורית, בפתיחה אופקית של הזרוע במפרק הכתף סביב שכמה שלא זזה. קירוב שכמות חזק בסוף הוא תרגיל אחר – לגב העליון – לא זה. אחיזה: כפות ידיים זו מול זו (אגודלים למעלה). במכונת פרפר הפוך, אחיזה כזו נתנה מעט יותר פעילות בכתף האחורית והרבה יותר באינפרספינטוס מאחיזה עליונה (Schoenfeld ועמיתיו 2013); במשיכת גומייה לצדדים דווקא אחיזה עליונה נתנה את הפעילות הגבוהה ביותר בכתף האחורית (Fukunaga ועמיתיו 2022). ההבדלים קטנים, אז לבחור את האחיזה שבה הכתפיים נשארות למטה והשכמות קדימה. כבלים מוצלבים: כל חזרה מתחילה כשהכתף האחורית מתוחה, ועמידה מאחורי קו הפולים שומרת על משיכה עד ה־T. חלופה: הפייס פול מוסיף סיבוב חיצוני ואת השרוול המסובב; כל אחד מהשניים הוא החלופה של השני.",
         "en": "What it trains: the rear delts, sweeping the arm out horizontally at the shoulder joint around a shoulder blade that stays still. Squeezing the shoulder blades together hard at the end is a different exercise – for the upper back – not this one. Grip: palms facing each other (thumbs up). On a reverse-fly machine this grip gave slightly more posterior-deltoid and clearly more infraspinatus activity than palms down (Schoenfeld et al. 2013); in band pull-aparts, palms down gave the most posterior-deltoid activity (Fukunaga et al. 2022). The differences are small, so pick the grip that keeps your shoulders down and your blades forward. Crossed cables: each rep starts with the rear delts stretched, and standing behind the pulley line keeps the pull on all the way to the T. Alternative: the face pull adds external rotation and the rotator cuff; each is the other's alternative.",
-        "fr": "Ce qu’il travaille : les deltoïdes postérieurs, qui ouvrent le bras à l’horizontale au niveau de l’articulation de l’épaule, autour d’une omoplate qui reste immobile. Serrer fortement les omoplates en fin de mouvement relève d’un autre exercice – pour le haut du dos –, pas de celui-ci. Prise : paumes face à face (pouces vers le haut). Sur une machine à oiseau, cette prise a donné un peu plus d’activité du deltoïde postérieur et nettement plus du sous-épineux que la prise paumes vers le bas (Schoenfeld et al. 2013) ; sur les écartés à l’élastique (band pull-apart), la prise paumes vers le bas donnait la plus forte activité du deltoïde postérieur (Fukunaga et al. 2022). Les différences sont faibles : choisir la prise qui permet de garder les épaules basses et les omoplates écartées. Câbles croisés : chaque répétition part avec les deltoïdes postérieurs étirés, et se placer derrière la ligne des poulies garde la tension jusqu’au T. Alternative : le face pull ajoute la rotation externe et la coiffe des rotateurs ; chacun est l’alternative de l’autre."
+        "fr": "Muscles travaillés : les deltoïdes postérieurs, qui ouvrent le bras à l’horizontale au niveau de l’articulation de l’épaule, autour d’une omoplate qui reste immobile. Serrer fortement les omoplates en fin de mouvement relève d’un autre exercice – pour le haut du dos –, pas de celui-ci. Prise : paumes face à face (pouces vers le haut). Sur une machine à oiseau, cette prise a donné un peu plus d’activité du deltoïde postérieur et nettement plus du sous-épineux que la prise paumes vers le bas (Schoenfeld et al. 2013) ; sur les écartés à l’élastique (band pull-apart), la prise paumes vers le bas donnait la plus forte activité du deltoïde postérieur (Fukunaga et al. 2022). Les différences sont faibles : choisir la prise qui permet de garder les épaules basses et les omoplates écartées. Câbles croisés : chaque répétition part avec les deltoïdes postérieurs étirés, et se placer derrière la ligne des poulies garde la tension jusqu’au T. Alternative : le face pull ajoute la rotation externe et la coiffe des rotateurs ; chacun est l’alternative de l’autre."
       },
       "tempo": {
         "he": "2-0-1-1: פתיחה של שנייה, החזקה של שנייה ב־T כשהשכמות עדיין קדימה, וחזרה של 2 שניות להצלבה. ההחזקה לא נותנת לתנופה לסיים את החזרה במקום השרירים הקטנים האלה.",
@@ -3886,9 +3886,9 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
       },
       "mistakes": {
         "he": [
-          "התקפלות מהירכיים עם גב ישר: מכופפי הירך (איליופסואס והישר הירכי) מזיזים את הגו, והבטן רק מחזיקה אותו קשיח. לעגל את הגב ולהשאיר את האגן במקום.",
+          "התקפלות מהירכיים עם גב ישר: כופפי הירך (איליופסואס והישר הירכי) מזיזים את הגו, והבטן רק מחזיקה אותו קשיח. לעגל את הגב ולהשאיר את האגן במקום.",
           "משיכה בידיות: משיכה שלהן מטה היא יישור כתף – הגב הרחב והחזה מזיזים את המשקל במקום הבטן. הזרועות נעולות ביחס לגו, והידיות זזות רק כי הגו מתגלגל.",
-          "משיכת הרגליים למעלה אל הגלילים: זו כפיפה בירך, והיא נותנת למכופפי הירך עוגן למשוך ממנו את הגו קדימה. הרגליים רפויות – הגלילים רק מחזיקים את האגן.",
+          "משיכת הרגליים למעלה אל הגלילים: זו כפיפה בירך, והיא נותנת לכופפי הירך עוגן למשוך ממנו את הגו קדימה. הרגליים רפויות – הגלילים רק מחזיקים את האגן.",
           "המשך התנועה אחרי שהגב כבר מעוגל עד הסוף: מעבר לנקודה הזו הגו רק נוטה מהירכיים. לעצור שם – הטווח של הבטן קצר.",
           "משיכת הראש קדימה: מעמיסה על הצוואר ולא מוסיפה עבודה לבטן. הראש בקו הגב העליון, סנטר מעט מכונס.",
           "קפיצה מהערימה: התנופה מתחילה את החזרה במקום הבטן. להתיישר ב־3 שניות ולעצור רגע לפני שהפלטות נוגעות."
@@ -3902,12 +3902,12 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "Bouncing off the stack. Momentum starts the rep instead of the abs; uncurl over 3 s and stop just before the plates touch."
         ],
         "fr": [
-          "Se plier aux hanches, dos plat. Les fléchisseurs de hanche (psoas-iliaque, droit fémoral) déplacent le tronc et les abdominaux ne font que le gainer ; arrondir le dos et garder le bassin immobile.",
-          "Tirer avec les poignées. Les tirer vers le bas, c’est une extension d’épaule : le grand dorsal et les pectoraux déplacent la charge à la place des abdominaux ; garder les bras solidaires du buste pour que les poignées ne bougent que parce que le tronc s’enroule.",
-          "Tirer les jambes vers le haut contre les rouleaux. C’est une flexion de hanche, qui donne aux fléchisseurs de hanche un point d’ancrage pour tirer le tronc vers l’avant ; garder les jambes relâchées – les rouleaux servent seulement à maintenir le bassin.",
-          "Continuer une fois le dos complètement enroulé. Au-delà, le tronc ne fait que basculer aux hanches ; s’arrêter là – l’amplitude des abdominaux est courte.",
-          "Tirer la tête vers l’avant. Cela sollicite la nuque sans ajouter de travail abdominal ; garder la tête dans le prolongement du haut du dos, menton légèrement rentré.",
-          "Rebondir sur la pile. L’élan lance la répétition à la place des abdominaux ; se dérouler en 3 s et s’arrêter juste avant que les plaques ne se touchent."
+          "Flexion aux hanches, dos plat. Les fléchisseurs de hanche (psoas-iliaque, droit fémoral) déplacent le tronc et les abdominaux ne font que le gainer ; arrondir le dos et garder le bassin immobile.",
+          "Bras qui tirent sur les poignées. Les tirer vers le bas, c’est une extension d’épaule : le grand dorsal et les pectoraux déplacent la charge à la place des abdominaux ; garder les bras solidaires du buste pour que les poignées ne bougent que parce que le tronc s’enroule.",
+          "Jambes qui tirent vers le haut contre les rouleaux. C’est une flexion de hanche, qui donne aux fléchisseurs de hanche un point d’ancrage pour tirer le tronc vers l’avant ; garder les jambes relâchées – les rouleaux servent seulement à maintenir le bassin.",
+          "Mouvement poursuivi une fois le dos complètement enroulé. Au-delà, le tronc ne fait que basculer aux hanches ; s’arrêter là – l’amplitude des abdominaux est courte.",
+          "Tête tirée vers l’avant. Cela sollicite la nuque sans ajouter de travail abdominal ; garder la tête dans le prolongement du haut du dos, menton légèrement rentré.",
+          "Rebond sur la pile. L’élan lance la répétition à la place des abdominaux ; se dérouler en 3 s et s’arrêter juste avant que les plaques ne se touchent."
         ]
       },
       "breathing": {
@@ -3916,7 +3916,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         "fr": "Expirer pendant tout l’enroulement et finir l’expiration en bas – vider les poumons abaisse les côtes et permet à la colonne de s’arrondir un peu plus (les abdominaux sont aussi les muscles de l’expiration forcée). Tenir la seconde en bas poumons vides, et inspirer en se déroulant."
       },
       "notes": {
-        "he": "מה עובד: הישר הבטני מחבר את בית החזה התחתון לעצם החיק, ולכן התפקיד שלו הוא לקרב ביניהם – כפיפה של עמוד השדרה. כפיפה בירך היא עבודה של מכופפי הירך: אצל Andersson ועמיתיו (1997) מכופפי הירך הופעלו חזק רק בתרגילים עם כפיפה בירך, ותמיכה ברגליים בכפיפות בטן מהירך הגבירה את הפעלתם – ולכן הרגליים נשארות פסיביות על הגלילים. מכונות: כרית חזה, ידיות מעל הראש או מושב מסתובב – העיקרון זהה: הציר באמצע הגו, האגן קבוע, הגב מתעגל. התקדמות: קודם חזרות עד 15 בביצוע נקי, ואז קפיצת המשקל הקטנה ביותר. כאב בגב התחתון: אם זה כאב ולא עייפות בבטן, להוריד משקל ולקצר את הטווח; אם הכאב נשאר – להחליף תרגיל.",
+        "he": "מה עובד: הישר הבטני מחבר את בית החזה התחתון לעצם החיק, ולכן התפקיד שלו הוא לקרב ביניהם – כפיפה של עמוד השדרה. כפיפה בירך היא עבודה של כופפי הירך: אצל Andersson ועמיתיו (1997) כופפי הירך הופעלו חזק רק בתרגילים עם כפיפה בירך, ותמיכה ברגליים בכפיפות בטן מהירך הגבירה את הפעלתם – ולכן הרגליים נשארות פסיביות על הגלילים. מכונות: כרית חזה, ידיות מעל הראש או מושב מסתובב – העיקרון זהה: הציר באמצע הגו, האגן קבוע, הגב מתעגל. התקדמות: קודם חזרות עד 15 בביצוע נקי, ואז קפיצת המשקל הקטנה ביותר. כאב בגב התחתון: אם זה כאב ולא עייפות בבטן, להוריד משקל ולקצר את הטווח; אם הכאב נשאר – להחליף תרגיל.",
         "en": "What works: the rectus abdominis joins the lower ribcage to the pubic bone, so its job is to bring them together – flexing the spine. Bending at the hip is the hip flexors' job: in Andersson et al. (1997) the hip flexors were highly active only in exercises with hip flexion, and supported legs raised their activity in hip-flexion sit-ups – the reason the legs stay passive on the rollers. Machines: chest pad, overhead handles or a rotating seat, the rule is the same – pivot at mid-trunk, pelvis still, back rounds. Progression: reps up to 15 with clean form, then the smallest weight step. Lower-back pain: if it is pain rather than ab fatigue, drop the weight and shorten the range; if it stays, swap the exercise.",
         "fr": "Muscles sollicités : le grand droit de l’abdomen relie le bas de la cage thoracique au pubis ; son rôle est donc de les rapprocher, c’est-à-dire de fléchir la colonne. Se plier à la hanche, c’est le travail des fléchisseurs de hanche : chez Andersson et al. (1997), ils n’étaient très actifs que dans les exercices comportant une flexion de hanche, et des jambes calées augmentaient leur activité lors des relevés de buste en flexion de hanche – d’où des jambes passives sur les rouleaux. Machines : appui pectoral, poignées au-dessus de la tête ou siège pivotant, la règle reste la même – axe au milieu du tronc, bassin immobile, dos qui s’arrondit. Progression : monter jusqu’à 15 répétitions propres, puis ajouter le plus petit palier de charge. Douleur lombaire : s’il s’agit d’une douleur et non de fatigue abdominale, alléger la charge et réduire l’amplitude ; si elle persiste, changer d’exercice."
       },
@@ -3939,7 +3939,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "fr": "Régler le siège : axe entre le bas des côtes et le nombril"
           },
           "detail": {
-            "he": "הציר הוא המפרק שסביבו הזרוע של המכונה מסתובבת, ולרוב הוא מסומן במדבקה. בכפיפת בטן עמוד השדרה מתכופף סביב אמצע הגו, וכשהציר בגובה הזה הזרוע נעה באותה קשת כמו הגו המתגלגל. ציר נמוך, בגובה הירכיים, מסובב את הגו סביב מפרק הירך – עבודה של מכופפי הירך; ציר גבוה מדי לוחץ את הכריות לגוף ומקצר את הטווח. בדיקה: בתחתית החזרה הידיות לא נלחצות לגוף ולא מתרחקות ממנו.",
+            "he": "הציר הוא המפרק שסביבו הזרוע של המכונה מסתובבת, ולרוב הוא מסומן במדבקה. בכפיפת בטן עמוד השדרה מתכופף סביב אמצע הגו, וכשהציר בגובה הזה הזרוע נעה באותה קשת כמו הגו המתגלגל. ציר נמוך, בגובה הירכיים, מסובב את הגו סביב מפרק הירך – עבודה של כופפי הירך; ציר גבוה מדי לוחץ את הכריות לגוף ומקצר את הטווח. בדיקה: בתחתית החזרה הידיות לא נלחצות לגוף ולא מתרחקות ממנו.",
             "en": "The pivot is the joint the machine's arm rotates around, often marked with a sticker. In a crunch the spine bends around the middle of the trunk, so with the pivot there the arm travels on the same arc as your curling trunk. A low pivot, at hip level, rotates the trunk around the hip joint – hip-flexor work; one set too high presses the pads into you and shortens the range. Self-check: at the bottom of the rep the handles neither dig into you nor pull away from you.",
             "fr": "L’axe est l’articulation autour de laquelle tourne le bras de la machine, souvent signalée par un autocollant. Dans un crunch, la colonne fléchit autour du milieu du tronc : avec l’axe à cette hauteur, le bras décrit le même arc de cercle que le tronc qui s’enroule. Un axe trop bas, au niveau des hanches, fait tourner le tronc autour de l’articulation de la hanche – du travail pour les fléchisseurs de hanche ; un axe trop haut enfonce les appuis dans le corps et réduit l’amplitude. Pour vérifier : en bas de la répétition, les poignées ne s’enfoncent pas dans le corps et ne s’en écartent pas non plus."
           },
@@ -3961,7 +3961,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "fr": "Assis au fond, jambes posées sur les rouleaux"
           },
           "detail": {
-            "he": "עצמות הישיבה על המושב, האגן והגב התחתון צמודים למשענת, ברכיים בכ־90°. הגלילים רק מונעים מהאגן להתרומם; משיכת הרגליים למעלה אל הגלילים היא כפיפה בירך, והיא נותנת למכופפי הירך עוגן למשוך ממנו את הגו קדימה. כל חזרה מתחילה בישיבה זקופה עם גב ניטרלי. בדיקה: השוקיים נחות על הגלילים בלי ללחוץ, והאגן לא מחליק קדימה במהלך הסט.",
+            "he": "עצמות הישיבה על המושב, האגן והגב התחתון צמודים למשענת, ברכיים בכ־90°. הגלילים רק מונעים מהאגן להתרומם; משיכת הרגליים למעלה אל הגלילים היא כפיפה בירך, והיא נותנת לכופפי הירך עוגן למשוך ממנו את הגו קדימה. כל חזרה מתחילה בישיבה זקופה עם גב ניטרלי. בדיקה: השוקיים נחות על הגלילים בלי ללחוץ, והאגן לא מחליק קדימה במהלך הסט.",
             "en": "Sit bones on the seat, pelvis and lower back against the pad, knees at about 90°. The rollers only stop the pelvis from lifting; pulling the legs up into them is hip flexion and gives the hip flexors an anchor to pull the trunk forward from. Start every rep sitting tall with a neutral back. Self-check: the shins rest on the rollers without pressing, and the pelvis doesn't slide forward during the set.",
             "fr": "Ischions sur le siège, bassin et bas du dos contre le dossier, genoux à 90° environ. Les rouleaux empêchent seulement le bassin de se soulever ; tirer les jambes vers le haut contre eux, c’est une flexion de hanche, qui donne aux fléchisseurs de hanche un point d’ancrage pour tirer le tronc vers l’avant. Commencer chaque répétition assis bien droit, dos neutre. Pour vérifier : les tibias reposent sur les rouleaux sans appuyer, et le bassin ne glisse pas vers l’avant pendant la série."
           },
@@ -4027,7 +4027,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "fr": "Arrondir le dos – bassin fixe, sans se plier aux hanches"
           },
           "detail": {
-            "he": "כפיפת בטן היא גלגול של עמוד השדרה, לא קידה מהירכיים. כשהגב נשאר ישר והגו נוטה קדימה מהירכיים, מכופפי הירך (איליופסואס והישר הירכי) מזיזים את הגו, והבטן רק מחזיקה אותו קשיח. האגן יכול להתגלגל מעט לאחור יחד עם הגב, אבל לא נוטה קדימה על הירכיים. בדיקה: עצמות הישיבה נטועות במושב, והגב בתחתית מעוגל בבירור.",
+            "he": "כפיפת בטן היא גלגול של עמוד השדרה, לא קידה מהירכיים. כשהגב נשאר ישר והגו נוטה קדימה מהירכיים, כופפי הירך (איליופסואס והישר הירכי) מזיזים את הגו, והבטן רק מחזיקה אותו קשיח. האגן יכול להתגלגל מעט לאחור יחד עם הגב, אבל לא נוטה קדימה על הירכיים. בדיקה: עצמות הישיבה נטועות במושב, והגב בתחתית מעוגל בבירור.",
             "en": "A crunch is a curl of the spine, not a bow from the hips. With a flat back tipping forward at the hips, the hip flexors (iliopsoas, rectus femoris) move the trunk and the abs only hold it stiff. The pelvis may roll back slightly with the curl, but it never tips forward over the thighs. Self-check: the sit bones stay planted on the seat and the back is clearly rounded at the bottom.",
             "fr": "Un crunch est un enroulement de la colonne, pas une révérence à partir des hanches. Dos plat et tronc qui bascule vers l’avant à partir des hanches, ce sont les fléchisseurs de hanche (psoas-iliaque, droit fémoral) qui déplacent le tronc, et les abdominaux ne font que le gainer. Le bassin peut rouler légèrement vers l’arrière avec l’enroulement, mais il ne bascule jamais vers l’avant par-dessus les cuisses. Pour vérifier : les ischions restent plantés dans le siège et le dos est nettement arrondi en bas."
           }
@@ -4321,7 +4321,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         "fr": [
           "Demi-répétitions en bas ou en haut. Sans suspension complète, le grand dorsal saute la partie étirée de l’amplitude, et sans le menton au-dessus de la barre, c’est la fin de l’amplitude qui manque ; démarrer chaque répétition depuis une suspension immobile et la terminer menton au-dessus de la barre.",
           "Kipping, battements de jambes ou balancement. Le mouvement des hanches et des jambes crée un élan qui soulève le corps à la place du dos ; garder les angles des hanches et des genoux fixes, et ajouter de l’assistance si une répétition exige de se balancer.",
-          "Tendre le menton vers la barre. Le menton passe la barre sans que le corps monte, et la nuque part en extension sous charge ; garder la tête dans l’alignement du tronc et amener la poitrine vers la barre.",
+          "Menton tendu vers la barre. Le menton passe la barre sans que le corps monte, et la nuque part en extension sous charge ; garder la tête dans l’alignement du tronc et amener la poitrine vers la barre.",
           "Épaules aux oreilles pendant toute la traction. Les omoplates ne s’abaissent jamais, les coudes n’atteignent jamais les côtes et le haut de l’amplitude est perdu ; commencer chaque répétition en abaissant les omoplates.",
           "Une prise très large. Elle réduit l’amplitude, et dans une étude cinématique, les tractions prise large faisaient bouger l’omoplate selon un schéma associé au risque de conflit sous-acromial ; revenir à 1,2–1,5 × la largeur des épaules."
         ]
@@ -4767,11 +4767,11 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "Pulling high to the chest with flared elbows. The arm moves in horizontal abduction and the work shifts to the rear delts and traps; with the V-handle, pull to the upper abdomen with the elbows close."
         ],
         "fr": [
-          "Balancer le buste et se coucher en arrière. L’élan venu des hanches déplace la charge à la place du dos, et le bas du dos encaisse ; le buste revient à la verticale et pas au-delà, et si une répétition oblige à se pencher en arrière, alléger la charge.",
-          "Arrondir le bas du dos pour aller chercher plus loin. L’étirement passe des muscles à la colonne, tirée en flexion sous charge ; l’allonge vient des omoplates, sans que le dos se courbe.",
+          "Buste qui se balance et se couche en arrière. L’élan venu des hanches déplace la charge à la place du dos, et le bas du dos encaisse ; le buste revient à la verticale et pas au-delà, et si une répétition oblige à se pencher en arrière, alléger la charge.",
+          "Bas du dos arrondi pour aller chercher plus loin. L’étirement passe des muscles à la colonne, tirée en flexion sous charge ; l’allonge vient des omoplates, sans que le dos se courbe.",
           "Épaules qui montent aux oreilles pendant le tirage. Les omoplates s’élèvent au lieu de reculer, et le trapèze supérieur prend une partie du travail ; finir omoplates serrées et abaissées.",
           "Bras jamais tendus à l’avant. Sans étirement complet, les omoplates ne glissent jamais vers l’avant et le grand dorsal n’atteint jamais sa position allongée ; revenir bras tendus et omoplates en avant à chaque répétition.",
-          "Tirer haut vers la poitrine, coudes ouverts. Le bras travaille en abduction horizontale et le travail passe aux deltoïdes postérieurs et aux trapèzes ; avec le triangle, tirer vers le haut de l’abdomen, coudes près du corps."
+          "Tirage haut vers la poitrine, coudes ouverts. Le bras travaille en abduction horizontale et le travail passe aux deltoïdes postérieurs et aux trapèzes ; avec le triangle, tirer vers le haut de l’abdomen, coudes près du corps."
         ]
       },
       "breathing": {
@@ -5251,8 +5251,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "Épaules qui décollent du dossier. Les omoplates glissent vers l’avant et les bras suivent : les deltoïdes antérieurs aident et l’étirement de la longue portion est perdu ; garder les omoplates et la tête contre le dossier.",
           "Coudes qui avancent. La flexion de l’épaule raccourcit la longue portion et fait intervenir les deltoïdes antérieurs ; garder les bras verticaux.",
           "Paumes qui reviennent en prise marteau. Le biceps perd sa fonction de supination et travaille moins ; garder les paumes en supination complète jusqu’en haut.",
-          "Arrêter la descente à mi-chemin. On saute l’étirement, qui est la raison d’être du dossier incliné ; descendre jusqu’aux coudes tendus.",
-          "Enrouler les poignets en haut. Cela rapproche l’haltère du coude et confie la fin du mouvement aux avant-bras ; garder les poignets droits."
+          "Descente arrêtée à mi-chemin. On saute l’étirement, qui est la raison d’être du dossier incliné ; descendre jusqu’aux coudes tendus.",
+          "Poignets enroulés en haut. Cela rapproche l’haltère du coude et confie la fin du mouvement aux avant-bras ; garder les poignets droits."
         ]
       },
       "breathing": {
@@ -5654,10 +5654,10 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         ],
         "fr": [
           "Dossier trop incliné (45° ou moins). C’est un autre exercice, avec un étirement bien plus fort à l’avant de l’épaule ; le régler à environ 65°.",
-          "Décoller les épaules du dossier ou balancer le buste. Les deltoïdes antérieurs et l’élan soulèvent à la place des fléchisseurs du coude ; garder les omoplates et la tête contre le dossier, et alléger la charge.",
+          "Épaules qui décollent du dossier ou buste qui se balance. Les deltoïdes antérieurs et l’élan soulèvent à la place des fléchisseurs du coude ; garder les omoplates et la tête contre le dossier, et alléger la charge.",
           "Coudes qui partent vers l’avant. La flexion de l’épaule confie la fin du mouvement aux deltoïdes antérieurs ; garder les bras verticaux.",
-          "Tourner les paumes vers le haut en cours de répétition. Cela en fait un curl classique ; garder les pouces vers le haut et les avant-bras sans rotation.",
-          "Casser le poignet ou faire basculer l’haltère. Les derniers centimètres deviennent un mouvement du poignet au lieu d’une flexion du coude ; garder la poignée à angle droit avec l’avant-bras.",
+          "Paumes qui tournent vers le haut en cours de répétition. Cela en fait un curl classique ; garder les pouces vers le haut et les avant-bras sans rotation.",
+          "Poignet cassé ou haltère qui bascule. Les derniers centimètres deviennent un mouvement du poignet au lieu d’une flexion du coude ; garder la poignée à angle droit avec l’avant-bras.",
           "Répétitions courtes qui n’atteignent jamais les coudes tendus. Elles sautent la partie étirée de l’amplitude ; descendre jusqu’aux coudes tendus à chaque répétition."
         ]
       },
@@ -6063,9 +6063,9 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "Siège à la mauvaise hauteur. Trop bas, les épaules montent pour passer par-dessus le pupitre ; trop haut, on se penche par-dessus et les coudes glissent au-delà de l’axe ; le régler pour que les aisselles reposent sur le bord supérieur.",
           "Coudes décalés par rapport à l’axe. La poignée glisse dans les mains et la résistance ne correspond plus à l’angle du coude ; se décaler sur le siège jusqu’à aligner l’articulation des coudes avec l’axe.",
           "Coudes qui décollent du pupitre en haut. C’est une flexion de l’épaule : les deltoïdes antérieurs aident et les avant-bras dépassent la verticale trop tôt ; garder l’arrière des bras sur le pupitre.",
-          "Hausser les épaules ou se pencher en arrière pour finir une répétition. Les trapèzes supérieurs et le dos terminent la répétition à la place des fléchisseurs du coude ; alléger la charge et garder les épaules basses.",
-          "Sauter le bas de l’amplitude. Les demi-répétitions en haut manquent la partie étirée, celle où le bas du biceps a le plus progressé (Pedrosa 2023) ; descendre jusqu’au coude presque tendu à chaque répétition.",
-          "Se laisser tomber coude verrouillé. Cela charge d’un coup l’articulation et le biceps étiré ; ralentir sur la fin et s’arrêter 5–10° avant le verrouillage."
+          "Épaules haussées ou buste penché en arrière pour finir une répétition. Les trapèzes supérieurs et le dos terminent la répétition à la place des fléchisseurs du coude ; alléger la charge et garder les épaules basses.",
+          "Bas de l’amplitude escamoté. Les demi-répétitions en haut manquent la partie étirée, celle où le bas du biceps a le plus progressé (Pedrosa 2023) ; descendre jusqu’au coude presque tendu à chaque répétition.",
+          "Descente lâchée jusqu’au coude verrouillé. Cela charge d’un coup l’articulation et le biceps étiré ; ralentir sur la fin et s’arrêter 5–10° avant le verrouillage."
         ]
       },
       "breathing": {
@@ -6454,11 +6454,11 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "Pushing on the knees with your hands. The hands finish the rep instead of the legs and press unevenly on the knees; keep them on the handles – if you need help, the set is over."
         ],
         "fr": [
-          "Descendre jusqu’à ce que le bassin décolle du dossier. Les hanches arrivent en fin d’amplitude, le bassin bascule en rétroversion et le bas du dos s’arrondit sous toute la charge du chariot ; s’arrêter juste avant – des pieds un peu plus écartés, pointes ouvertes, ou un dossier plus incliné donnent plus de marge aux hanches.",
-          "Verrouiller ou claquer les genoux en haut. Le chariot repose alors sur l’articulation, et un verrouillage brutal sous une lourde charge peut pousser le genou en hyperextension ; s’arrêter à environ 10° du verrouillage.",
-          "Laisser les genoux rentrer pendant la poussée. Le genou subit alors une torsion ; alléger la charge et pousser genoux dans l’axe des orteils.",
-          "Décoller les talons en bas. La pression passe sur l’avant-pied et le genou part vers l’avant ; placer les pieds un peu plus haut sur la plateforme ou réduire l’amplitude.",
-          "Pousser sur les genoux avec les mains. Ce sont les mains qui finissent la répétition à la place des jambes, en appuyant de façon inégale sur les genoux ; garder les mains sur les poignées – si vous avez besoin d’aide, la série est terminée."
+          "Descente jusqu’à ce que le bassin décolle du dossier. Les hanches arrivent en fin d’amplitude, le bassin bascule en rétroversion et le bas du dos s’arrondit sous toute la charge du chariot ; s’arrêter juste avant – des pieds un peu plus écartés, pointes ouvertes, ou un dossier plus incliné donnent plus de marge aux hanches.",
+          "Genoux verrouillés ou claqués en haut. Le chariot repose alors sur l’articulation, et un verrouillage brutal sous une lourde charge peut pousser le genou en hyperextension ; s’arrêter à environ 10° du verrouillage.",
+          "Genoux qui rentrent pendant la poussée. Le genou subit alors une torsion ; alléger la charge et pousser genoux dans l’axe des orteils.",
+          "Talons qui décollent en bas. La pression passe sur l’avant-pied et le genou part vers l’avant ; placer les pieds un peu plus haut sur la plateforme ou réduire l’amplitude.",
+          "Mains qui poussent sur les genoux. Ce sont les mains qui finissent la répétition à la place des jambes, en appuyant de façon inégale sur les genoux ; garder les mains sur les poignées – si vous avez besoin d’aide, la série est terminée."
         ]
       },
       "breathing": {
@@ -6881,11 +6881,11 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "Taking the feet off before locking the safeties. The unlocked sled comes down onto you; lock the safety handles while the knees are still straight, then get out."
         ],
         "fr": [
-          "Rebondir en bas. C’est l’élasticité du tendon d’Achille qui soulève la charge à la place du muscle, précisément dans la phase d’étirement ; marquer une pause de 1–2 s en étirement.",
+          "Rebond en position basse. C’est l’élasticité du tendon d’Achille qui soulève la charge à la place du muscle, précisément dans la phase d’étirement ; marquer une pause de 1–2 s en étirement.",
           "Des répétitions courtes et rapides dans la moitié haute seulement. C’est cette moitié qui a le moins développé le muscle ; descendre jusqu’à l’étirement complet à chaque répétition.",
-          "Fléchir et tendre les genoux. Les quadriceps déplacent le chariot pendant que le gastrocnémien se raccourcit et travaille moins ; garder le même angle de genou pendant toute la série et alléger la charge.",
+          "Genoux qui se fléchissent et se tendent. Les quadriceps déplacent le chariot pendant que le gastrocnémien se raccourcit et travaille moins ; garder le même angle de genou pendant toute la série et alléger la charge.",
           "Seulement les orteils sur le bord. Sous la charge, le pied peut glisser et le chariot redescend ; placer l’avant-pied sur le bord et porter des chaussures qui accrochent.",
-          "Retirer les pieds avant de verrouiller les sécurités. Le chariot déverrouillé redescend sur vous ; verrouiller les poignées de sécurité tant que les genoux sont encore tendus, puis sortir."
+          "Pieds retirés avant le verrouillage des sécurités. Le chariot déverrouillé redescend sur vous ; verrouiller les poignées de sécurité tant que les genoux sont encore tendus, puis sortir."
         ]
       },
       "breathing": {
@@ -7168,7 +7168,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
     "name": {
       "he": "פשיטת ברכיים במכונה",
       "en": "Leg Extension",
-      "fr": "Extension des jambes à la machine"
+      "fr": "Leg extension"
     },
     "aliases": {
       "he": [
@@ -7282,8 +7282,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "Partial reps that never bend the knee past ~45°. They skip the lower, lengthened part of the range, which built more muscle; lower to at least 90°."
         ],
         "fr": [
-          "Lancer la charge d’un coup de pied et la laisser retomber. L’élan fait le haut de la répétition et le muscle travaille peu à la descente ; monter sous contrôle, tenir une seconde et redescendre en 3 s.",
-          "Décoller les hanches ou pencher le buste en avant sur les répétitions difficiles. Le genou s’écarte de l’axe, et pencher le buste raccourcit le droit fémoral et le soulage du travail ; alléger la charge et garder le dos et les hanches en appui.",
+          "Charge lancée d’un coup de pied et qui retombe. L’élan fait le haut de la répétition et le muscle travaille peu à la descente ; monter sous contrôle, tenir une seconde et redescendre en 3 s.",
+          "Hanches qui décollent ou buste qui se penche en avant sur les répétitions difficiles. Le genou s’écarte de l’axe, et pencher le buste raccourcit le droit fémoral et le soulage du travail ; alléger la charge et garder le dos et les hanches en appui.",
           "Genou mal aligné sur l’axe. Le boudin glisse le long du tibia, la résistance varie au fil de l’amplitude et le genou subit des contraintes inutiles ; déplacer le dossier jusqu’à ce que le genou soit face au point de repère.",
           "Des répétitions partielles qui ne fléchissent jamais le genou au-delà de ~45°. Elles sautent la partie basse de l’amplitude, en allongement, celle qui a le plus développé le muscle ; redescendre jusqu’à au moins 90°."
         ]
@@ -7692,10 +7692,10 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         ],
         "fr": [
           "Fesses qui glissent vers l’avant ou buste qui bascule en arrière. La hanche s’étend, les ischio-jambiers se raccourcissent et perdent l’avantage de la position assise, et le genou quitte l’axe ; alléger la charge et s’asseoir bien au fond.",
-          "Se pencher en avant le dos rond. Le bassin bascule en arrière et n’ajoute aucune flexion de hanche, donc l’étirement n’augmente pas ; se pencher depuis les hanches, bas du dos neutre.",
-          "S’arrêter avant l’extension complète des genoux. On saute la partie de l’amplitude en allongement, la raison même de choisir le leg curl assis ; revenir genoux tendus ou presque.",
+          "Buste penché en avant, dos rond. Le bassin bascule en arrière et n’ajoute aucune flexion de hanche, donc l’étirement n’augmente pas ; se pencher depuis les hanches, bas du dos neutre.",
+          "Arrêt avant l’extension complète des genoux. On saute la partie de l’amplitude en allongement, la raison même de choisir le leg curl assis ; revenir genoux tendus ou presque.",
           "Boudin de cuisses desserré. Les cuisses se soulèvent pendant la flexion et le mouvement ne se fait plus uniquement au genou ; le serrer jusqu’à supprimer tout jeu au-dessus des genoux.",
-          "Tirer sur les poignées et balancer le buste. La charge bouge sans les ischio-jambiers ; les poignées servent seulement à se stabiliser, donc alléger la charge."
+          "Traction sur les poignées et balancement du buste. La charge bouge sans les ischio-jambiers ; les poignées servent seulement à se stabiliser, donc alléger la charge."
         ]
       },
       "breathing": {
@@ -8114,10 +8114,10 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         ],
         "fr": [
           "Fesses qui montent et bas du dos qui se cambre. La hanche fléchit, ce qui allonge les ischio-jambiers en haut et facilite la fin du mouvement, et le bas du dos encaisse la charge ; alléger la charge et plaquer l’avant du bassin contre le banc.",
-          "Lancer la charge d’un coup et la laisser retomber. C’est l’élan qui la soulève, pas les ischio-jambiers ; tenir 1 s en haut et redescendre en 3 s.",
+          "Charge lancée d’un coup et qui retombe. C’est l’élan qui la soulève, pas les ischio-jambiers ; tenir 1 s en haut et redescendre en 3 s.",
           "Genoux sur le banc. Les rotules sont comprimées et le genou n’est plus sur l’axe ; reculer sur le banc jusqu’à ce que les rotules soient libres.",
           "Des demi-répétitions avec trop de charge. S’arrêter à 90° saute la position raccourcie, s’arrêter avant l’extension des genoux saute la position allongée ; prendre moins lourd et travailler sur toute l’amplitude.",
-          "Changer de position de cheville en cours de série. La force change et les chiffres ne sont plus comparables ; garder une seule position pendant toute la série."
+          "Changement de position de cheville en cours de série. La force change et les chiffres ne sont plus comparables ; garder une seule position pendant toute la série."
         ]
       },
       "breathing": {
@@ -8418,7 +8418,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
     "name": {
       "he": "הרחקת ירכיים במכונה",
       "en": "Seated Hip Abduction",
-      "fr": "Abduction des hanches à la machine"
+      "fr": "Abducteurs à la machine"
     },
     "aliases": {
       "he": [
@@ -8537,11 +8537,11 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "Feeling it mostly at the front of the hip, below the hip bone. The TFL is taking a big share of the work; try the forward-lean version."
         ],
         "fr": [
-          "Balancer le buste d’avant en arrière. L’élan écarte les jambes à la place des fessiers ; alléger la charge et fixer l’angle du buste.",
-          "Soulever les fesses ou basculer le bassin en fin de mouvement. Les derniers centimètres viennent du bassin, pas de l’articulation de la hanche ; s’arrêter là où le bassin est encore immobile.",
+          "Balancement du buste d’avant en arrière. L’élan écarte les jambes à la place des fessiers ; alléger la charge et fixer l’angle du buste.",
+          "Fesses qui se soulèvent ou bassin qui bascule en fin de mouvement. Les derniers centimètres viennent du bassin, pas de l’articulation de la hanche ; s’arrêter là où le bassin est encore immobile.",
           "Des demi-répétitions avec trop de charge. L’amplitude est coupée avant la position raccourcie des abducteurs ; prendre moins lourd et travailler sur toute l’amplitude.",
-          "Laisser claquer la pile entre les répétitions. Les muscles sont déchargés à chaque répétition ; revenir en 2 s et s’arrêter juste avant la pile.",
-          "Sentir le travail surtout à l’avant de la hanche, juste sous l’os du bassin. Le TFL prend une grosse part du travail ; essayer la variante penchée en avant."
+          "Pile qui claque entre les répétitions. Les muscles sont déchargés à chaque répétition ; revenir en 2 s et s’arrêter juste avant la pile.",
+          "Travail ressenti surtout à l’avant de la hanche, juste sous l’os du bassin. Le TFL prend une grosse part du travail ; essayer la variante penchée en avant."
         ]
       },
       "breathing": {
@@ -8552,7 +8552,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
       "notes": {
         "he": "מה עובד: הגלוטאוס מדיוס והגלוטאוס מינימוס, החלק העליון של הישבן הגדול, וה־TFL כעוזר. ב־EMG החלק העליון של הישבן הגדול פעיל יותר מהתחתון בתנועות של הרחקה וסיבוב חיצוני (Selkowitz 2016), ובאימון של 10 שבועות הרחקה בכבל בעמידה הגדילה בעיקר את החלק העליון שלו. מכונה מול תרגילים אחרים: במכונה היחס בין הגלוטאוס מדיוס ל־TFL היה גבוה יותר מאשר בהרחקה בשכיבה על הצד ובקלאמשל. זקוף או בהטיה: בישיבה זקופה (ירך ב־90°) פעילות הגלוטאוס מדיוס גבוהה; בהטיה קדימה עד ירך ב־135° פעילות ה־TFL ירדה והגלוטאוס מדיוס כמעט לא השתנה. הישבן הגדול לא נמדד במחקר הזה, ולכן לא הוכח שההטיה מדגישה את 'הישבן העליון'. התקדמות: 12–20 חזרות, מתאים כתרגיל סיום.",
         "en": "What works: the gluteus medius and minimus, the upper gluteus maximus, and the TFL as a helper. On EMG the upper gluteus maximus is more active than the lower part in abduction and external-rotation tasks (Selkowitz 2016), and 10 weeks of standing cable abduction grew mainly its upper part. Machine vs other exercises: the machine gave a higher gluteus medius to TFL ratio than side-lying abduction and the clamshell. Upright or leaning: seated upright (hip at 90°) keeps gluteus medius activity high; leaning forward to a 135° hip angle cut TFL activity while the gluteus medius barely changed. The gluteus maximus wasn't measured in that study, so the lean is not proven to bias the 'upper glutes'. Progression: 12–20 reps, a good finisher.",
-        "fr": "Ce qui travaille : le moyen et le petit fessier, la partie haute du grand fessier, et le TFL (tenseur du fascia lata) en appoint. À l’EMG, la partie haute du grand fessier est plus active que la partie basse dans les tâches d’abduction et de rotation externe (Selkowitz 2016), et 10 semaines d’abduction debout à la poulie ont surtout développé sa partie haute. Machine ou autres exercices : la machine a donné un meilleur rapport moyen fessier / TFL que l’abduction en décubitus latéral et le clamshell. Droit ou penché : assis droit (hanche à 90°), l’activité du moyen fessier reste élevée ; se pencher en avant jusqu’à un angle de hanche de 135° a réduit l’activité du TFL alors que le moyen fessier n’a presque pas changé. Le grand fessier n’a pas été mesuré dans cette étude : il n’est donc pas prouvé que la position penchée cible le « haut des fessiers ». Progression : 12–20 répétitions, un bon exercice de fin de séance."
+        "fr": "Muscles travaillés : le moyen et le petit fessier, la partie haute du grand fessier, et le TFL (tenseur du fascia lata) en appoint. À l’EMG, la partie haute du grand fessier est plus active que la partie basse dans les tâches d’abduction et de rotation externe (Selkowitz 2016), et 10 semaines d’abduction debout à la poulie ont surtout développé sa partie haute. Machine ou autres exercices : la machine a donné un meilleur rapport moyen fessier / TFL que l’abduction en décubitus latéral et le clamshell. Droit ou penché : assis droit (hanche à 90°), l’activité du moyen fessier reste élevée ; se pencher en avant jusqu’à un angle de hanche de 135° a réduit l’activité du TFL alors que le moyen fessier n’a presque pas changé. Le grand fessier n’a pas été mesuré dans cette étude : il n’est donc pas prouvé que la position penchée cible le « haut des fessiers ». Progression : 12–20 répétitions, un bon exercice de fin de séance."
       },
       "tempo": {
         "he": "2-0-1-1: 2 שניות חזרה, בלי עצירה בהתחלה, שנייה פתיחה ושנייה החזקה בפתיחה המלאה – ההחזקה נמצאת בנקודה שבה המרחיקים הכי מקוצרים, החלק שתנופה הייתה מסיימת במקומם.",
@@ -8808,7 +8808,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
     "name": {
       "he": "קירוב ירכיים במכונה",
       "en": "Seated Hip Adduction",
-      "fr": "Adduction des hanches à la machine"
+      "fr": "Adducteurs à la machine"
     },
     "aliases": {
       "he": [
@@ -8922,11 +8922,11 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "Rocking the torso. Momentum closes the legs; keep the torso fixed and the hands on the handles."
         ],
         "fr": [
-          "Partir trop écarté avec une lourde charge. Les adducteurs sont chargés en fin d’amplitude sans contrôle, et le bassin glisse du dossier pour gagner de l’amplitude ; réduire l’écartement de départ.",
-          "Laisser les coussins s’ouvrir brutalement. Un allongement rapide contre une contraction intense est le mécanisme typique de la blessure aiguë des adducteurs ; prendre 3 s pour ouvrir.",
-          "Rebondir en sortie d’étirement. C’est le retour élastique du tendon qui lance la fermeture à la place du muscle ; marquer une pause de 1 s en étirement.",
+          "Départ trop écarté avec une lourde charge. Les adducteurs sont chargés en fin d’amplitude sans contrôle, et le bassin glisse du dossier pour gagner de l’amplitude ; réduire l’écartement de départ.",
+          "Coussins qui s’ouvrent brutalement. Un allongement rapide contre une contraction intense est le mécanisme typique de la blessure aiguë des adducteurs ; prendre 3 s pour ouvrir.",
+          "Rebond en sortie d’étirement. C’est le retour élastique du tendon qui lance la fermeture à la place du muscle ; marquer une pause de 1 s en étirement.",
           "Hanches qui glissent vers l’avant ou bas du dos qui décolle du dossier. L’amplitude ne se fait plus à la hanche et l’étirement diminue ; s’asseoir au fond et alléger la charge.",
-          "Balancer le buste. L’élan referme les jambes ; garder le buste immobile et les mains sur les poignées."
+          "Balancement du buste. L’élan referme les jambes ; garder le buste immobile et les mains sur les poignées."
         ]
       },
       "breathing": {
@@ -8937,7 +8937,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
       "notes": {
         "he": "מה עובד: קבוצת המקרבים – המקרב הארוך, הקצר והגדול, הפקטינאוס והגרציליס. החלק האחורי של המקרב הגדול הוא גם פושט ירך, ולכן בישיבה, כשהירך כפופה, הוא עובד במצב מוארך יותר. גם סקוואט עמוק מגדיל את המקרבים יותר מחצי סקוואט; המכונה מוסיפה קירוב ישיר. מניעת פציעה: אצל שחקני הוקי מקצועניים, כוח קירוב של פחות מ־80% מכוח ההרחקה היה קשור לסיכון גבוה פי 17 למתיחה במקרבים – סיבה לאמן את שני הכיוונים. התקדמות: 12–15 חזרות; קודם להרחיב את הטווח ואחר כך להוסיף משקל, לא באותו אימון.",
         "en": "What works: the adductor group – adductor longus, brevis and magnus, pectineus and gracilis. The rear part of the adductor magnus is also a hip extensor, so with the hip bent in this seated position it works at a longer length. Deep squats also grow the adductors more than half squats; the machine adds direct adduction. Injury prevention: in professional ice hockey players, adduction strength below 80% of abduction strength went with a 17-fold higher risk of an adductor strain – a reason to train both directions. Progression: 12–15 reps; widen the range first and add weight later, not in the same session.",
-        "fr": "Ce qui travaille : le groupe des adducteurs – long, court et grand adducteur, pectiné et gracile. La partie postérieure du grand adducteur est aussi extenseur de la hanche : hanche fléchie, dans cette position assise, elle travaille donc en position plus allongée. Les squats profonds développent aussi davantage les adducteurs que les demi-squats ; la machine ajoute une adduction directe. Prévention des blessures : chez des joueurs de hockey sur glace professionnels, une force d’adduction inférieure à 80 % de la force d’abduction allait de pair avec un risque 17 fois plus élevé de lésion des adducteurs – une raison de travailler les deux directions. Progression : 12–15 répétitions ; élargir d’abord l’amplitude et augmenter la charge ensuite, pas dans la même séance."
+        "fr": "Muscles travaillés : le groupe des adducteurs – long, court et grand adducteur, pectiné et gracile. La partie postérieure du grand adducteur est aussi extenseur de la hanche : hanche fléchie, dans cette position assise, elle travaille donc en position plus allongée. Les squats profonds développent aussi davantage les adducteurs que les demi-squats ; la machine ajoute une adduction directe. Prévention des blessures : chez des joueurs de hockey sur glace professionnels, une force d’adduction inférieure à 80 % de la force d’abduction allait de pair avec un risque 17 fois plus élevé de lésion des adducteurs – une raison de travailler les deux directions. Progression : 12–15 répétitions ; élargir d’abord l’amplitude et augmenter la charge ensuite, pas dans la même séance."
       },
       "tempo": {
         "he": "3-1-1-1: 3 שניות פתיחה, שנייה עצירה במתיחה, שנייה סגירה ושנייה החזקה – פתיחה איטית ועצירה מעמיסות על המקרבים במצב מוארך, בלי מתיחה מהירה ובלי הקפצה.",
@@ -9191,7 +9191,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
     "name": {
       "he": "פשיטת גב בספסל 45°",
       "en": "45° Back Extension",
-      "fr": "Extension au banc à lombaires à 45°"
+      "fr": "Extension lombaire au banc à 45°"
     },
     "aliases": {
       "he": [
@@ -9316,9 +9316,9 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         "fr": [
           "Coussin trop haut (sur le ventre ou les os du bassin). La hanche est bloquée et le mouvement ne peut venir que de la flexion de la colonne – les lombaires déplacent la charge et les fessiers et ischio-jambiers perdent de l’amplitude ; descendre le coussin juste sous le pli de l’aine.",
           "Dos qui s’arrondit en bas. Au-delà de la limite des ischio-jambiers, la profondeur supplémentaire vient de la flexion de la colonne, pas de celle de la hanche ; s’arrêter quand le bassin cesse de basculer.",
-          "Cambrer au-delà de l’alignement en haut. La hanche y est déjà en extension complète : monter plus haut, c’est une hyperextension lombaire qui comprime les petites articulations entre les vertèbres ; s’arrêter à l’alignement.",
-          "Prendre de l’élan. Rebondir en bas et remonter d’un coup charge la colonne aux deux extrémités du mouvement ; garder un tempo régulier, avec une pause en bas et un maintien en haut.",
-          "Relever la tête pour regarder devant. La nuque se cambre et entraîne généralement le bas du dos dans la même cambrure ; garder le menton légèrement rentré et le regard au sol."
+          "Cambrure au-delà de l’alignement en haut. La hanche y est déjà en extension complète : monter plus haut, c’est une hyperextension lombaire qui comprime les petites articulations entre les vertèbres ; s’arrêter à l’alignement.",
+          "Mouvement porté par l’élan. Rebondir en bas et remonter d’un coup charge la colonne aux deux extrémités du mouvement ; garder un tempo régulier, avec une pause en bas et un maintien en haut.",
+          "Tête relevée pour regarder devant. La nuque se cambre et entraîne généralement le bas du dos dans la même cambrure ; garder le menton légèrement rentré et le regard au sol."
         ]
       },
       "breathing": {
@@ -9329,7 +9329,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
       "notes": {
         "he": "מה התרגיל מאמן: כאן זו פשיטת ירך עם גב ניטרלי – הישבן והירך האחורית מזיזים את המשקל, ושרירי הגב התחתון מחזיקים את עמוד השדרה בלי לשנות אורך. בביצוע כזה ספסל ה־45° הפעיל את הישבן יותר ממכונת פשיטת גב בישיבה ואת הדו־ראשי של הירך יותר מ־RDL (Andersen 2021), ו־10 שבועות שלו עם משקל הגדילו את הראש הארוך של הדו־ראשי יותר מכפיפה נורדית (Bourne 2017). תרגיל אחר: גלגול הגב למטה ובחזרה מעל כרית גבוהה יותר מאמן את שרירי הגב התחתון בטווח, במשקל קל. כפות רגליים: פתיחה החוצה הורידה את הפעילות בגב התחתון, וקשת מודגשת בגב התחתון העלתה אותה (Mayer 2002). תוספת משקל: פלטה צמודה לחזה (נרשם כפלוס ק״ג); ידיים מאחורי הראש מקשות גם בלי משקל. ב־15 חזרות נקיות – להוסיף 2.5 ק״ג.",
         "en": "What this trains: here it is hip extension with a neutral spine – the glutes and hamstrings move the load, and the lower-back muscles hold the spine without changing length. Done this way, the 45° bench worked the glutes more than a seated back-extension machine and the biceps femoris more than the RDL (Andersen 2021), and 10 weeks of it, loaded, grew the long head of the biceps femoris more than the Nordic curl (Bourne 2017). A different exercise: curling the spine down and back up over a higher pad trains the lower-back muscles through their range, with light loads. Feet: turning them out lowered lower-back activity, and an exaggerated lower-back arch raised it (Mayer 2002). Load: a plate held to the chest (log it as +kg); hands behind the head make it harder without weight. At 15 clean reps, add 2.5 kg.",
-        "fr": "Ce que travaille l’exercice : ici, une extension de hanche à colonne neutre – les fessiers et les ischio-jambiers déplacent la charge, et les lombaires maintiennent la colonne sans changer de longueur. Exécuté ainsi, le banc à 45° a davantage sollicité les fessiers qu’une machine à lombaires assise, et le biceps fémoral davantage que le soulevé de terre roumain (Andersen 2021) ; 10 semaines de ce travail, avec charge, ont davantage développé la longue portion du biceps fémoral que le nordic curl (Bourne 2017). Autre exercice, à ne pas confondre : enrouler puis dérouler la colonne au-dessus d’un coussin placé plus haut fait travailler les lombaires sur toute leur amplitude, avec des charges légères. Pieds : les tourner vers l’extérieur a réduit l’activité des lombaires, et une cambrure lombaire exagérée l’a augmentée (Mayer 2002). Charge : un disque tenu contre la poitrine (à noter en lest, +kg) ; les mains derrière la tête rendent l’exercice plus difficile sans charge. À 15 répétitions propres, ajouter 2,5 kg."
+        "fr": "Muscles travaillés : ici, une extension de hanche à colonne neutre – les fessiers et les ischio-jambiers déplacent la charge, et les lombaires maintiennent la colonne sans changer de longueur. Exécuté ainsi, le banc à 45° a davantage sollicité les fessiers qu’une machine à lombaires assise, et le biceps fémoral davantage que le soulevé de terre roumain (Andersen 2021) ; 10 semaines de ce travail, avec charge, ont davantage développé la longue portion du biceps fémoral que le nordic curl (Bourne 2017). Autre exercice, à ne pas confondre : enrouler puis dérouler la colonne au-dessus d’un coussin placé plus haut fait travailler les lombaires sur toute leur amplitude, avec des charges légères. Pieds : les tourner vers l’extérieur a réduit l’activité des lombaires, et une cambrure lombaire exagérée l’a augmentée (Mayer 2002). Charge : un disque tenu contre la poitrine (à noter en lest, +kg) ; les mains derrière la tête rendent l’exercice plus difficile sans charge. À 15 répétitions propres, ajouter 2,5 kg."
       },
       "tempo": {
         "he": "2-1-1-1: ירידה של 2 שניות, עצירה של שנייה בתחתית (בלי הקפצה), עלייה של כשנייה והחזקה של שנייה בקו הישר – ההחזקה מראה שהגוף נעצר בקו ולא עף מעבר לו.",
@@ -9734,10 +9734,10 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "Uneven sides. Training one side, or doing more reps on the strong side, widens the gap; start with the weaker side and match the reps."
         ],
         "fr": [
-          "Tourner la poitrine vers le sol ou le plafond. La flexion n’est plus latérale – vers le sol, elle devient en partie une extension du dos, vers le plafond en partie un crunch – et la colonne se tord sous charge ; garder une épaule à l’aplomb de l’autre.",
-          "Se pencher en avant ou en arrière. Le tronc sort du plan latéral et le travail passe aux abdominaux ou aux extenseurs du dos ; le buste reste bien de profil et le corps dans l’alignement des jambes.",
+          "Poitrine qui tourne vers le sol ou le plafond. La flexion n’est plus latérale – vers le sol, elle devient en partie une extension du dos, vers le plafond en partie un crunch – et la colonne se tord sous charge ; garder une épaule à l’aplomb de l’autre.",
+          "Buste penché en avant ou en arrière. Le tronc sort du plan latéral et le travail passe aux abdominaux ou aux extenseurs du dos ; le buste reste bien de profil et le corps dans l’alignement des jambes.",
           "Coussin mal placé. Sur la taille ou les côtes, il bloque la flexion ; trop bas, le bassin bascule avec le tronc et les muscles de la hanche du dessus font une partie de la montée ; bord supérieur juste sous la crête iliaque.",
-          "Remonter sur l’élan depuis le bas. Le rebond transfère la charge des obliques vers les tissus passifs de la colonne en fin d’amplitude ; respecter le tempo 2-1-1-1 et n’ajouter qu’un disque léger.",
+          "Remontée sur l’élan depuis le bas. Le rebond transfère la charge des obliques vers les tissus passifs de la colonne en fin d’amplitude ; respecter le tempo 2-1-1-1 et n’ajouter qu’un disque léger.",
           "Côtés déséquilibrés. Travailler un seul côté, ou faire plus de répétitions du côté fort, creuse l’écart ; commencer par le côté faible et faire le même nombre de répétitions des deux côtés."
         ]
       },
@@ -10023,7 +10023,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
     "name": {
       "he": "סקוואט עם מוט",
       "en": "Barbell Back Squat",
-      "fr": "Squat arrière à la barre"
+      "fr": "Squat à la barre"
     },
     "aliases": {
       "he": [
@@ -10152,7 +10152,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         "fr": [
           "Genoux qui rentrent en sortie de trou. Le genou subit une contrainte en torsion, et c’est généralement le signe d’une charge trop lourde ; alléger et garder les genoux dans l’axe des pieds.",
           "Hanches qui montent avant les épaules (squat en good morning). Les genoux se tendent trop tôt, le buste bascule vers l’avant et le travail passe des quadriceps aux lombaires ; alléger la charge et pousser le haut du dos dans la barre en sortie de trou.",
-          "Réduire l’amplitude quand la charge augmente. Moins d’amplitude de hanche, c’est moins de développement des fessiers et des adducteurs, et les charges ne sont plus comparables d’une séance à l’autre ; fixer une profondeur et l’atteindre à chaque répétition.",
+          "Amplitude qui diminue quand la charge augmente. Moins d’amplitude de hanche, c’est moins de développement des fessiers et des adducteurs, et les charges ne sont plus comparables d’une séance à l’autre ; fixer une profondeur et l’atteindre à chaque répétition.",
           "Talons qui décollent. Le poids passe sur les orteils, la barre part en avant du milieu du pied et les lombaires doivent la retenir ; écarter un peu plus les pieds et ouvrir légèrement les pointes, ou surélever les talons (chaussures d’haltérophilie, petit disque).",
           "Bas du dos qui s’arrondit en position basse. Quand la flexion de hanche arrive en butée, le bassin passe en rétroversion et la colonne se fléchit sous la barre ; s’arrêter juste avant ce point et se gainer avant de descendre."
         ]
@@ -10599,8 +10599,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "Hanches qui montent en premier. Les genoux se verrouillent trop tôt, les quadriceps ne travaillent plus et les lombaires tirent la charge jambes tendues ; repousser le sol pour que les épaules et les hanches montent ensemble jusqu’à ce que la barre dépasse les genoux.",
           "Hanches trop basses au départ (le soulevé devient un squat). Les genoux poussent la barre vers l’avant et les épaules se retrouvent derrière elle, si bien que les hanches montent quand même en premier ; garder les omoplates au-dessus de la barre.",
           "Bas du dos qui s’arrondit sous la charge. La charge passe des muscles du dos aux disques et aux ligaments ; se gainer avant de tirer, réduire la charge et, si vous ne pouvez pas atteindre la barre dos neutre, la surélever sur des plots.",
-          "Arracher la barre du sol. Tirer avant d’avoir pris le mou fait perdre la position d’un coup – le dos s’arrondit et la barre s’éloigne ; prendre le mou, puis repousser le sol.",
-          "Partir en arrière ou hausser les épaules au verrouillage. C’est une extension du bas du dos, pas une extension de hanche, et elle comprime les vertèbres ; finir épaules au-dessus des hanches, les fessiers achevant l’extension de hanche."
+          "Barre arrachée du sol. Tirer avant d’avoir pris le mou fait perdre la position d’un coup – le dos s’arrondit et la barre s’éloigne ; prendre le mou, puis repousser le sol.",
+          "Buste qui part en arrière ou épaules haussées au verrouillage. C’est une extension du bas du dos, pas une extension de hanche, et elle comprime les vertèbres ; finir épaules au-dessus des hanches, les fessiers achevant l’extension de hanche."
         ]
       },
       "breathing": {
@@ -11012,10 +11012,10 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         ],
         "fr": [
           "Genoux qui se fléchissent davantage à la descente. Le mouvement devient un squat partiel : les quadriceps prennent le relais et les ischio-jambiers se relâchent au niveau du genou et perdent leur étirement ; fixer l’angle du genou et envoyer les hanches en arrière.",
-          "Chercher à toucher le sol. Au-delà du point où le bassin cesse de basculer, la profondeur supplémentaire vient de l’arrondi du bas du dos – les ischio-jambiers ne s’étirent pas davantage et la charge passe sur la colonne ; s’arrêter là où le bassin s’arrête.",
+          "Descente qui cherche à toucher le sol. Au-delà du point où le bassin cesse de basculer, la profondeur supplémentaire vient de l’arrondi du bas du dos – les ischio-jambiers ne s’étirent pas davantage et la charge passe sur la colonne ; s’arrêter là où le bassin s’arrête.",
           "Barre qui s’éloigne des jambes. Les bras pendent vers l’avant et le bras de levier sur les lombaires s’allonge ; engager les grands dorsaux et faire glisser la barre le long des cuisses.",
-          "Se plier à la taille au lieu d’envoyer les hanches en arrière. Les hanches restent au-dessus des talons, le poids passe sur les orteils et c’est le dos qui se plie au lieu de la hanche ; commencer chaque répétition en envoyant les hanches en arrière.",
-          "Partir en arrière ou hausser les épaules en haut. C’est une extension du bas du dos, pas une extension de hanche ; finir épaules au-dessus des hanches."
+          "Flexion à la taille au lieu d’envoyer les hanches en arrière. Les hanches restent au-dessus des talons, le poids passe sur les orteils et c’est le dos qui se plie au lieu de la hanche ; commencer chaque répétition en envoyant les hanches en arrière.",
+          "Buste qui part en arrière ou épaules haussées en haut. C’est une extension du bas du dos, pas une extension de hanche ; finir épaules au-dessus des hanches."
         ]
       },
       "breathing": {
@@ -11430,11 +11430,11 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "Dipping the knees and driving with the legs. That is a push press; keep the knees locked for the whole set."
         ],
         "fr": [
-          "Se pencher en arrière en cambrant le bas du dos. Le mouvement devient un développé incliné et la charge passe sur la colonne lombaire ; fessiers serrés, côtes basses, et baisser la charge si la cambrure augmente.",
-          "Contourner le visage avec la barre. Elle finit devant soi, loin des épaules, et devient plus lourde ; déplacer la tête, pas la barre.",
-          "Bloquer les omoplates serrées et abaissées au verrouillage, comme au développé couché. L’omoplate ne peut pas pivoter vers le haut et le bras ne peut pas venir à côté de l’oreille ; pousser vers le plafond en haut du mouvement.",
+          "Buste penché en arrière, bas du dos cambré. Le mouvement devient un développé incliné et la charge passe sur la colonne lombaire ; fessiers serrés, côtes basses, et baisser la charge si la cambrure augmente.",
+          "Barre qui contourne le visage. Elle finit devant soi, loin des épaules, et devient plus lourde ; déplacer la tête, pas la barre.",
+          "Omoplates bloquées serrées et abaissées au verrouillage, comme au développé couché. L’omoplate ne peut pas pivoter vers le haut et le bras ne peut pas venir à côté de l’oreille ; pousser vers le plafond en haut du mouvement.",
           "Coudes derrière la barre et poignets cassés en arrière. Les avant-bras ne sont pas sous la barre et la force se perd ; placer chaque poignet à l’aplomb de son coude.",
-          "Fléchir les genoux et pousser avec les jambes. C’est un push press ; garder les genoux verrouillés pendant toute la série."
+          "Genoux qui fléchissent et poussée des jambes. C’est un push press ; garder les genoux verrouillés pendant toute la série."
         ]
       },
       "breathing": {
@@ -11893,10 +11893,10 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "Backrest set too low (below about 70°). The work shifts to the upper chest; set it at 75–90°."
         ],
         "fr": [
-          "Cambrer le bas du dos et décoller la poitrine du dossier. Le mouvement devient un développé incliné et le bas du dos prend de la charge ; côtes basses, haut du dos et fessiers contre le banc.",
+          "Bas du dos cambré et poitrine qui décolle du dossier. Le mouvement devient un développé incliné et le bas du dos prend de la charge ; côtes basses, haut du dos et fessiers contre le banc.",
           "Coudes complètement écartés sur les côtés. Les haltères partent vers l’extérieur et beaucoup de pratiquants ressentent un pincement dans l’épaule ; garder les coudes 20–30° devant la ligne des épaules.",
-          "Bloquer les omoplates serrées et abaissées en haut. L’omoplate ne peut pas pivoter vers le haut et le bras passe difficilement au-dessus de la tête ; laisser les omoplates pivoter et monter légèrement.",
-          "Écourter l’amplitude ou rebondir en bas. C’est une demi-répétition qui saute la partie étirée ; descendre à hauteur des oreilles et repartir sans rebond.",
+          "Omoplates bloquées serrées et abaissées en haut. L’omoplate ne peut pas pivoter vers le haut et le bras passe difficilement au-dessus de la tête ; laisser les omoplates pivoter et monter légèrement.",
+          "Amplitude écourtée ou rebond en bas. C’est une demi-répétition qui saute la partie étirée ; descendre à hauteur des oreilles et repartir sans rebond.",
           "Dossier trop incliné (moins de 70° environ). Le travail passe sur le haut des pectoraux ; le régler à 75–90°."
         ]
       },
@@ -12343,7 +12343,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "Dossier incliné à plus de 45°. Les deltoïdes antérieurs prennent une part croissante du travail et le haut des pectoraux travaille moins ; rester autour de 30°.",
           "Épaules qui remontent vers les oreilles en bas. L’omoplate se soulève, la base se défait et l’épaule finit dans une position de faiblesse ; garder les omoplates abaissées et serrées toute la série.",
           "Coudes ouverts à 90°. Plus de contrainte sur l’avant de l’épaule en bas ; les garder à 45–60° du buste.",
-          "Pousser vers le ventre comme au banc plat. Les bras finissent inclinés et les épaules retiennent une charge qui n’est pas en équilibre au-dessus d’elles ; finir bras verticaux par rapport au sol, à l’aplomb des épaules.",
+          "Poussée vers le ventre comme au banc plat. Les bras finissent inclinés et les épaules retiennent une charge qui n’est pas en équilibre au-dessus d’elles ; finir bras verticaux par rapport au sol, à l’aplomb des épaules.",
           "Demi-répétitions arrêtées bien au-dessus de la poitrine. Elles sautent l’étirement du haut des pectoraux ; descendre au moins au niveau du haut de la poitrine.",
           "Fessiers qui décollent de l’assise. L’inclinaison s’aplatit ; les garder au fond de l’assise pendant toute la série."
         ]
@@ -12789,11 +12789,11 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         ],
         "fr": [
           "Coudes ouverts à 90° (en T). L’avant de l’épaule est étiré et comprimé en bas ; garder les coudes à 45–60° du buste.",
-          "Avancer l’épaule vers le plafond en haut. L’omoplate décolle du banc et l’épaule s’enroule vers l’avant ; finir omoplates toujours plaquées.",
-          "Descendre si bas que l’épaule s’enroule vers l’avant. Au-delà du point où les omoplates bougent, l’amplitude supplémentaire étire l’avant de l’épaule, pas les pectoraux ; s’arrêter quelques centimètres sous le niveau de la poitrine.",
-          "S’arrêter bien au-dessus de la poitrine. On saute la partie de la répétition où les pectoraux sont étirés et travaillent le plus ; descendre au moins au niveau de la poitrine.",
-          "Entrechoquer les haltères ou les pousser au-dessus du milieu de la poitrine. Cela n’ajoute aucun travail aux pectoraux et ne fait que relâcher la tension ; finir à l’aplomb des épaules, haltères écartés de quelques centimètres.",
-          "Lâcher les haltères sur les côtés bras tendus. Cela brutalise les épaules et met en danger les personnes autour ; les ramener sur la poitrine, puis sur les cuisses."
+          "Épaule qui décolle vers le plafond en haut. L’omoplate décolle du banc et l’épaule s’enroule vers l’avant ; finir omoplates toujours plaquées.",
+          "Descente si basse que l’épaule s’enroule vers l’avant. Au-delà du point où les omoplates bougent, l’amplitude supplémentaire étire l’avant de l’épaule, pas les pectoraux ; s’arrêter quelques centimètres sous le niveau de la poitrine.",
+          "Arrêt bien au-dessus de la poitrine. On saute la partie de la répétition où les pectoraux sont étirés et travaillent le plus ; descendre au moins au niveau de la poitrine.",
+          "Haltères entrechoqués ou poussés au-dessus du milieu de la poitrine. Cela n’ajoute aucun travail aux pectoraux et ne fait que relâcher la tension ; finir à l’aplomb des épaules, haltères écartés de quelques centimètres.",
+          "Haltères lâchés sur les côtés, bras tendus. Cela brutalise les épaules et met en danger les personnes autour ; les ramener sur la poitrine, puis sur les cuisses."
         ]
       },
       "breathing": {
@@ -13204,11 +13204,11 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "Letting the stack crash between reps. The tension leaves the muscle exactly at the stretch; keep the cable taut and take 3 s on the way up."
         ],
         "fr": [
-          "Se pencher loin en arrière et balancer le buste. Au-delà de 20° environ, le tirage devient un rowing – dans une étude, une inclinaison de 30° augmentait l’activité des deltoïdes postérieurs sans augmenter celle du grand dorsal ; fixer une inclinaison de 10–20° et alléger la charge.",
-          "Tirer la barre derrière la nuque. Cela impose une abduction extrême de l’épaule en rotation externe, nuque fléchie, et le grand dorsal travaillait moins qu’en tirant vers la poitrine ; toujours tirer devant le visage.",
+          "Buste qui part loin en arrière et se balance. Au-delà de 20° environ, le tirage devient un rowing – dans une étude, une inclinaison de 30° augmentait l’activité des deltoïdes postérieurs sans augmenter celle du grand dorsal ; fixer une inclinaison de 10–20° et alléger la charge.",
+          "Barre tirée derrière la nuque. Cela impose une abduction extrême de l’épaule en rotation externe, nuque fléchie, et le grand dorsal travaillait moins qu’en tirant vers la poitrine ; toujours tirer devant le visage.",
           "Épaules aux oreilles pendant le tirage. Les omoplates ne s’abaissent jamais, les coudes n’arrivent jamais le long du corps et les bras font l’essentiel du travail ; commencer chaque répétition en abaissant les omoplates.",
-          "Écourter l’étirement en haut. Sans bras tendus ni épaules qui remontent, le grand dorsal n’atteint jamais sa position allongée ; revenir bras complètement tendus à chaque répétition.",
-          "Laisser les plaques retomber entre les répétitions. Le muscle perd sa tension précisément dans l’étirement ; garder le câble tendu et prendre 3 s pour remonter."
+          "Étirement écourté en haut. Sans bras tendus ni épaules qui remontent, le grand dorsal n’atteint jamais sa position allongée ; revenir bras complètement tendus à chaque répétition.",
+          "Plaques qui retombent entre les répétitions. Le muscle perd sa tension précisément dans l’étirement ; garder le câble tendu et prendre 3 s pour remonter."
         ]
       },
       "breathing": {
@@ -13656,11 +13656,11 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "Lifting the head to the mirror. The neck extends under load; keep the head in line with the back, eyes on the floor about a metre ahead."
         ],
         "fr": [
-          "Se redresser et donner un coup de hanches à chaque répétition. L’extension de hanche soulève la barre à la place du dos, et le buste plus droit raccourcit le tirage ; verrouiller l’angle du buste, et si c’est impossible, alléger la charge.",
-          "Arrondir le bas du dos. De tous les rowings, le rowing buste penché est celui qui charge le plus la colonne lombaire, et arrondir le dos transfère cette charge aux disques et aux ligaments ; gainer et garder le dos neutre, et si le bas du dos lâche en premier, passer à un rowing buste en appui.",
-          "Tirer uniquement avec les bras. Les coudes s’arrêtent à côté du buste, les omoplates ne bougent pas et le dos ne travaille sur aucune amplitude ; les coudes continuent jusqu’à dépasser la ligne du dos.",
-          "Hausser la barre vers le cou. Élever les omoplates fait travailler le trapèze supérieur au lieu de les rapprocher ; les omoplates reculent, elles ne montent pas.",
-          "Relever la tête vers le miroir. La nuque part en extension sous charge ; garder la tête dans l’alignement du dos, regard au sol environ un mètre devant."
+          "Buste qui se redresse avec un coup de hanches à chaque répétition. L’extension de hanche soulève la barre à la place du dos, et le buste plus droit raccourcit le tirage ; verrouiller l’angle du buste, et si c’est impossible, alléger la charge.",
+          "Bas du dos arrondi. De tous les rowings, le rowing buste penché est celui qui charge le plus la colonne lombaire, et arrondir le dos transfère cette charge aux disques et aux ligaments ; gainer et garder le dos neutre, et si le bas du dos lâche en premier, passer à un rowing buste en appui.",
+          "Tirage avec les bras seuls. Les coudes s’arrêtent à côté du buste, les omoplates ne bougent pas et le dos ne travaille sur aucune amplitude ; les coudes continuent jusqu’à dépasser la ligne du dos.",
+          "Haussement d’épaules qui remonte la barre vers le cou. Élever les omoplates fait travailler le trapèze supérieur au lieu de les rapprocher ; les omoplates reculent, elles ne montent pas.",
+          "Tête relevée vers le miroir. La nuque part en extension sous charge ; garder la tête dans l’alignement du dos, regard au sol environ un mètre devant."
         ]
       },
       "breathing": {
@@ -13949,7 +13949,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
     "name": {
       "he": "חתירה ביד אחת עם משקולת יד",
       "en": "One-Arm Dumbbell Row",
-      "fr": "Rowing unilatéral à l'haltère"
+      "fr": "Rowing unilatéral à l’haltère"
     },
     "aliases": {
       "he": [
@@ -14063,8 +14063,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "The shoulder rising to the ear at the end of the pull. The shoulder blade lifts instead of moving toward the spine, and the upper trapezius takes the finish; stop when the elbow is just past the torso."
         ],
         "fr": [
-          "Ouvrir le buste en rotation pour hisser l’haltère. L’haltère monte par la rotation du tronc et non par l’extension de l’épaule, et le bas du dos subit une torsion ; garder la poitrine face au sol et prendre plus léger.",
-          "Tirer droit vers la poitrine, coude ouvert. Le bras travaille en abduction horizontale et le travail passe au haut du dos et au deltoïde postérieur ; garder le coude près des côtes et le déplacer en arc vers la hanche.",
+          "Buste qui s’ouvre en rotation pour hisser l’haltère. L’haltère monte par la rotation du tronc et non par l’extension de l’épaule, et le bas du dos subit une torsion ; garder la poitrine face au sol et prendre plus léger.",
+          "Tirage droit vers la poitrine, coude ouvert. Le bras travaille en abduction horizontale et le travail passe au haut du dos et au deltoïde postérieur ; garder le coude près des côtes et le déplacer en arc vers la hanche.",
           "Une amplitude réduite en bas. Sans bras tendu ni omoplate qui descend vers le sol, le grand dorsal n’atteint jamais son étirement ; aller jusqu’au bras tendu à chaque répétition et tenir l’étirement une seconde.",
           "Dos arrondi ou hanches qui s’affaissent. La colonne quitte sa position neutre et l’appui en trois points se relâche ; garder le bras d’appui tendu sous l’épaule et les abdominaux gainés.",
           "Épaule qui monte vers l’oreille en fin de tirage. L’omoplate s’élève au lieu de se rapprocher de la colonne, et le trapèze supérieur finit le mouvement ; s’arrêter quand le coude dépasse juste le buste."
@@ -14475,11 +14475,11 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "Half reps without lockout. The triceps never reach full contraction; straighten the elbows fully every rep."
         ],
         "fr": [
-          "Descendre sous la parallèle. À la parallèle, l’épaule est déjà proche de la fin de son amplitude d’extension, et descendre plus bas reporte la charge sur l’avant de l’articulation ; s’arrêter bras parallèles au sol.",
+          "Descente sous la parallèle. À la parallèle, l’épaule est déjà proche de la fin de son amplitude d’extension, et descendre plus bas reporte la charge sur l’avant de l’articulation ; s’arrêter bras parallèles au sol.",
           "Épaules qui s’affaissent vers les oreilles en bas. Les omoplates pendent et c’est l’articulation, et non les muscles, qui tient la charge ; continuer à pousser les épaules vers le bas à chaque instant de la répétition.",
           "Épaules enroulées vers l’avant, haut du dos arrondi. L’avant de l’épaule est comprimé sous charge ; garder la poitrine ouverte et les clavicules larges, même buste penché.",
           "Coudes qui s’écartent sur les côtés. Les avant-bras quittent la verticale et le coude subit un bras de levier latéral sous charge ; garder les coudes en arrière, légèrement ouverts, au-dessus des mains.",
-          "Donner des coups de jambes ou se balancer. L’élan fait la partie difficile ; garder les jambes immobiles et, si une répétition exige un coup de jambes, arrêter la série ou utiliser une assistance.",
+          "Coups de jambes ou balancement. L’élan fait la partie difficile ; garder les jambes immobiles et, si une répétition exige un coup de jambes, arrêter la série ou utiliser une assistance.",
           "Demi-répétitions sans verrouillage. Les triceps n’atteignent jamais leur contraction complète ; tendre complètement les coudes à chaque répétition."
         ]
       },
@@ -15262,11 +15262,11 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         ],
         "fr": [
           "Pied avant trop près du banc. Le talon décolle et le genou est poussé plus en avant que la cheville ne le permet ; éloigner le pied jusqu’à ce que le talon reste au sol en bas.",
-          "Pousser sur la jambe arrière. Une partie de l’effort passe sur la jambe qu’on ne travaille pas ; laisser le pied arrière simplement posé et pousser avec tout le pied avant.",
+          "Poussée sur la jambe arrière. Une partie de l’effort passe sur la jambe qu’on ne travaille pas ; laisser le pied arrière simplement posé et pousser avec tout le pied avant.",
           "Genou avant qui rentre. Le genou subit une contrainte en torsion ; alléger la charge, élargir un peu l’écart latéral entre les pieds et garder le genou dans l’axe des orteils.",
-          "Arrondir le dos au lieu de s’incliner à partir de la hanche. La charge passe des fessiers aux lombaires ; incliner le buste à partir de la hanche, dos neutre, ou rester plus droit.",
+          "Dos arrondi au lieu d’une inclinaison à partir de la hanche. La charge passe des fessiers aux lombaires ; incliner le buste à partir de la hanche, dos neutre, ou rester plus droit.",
           "Banc trop haut. La hanche arrière est étirée au-delà du confortable et le genou arrière ne peut pas descendre, d’où une amplitude écourtée ; utiliser un banc à hauteur de genou ou plus bas.",
-          "Rebondir en bas. Le rebond escamote la position d’étirement et perturbe l’équilibre ; marquer une pause d’une seconde en bas."
+          "Rebond en position basse. Le rebond escamote la position d’étirement et perturbe l’équilibre ; marquer une pause d’une seconde en bas."
         ]
       },
       "breathing": {
@@ -15648,10 +15648,10 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "Knees caving in. The glutes also turn the thigh out, so letting the knees fall in takes work off them and strains the knee; keep the knees over the toes."
         ],
         "fr": [
-          "Cambrer le bas du dos en haut. Les côtes s’ouvrent et la fin du mouvement vient d’une extension lombaire au lieu de la hanche – les fessiers manquent la position la plus chargée et la colonne est comprimée ; côtes basses, menton rentré et légère rétroversion du bassin.",
+          "Bas du dos cambré en haut. Les côtes s’ouvrent et la fin du mouvement vient d’une extension lombaire au lieu de la hanche – les fessiers manquent la position la plus chargée et la colonne est comprimée ; côtes basses, menton rentré et légère rétroversion du bassin.",
           "Pieds trop loin ou trop près. Trop loin, le genou est plus tendu et les ischio-jambiers travaillent davantage ; trop près, la poussée passe sur les orteils et les quadriceps ; les placer de façon à avoir les tibias verticaux en haut.",
           "Banc trop haut dans le dos. Prendre appui sur la nuque ou le haut des épaules fait glisser et charge la nuque ; le bord doit se trouver juste sous la pointe inférieure des omoplates.",
-          "S’arrêter avant l’extension complète de la hanche. C’est en haut que cet exercice charge le plus les fessiers, donc une répétition écourtée passe à côté ; monter jusqu’à la ligne droite et tenir.",
+          "Arrêt avant l’extension complète de la hanche. C’est en haut que cet exercice charge le plus les fessiers, donc une répétition écourtée passe à côté ; monter jusqu’à la ligne droite et tenir.",
           "Genoux qui rentrent. Les fessiers font aussi tourner la cuisse vers l’extérieur, donc laisser les genoux rentrer leur retire du travail et met le genou en contrainte ; garder les genoux dans l’axe des orteils."
         ]
       },
@@ -16043,7 +16043,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "Hanches trop hautes, en pic. Le corps repose sur les épaules et les pieds, et les abdominaux ne sont presque plus sollicités ; descendre les hanches dans l’alignement des épaules et des talons.",
           "Poitrine qui s’affaisse entre les omoplates. Le poids pend sur les articulations des épaules ; repousser le sol avec les avant-bras jusqu’à ce que la zone entre les omoplates soit plate.",
           "Coudes en arrière des épaules, sous la poitrine. Cela charge les épaules et raccourcit le levier, si bien que les abdominaux travaillent moins ; bras vertical, coude à l’aplomb de l’épaule.",
-          "Bloquer la respiration. Cela fait monter la tension artérielle et raccourcit le maintien ; prendre de petites inspirations vers les flancs de la cage thoracique, ventre gainé.",
+          "Respiration bloquée. Cela fait monter la tension artérielle et raccourcit le maintien ; prendre de petites inspirations vers les flancs de la cage thoracique, ventre gainé.",
           "Tête qui tombe ou qui se relève vers le miroir. Cela sollicite la nuque ; garder la tête dans l’axe du dos, regard au sol entre les mains."
         ]
       },
@@ -16055,7 +16055,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
       "notes": {
         "he": "מה הפלאנק מאמן: הבטן והאלכסוניים עובדים בלי תנועה, נגד כוח הכובד שמנסה לקשת את הגב התחתון. מנוף והטיית אגן: Schoenfeld ועמיתיו (2014) מצאו שפלאנק עם מרפקים קדימה יותר (מנוף ארוך) והטיית אגן לאחור העלה את פעילות הבטן העליונה, הבטן התחתונה והאלכסוני החיצוני לעומת פלאנק רגיל; המנוף הארוך תרם את רוב ההבדל, והטיית האגן לבדה העלתה רק את האלכסוני החיצוני. התקדמות: כש־60 שניות נקיות קלות – להקשות במקום להאריך: מרפקים קדימה יותר, פלאנק RKC (למשוך את המרפקים לכיוון כפות הרגליים, ישבן וירכיים מכווצים עד הסוף, 10–20 שניות), הרמת רגל אחת או פלטה על הגב (לרשום כתוספת ק״ג).",
         "en": "What it trains: the abs and obliques work without moving, against gravity trying to arch the lower back. Lever and pelvic tilt: Schoenfeld et al. (2014) found that a plank with the elbows further forward (a long lever) and a backward pelvic tilt raised upper-abdominal, lower-abdominal and external-oblique activity compared with a regular plank; the long lever made most of the difference, and the pelvic tilt alone raised only the external oblique. Progression: once 60 clean seconds are easy, make it harder rather than longer – elbows further forward, an RKC plank (pull the elbows toward the feet, glutes and thighs squeezed to the maximum, 10–20 s), one foot lifted, or a plate on the back (log as added kg).",
-        "fr": "Ce que travaille l’exercice : les abdominaux et les obliques travaillent sans bouger, contre la gravité qui tend à creuser le bas du dos. Levier et rétroversion : Schoenfeld et al. (2014) ont constaté qu’un gainage avec les coudes plus avancés (levier long) et une rétroversion du bassin augmentait l’activité de la partie haute et de la partie basse des abdominaux, ainsi que de l’oblique externe, par rapport à un gainage classique ; le levier long faisait l’essentiel de la différence, et la rétroversion seule n’augmentait que l’activité de l’oblique externe. Progression : quand 60 secondes propres deviennent faciles, rendre l’exercice plus difficile plutôt que plus long – coudes plus avancés, gainage RKC (tirer les coudes vers les pieds, fessiers et cuisses contractés au maximum, 10–20 s), un pied levé, ou un disque sur le dos (à noter en lest, +kg)."
+        "fr": "Muscles travaillés : les abdominaux et les obliques travaillent sans bouger, contre la gravité qui tend à creuser le bas du dos. Levier et rétroversion : Schoenfeld et al. (2014) ont constaté qu’un gainage avec les coudes plus avancés (levier long) et une rétroversion du bassin augmentait l’activité de la partie haute et de la partie basse des abdominaux, ainsi que de l’oblique externe, par rapport à un gainage classique ; le levier long faisait l’essentiel de la différence, et la rétroversion seule n’augmentait que l’activité de l’oblique externe. Progression : quand 60 secondes propres deviennent faciles, rendre l’exercice plus difficile plutôt que plus long – coudes plus avancés, gainage RKC (tirer les coudes vers les pieds, fessiers et cuisses contractés au maximum, 10–20 s), un pied levé, ou un disque sur le dos (à noter en lest, +kg)."
       },
       "tempo": {
         "he": "החזקה איזומטרית: בלי ירידה או הרמה – החזקה רציפה אחת, 30 שניות בהתחלה ועד 60 (הסט נרשם בשניות). ההחזקה נחשבת רק כל עוד המנח מדויק.",
@@ -16362,12 +16362,12 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "Finishing at chest height. The arc loses its high-to-low line and with it the emphasis on the lower fibres; finish in front of the hips."
         ],
         "fr": [
-          "Fléchir et tendre les coudes. Le mouvement devient un développé et les triceps participent ; bloquer l’angle des coudes pour toute la série.",
-          "Enrouler les épaules vers l’avant en contraction. Les omoplates glissent vers l’avant, le grand dentelé et le petit pectoral terminent le mouvement et l’amplitude propre du grand pectoral est écourtée ; joindre les mains sternum relevé, omoplates en arrière.",
-          "Laisser les mains partir loin derrière le corps en étirement. Le câble fait levier sur l’épaule pour l’ouvrir et sollicite l’avant de l’articulation plutôt que les pectoraux ; s’arrêter quand les bras sont dans l’alignement de la poitrine ou légèrement en arrière.",
-          "Hausser les épaules. Les câbles venant d’en haut tirent les omoplates vers les oreilles et les trapèzes supérieurs participent ; garder les omoplates basses pendant toute la série.",
-          "Balancer ou plier le buste pour finir les répétitions. C’est le tronc qui abaisse les mains, et non les épaules ; choisir une charge qui permet le même arc à chaque répétition.",
-          "Finir à hauteur de poitrine. L’arc perd sa trajectoire de haut en bas et, avec elle, l’accent sur les fibres inférieures ; finir devant les hanches."
+          "Coudes qui se fléchissent et se tendent. Le mouvement devient un développé et les triceps participent ; bloquer l’angle des coudes pour toute la série.",
+          "Épaules qui s’enroulent vers l’avant en contraction. Les omoplates glissent vers l’avant, le grand dentelé et le petit pectoral terminent le mouvement et l’amplitude propre du grand pectoral est écourtée ; joindre les mains sternum relevé, omoplates en arrière.",
+          "Mains qui partent loin derrière le corps en étirement. Le câble fait levier sur l’épaule pour l’ouvrir et sollicite l’avant de l’articulation plutôt que les pectoraux ; s’arrêter quand les bras sont dans l’alignement de la poitrine ou légèrement en arrière.",
+          "Haussement des épaules. Les câbles venant d’en haut tirent les omoplates vers les oreilles et les trapèzes supérieurs participent ; garder les omoplates basses pendant toute la série.",
+          "Buste qui se balance ou se plie pour finir les répétitions. C’est le tronc qui abaisse les mains, et non les épaules ; choisir une charge qui permet le même arc à chaque répétition.",
+          "Mains qui finissent à hauteur de poitrine. L’arc perd sa trajectoire de haut en bas et, avec elle, l’accent sur les fibres inférieures ; finir devant les hanches."
         ]
       },
       "breathing": {
@@ -16746,11 +16746,11 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "Raising far above shoulder height or swinging the torso. It adds little side-delt work and hands the lift to the traps and momentum; stop at shoulder height with a still torso."
         ],
         "fr": [
-          "Hausser les épaules vers les oreilles. Ce sont les trapèzes supérieurs qui soulèvent l’épaule, et non les deltoïdes latéraux qui lèvent le bras ; garder les épaules basses et alléger la charge.",
-          "« Verser la carafe » – tourner le bras vers l’intérieur en haut. Le travail passe aux deltoïdes postérieurs et aux trapèzes supérieurs, et l’espace sous l’acromion se réduit ; garder les paumes vers le bas et l’haltère à l’horizontale.",
-          "Serrer les omoplates en arrière, comme au développé couché. L’omoplate ne peut plus pivoter librement vers le haut avec le bras ; garder les omoplates neutres.",
+          "Haussement des épaules vers les oreilles. Ce sont les trapèzes supérieurs qui soulèvent l’épaule, et non les deltoïdes latéraux qui lèvent le bras ; garder les épaules basses et alléger la charge.",
+          "« Verser la carafe » – rotation interne du bras en haut. Le travail passe aux deltoïdes postérieurs et aux trapèzes supérieurs, et l’espace sous l’acromion se réduit ; garder les paumes vers le bas et l’haltère à l’horizontale.",
+          "Omoplates serrées en arrière, comme au développé couché. L’omoplate ne peut plus pivoter librement vers le haut avec le bras ; garder les omoplates neutres.",
           "Coudes de plus en plus fléchis. Le bras de levier raccourcit et l’épaule reçoit moins de charge ; garder environ 15° de la première à la dernière répétition.",
-          "Monter bien au-dessus des épaules ou balancer le buste. Cela n’ajoute pas grand-chose au travail des deltoïdes latéraux et confie le mouvement aux trapèzes et à l’élan ; s’arrêter à hauteur des épaules, buste immobile."
+          "Montée bien au-dessus des épaules ou buste qui se balance. Cela n’ajoute pas grand-chose au travail des deltoïdes latéraux et confie le mouvement aux trapèzes et à l’élan ; s’arrêter à hauteur des épaules, buste immobile."
         ]
       },
       "breathing": {
@@ -17070,12 +17070,12 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "Dropping the bar on the way down. It gives up the lowering half of the work and snaps the elbows straight; lower over about 3 s."
         ],
         "fr": [
-          "Se pencher en arrière et pousser avec les hanches. L’élan fait passer la barre par son point le plus dur (avant-bras à l’horizontale) grâce aux hanches et aux lombaires, et cambre le bas du dos sous charge ; alléger la charge et garder les épaules au-dessus des hanches.",
+          "Buste qui part en arrière avec une poussée des hanches. L’élan fait passer la barre par son point le plus dur (avant-bras à l’horizontale) grâce aux hanches et aux lombaires, et cambre le bas du dos sous charge ; alléger la charge et garder les épaules au-dessus des hanches.",
           "Coudes qui avancent. C’est une flexion de l’épaule : les deltoïdes antérieurs aident à soulever, et les avant-bras arrivent trop tôt à la verticale, ce qui décharge le biceps en haut ; garder les bras le long du buste.",
-          "Hausser ou enrouler les épaules vers l’avant en haut. Les trapèzes supérieurs et les deltoïdes antérieurs finissent la répétition à la place du coude ; garder les omoplates légèrement en arrière et abaissées.",
+          "Épaules haussées ou enroulées vers l’avant en haut. Les trapèzes supérieurs et les deltoïdes antérieurs finissent la répétition à la place du coude ; garder les omoplates légèrement en arrière et abaissées.",
           "Demi-répétitions en bas. S’arrêter coudes fléchis fait sauter la partie étirée de l’amplitude ; descendre jusqu’aux coudes tendus à chaque répétition.",
-          "Enrouler les poignets ou les casser vers l’arrière. Les enrouler raccourcit le bras de levier et confie les derniers centimètres aux avant-bras, les casser vers l’arrière charge l’articulation du poignet ; garder les jointures dans l’alignement des avant-bras.",
-          "Laisser tomber la barre à la descente. On perd la moitié excentrique du travail et les coudes se tendent d’un coup ; descendre en 3 s environ."
+          "Poignets enroulés ou cassés vers l’arrière. Les enrouler raccourcit le bras de levier et confie les derniers centimètres aux avant-bras, les casser vers l’arrière charge l’articulation du poignet ; garder les jointures dans l’alignement des avant-bras.",
+          "Barre qui tombe à la descente. On perd la moitié excentrique du travail et les coudes se tendent d’un coup ; descendre en 3 s environ."
         ]
       },
       "breathing": {
@@ -17428,8 +17428,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
       "mistakes": {
         "he": [
           "תנופה (קיפינג): הנדנוד מרים את הרגליים במקום השרירים. לעצור עצירה מלאה למטה ולהתחיל כל חזרה מגוף שקט.",
-          "הרמת רגליים עם גב תחתון מקושת: מכופפי הירך מושכים את האגן להטיה קדמית, והבטן רק מתאמצת להחזיק אותו. להטות את האגן לאחור לפני שהרגליים זזות.",
-          "עצירה במקביל בלי גלגול אגן: עד שם זו בעיקר עבודה של מכופפי הירך, והבטן עובדת בלי להתקצר. להמשיך מהמקביל בגלגול האגן למעלה.",
+          "הרמת רגליים עם גב תחתון מקושת: כופפי הירך מושכים את האגן להטיה קדמית, והבטן רק מתאמצת להחזיק אותו. להטות את האגן לאחור לפני שהרגליים זזות.",
+          "עצירה במקביל בלי גלגול אגן: עד שם זו בעיקר עבודה של כופפי הירך, והבטן עובדת בלי להתקצר. להמשיך מהמקביל בגלגול האגן למעלה.",
           "תלייה פסיבית, כתפיים צמודות לאוזניים: המשקל נתלה על מפרקי הכתפיים והגוף מתנדנד יותר. למשוך את הכתפיים מטה לפני החזרה הראשונה ולהשאיר אותן שם לכל הסט.",
           "הפלת הרגליים בירידה: מדלגת על חלק ההתארכות של החזרה, והרגליים עפות לאחור ופותחות נדנוד. 3 שניות למטה ועצירה כשהרגליים אנכיות.",
           "האחיזה נגמרת לפני הבטן: הסט נגמר לפני שהבטן התעייפה. רצועות הרמה או לולאות תלייה לבטן."
@@ -17444,10 +17444,10 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         ],
         "fr": [
           "Balancement (kipping). C’est l’élan qui monte les jambes, pas les muscles ; marquer un arrêt complet en bas et partir d’un corps immobile à chaque répétition.",
-          "Lever les jambes le bas du dos cambré. Les fléchisseurs de hanche tirent le bassin en antéversion et les abdominaux ne font que lutter pour le retenir ; basculer le bassin en rétroversion avant que les jambes bougent.",
-          "S’arrêter à l’horizontale sans enrouler le bassin. Jusque-là, c’est surtout le travail des fléchisseurs de hanche, et les abdominaux travaillent sans se raccourcir ; à partir de l’horizontale, continuer en enroulant le bassin vers le haut.",
+          "Jambes levées avec le bas du dos cambré. Les fléchisseurs de hanche tirent le bassin en antéversion et les abdominaux ne font que lutter pour le retenir ; basculer le bassin en rétroversion avant que les jambes bougent.",
+          "Arrêt à l’horizontale sans enroulement du bassin. Jusque-là, c’est surtout le travail des fléchisseurs de hanche, et les abdominaux travaillent sans se raccourcir ; à partir de l’horizontale, continuer en enroulant le bassin vers le haut.",
           "Suspension passive, épaules aux oreilles. Le poids pend sur les articulations des épaules et le corps se balance davantage ; abaisser les épaules avant la première répétition et les garder basses pendant toute la série.",
-          "Laisser tomber les jambes à la descente. On saute la phase d’allongement de la répétition et les jambes repartent en balancement ; descendre en 3 s et s’arrêter jambes à la verticale.",
+          "Jambes qui retombent à la descente. On saute la phase d’allongement de la répétition et les jambes repartent en balancement ; descendre en 3 s et s’arrêter jambes à la verticale.",
           "Prise qui lâche avant les abdominaux. La série s’arrête avant que les abdominaux soient fatigués ; utiliser des sangles de tirage ou des sangles à abdos."
         ]
       },
@@ -17457,7 +17457,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         "fr": "Inspirer à la descente et pendant l’arrêt en bas ; expirer pendant la montée et finir l’expiration quand le bassin s’enroule – vider les poumons rapproche les côtes du bassin et accentue l’enroulement."
       },
       "notes": {
-        "he": "מי עובד: עד המקביל זו בעיקר כפיפה בירך – איליופסואס והישר הירכי. הבטן עובדת שם בכל זאת, כדי להחזיק את האגן נגד המשיכה של מכופפי הירך (בהרמות רגליים בשכיבה, Andersson ועמיתיו 1997 מצאו שהרמת שתי הרגליים יחד דרשה הפעלה של שרירי הבטן). הישר הבטני מתקצר רק כשהאגן מתגלגל לאחור והגב התחתון מתעגל. ברכיים כפופות: מנוף קצר, ולכן קל יותר לגלגל את האגן עד הסוף; הרמת ברכיים בתלייה עם רצועות הייתה בין התרגילים עם הפעלת הבטן הגבוהה ביותר אצל Escamilla ועמיתיו (2006). התקדמות: ברכיים לחזה עם גלגול אגן, אחר כך רגליים ישרות עד מקביל ומעלה, ואז אצבעות למוט. כש־15 חזרות נקיות קלות – משקולת יד קלה בין כפות הרגליים (לרשום כתוספת ק״ג).",
+        "he": "מי עובד: עד המקביל זו בעיקר כפיפה בירך – איליופסואס והישר הירכי. הבטן עובדת שם בכל זאת, כדי להחזיק את האגן נגד המשיכה של כופפי הירך (בהרמות רגליים בשכיבה, Andersson ועמיתיו 1997 מצאו שהרמת שתי הרגליים יחד דרשה הפעלה של שרירי הבטן). הישר הבטני מתקצר רק כשהאגן מתגלגל לאחור והגב התחתון מתעגל. ברכיים כפופות: מנוף קצר, ולכן קל יותר לגלגל את האגן עד הסוף; הרמת ברכיים בתלייה עם רצועות הייתה בין התרגילים עם הפעלת הבטן הגבוהה ביותר אצל Escamilla ועמיתיו (2006). התקדמות: ברכיים לחזה עם גלגול אגן, אחר כך רגליים ישרות עד מקביל ומעלה, ואז אצבעות למוט. כש־15 חזרות נקיות קלות – משקולת יד קלה בין כפות הרגליים (לרשום כתוספת ק״ג).",
         "en": "Who works: up to parallel it is mostly hip flexion – the iliopsoas and rectus femoris. The abs still work there, holding the pelvis against the hip flexors' pull (in leg lifts lying down, Andersson et al. 1997 found that lifting both legs together required abdominal activation). The rectus abdominis shortens only when the pelvis curls back and the lower back rounds. Bent knees: a shorter lever makes the full pelvic curl easier; the hanging knee-up with straps was among the exercises with the highest abdominal activity in Escamilla et al. (2006). Progression: knees to chest with a pelvic curl, then straight legs to parallel and above, then toes to bar. Once 15 clean reps are easy, hold a light dumbbell between the feet (log as added kg).",
         "fr": "Muscles sollicités : jusqu’à l’horizontale, c’est surtout une flexion de hanche – psoas-iliaque et droit fémoral. Les abdominaux travaillent pourtant déjà, en retenant le bassin contre la traction des fléchisseurs de hanche (lors de relevés de jambes allongé, Andersson et al. 1997 ont constaté que lever les deux jambes ensemble exigeait une activation abdominale). Le grand droit de l’abdomen ne se raccourcit que lorsque le bassin s’enroule et que le bas du dos s’arrondit. Genoux fléchis : un levier plus court facilite l’enroulement complet du bassin ; la montée de genoux suspendu avec sangles figurait parmi les exercices à la plus forte activité abdominale chez Escamilla et al. (2006). Progression : genoux à la poitrine avec enroulement du bassin, puis jambes tendues jusqu’à l’horizontale et au-delà, puis pieds à la barre (toes to bar). Quand 15 répétitions propres deviennent faciles, tenir un haltère léger entre les pieds (à noter en lest, +kg)."
       },
@@ -17515,7 +17515,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "fr": "Arrêt complet en bas : corps immobile avant chaque rép."
           },
           "detail": {
-            "he": "לפני כל חזרה הגוף תלוי שנייה שלמה בלי תנועה, מתחת למוט. חזרה שמתחילה מנדנוד מקבלת את ההרמה מהתנופה, והבטן ומכופפי הירך כמעט לא עובדים. אם הגוף כבר מתנדנד – לגעת ברצפה בקצות האצבעות או לתת למישהו לייצב, ואז להתחיל מחדש. בדיקה: בסוף הירידה הרגליים לא חולפות אל מאחורי קו הגוף.",
+            "he": "לפני כל חזרה הגוף תלוי שנייה שלמה בלי תנועה, מתחת למוט. חזרה שמתחילה מנדנוד מקבלת את ההרמה מהתנופה, והבטן וכופפי הירך כמעט לא עובדים. אם הגוף כבר מתנדנד – לגעת ברצפה בקצות האצבעות או לתת למישהו לייצב, ואז להתחיל מחדש. בדיקה: בסוף הירידה הרגליים לא חולפות אל מאחורי קו הגוף.",
             "en": "Before every rep the body hangs still for a full second, under the bar. A rep started from a swing gets its lift from momentum, and the abs and hip flexors barely work. If you're already swinging, touch the floor with your toes or let a partner steady you, then start again. Self-check: at the end of the lowering the legs don't pass behind the line of the body.",
             "fr": "Avant chaque répétition, le corps reste suspendu immobile sous la barre pendant une seconde complète. Une répétition lancée depuis un balancement tire sa montée de l’élan, et les abdominaux comme les fléchisseurs de hanche travaillent à peine. Si le corps se balance déjà, toucher le sol de la pointe des pieds ou se faire stabiliser par un partenaire, puis repartir. Pour vérifier : en fin de descente, les jambes ne passent pas derrière l’axe du corps."
           }
@@ -17528,7 +17528,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "fr": "Légère rétroversion du bassin avant de lever les jambes"
           },
           "detail": {
-            "he": "צלעות למטה וגב תחתון שטוח – הטיית אגן קלה לאחור – עוד בתלייה. מכופפי הירך נאחזים בעמוד השדרה המותני ובאגן, וכשהם מרימים את הרגליים הם מושכים גם את האגן להטיה קדמית ואת הגב התחתון לקשת; ההטיה לאחור היא עבודה של הבטן שעוצרת את זה. בדיקה: כשהרגליים עוזבות את הקו האנכי, הגב התחתון נשאר שטוח ולא מתקשת.",
+            "he": "צלעות למטה וגב תחתון שטוח – הטיית אגן קלה לאחור – עוד בתלייה. כופפי הירך נאחזים בעמוד השדרה המותני ובאגן, וכשהם מרימים את הרגליים הם מושכים גם את האגן להטיה קדמית ואת הגב התחתון לקשת; ההטיה לאחור היא עבודה של הבטן שעוצרת את זה. בדיקה: כשהרגליים עוזבות את הקו האנכי, הגב התחתון נשאר שטוח ולא מתקשת.",
             "en": "Ribs down and lower back flat – a slight backward pelvic tilt – while you are still hanging. The hip flexors attach to the lumbar spine and the pelvis, so as they lift the legs they also pull the pelvis into an anterior tilt and the lower back into an arch; the backward tilt is the abs' work that stops it. Self-check: as the legs leave vertical, the lower back stays flat and doesn't arch.",
             "fr": "Côtes basses et bas du dos plat – une légère rétroversion du bassin – dès la position suspendue. Les fléchisseurs de hanche s’insèrent sur la colonne lombaire et sur le bassin : en levant les jambes, ils tirent aussi le bassin en antéversion et cambrent le bas du dos ; la rétroversion, c’est le travail des abdominaux qui s’y oppose. Pour vérifier : quand les jambes quittent la verticale, le bas du dos reste plat et ne se cambre pas."
           }
@@ -17583,7 +17583,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "fr": "Au moins l’horizontale, puis le bassin prend le relais"
           },
           "detail": {
-            "he": "להרים עד שהרגליים לפחות מקבילות לרצפה (כ־90° בין הגו לירכיים). ברגליים ישרות הירך האחורית עוצרת אצל רוב האנשים את הכפיפה בירך בערך שם, ולכן כל גובה נוסף מגיע מגלגול האגן – החלק שבו הבטן מתקצרת. עצירה הרבה מתחת למקביל משאירה את התרגיל אצל מכופפי הירך. הטעות הנפוצה: לזרוק את הרגליים גבוה בתנופה – טווח קטן יותר עם גלגול אגן מלא עדיף.",
+            "he": "להרים עד שהרגליים לפחות מקבילות לרצפה (כ־90° בין הגו לירכיים). ברגליים ישרות הירך האחורית עוצרת אצל רוב האנשים את הכפיפה בירך בערך שם, ולכן כל גובה נוסף מגיע מגלגול האגן – החלק שבו הבטן מתקצרת. עצירה הרבה מתחת למקביל משאירה את התרגיל אצל כופפי הירך. הטעות הנפוצה: לזרוק את הרגליים גבוה בתנופה – טווח קטן יותר עם גלגול אגן מלא עדיף.",
             "en": "Lift until the legs are at least parallel to the floor (about 90° between trunk and thighs). With straight legs, the hamstrings stop hip flexion at about that point in most people, so any extra height comes from curling the pelvis – the part where the abs shorten. Stopping well below parallel leaves the exercise to the hip flexors. The usual mistake: throwing the legs high with a swing – a smaller range with a full pelvic curl is better.",
             "fr": "Monter jusqu’à ce que les jambes soient au moins parallèles au sol (environ 90° entre le tronc et les cuisses). Jambes tendues, les ischio-jambiers stoppent la flexion de hanche vers ce point chez la plupart des gens : toute hauteur supplémentaire vient de l’enroulement du bassin – la phase où les abdominaux se raccourcissent. S’arrêter bien en dessous de l’horizontale laisse l’exercice aux fléchisseurs de hanche. L’erreur fréquente : lancer les jambes haut avec de l’élan – mieux vaut une amplitude plus petite avec un enroulement complet du bassin."
           },
@@ -17620,7 +17620,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "fr": "Descendre en 3 s et s’arrêter jambes à la verticale"
           },
           "detail": {
-            "he": "קודם האגן חוזר מהגלגול, ואחריו הרגליים יורדות במשך כשלוש שניות, תוך שאיפה, עד שהן מכוונות ישר למטה. הירידה האיטית מעבידה את הבטן ואת מכופפי הירך בזמן התארכות, והעצירה מתחת למוט מונעת את התנופה לחזרה הבאה. בדיקה: הרגליים לא עפות אל מאחורי הגוף; אם כן – להאט עוד את הירידה.",
+            "he": "קודם האגן חוזר מהגלגול, ואחריו הרגליים יורדות במשך כשלוש שניות, תוך שאיפה, עד שהן מכוונות ישר למטה. הירידה האיטית מעבידה את הבטן ואת כופפי הירך בזמן התארכות, והעצירה מתחת למוט מונעת את התנופה לחזרה הבאה. בדיקה: הרגליים לא עפות אל מאחורי הגוף; אם כן – להאט עוד את הירידה.",
             "en": "The pelvis uncurls first, then the legs come down over about three seconds, breathing in, until they point straight down. The slow lowering works the abs and hip flexors as they lengthen, and the stop under the bar takes away the swing for the next rep. Self-check: the legs don't fly back behind the body; if they do, slow the lowering further.",
             "fr": "Le bassin se déroule d’abord, puis les jambes descendent en trois secondes environ, en inspirant, jusqu’à pointer droit vers le sol. La descente lente fait travailler les abdominaux et les fléchisseurs de hanche en allongement, et l’arrêt sous la barre supprime le balancement pour la répétition suivante. Pour vérifier : les jambes ne repartent pas derrière le corps ; si c’est le cas, ralentir encore la descente."
           },
@@ -17843,8 +17843,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "Bras qui oscillent d’avant en arrière. Le mouvement de l’épaule en fait un pull-over ou un développé, et le grand dorsal et les pectoraux prennent du travail ; garder la même inclinaison pendant toute la répétition.",
           "Bras verticaux. En haut, la barre tient en équilibre sur des os verrouillés, le triceps se relâche et la longue portion travaille plus raccourcie ; incliner les bras de 10–20° vers la tête.",
           "Coudes qui s’écartent. Le mouvement dérive vers un développé couché prise serrée, et les pectoraux et les deltoïdes antérieurs participent ; garder les coudes à largeur d’épaules, pointés vers le plafond.",
-          "Laisser tomber la barre vers le visage. Une barre qui rebondit près de la tête est dangereuse, et l’étirement se fait par l’élan ; descendre en 3 s et s’arrêter à quelques centimètres de la tête.",
-          "Claquer les coudes en extension. Une contrainte brutale sur l’articulation du coude, et une cause fréquente de douleurs au coude sur cet exercice ; finir sous contrôle, juste avant le verrouillage complet.",
+          "Barre qui tombe vite vers le visage. Une barre qui rebondit près de la tête est dangereuse, et l’étirement se fait par l’élan ; descendre en 3 s et s’arrêter à quelques centimètres de la tête.",
+          "Coudes qui claquent en extension. Une contrainte brutale sur l’articulation du coude, et une cause fréquente de douleurs au coude sur cet exercice ; finir sous contrôle, juste avant le verrouillage complet.",
           "Poignets cassés vers l’arrière. La barre repose dans les doigts et la charge passe sur les poignets ; garder la barre bas dans la paume, dans l’axe des os de l’avant-bras."
         ]
       },

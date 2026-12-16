@@ -26,7 +26,7 @@
     {
       "id": "grip-width",
       "text": {
-        "he": "אחיזה כ־1.5 מרוחב הכתפיים – אמות אנכיות בתחתית",
+        "he": "אחיזה של בערך פי 1.5 מרוחב הכתפיים – אמות אנכיות בתחתית",
         "en": "Grip ≈1.5× shoulder width: forearms vertical at the bottom"
       },
       "detail": {
@@ -164,7 +164,7 @@
       {
         "label": { "he": "רוחב אחיזה", "en": "Grip width" },
         "value": {
-          "he": "כ־1.5 מרוחב הכתפיים – אמות אנכיות בתחתית; לזכור את המיקום ביחס לטבעות שעל המוט",
+          "he": "בערך פי 1.5 מרוחב הכתפיים – אמות אנכיות בתחתית; לזכור את המיקום ביחס לטבעות שעל המוט",
           "en": "≈1.5× shoulder width – forearms vertical at the bottom; note where your hands sit relative to the knurl rings"
         }
       }
