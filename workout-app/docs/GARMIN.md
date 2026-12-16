@@ -216,6 +216,51 @@
 (D58). הדופק נשלח לטלפון כל
 5 שניות ונשמר באימון. ההקלטה לא נעצרת במנוחות (עצירה של כדקה סוגרת את האפליקציה בחלק מהשעונים).
 
+### ספירת חזרות (3.2.0, D71)
+
+Connect IQ לא נותן לאפליקציה את ספירת החזרות של Garmin, ולכן Spotter סופר בעצמו מחיישן התאוצה.
+ההגדרה **ספירת חזרות** (הגדרות › שעון ושליטה › בשעון) כבויה כברירת מחדל.
+
+- הטלפון שולח עם כל סט את סוג התנועה (`mv`): לחיצה, משיכה, סקוואט או הרמת אגן, כפיפה או פשיטה,
+  הרחקה, פרפר (`src/data/repMotion.ts`). מכונות רגליים, מתח, הרמת רגליים בתלייה, החזקות ותרגילים
+  שהמתאמן הוסיף לא נספרים.
+- החיישן פועל רק בזמן סט שנספר: 25 דגימות בשנייה (או המקסימום של השעון), חבילה פעם בשנייה. הוא נכבה
+  ב„בוצע“, בביטול, בסט מתוזמן, בסוף האימון וביציאה מהאפליקציה.
+- במסך הסט הספירה מופיעה במקום היעד, בלבן: „80 ק״ג × 5/8“, „11/15 חזרות“.
+- ב„בוצע“ המספר נשלח לטלפון ונרשם כחזרות של הסט. במנוחה UP ו‑DOWN מתקנים אותו, כמו קודם. ספירה של
+  פחות משליש מהיעד, או יותר מפי שלושה ממנו, לא נשלחת, והיעד נשאר.
+
+איך זה סופר (`source/RepCount.mc`): סינון מתחת ל‑2 הרץ, הסרת כוח המשיכה, ציר התנועה העיקרי,
+אינטגרציה למהירות, וספירת היפוכי הכיוון. תנועה קטנה מדי לעומת החציון של הסט לא נספרת. תנועה גדולה
+בהרבה בתחילת הסט או בסופו (הורדה מהמתקן והחזרה אליו) נחתכת.
+
+הדיוק נבדק רק על סטים סינתטיים (`tools/rep-fixtures.mjs`, `tools/rep-count.test.mjs`: רעש, עצירות,
+חזרות חלקיות, הורדה מהמתקן והחזרה). בסטים עם הורדה או החזרה: 79% מדויקים, 98% בטעות של חזרה אחת לכל
+היותר. בסטים נקיים: 97% ו‑100%. החלשים ביותר: לחיצת חזה, חתירה, פרפר במכונה ופולי עליון (57–67%
+מדויקים). דיוק אמיתי דורש סטים של הבעלים (R1–R7 למטה), ולכן ההגדרה כבויה עד אז. סט אמיתי שנשמר כקובץ
+ב‑`tools/fixtures/reps/*.json` (`{hz, mv, truth, x, y, z}`) נכנס לבדיקה מעצמו.
+
+### מה Garmin מקבל (3.2.0, D72, D73)
+
+- הפעילות היא אימון כוח (sport 10, sub-sport 20). Garmin מחשבת ממנה קלוריות, אזורי דופק, Training
+  Effect, עומס אימון ו‑Body Battery, כמו לכל פעילות מהשעון (מדווח; R8).
+- כל סט הוא הקפה. השדות של Spotter (תרגיל, סט, חזרות, משקל, שניות; בסיכום סטים, חזרות ונפח) נכתבים
+  לקובץ, אבל Garmin Connect מציג אותם רק לאפליקציה מחנות Connect IQ (החלטה 20). החזרות בהקפה הן המספר
+  האחרון שנרשם, כולל הספירה.
+- לשונית הסטים, הנפח ומפת השרירים של Garmin לא אפשריים: אפליקציית Connect IQ לא יכולה לכתוב הודעות
+  `set`. ב‑`ActivityRecording.Session` אין קריאה כזו, ו‑`FitContributor` כותב רק session, lap ו‑record.
+- פעילות שנרשמה רק בטלפון לא מגיעה ל‑Garmin: Garmin Connect לא קורא מ‑Health Connect, ואין דרך אחרת.
+  עם Garmin פעיל, מסך הסטופר ורישום פעילות חדשה מציגים שורה אחת: „רק פעילות שמתחילים בשעון נספרת
+  ב‑Garmin.“
+- קלוריות: חימום שמקושר לאימון ונמצא בתוכו נספר פעם אחת, כפעילות משלו. בסכום השבועי, המספר של Garmin
+  לאימון מאבד את חלק הזמן של החימום, כמו שההערכה כבר עשתה.
+
+מקורות: תיעוד ה‑SDK 9.2.0 המקומי (`doc/Toybox/Sensor.html`, `ActivityRecording/Session.html`,
+`FitContributor.html`, `Activity/Info.html`); פורום המפתחים של Garmin: 225471 (אין סטים מ‑Connect IQ),
+280011, 391279 (שדות של אפליקציה שלא מהחנות לא מוצגים), 163835 (Training Effect לפעילות של Connect IQ),
+433344 ו‑277301 (קובץ FIT שהועלה ידנית בלי עומס אימון); DC Rainmaker, אוקטובר 2026 (בממשק המפתחים של
+Garmin Connect אין העלאת פעילות).
+
 ## צד הטלפון
 
 1. **Garmin Connect** מותקן בטלפון, והשעון מחובר אליו (מוצג כ„מחובר“ באפליקציה).
@@ -374,6 +419,23 @@ monkeyc -d epix2pro51mm -f monkey.jungle -o spotter.prg -y /path/to/developer_ke
 | C17 | בטלפון להדליק את כל השדות, לשנות סדר, ולהתחיל אימון | השעון מציג את השדות הראשונים לפי הסדר, בלי טקסט חתוך או צפוף, והמספר הגדול במקומו; אזור הדופק תואם לאזורים שבשעון (D56) |
 | C18 | להדליק „ספירת מנוחה עולה“ ו„הצגת אורך המנוחה“, ולנוח עד אחרי הסוף | הספירה עולה מאפס עם „/ 2:00“, הטבעת מתרוקנת, הצהוב ב־10 השניות האחרונות, ואחרי הסוף „‎+0:26“ בלי האורך (D57) |
 | C19 | באמצע מנוחה לצאת מאפליקציית השעון (BACK, החלקה), לחכות 30 שניות ולפתוח; לחזור על זה כשהטלפון רחוק | אותה מנוחה מיד, עם הזמן שעבר, גם בלי טלפון; ב־Garmin Connect שני חלקים, ובטלפון אימון אחד (D58) |
+
+## בדיקות בשעון אמיתי: ספירת חזרות ומה Garmin מקבל (3.2.0, D71–D73)
+
+להדליק **ספירת חזרות** ולספור בראש. לרשום לכל סט: התרגיל, הספירה בשעון והמספר האמיתי. אם ברוב הסטים
+של כל סוג תנועה הספירה נכונה, ההגדרה יכולה לעבור לפועלת כברירת מחדל (D71).
+
+| # | מה עושים | מה אמור לקרות |
+|---|---|---|
+| R1 | לחיצה: לחיצת חזה, לחיצת כתפיים, שכיבות סמיכה. 3 סטים של 5–12 | הספירה שווה למספר האמיתי ברוב הסטים, ולכל היותר טועה באחת |
+| R2 | משיכה: פולי עליון, חתירה בכבל, חתירה במוט | כמו R1 |
+| R3 | סקוואט, דדליפט, דדליפט רומני, הרמת אגן | כמו R1 |
+| R4 | כפיפת מרפקים, פשיטה בכבל, מגולגולת | כמו R1 |
+| R5 | הרחקה לצדדים, פייס פול, פרפר במכונה, פרפר הפוך | כמו R1 |
+| R6 | הורדה מהמתקן והחזרה אליו, עצירה של 5 שניות באמצע סט, 2 חזרות חלקיות בסוף | ההורדה וההחזרה לא נספרות; העצירה לא מוסיפה חזרה; חזרה חלקית נספרת רק כשהיא יותר ממחצית הטווח |
+| R7 | אימון של שעה עם הספירה, ואימון דומה בלעדיה | הסוללה יורדת בערך באותה מידה (לרשום אחוזים); המספר מופיע מהחזרות הראשונות ועוקב אחרי הסט |
+| R8 | אחרי אימון שהוקלט, ב‑Garmin Connect | אימון כוח עם קלוריות, Training Effect, עומס אימון והשפעה על Body Battery; לרשום מה חסר |
+| R9 | ריצה בסטופר בטלפון, ואחר כך Garmin Connect | הפעילות לא מופיעה ב‑Garmin; בסטופר מופיעה השורה „רק פעילות שמתחילים בשעון נספרת ב‑Garmin.“ |
 
 ## Tennis on the watch (D40–D44)
 
@@ -537,6 +599,42 @@ garmin/tools/watch-render.mjs --steps 67,68,69 --lang he,en --device epix2pro47m
   load, seconds; sets, total reps, volume), streams heart rate to the phone every 5 s, shows the
   heart rate in rests and a red dot while recording, saves or discards when the phone ends the
   workout, and saves the part so far when the app exits mid-workout. Details: `V3-CONTRACTS.md` §13.
+- **Rep counting (3.2.0, D71):** Connect IQ exposes no rep count of Garmin's own, so the watch counts
+  from its accelerometer (`RepSensor.mc`, `RepCount.mc`) when Settings › Watch and controls › Count
+  reps is on (default off). The phone marks each set of a built-in exercise whose hands move with its
+  movement class `mv` (press, pull, squat or hinge, curl or extension, raise, fly;
+  `src/data/repMotion.ts`); leg machines, the pull-up, holds and the lifter's own exercises are not
+  counted. The sensor runs only during a counted set (25 Hz or the watch's maximum, one batch a
+  second) and stops at done, cancel, a timed set, the end and leaving. The set screen shows the count
+  in place of the target ("80 kg × 5/8", "11/15 reps"); at done it goes as the `log` entry's `v` and
+  the phone logs it; UP / DOWN in the rest correct it. A count under a third of the target or over
+  three times it is not sent. Detector: low-pass under 2 Hz, gravity removed, the main motion axis,
+  integrated once to velocity, direction changes counted; swings too small against the set's median
+  are dropped and big swings at the start or end (unrack, re-rack) trimmed. Synthetic sets only
+  (`tools/rep-fixtures.mjs`, `tools/rep-count.test.mjs`): with an unrack or re-rack 79% exact and 98%
+  within one rep; clean 97% and 100%; bench, rows, pec deck and pulldown weakest (57–67% exact). Real
+  accuracy needs the owner's sets (R1–R7), hence off by default. A recorded set in
+  `tools/fixtures/reps/*.json` (`{hz, mv, truth, x, y, z}`) joins the test by itself.
+- **What Garmin gets (3.2.0, D72, D73):** a Strength training activity (sport 10, sub-sport 20);
+  Garmin computes calories, zones, Training Effect, load and Body Battery from its heart rate
+  (reported; R8). Each set is a lap with Spotter's fields (exercise, set, reps, load, seconds; totals
+  in the session), shown in Connect only for a Connect IQ Store app (decision 20); the lap's reps are
+  the final logged number. Garmin's Sets tab, volume and muscle map are not possible: a Connect IQ app
+  cannot write FIT `set` messages (`ActivityRecording.Session` has no such call; `FitContributor`
+  writes session, lap and record fields only). An activity logged only on the phone never reaches
+  Garmin (Garmin Connect reads nothing from Health Connect; no other path), so with Garmin on the live
+  stopwatch and a new log say "Garmin counts only activities started on the watch." A linked warm-up
+  inside a watch-recorded workout counts once in the week's kcal. Sources: the SDK 9.2.0 docs
+  (`Sensor`, `ActivityRecording/Session`, `FitContributor`, `Activity/Info`); Garmin forum threads
+  225471, 280011, 391279, 163835, 433344, 277301; DC Rainmaker, October 2026.
+- **Device checks (3.2.0, rep counting and Garmin data; the Hebrew table above):** R1–R5 count
+  against the real reps per class (press; pull; squat and hinge; curl and extension; raise and fly),
+  3 sets of 5–12 each: right on most sets, never more than one off. R6 unrack and re-rack, a 5 s pause
+  mid-set and two partial reps: none of them counted, a partial only past half the range. R7 an hour
+  with and without counting: about the same battery; the number shows from the first reps and follows
+  the set. R8 a recorded workout in Garmin Connect: Strength training with calories, Training
+  Effect, load and a Body Battery effect; note what is missing. R9 a phone stopwatch run: not in
+  Garmin; the stopwatch shows the line.
 - **Buttons (v2 phone):** START = start / finish the set; UP / DOWN in rest = reps ±1 (sent half a
   second after the last press, kept on screen until the phone shows it); BACK = undo (leaves the
   app when no workout runs; a second BACK within 2 s, before the first undo shows on the watch, is
