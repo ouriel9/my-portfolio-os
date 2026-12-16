@@ -1464,8 +1464,9 @@ The owner's rules: the frequent actions take the fewest taps, and a long list be
    kcal, effort and notes sit under a closed "פרטים נוספים" ("דופק, קלוריות, מאמץ, הערות"); an edit
    or an end with any of them, or an imported or watch entry, opens it. The pace label is "קצב (דק׳
    לק״מ)" / "Pace (min/km)".
-4. **History.** The calendar opens as a week strip ("השבוע", arrows by week) with a "חודש" / "שבוע"
-   toggle remembered on the phone (`spotter.history.calendarView`; `lib/calendar.weekRow`). The filter
+4. **History.** The calendar opens as a week strip ("השבוע", arrows by week); its heading opens the
+   month and folds it back (a caret, `aria-expanded`; 3.2.0, D61), remembered on the phone
+   (`spotter.history.calendarView`; `lib/calendar.weekRow`). The filter
    chips row fades at the edge that has more. A workout row reads "אימון A" with its focus muscles in
    the caption.
 5. **Session detail.** Each exercise is a closed card: its name, one line of its working sets in the
@@ -1626,6 +1627,16 @@ Problems:
   nothing starts from here.
 - **When nothing is left:** "הכול בוצע להיום" when everything is done; the rest-day title when
   nothing was planned.
+- **One order on every variant (3.2.0, D61):** the header, the missed-day prompt, the hero, what the
+  lead holds, its action, "עוד היום", then "השבוע". What the lead holds:
+  - a lifting workout: the first five exercises and "ועוד 3 תרגילים" (the count left the meta line);
+  - an activity: "בפעם הקודמת", the newest finished entry of its type;
+  - a routine: its first items, as in the routine.
+
+  The action follows in the flow (it sticks at the bottom only while it is below the fold), so an
+  activity day has no empty gap. "השבוע" is one heading row with "לוח שבועי" in both modes, the strip,
+  and one caption line. Both strips mark today's and later activities planned and not done, dimmed
+  like a planned stretch, and the cell's name adds "בתוכנית: טניס".
 
 **The end time (D51).** On the phone only; the watch is unchanged.
 
@@ -1680,6 +1691,53 @@ Acceptance:
 - unit:
   - `schedule/plan.test.ts`, `scheduleStretch.test.ts` (`dayPlanStates`);
   - `core/schemaV4.test.ts`, `core/endEstimate.test.ts`, `workout/eta.test.ts`.
+
+### 3.18 The phone's visual system and the 3.2.0 design pass
+
+These hold on every phone screen (D61). The tokens are in `src/styles/index.css`, the components and
+their rules in `src/ui/README.md`.
+
+- **Type.** Five text sizes: screen title 26, title 20 (sections, sheets), label 15 at 600 (rows,
+  buttons, list titles), body 16, caption 13. Numbers use `Num` (tabular) and four number sizes; the
+  timer is the only fluid size. Headings: the page header, then a section title (title, ink), then a
+  list title (label, ink-2).
+- **Space.** A 16 px gutter; 44 px controls and 56 px rows; lists run edge to edge with full
+  hairlines, in pages and in sheets alike; no cards inside cards, no icon tiles.
+- **Colour by role.** Ink, ink-2 and ink-3 for weight of text; one primary fill per screen (the action
+  that matters now, in the lower 40 %); rest sky, go green, skipped amber; danger red for destructive
+  text and the PR mark; the plate colours only for the workouts A, B, C. Light and dark share the roles.
+- **Icons.** The curated Phosphor set in `@/ui/icons`; direction icons mirror in RTL (`DirIcon`),
+  clocks, play/pause and checks never do.
+- **Motion.** The spring for things that enter, `duration-fast` / `moderate` / `slow`, a short exit;
+  reduced motion turns them off.
+- **Links and toggles.** A text link is label weight with a chevron, never underlined. A disclosure
+  is its heading with a caret (History's calendar, the collapsible sections).
+- **Numbers in Hebrew.** A clock, "+0:26" and "1:22 / 2:00" are LTR-isolated, so a sign or a slash
+  never jumps to the other side.
+
+**The design pass (D61).** Today (§3.17), History (the calendar's heading is the month toggle), Progress
+(the week heads its section, "סטים לשריר" labels the chart, how the weekly load is counted opens from
+an ⓘ), the activity pages (one score row for tennis, no tip in the "+" sheet, the live clock in the
+free space with Pause and End in the thumb zone), Settings (D59), the Library, Stretching and the plan
+(D60). The final screens, he, light and dark, 390 and 360, are taken with `e2e/ux-tour.spec.ts`.
+
+**The rest on the phone (requests §9, D64).** Every phone surface draws the rest through one
+component, `features/timer/RestCount`, with the owner's two switches (D57) through `restClock`:
+
+| Surface | Count | With the length |
+|---|---|---|
+| Focus mode's rest hero | the time left, or with "ספירת מנוחה עולה" the time since it began; its name says which ("זמן מנוחה שעבר") | "מתוך 3:00" on a small line under the digits, so the hero keeps its size |
+| The workout screen's rest dock, its slim strip, the keypad's strip, the scoreboard, the workout bar | the same | "0:12 / 3:00", the length smaller on the digits' baseline |
+| Past the end | "+0:26" in both directions, without the length: the dock's green strip and focus mode's late line | |
+
+The drain bar, the ring and the last-10 colour keep the time left. `e2e/rest-display.spec.ts`
+covers the default, the count up with its length, and the overtime, at 390 and 360.
+
+**Field choices on the phone (requests §15, D64).** The phone's workout and focus screens offer no
+field choices: the screen has room for what the watch must choose between. The focus top line keeps
+the workout time, the set count and the end estimate (small and grey, §3.17, no switch); heart rate
+and calories show in the rest; the phone's own status bar has the time. The owner's field list
+(D56) stays the watch's.
 
 ## 4. The notification system
 
@@ -2769,7 +2827,7 @@ These go in Settings (owner: Settings / APP), on the group page named in Notes (
 | עדכונים חיים / Live Updates | פועל / On · כבוי · הקשה להפעלה / Off · Tap to turn on · לא זמין בטלפון הזה / Not available on this phone | "טיימר מנוחה" › "התראות". Android 16+, shown when the style is `live` or auto has chosen LIVE. "On" when `liveCard === 'promoted'`; "Off" when `promoted === 'denied'` (deep link, §4.2); "Not available" when `promoted === 'unsupported'` or the flag check failed, with the subtitle "הטלפון מציג כרטיס צבעוני במקום" / "This phone shows the colour card instead" |
 | מסך דולק בזמן אימון / Screen on during a workout | חכם / Smart ("דולק בזמן החזקות ועריכה" / "On during holds and edits") · תמיד / Always · כבוי / Off | "אימון" (3.2.0; it was in the rest-timer group). `screenAwake` |
 | צליל בסוף מנוחה באוזניות / Rest-end chime in earbuds | פועל / On · כבוי / Off | "טיימר מנוחה" › "סוף המנוחה". `earbudChime`, default on. Subtitle: "כשהשעון פתוח והטלפון שקט" / "When the watch app is open and the phone is silent" |
-| ספירת מנוחה עולה / Count the rest up | פועל / On · כבוי / Off | 3.2.0 (D57), group "טיימר מנוחה" › "תצוגת הספירה". `restCountUp`, default off. Subtitle: "מ‑0:00 ומעלה, במקום הזמן שנשאר"; the group's footer says the ring always shows the time left The watch follows it now (`rd`); the phone's screens use `restClock` (`features/timer/restDisplay.ts`) in a later lane |
+| ספירת מנוחה עולה / Count the rest up | פועל / On · כבוי / Off | 3.2.0 (D57), group "טיימר מנוחה" › "תצוגת הספירה". `restCountUp`, default off. Subtitle: "מ‑0:00 ומעלה, במקום הזמן שנשאר"; the group's footer says the ring always shows the time left. The watch follows it (`rd`); the phone's screens draw it through `RestCount` (§3.18, D64) |
 | הצגת אורך המנוחה / Show the rest's length | פועל / On · כבוי / Off | 3.2.0 (D57), group "טיימר מנוחה" › "תצוגת הספירה". `restShowTotal`, default off. Subtitle: "בקטן, ליד הספירה או מתחתיה". The group's title line shows "לדוגמה" and the count as both switches make it (1:22, 0:38, 1:22 / 2:00) |
 | שדות בשעון / Watch fields | the fields that are on, joined " · " | 3.2.0 (D56), group "שעון ושליטה" › "בשעון". `watchFields`, default השעה · מספר הסט · דופק · נקודת סנכרון. Opens a sheet: a small preview of the watch during a set, "השורה העליונה, לפי הסדר" (a switch and up / down for each field that is on), "במקום קבוע" (השעה, אזור דופק, נקודת סנכרון), "חזרה לברירת המחדל" |
 

@@ -502,7 +502,7 @@ the JS test fails when the file and the generator differ.
 - 3.2.0: `restCountUp` (false), `restShowTotal` (false) (D57); `watchFields: WatchFieldId[]` (default
   `['time', 'set', 'hr', 'sync']`, unknown and repeated entries dropped on read, D56). Phone screens that
   show a rest count read them through `restClock(leftSec, totalSec, settings)` → `{count, total}`
-  (`features/timer/restDisplay.ts`; the later phone lane).
+  (`features/timer/restDisplay.ts`); the phone draws it with `features/timer/RestCount` (D64).
 - Migration (§6.4): a stored `screenAwake` wins; otherwise the old `keepScreenOn` true → `'always'`,
   false → `'off'`, absent → `'smart'`. `keepScreenOn` is always written back as `screenAwake !==
   'off'`, so an older build and an older backup keep working.
