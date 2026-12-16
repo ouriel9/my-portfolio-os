@@ -45,7 +45,7 @@ export const watchStrings = defineStrings({
     // 3.2.0 (requests §10, §15; DECISIONS D55, D56)
     fields: 'Watch fields',
     fieldsNone: 'None',
-    fieldsHelp: 'What the watch shows around the big number. The time of day and the sync dot sit at the top; the rest share the top line in this order.',
+    fieldsHelp: 'What the watch shows around the big number.',
     fieldsTop: 'Top line, in order',
     fieldsTopFooter: 'Each screen shows the first fields that fit and leaves the rest out. The big number never moves.',
     fieldsPlaced: 'In their own place',
@@ -114,7 +114,7 @@ export const watchStrings = defineStrings({
     watchAppOldHelp: 'אפליקציית ספוטר בשעון ישנה: היא מציגה את הסטים אבל לא מקליטה. צריך להעתיק את הגרסה החדשה לתיקייה GARMIN/APPS בשעון.',
     fields: 'שדות בשעון',
     fieldsNone: 'אין',
-    fieldsHelp: 'מה השעון מציג סביב המספר הגדול. השעה ונקודת הסנכרון למעלה, והשאר בשורה העליונה לפי הסדר הזה.',
+    fieldsHelp: 'מה השעון מציג סביב המספר הגדול.',
     fieldsTop: 'השורה העליונה, לפי הסדר',
     fieldsTopFooter: 'כל מסך מציג את השדות הראשונים שנכנסים ומשמיט את השאר. המספר הגדול לא זז.',
     fieldsPlaced: 'במקום קבוע',

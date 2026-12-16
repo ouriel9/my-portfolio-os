@@ -78,7 +78,7 @@ export const timerStrings = defineStrings({
       restShowTotalHint: 'Smaller, beside or under the count',
       // 3.2.0 (D59): the rest-timer page's groups.
       countGroup: 'The count',
-      countPreview: 'How the count reads',
+      countExample: 'Example',
       countFooter: 'On the phone, the notification and the watch. The ring always shows the time left; past the end the count reads the overtime, +0:26.',
       endGroup: 'When the rest ends',
       // v3 (V3-SPEC §9.5): the same switches now also cover the stretch cues.
@@ -206,7 +206,7 @@ export const timerStrings = defineStrings({
       restShowTotal: 'הצגת אורך המנוחה',
       restShowTotalHint: 'בקטן, ליד הספירה או מתחתיה',
       countGroup: 'תצוגת הספירה',
-      countPreview: 'כך תיראה הספירה',
+      countExample: 'לדוגמה',
       countFooter: 'בטלפון, בהתראה ובשעון. הטבעת תמיד מראה כמה נשאר, ואחרי הסוף הספירה מראה את החריגה, ⁦+0:26⁩.',
       endGroup: 'סוף המנוחה',
       sound: 'צלילי טיימר',

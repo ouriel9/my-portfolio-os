@@ -13,16 +13,8 @@ import { useLocale, useStrings } from '@/i18n'
 import { getHealthConnect } from '@/native/healthConnect'
 import { Chip, ChipGroup } from '@/ui/Chip'
 import {
-  ArrowClockwiseIcon,
   ArrowSquareOutIcon,
-  DownloadSimpleIcon,
-  GearIcon,
-  HeartbeatIcon,
-  InfoIcon,
-  PersonSimpleIcon,
-  UploadSimpleIcon,
   WarningCircleIcon,
-  WatchIcon,
 } from '@/ui/icons'
 import { ListGroup, ListRow } from '@/ui/List'
 import { PageHeader } from '@/ui/PageHeader'
@@ -66,19 +58,17 @@ export default function ImportsPage() {
 
   return (
     <>
-      <PageHeader title={t.title} back={routes.settings} />
+      <PageHeader title={t.title} back={routes.settingsGroup('watch')} />
       <div className="flex flex-col gap-6 pb-6">
         <ListGroup title={t.hcGroup} footer={isOldAndroid(status) ? t.oldAndroid : on ? t.autoImportHelp : t.hcHelp}>
           <ListRow
-            icon={<HeartbeatIcon />}
-            label={t.hcRow}
+            label={t.hcSwitch}
             description={<HcStatusText state={state} cursor={cursor} />}
             disabled={!switchable}
             switch={{ checked: on, onCheckedChange: toggle }}
           />
           {on && (
             <ListRow
-              icon={<ArrowClockwiseIcon />}
               label={running ? t.importing : t.importNow}
               description={
                 cursor?.lastRunAt && counts ? (
@@ -94,14 +84,14 @@ export default function ImportsPage() {
           {state === 'error' && cursor?.lastError && <ListRow icon={<WarningCircleIcon />} label={t.errors[cursor.lastError] ?? t.errors.FAILED} />}
           {note === 'denied' && <ListRow icon={<WarningCircleIcon />} label={t.permDenied} />}
           {note === 'sideload' && <ListRow icon={<WarningCircleIcon />} label={t.permSideload} />}
-          {(note === 'missing-hr' || missingHr) && <ListRow icon={<InfoIcon />} label={t.missingHr} />}
-          {state === 'not-installed' && <ListRow icon={<DownloadSimpleIcon />} label={t.install} trailing={<External />} onClick={() => open('store')} />}
-          {state === 'update' && <ListRow icon={<DownloadSimpleIcon />} label={t.update} trailing={<External />} onClick={() => open('store')} />}
+          {(note === 'missing-hr' || missingHr) && <ListRow label={t.missingHr} />}
+          {state === 'not-installed' && <ListRow label={t.install} trailing={<External />} onClick={() => open('store')} />}
+          {state === 'update' && <ListRow label={t.update} trailing={<External />} onClick={() => open('store')} />}
           {status?.native && status.sdk === 'available' && (
-            <ListRow icon={<GearIcon />} label={t.hcSettings} trailing={<External />} onClick={() => open('settings')} />
+            <ListRow label={t.hcSettings} trailing={<External />} onClick={() => open('settings')} />
           )}
           {status?.native && status.garminInstalled && (
-            <ListRow icon={<WatchIcon />} label={t.garminApp} trailing={<External />} onClick={() => open('garmin')} />
+            <ListRow label={t.garminApp} trailing={<External />} onClick={() => open('garmin')} />
           )}
         </ListGroup>
 
@@ -117,7 +107,6 @@ export default function ImportsPage() {
               </ChipGroup>
             </li>
             <ListRow
-              icon={<PersonSimpleIcon />}
               label={t.walks}
               description={t.walksHelp}
               switch={{ checked: cfg.walks, onCheckedChange: (walks) => void setSettings({ healthConnectImport: { ...cfg, walks } }) }}
@@ -126,10 +115,9 @@ export default function ImportsPage() {
         )}
 
         <ListGroup title={t.fileGroup} footer={t.fileHelp}>
-          <ListRow icon={<UploadSimpleIcon />} label={file.busy ? t.reading : t.choose} disabled={file.busy} onClick={file.pick} />
+          <ListRow label={file.busy ? t.reading : t.choose} disabled={file.busy} onClick={file.pick} />
           {report && (
             <ListRow
-              icon={<InfoIcon />}
               label={<Counted text={t.fileFound(report.found)} n={report.found} />}
               description={
                 report.found > 0 ? (
@@ -152,7 +140,7 @@ export default function ImportsPage() {
               }
             />
           )}
-          {report?.partial.length ? <ListRow icon={<InfoIcon />} label={t.partial} description={<FileNames names={report.partial} />} /> : null}
+          {report?.partial.length ? <ListRow label={t.partial} description={<FileNames names={report.partial} />} /> : null}
           {report?.problems.map((p, i) => (
             <ListRow key={`${p.name}-${i}`} icon={<WarningCircleIcon />} label={t.problems[p.problem] ?? t.readFailed} description={<FileNames names={[p.name]} />} />
           ))}

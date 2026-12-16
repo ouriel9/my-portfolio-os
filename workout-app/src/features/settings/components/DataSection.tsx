@@ -12,7 +12,6 @@ import { exportBackup, importBackup, type Backup, type CheckedBackup, type Impor
 import { skipRest } from '@/features/timer/api'
 import { fmtDate, getLocale, useLocale, useStrings } from '@/i18n'
 import { success, warning } from '@/native/haptics'
-import { Button } from '@/ui/Button'
 import { ConfirmDialog } from '@/ui/ConfirmDialog'
 import { ListGroup, ListRow } from '@/ui/List'
 import { formatNum, Num } from '@/ui/Num'
@@ -185,6 +184,9 @@ export function DataSection() {
           }}
         />
         <ListRow label={t.exportCsv} description={t.exportCsvHelp} onClick={() => setExportKind('csv')} />
+      </ListGroup>
+
+      <ListGroup>
         <ListRow
           label={t.storage}
           description={
@@ -195,25 +197,15 @@ export function DataSection() {
             ) : storage.persisted ? (
               t.storageProtected
             ) : (
-              // "Protect the data" belongs to this row: under its line, aligned with its label.
-              <span className="flex flex-col items-start gap-2 pb-1">
-                <span>{t.storageUnprotected}</span>
-                {storage.canPersist && (
-                  <Button
-                    variant="secondary"
-                    size="md"
-                    className="h-auto! min-h-11 max-w-full whitespace-normal! py-2"
-                    onClick={() => void storage.protect()}
-                  >
-                    {t.protect}
-                  </Button>
-                )}
-                {storage.denied && <span className="text-ink-2">{t.protectFailed}</span>}
-              </span>
+              t.storageUnprotected
             )
           }
           detail={storage === null ? undefined : usage ? <Num value={`${formatNum(usage.value)} ${usage.unit}`} /> : undefined}
         />
+        {/* "Protect the data" is the storage row's action, a row of its own under it. */}
+        {storage?.persisted === false && storage.canPersist && (
+          <ListRow label={t.protect} description={storage.denied ? t.protectFailed : undefined} onClick={() => void storage.protect()} />
+        )}
       </ListGroup>
 
       <ListGroup>

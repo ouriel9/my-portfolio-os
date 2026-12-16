@@ -37,7 +37,7 @@ export function StretchingSettings() {
         />
         <ListRow
           label={t.settingsSleeper}
-          description={t.settingsSleeperHelp}
+          description={t.settingsSleeperShort}
           switch={{ checked: s.stretchSleeper, onCheckedChange: (on) => (on ? setPicker('sleeper') : void setSleeper(false)) }}
         />
         <ListRow

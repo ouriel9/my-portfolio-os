@@ -101,8 +101,9 @@ function CountPreview() {
   const s = useSettings()
   const { count, total } = restClock(82, 120, s)
   return (
-    <span className="num pb-1 text-label text-ink" aria-label={`${t.countPreview}: ${total ? `${count} / ${total}` : count}`} data-testid="rest-count-preview">
-      <bdi dir="ltr">
+    <span className="flex items-baseline gap-1.5" data-testid="rest-count-preview">
+      <span className="text-caption text-ink-3">{t.countExample}</span>
+      <bdi dir="ltr" className="num text-label text-ink">
         {count}
         {total && <span className="text-caption text-ink-2"> / {total}</span>}
       </bdi>
